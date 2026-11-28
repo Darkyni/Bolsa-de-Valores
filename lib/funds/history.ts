@@ -11,25 +11,31 @@ export type FundHistoryPoint = {
   netFlow: number;
 };
 
-function toFiniteNumber(value: string | number | null): number {
-  if (value === null || value === '') return 0;
+function finiteNumberOrNull(value: string | number | null): number | null {
+  if (value === null || value === '') return null;
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function finiteNumberOrZero(value: string | number | null): number {
+  return finiteNumberOrNull(value) ?? 0;
 }
 
 /**
  * Groups CVM daily observations by date. NAV and flows are additive across
  * subclasses; quota values and investor counts deliberately are not.
+ * Invalid/missing NAV observations are excluded rather than converted to zero.
  */
 export function aggregateFundHistory(rows: FundDailyObservation[]): FundHistoryPoint[] {
   const grouped = new Map<string, { netAssetValue: number; netFlow: number; hasNav: boolean }>();
   for (const row of rows) {
     const current = grouped.get(row.competence_date) ?? { netAssetValue: 0, netFlow: 0, hasNav: false };
-    if (row.net_asset_value !== null) {
-      current.netAssetValue += toFiniteNumber(row.net_asset_value);
+    const nav = finiteNumberOrNull(row.net_asset_value);
+    if (nav !== null) {
+      current.netAssetValue += nav;
       current.hasNav = true;
     }
-    current.netFlow += toFiniteNumber(row.subscriptions) - toFiniteNumber(row.redemptions);
+    current.netFlow += finiteNumberOrZero(row.subscriptions) - finiteNumberOrZero(row.redemptions);
     grouped.set(row.competence_date, current);
   }
   return [...grouped.entries()]

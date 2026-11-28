@@ -41,6 +41,8 @@ describe('performance analytics', () => {
       { date: '2025-01-02', value: 105 },
       { date: '2025-01-03', value: 100 },
     ]);
-    expect(result.map(point => point.returnPercent)).toEqual([5, expect.closeTo(-4.7619, 3)]);
+    expect(result).toHaveLength(2);
+    expect(result[0].returnPercent).toBeCloseTo(5, 10);
+    expect(result[1].returnPercent).toBeCloseTo(-4.7619, 3);
   });
 });

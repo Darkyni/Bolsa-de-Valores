@@ -21,10 +21,6 @@ const navigation = [
   { label: 'Glossário', slug: 'glossary', icon: BookOpen, group: 'Aprender' },
 ];
 
-function DataUnavailable({ compact = false }: { compact?: boolean }) {
-  return <span className={compact ? 'data-unavailable compact' : 'data-unavailable'}>Aguardando integração de dados</span>;
-}
-
 export default function Home() {
   const today = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Recife' }).format(new Date()).toUpperCase();
   return (
@@ -47,7 +43,6 @@ export default function Home() {
         </nav>
         <div className="sidebar-bottom">
           <div className="integrity-card"><ShieldCheck size={17}/><div><strong>Integridade dos dados</strong><span>Fontes identificadas · cobertura varia por ativo</span></div></div>
-          <a className="profile-link" href="#settings"><span className="avatar">FI</span><span><strong>Área pessoal</strong><small>Configurações</small></span><ChevronRight size={15}/></a>
         </div>
       </aside>
 

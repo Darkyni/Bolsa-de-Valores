@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 
 type FiiIndicator = {
   symbol: string;
@@ -39,6 +39,7 @@ const percent = (value: number | null) => value === null
 
 export function FiiIndicatorsPanel({ symbols }: { symbols: string }) {
   const [items, setItems] = useState<FiiIndicator[]>([]);
+  const [symbolsInput, setSymbolsInput] = useState(symbols);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [missing, setMissing] = useState<string[]>([]);
@@ -66,8 +67,22 @@ export function FiiIndicatorsPanel({ symbols }: { symbols: string }) {
   }, []);
 
   useEffect(() => {
-    void load('MXRF11,HGLG11');
-  }, [load]);
+    void load(symbols);
+  }, [load, symbols]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const normalized = symbolsInput.split(',').map((item) => item.trim().toUpperCase()).filter(Boolean);
+    if (!normalized.length) {
+      setError('Informe ao menos um ticker de FII.');
+      return;
+    }
+    if (normalized.length > 10) {
+      setError('Consulte no máximo 10 tickers por vez.');
+      return;
+    }
+    void load(normalized.join(','));
+  }
 
   return (
     <section className="finance-tool-panel market-live-panel">
@@ -76,10 +91,14 @@ export function FiiIndicatorsPanel({ symbols }: { symbols: string }) {
           <span className="eyebrow">FUNDAMENTOS · INFORMES CVM</span>
           <h3>Indicadores dos fundos imobiliários</h3>
         </div>
-        <button type="button" onClick={() => void load(symbols)} disabled={loading || !symbols.trim()}>
-          {loading ? 'Consultando…' : 'Atualizar indicadores'}
-        </button>
       </div>
+      <form className="market-quote-search" onSubmit={submit}>
+        <label htmlFor="fii-indicator-symbols">Tickers de FIIs (separados por vírgula)</label>
+        <div>
+          <input id="fii-indicator-symbols" value={symbolsInput} onChange={(event) => setSymbolsInput(event.target.value.toUpperCase())} placeholder="Ex.: MXRF11,HGLG11" maxLength={120}/>
+          <button type="submit" disabled={loading || !symbolsInput.trim()}>{loading ? 'Consultando…' : 'Consultar indicadores'}</button>
+        </div>
+      </form>
       <p>Valuation, rendimento e dimensão patrimonial com a data de referência do informe. Não confunda yield passado com rendimento futuro garantido.</p>
       {loading && <p className="market-quote-message">Consultando indicadores dos FIIs…</p>}
       {error && <p className="market-quote-error" role="alert">{error}</p>}
