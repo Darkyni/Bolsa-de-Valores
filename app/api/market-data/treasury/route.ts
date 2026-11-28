@@ -25,12 +25,19 @@ export async function GET() {
       }, { status: response.status === 429 ? 429 : 503 });
     }
     const payload = await response.json() as { results?: Array<Record<string, unknown>>; requestedAt?: string };
-    const results = (payload.results ?? []).map((item) => {\n      const baseDate = String(item.baseDate ?? '');\n      const baseTimestamp = Date.parse(baseDate + 'T00:00:00Z');\n      const isStale = !Number.isFinite(baseTimestamp) || Date.now() - baseTimestamp > 3 * 24 * 60 * 60 * 1000;\n      const rateInfo = item.rateInfo && typeof item.rateInfo === 'object' ? item.rateInfo as Record<string, unknown> : {};\n      return ({
+    const results = (payload.results ?? []).map((item) => {
+      const baseDate = String(item.baseDate ?? '');
+      const baseTimestamp = Date.parse(baseDate + 'T00:00:00Z');
+      const isStale = !Number.isFinite(baseTimestamp) || Date.now() - baseTimestamp > 3 * 24 * 60 * 60 * 1000;
+      const rateInfo = item.rateInfo && typeof item.rateInfo === 'object' ? item.rateInfo as Record<string, unknown> : {};
+      return ({
       symbol: String(item.symbol ?? ''),
       bondType: String(item.bondType ?? 'Título público'),
       indexer: String(item.indexer ?? ''),
       maturityDate: String(item.maturityDate ?? ''),
-      baseDate,\n      isStale,\n      rateDescription: String(rateInfo.description ?? ''),
+      baseDate,
+      isStale,
+      rateDescription: String(rateInfo.description ?? ''),
       buyRate: typeof item.buyRate === 'number' ? item.buyRate : null,
       sellRate: typeof item.sellRate === 'number' ? item.sellRate : null,
       buyPrice: typeof item.buyPrice === 'number' ? item.buyPrice : null,
