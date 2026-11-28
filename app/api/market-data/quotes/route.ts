@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchCapitalQuote } from '@/lib/market-data/capital-agora';
-import { fetchBolsaiQuote } from '@/lib/market-data/bolsai';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -166,7 +165,7 @@ export async function GET(request: NextRequest) {
         catch (primaryError) {
           if (assetClass === 'equity' || assetClass === 'fii') {
             try { return await getCapitalAgoraQuote(symbol); }
-            catch { const item=await fetchBolsaiQuote(symbol,assetClass); return { ...item, delayedMinutes: undefined }; }
+            catch { throw new Error(`brapi e Capital Agora indisponíveis para ${symbol}; tente novamente mais tarde.`); }
           }
           throw primaryError;
         }
