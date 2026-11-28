@@ -16,6 +16,10 @@ export type FundLatestSummary = {
   investor_count: number | null;
 };
 
+export type FundClassDailyObservation = FundLatestObservation & {
+  cnpj_fundo_classe: string;
+};
+
 function finite(value: string | number | null): number | null {
   if (value === null || value === "") return null;
   const parsed = Number(value);
@@ -46,4 +50,21 @@ export function summarizeLatestFundObservations(rows: FundLatestObservation[]): 
     redemptions: sumAvailable(latest.map((row) => row.redemptions)),
     investor_count: singleSubclass ? finite(latest[0].investor_count) : null,
   };
+}
+
+/** Groups one batched CVM daily-report response by fund/class before summarizing. */
+export function summarizeLatestFundObservationsByClass(
+  rows: FundClassDailyObservation[],
+): Record<string, FundLatestSummary | null> {
+  const grouped = new Map<string, FundLatestObservation[]>();
+  for (const row of rows) {
+    const key = row.cnpj_fundo_classe.replace(/\D/g, "");
+    if (!key) continue;
+    const group = grouped.get(key) ?? [];
+    group.push(row);
+    grouped.set(key, group);
+  }
+  return Object.fromEntries(
+    [...grouped.entries()].map(([key, observations]) => [key, summarizeLatestFundObservations(observations)]),
+  );
 }
