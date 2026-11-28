@@ -10,12 +10,18 @@ const symbols = [
 ];
 
 export async function GET() {
-  const headers: HeadersInit = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: 'application/json' };
   if (process.env.BRAPI_API_KEY) headers.Authorization = `Bearer ${process.env.BRAPI_API_KEY}`;
+
   try {
     const url = new URL('https://brapi.dev/api/v2/treasury/indicators');
     url.searchParams.set('symbols', symbols.join(','));
-    const response = await fetch(url, { headers, next: { revalidate: 3600 }, signal: AbortSignal.timeout(12000) });
+    const response = await fetch(url, {
+      headers,
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(12000),
+    });
+
     if (!response.ok) {
       return NextResponse.json({
         status: 'provider_unavailable',
@@ -24,26 +30,37 @@ export async function GET() {
         results: [],
       }, { status: response.status === 429 ? 429 : 503 });
     }
-    const payload = await response.json() as { results?: Array<Record<string, unknown>>; requestedAt?: string };
+
+    const payload = await response.json() as {
+      results?: Array<Record<string, unknown>>;
+      requestedAt?: string;
+    };
+
     const results = (payload.results ?? []).map((item) => {
       const baseDate = String(item.baseDate ?? '');
       const baseTimestamp = Date.parse(baseDate + 'T00:00:00Z');
-      const isStale = !Number.isFinite(baseTimestamp) || Date.now() - baseTimestamp > 3 * 24 * 60 * 60 * 1000;
-      const rateInfo = item.rateInfo && typeof item.rateInfo === 'object' ? item.rateInfo as Record<string, unknown> : {};
-      return ({
-      symbol: String(item.symbol ?? ''),
-      bondType: String(item.bondType ?? 'Título público'),
-      indexer: String(item.indexer ?? ''),
-      maturityDate: String(item.maturityDate ?? ''),
-      baseDate,
-      isStale,
-      rateDescription: String(rateInfo.description ?? ''),
-      buyRate: typeof item.buyRate === 'number' ? item.buyRate : null,
-      sellRate: typeof item.sellRate === 'number' ? item.sellRate : null,
-      buyPrice: typeof item.buyPrice === 'number' ? item.buyPrice : null,
-      sellPrice: typeof item.sellPrice === 'number' ? item.sellPrice : null,
-      rateInfo: item.rateInfo ?? null,
-    }));
+      const isStale = !Number.isFinite(baseTimestamp)
+        || Date.now() - baseTimestamp > 3 * 24 * 60 * 60 * 1000;
+      const rateInfo = item.rateInfo && typeof item.rateInfo === 'object'
+        ? item.rateInfo as Record<string, unknown>
+        : {};
+
+      return {
+        symbol: String(item.symbol ?? ''),
+        bondType: String(item.bondType ?? 'Título público'),
+        indexer: String(item.indexer ?? ''),
+        maturityDate: String(item.maturityDate ?? ''),
+        baseDate,
+        isStale,
+        rateDescription: String(rateInfo.description ?? ''),
+        buyRate: typeof item.buyRate === 'number' ? item.buyRate : null,
+        sellRate: typeof item.sellRate === 'number' ? item.sellRate : null,
+        buyPrice: typeof item.buyPrice === 'number' ? item.buyPrice : null,
+        sellPrice: typeof item.sellPrice === 'number' ? item.sellPrice : null,
+        rateInfo: item.rateInfo ?? null,
+      };
+    });
+
     return NextResponse.json({
       status: results.length ? 'ok' : 'no_data',
       source: 'brapi.dev · dados públicos do Tesouro Nacional',
@@ -51,8 +68,15 @@ export async function GET() {
       requestedAt: payload.requestedAt ?? new Date().toISOString(),
       results,
       note: 'Taxas e preços indicativos. Confira a data-base individual: registros com mais de 72 horas são marcados como desatualizados. A interpretação da taxa varia por indexador.',
-    }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
+    }, {
+      headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' },
+    });
   } catch {
-    return NextResponse.json({ status: 'provider_unavailable', source: 'brapi.dev', message: 'Não foi possível consultar os títulos públicos neste momento.', results: [] }, { status: 503 });
+    return NextResponse.json({
+      status: 'provider_unavailable',
+      source: 'brapi.dev',
+      message: 'Não foi possível consultar os títulos públicos neste momento.',
+      results: [],
+    }, { status: 503 });
   }
 }

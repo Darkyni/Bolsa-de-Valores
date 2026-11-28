@@ -151,8 +151,15 @@ export async function GET(request: NextRequest) {
       }
       results=[...primary,...fallback];
       if(!results.length&&primaryError)throw primaryError;
-    }else{
-      results=(await Promise.all(symbols.map(symbol=>getBrapiQuote(symbol,assetClass)))).filter((item):item is Quote=>item!==null);
+    } else {
+      const settled = await Promise.allSettled(symbols.map((symbol) => getBrapiQuote(symbol, assetClass)));
+      results = settled.flatMap((item) => item.status === 'fulfilled' && item.value ? [item.value] : []);
+      const failedSymbols = settled.flatMap((item, index) => item.status === 'rejected' ? [symbols[index]] : []);
+      if (!results.length && failedSymbols.length) {
+        const firstFailure = settled.find((item) => item.status === 'rejected');
+        const reason = firstFailure?.status === 'rejected' && firstFailure.reason instanceof Error ? firstFailure.reason.message : 'Falha ao consultar a brapi.';
+        throw new Error(reason);
+      }
     }
     return NextResponse.json({
       status: results.length ? 'ok' : 'no_data',
@@ -161,6 +168,7 @@ export async function GET(request: NextRequest) {
       sourcePolicy: 'Dados de terceiros para acompanhamento informativo; não são oferta, recomendação ou cotação executável.',
       results,
       missingSymbols: symbols.filter((symbol) => !results.some((item) => item.symbol === symbol)),
+      partial: results.length > 0 && results.length < symbols.length,
     }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Falha ao consultar o provedor.';
