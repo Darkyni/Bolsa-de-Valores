@@ -98,7 +98,7 @@ export default function Home() {
             <article className="panel list-panel"><div className="panel-heading"><div><span className="eyebrow">ACOMPANHAMENTO</span><h2>Lista de observação</h2></div><Link className="text-button" href="/watchlist">Abrir lista <ChevronRight size={15}/></Link></div><div className="empty-inline">Organize os ativos que deseja estudar, sem confundir favoritos com posições investidas. <Link href="/watchlist">Abrir lista de observação <ChevronRight size={13}/></Link></div></article>
             <article className="panel academy-panel"><div className="academy-symbol"><BookOpen size={21}/></div><span className="eyebrow">FORMAÇÃO FINANCEIRA</span><h2>Conhecimento antes do capital.</h2><p>Trilhas progressivas com teoria, exercícios, fontes públicas e acompanhamento de aprendizagem.</p><div className="academy-actions"><Link href="/academy" className="academy-link">Explorar academia <ArrowUpRight size={15}/></Link><Link href="/glossary" className="academy-link">Consultar glossário <ArrowUpRight size={15}/></Link></div></article>
           </section>
-          <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.8.1</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
+          <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.9.2</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
         </div>
       </section>
     </main>
