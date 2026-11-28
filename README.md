@@ -97,3 +97,41 @@ A consulta histórica depende da integração Supabase configurada, das migraç�
 - **Painel simplificado:** atalhos para a lista de observação e para o glossário.
 
 Os dados da lista de observação ficam apenas no navegador atual. A sincronização entre dispositivos depende de autenticação e persistência em servidor, ainda pendentes.
+
+
+## Versão 0.9.2 — expansão de inteligência e informação oficial
+
+- /funds: filtros opcionais por tipo, classificação e situação cadastral; agregação de métricas recentes por competência com cuidado para não somar cotas ou cotistas de subclasses.
+- /portfolio: métricas de concentração (HHI) e número efetivo de posições com preços de referência inseridos manualmente.
+- /academy: revisões espaçadas com autoavaliação e próxima data de revisão, armazenadas localmente.
+- /news: manchetes e links de notícias oficiais do Banco Central, por feed RSS. O conteúdo integral permanece no site de origem.
+- /calendar: datas publicadas das reuniões do Copom para dezembro de 2026 e 2027, com atribuição ao calendário oficial.
+- /data-sources: transparência sobre configuração das fontes e integrações pendentes.
+
+A expansão não conecta por si só provedores licenciados de cotações da B3, criptoativos, renda fixa privada ou mercados internacionais. A disponibilidade do feed de notícias e a publicação do calendário devem ser monitoradas; consulte DEVELOPMENT_STATUS.md e docs/DATA_SOURCES.md. A suíte completa, build e deploy continuam sujeitos a validação.
+
+## Módulos por classe de ativo
+
+- /markets reúne as áreas de acompanhamento.
+- /equities e /fiis apresentam a cobertura planejada para ações e fundos imobiliários.
+- /fixed-income reúne o comparador educacional existente e a situação das fontes de títulos/emissores.
+- /crypto apresenta o escopo de monitoramento de criptoativos.
+
+Essas páginas já estruturam os fluxos de navegação e exibem o estado do provedor. Enquanto a fonte de preços não for conectada, licenciada e validada, elas não exibem cotações, gráficos ou rankings fictícios.
+
+## Versão 0.9.3 — otimização da consulta CVM
+
+- A busca cadastral agora consulta os informes diários das classes exibidas em uma única chamada agrupada, reduzindo o número de requisições simultâneas.
+- Os CNPJs são normalizados antes da associação das observações; dados de classes distintas não são misturados.
+- Os testes cobrem agregação por classe, CNPJ formatado, datas inválidas e métricas não aditivas entre subclasses.
+- A consulta diária usa limite de 1.000 linhas por resposta. A paginação precisa ser monitorada se a cobertura por classes/subclasses ultrapassar esse volume.
+- A integração continua condicionada à configuração do Supabase, aplicação das migrações e execução da ingestão oficial da CVM.
+
+A documentação da fonte também esclarece que as APIs B3 são destinadas a clientes B2B e que a API pública da CVM está prevista no plano 2026–2028, sem pressupor que já exista um endpoint público geral disponível para esta aplicação.
+
+
+## Versão 0.9.4 — correção de validação e painel inicial
+
+- O painel inicial reutiliza o componente de indicadores econômicos oficiais do Banco Central, eliminando cartões vazios que ocultavam as séries já disponíveis em `/economy`.
+- Corrigido o contrato do resultado do ranking para incluir a lista de exclusões exigida pelo tipo `RankingResult`.
+- A versão permanece condicionada à validação CI e ao deploy de produção; módulos dependentes de provedores licenciados ou Supabase não são declarados conectados.

@@ -1,4 +1,4 @@
-# Development status — 0.8.0
+# Development status — 0.9.4
 
 Updated: 2026-11-28
 
@@ -6,77 +6,55 @@ Updated: 2026-11-28
 A standalone, Portuguese-language financial intelligence and education platform. It monitors real financial/economic information, explains investment products and risks, compares scenarios and supports hypothetical tracking. It is not a broker, custodian, order router or personalized investment-advice service. Data must carry source, reference date, freshness and licensing status; missing or stale values must never be disguised as current. The interface must be intuitive for beginners without sacrificing analytical depth.
 
 ## Implemented in code
-- [x] `/glossary`: searchable plain-language financial glossary with 30+ concepts, category filters, examples and related terms.
-- [x] `/watchlist`: local persistent watchlist for assets, categories and personal notes; explicitly separate from invested positions and market quotes.
-- [x] Dashboard navigation and quick links updated to expose watchlist and glossary; build label advanced to 0.8.0.
-- [x] Standalone Next.js 15 / React 19 / TypeScript project and responsive institutional visual system.
-- [x] Dashboard with honest unavailable-data states for unconnected market feeds.
-- [x] Banco Central SGS indicators: CDI annualized (4389), Selic target (432), IPCA (433), USD/BRL reference (1).
-- [x] Historical macroeconomic chart and API for 1M, 3M, 6M, 1Y and 5Y.
-- [x] Quantitative analysis laboratory with transparent scoring, explicit weights and missing-data coverage.
-- [x] `/comparison`: interactive educational CDB CDI-linked vs prefixado calculator, estimated regressive IR and IOF, explicit assumptions.
-- [x] `/academy`: 12 lessons across six tracks; local learning progress.
-- [x] `/portfolio`: hypothetical manual portfolio with local browser persistence.
-- [x] `/funds`: CVM fund/class search interface with NAV, quota value, investor count and competence date when records exist.
-- [x] `/api/funds`: server-side, read-only Supabase REST proxy using only the public anon key; bounded query and explicit unavailable/configuration states.
-- [x] CVM ingestion worker `scripts/cvm_ingest.py`: official monthly ZIP download, streaming CSV parsing, current/legacy daily schema normalization, class/fund registry join, validation, batch deduplication, idempotent upsert and ingestion-run audit.
-- [x] `database/003_cvm_public_read.sql`: read-only public policies for CVM-published tables; ingestion audit remains private.
-- [x] GitHub Actions workflow for scheduled/manual ingestion of current month, previous month (re-presentations) and current fund/class registry.
-- [x] `/api/funds/[cnpj]/history`: bounded historical query with date windows and read-only public Supabase key.
-- [x] `lib/funds/history.ts`: date grouping and aggregation of additive measures only; NAV and flows may be aggregated across subclasses, quota values and investor counts are not.
-- [x] `components/funds/fund-history.tsx`: fund historical charts for net asset value and daily net subscriptions/redemptions, with period selection, source and query timestamp.
-- [x] Fund search guide explains NAV, quota value, investor count and report date in plain Portuguese.
-- [x] Search results now have a distinct no-results state; the fund detail history is progressively disclosed instead of crowding the initial view.
-- [x] Dashboard quick-start cards direct users to economy, funds and comparison.
-- [x] Sidebar navigation grouped by user intent: Panel, Track, Analyze, Information and Learn.
-- [x] `docs/UX_PRINCIPLES.md` documents plain language, progressive disclosure, units, freshness, accessibility and analytical safeguards.
-- [x] Updated README, source register, product roadmap and product status.
-- [x] Added glossary search/filter unit tests and mobile-responsive styling for the new user journeys.
+- [x] Quantitative performance engine: cumulative and annualized price return, sample volatility, maximum drawdown, best/worst period, positive/negative periods, sample coverage and interpretation warnings.
+- [x] Comparable-asset ranking engine with explicit weighted metrics, min-max normalization, comparability groups and eligibility/exclusion ledger. No live ranking is published without verified licensed observations.
+- [x] Provider-neutral market-data contract with provenance, currency, quality, status, timestamps, delay and explicit unavailable states.
+- [x] /economy: official BCB SGS macroeconomic indicators and historical charts (CDI 4389, Selic 432, IPCA 433 and USD/BRL 1).
+- [x] Dashboard: reuses the live official macroeconomic indicators component instead of showing hard-coded empty market cards.
+- [x] /funds: CVM fund/class search UI, optional filters for type, classification and situation, latest report metrics and historical chart.
+- [x] CVM latest report summary selects the latest competence and aggregates only additive subclass measures; quota value and investor count are withheld when multiple subclasses prevent valid aggregation.
+- [x] CVM search enrichment now batches daily observations for the visible result set in one request instead of making one request per fund. CNPJs are normalized before grouping; separate classes are never mixed.
+- [x] CVM ingestion worker, read-only API and scheduled workflow prepared; actual Supabase setup, migrations and first ingestion remain unverified.
+- [x] /comparison: existing CDB CDI-linked vs prefixado comparator, plus reusable fixed-income scenario calculation with disclosed simplified assumptions.
+- [x] /portfolio: hypothetical local portfolio with manual positions, HHI concentration and effective number of priced positions. FX conversion, cash flows, tax lots and benchmark attribution remain pending.
+- [x] /academy: 12 lessons in six tracks, local progress and integrated spaced-repetition self-assessment with due dates and review queue count.
+- [x] /news: official Banco Central news feed API and UI. Only headlines/summary and links from BCB domain are shown; full content remains on the official site.
+- [x] /calendar: official Copom meeting dates published by BCB for December 2026 and calendar year 2027. This is not yet a complete IBGE/Tesouro/CVM/corporate/global calendar.
+- [x] /data-sources: provider configuration transparency. Environment-variable presence is not a live health or licensing check.
+- [x] /markets, /equities, /fiis, /fixed-income and /crypto: dedicated asset-class pages with planned coverage, analysis capabilities and explicit provider status. They intentionally show no market quotes until the relevant feed is validated.
+- [x] /glossary, /watchlist, dashboard navigation, methodology and data-source documentation.
+- [x] Automated tests added for market-data contracts, performance, rankings, portfolio, fixed-income engines, spaced repetition, latest CVM summary and batched grouping, RSS parsing and Copom calendar.
 
-## Validation performed in this environment
-- [x] Glossary search/filter behavior executed independently with Node assertions (5/5 checks passed).
-- [x] TypeScript/TSX syntax transpilation diagnostics passed for 40 files.
-- [x] CVM worker syntax compilation (`py_compile`).
-- [x] 7 Python unit tests passed.
-- [x] All 40 TypeScript/TSX files passed TypeScript transpilation syntax diagnostics.
-- [x] `lib/funds/history.ts` passed strict standalone TypeScript type-check.
-- [x] Fund-history aggregation scenario executed with Node assertions and passed.
-- [ ] npm dependencies unavailable; `npm install --ignore-scripts --no-audit --no-fund` timed out again.
-- [ ] Full TypeScript semantic check cannot complete because Next.js, React, Zod, Recharts, Vitest and Node type packages are not installed. A global `tsc` run confirmed missing dependencies; it is not a valid project typecheck.
-- [ ] ESLint, Vitest suite and Next production build remain unverified.
-- [ ] Supabase migrations and CVM ingestion have not been applied/run against a real project.
-- [ ] Browser, mobile and WCAG 2.2 AA checks remain pending.
+## Validation and deployment
+- [ ] Full npm run typecheck, npm test, npm run lint and npm run build have not been executed successfully in a dependency-enabled environment.
+- [ ] Vercel deployment status must be checked for the latest branch commit; a pending status is not a successful deployment.
+- [ ] Browser, responsive and WCAG 2.2 AA checks remain pending.
+- [ ] Supabase migrations 001–003 and CVM ingestion have not been verified against a live project.
+- [ ] GitHub Actions ingestion workflow secrets and scheduled run remain unverified.
 
-## In progress / deployment prerequisites
-- [ ] Configure Supabase URL, anon key and server-only service-role key.
-- [ ] Apply migrations 001, 002, 003 in order after reviewing target database.
-- [ ] Run initial CVM registry and daily-report import; verify ingestion audit and sample rows.
-- [ ] Configure GitHub Actions secrets and confirm scheduled/manual run.
-- [ ] Run Next build, typecheck, lint, frontend tests and browser/accessibility checks in a dependency-enabled environment.
-
-## Pending
-- [ ] CVM fund search filters, detailed profile, peer groups, return analysis and flow analysis with correct total-return methodology.
-- [ ] B3 equities, FIIs, ETFs, corporate actions, dividends and licensed historical/current prices.
-- [ ] Fixed-income public reference curves and issuer-specific terms; comparator remains user-input only.
-- [ ] International markets, FX, commodities and crypto feeds with rights review.
-- [ ] Transparent automated rankings with data sufficiency and comparability gates.
-- [ ] News and official economic calendar.
-- [ ] Auth, persistent cross-device watchlists/portfolio and account security.
-- [ ] Portfolio benchmark, tax lots, cash flows and risk attribution.
-- [ ] Expanded academy assessments, active recall, spaced repetition and learning diagnostics.
-- [ ] WCAG 2.2 AA, security review, load/performance testing, observability and production deployment.
+## Pending modules and next work
+- [ ] B3 equities, FIIs, ETFs, corporate actions, dividends and current/historical prices from a licensed source; the asset-class user journeys now exist, but the data feed remains pending.
+- [ ] Fund detailed profiles, peer groups and total-return analysis with distribution adjustments; do not treat NAV growth as return.
+- [ ] Fixed-income public curves and issuer-specific product terms.
+- [ ] Crypto, international indices, FX and commodities with provider and redistribution-rights review.
+- [ ] Connect eligible live data to ranking/screener; no fabricated or unlicensed rankings.
+- [ ] Expand news beyond BCB only after official source/feed verification and source terms review.
+- [ ] Expand economic calendar to IBGE, Tesouro, CVM, corporate disclosures and global events with explicit source/timezone.
+- [ ] Portfolio cash flows, time-weighted/money-weighted returns, benchmark attribution, risk contribution and tax lots.
+- [ ] Academy adaptive diagnostics, scored assessments and durable per-account review queue.
+- [ ] Auth, cloud persistence, account security, observability, load/performance tests and production release review.
 
 ## Data and safety limitations
-- BCB SGS is the only live public data source currently connected to the application.
-- CVM ingestion code and read-only search interface are implemented, but no CVM data is displayed until Supabase is configured, migrations are applied and the worker succeeds.
-- CVM reports are administrator-submitted and can be delayed/re-presented; source date must be shown for every observation.
-- CVM daily NAV and flows are aggregated across subclasses for the history chart where rows share a class CNPJ. This is not a fund return calculation. Daily net flow is subscriptions minus redemptions.
-- B3, equities, FIIs, international and crypto prices are not connected. No market quote or ranking is fabricated.
-- The CDB comparator uses user-supplied rates and simplified tax assumptions; it does not model all issuer terms, fees, credit risk, FGC eligibility or legal/tax edge cases.
-- Portfolio and academy progress remain local to the browser/device.
+- BCB SGS is the only currently connected macroeconomic data source. The BCB news route uses an official RSS feed endpoint and validates article links to the BCB domain; availability must be confirmed in deployment.
+- Copom dates are copied from published BCB calendars/communiqués and may be revised. No time is shown unless the source provides it.
+- CVM data is not displayed until Supabase is configured, migrations are applied and ingestion succeeds.
+- B3, issuer fixed-income, crypto and international market prices are not connected.
+- The CDB comparator uses user-supplied assumptions and simplified tax estimates; it does not model all product terms or tax exceptions.
+- Portfolio and academy progress are local to the browser/device.
+- The CVM batched enrichment reads at most 1,000 daily rows for the current result set; large class groups should be monitored for pagination needs before production.
 
 ## Release gate
 A feature is production-ready only after source/license review, automated tests, integration tests, security/accessibility checks, operational monitoring and successful deployment validation.
 
 ## Version
-0.8.0 — expanded plain-language financial glossary (35 terms), accent-insensitive search and category filters, local watchlist with notes, dashboard integration and responsive UX.
+0.9.4 — dashboard macro indicator integration and ranking typecheck fix.

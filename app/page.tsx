@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Globe2, Landmark, LineChart, Search, ShieldCheck, SlidersHorizontal, Wallet } from 'lucide-react';
+import { EconomicIndicators } from '@/components/economic-indicators';
+import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Database, Globe2, Landmark, LineChart, Search, ShieldCheck, SlidersHorizontal, Wallet } from 'lucide-react';
 
 const navigation = [
   { label: 'Visão geral', slug: '', icon: BarChart3, active: true, group: 'Painel' },
@@ -16,17 +17,9 @@ const navigation = [
   { label: 'Lista de observação', slug: 'watchlist', icon: Bookmark, group: 'Analisar' },
   { label: 'Notícias', slug: 'news', icon: Activity, group: 'Informação' },
   { label: 'Calendário', slug: 'calendar', icon: CalendarDays, group: 'Informação' },
+  { label: 'Fontes de dados', slug: 'data-sources', icon: Database, group: 'Informação' },
   { label: 'Academia', slug: 'academy', icon: BookOpen, group: 'Aprender' },
   { label: 'Glossário', slug: 'glossary', icon: BookOpen, group: 'Aprender' },
-];
-
-const indicators = [
-  { name: 'Ibovespa', ticker: 'IBOV', market: 'B3 · Índice', icon: 'BR' },
-  { name: 'Dólar comercial', ticker: 'USD/BRL', market: 'Câmbio', icon: 'FX' },
-  { name: 'CDI', ticker: 'CDI', market: 'Brasil · Juros', icon: 'BR' },
-  { name: 'Selic', ticker: 'SELIC', market: 'Brasil · Juros', icon: 'BR' },
-  { name: 'S&P 500', ticker: 'SPX', market: 'EUA · Índice', icon: 'US' },
-  { name: 'Bitcoin', ticker: 'BTC', market: 'Criptoativos', icon: '₿' },
 ];
 
 function DataUnavailable({ compact = false }: { compact?: boolean }) {
@@ -82,10 +75,8 @@ export default function Home() {
           </section>
 
           <section className="section-block">
-            <div className="section-heading"><div><span className="eyebrow">MONITORAMENTO GLOBAL</span><h2>Indicadores de mercado</h2></div><Link className="text-button" href="/markets">Ver todos <ChevronRight size={15}/></Link></div>
-            <div className="indicator-grid">
-              {indicators.map((item) => <article className="indicator-card" key={item.ticker}><div className="indicator-top"><span className="ticker-icon">{item.icon}</span><span className="instrument-type">{item.market}</span></div><div className="instrument-name">{item.name}</div><div className="instrument-value">— — —</div><div className="instrument-foot"><DataUnavailable compact/><span className="ticker-code">{item.ticker}</span></div></article>)}
-            </div>
+            <div className="section-heading"><div><span className="eyebrow">FONTE OFICIAL · BANCO CENTRAL</span><h2>Indicadores macroeconômicos</h2></div><Link className="text-button" href="/economy">Abrir economia <ChevronRight size={15}/></Link></div>
+            <EconomicIndicators />
           </section>
 
           <section className="section-block market-layout">
@@ -97,7 +88,7 @@ export default function Home() {
             <article className="panel list-panel"><div className="panel-heading"><div><span className="eyebrow">ACOMPANHAMENTO</span><h2>Lista de observação</h2></div><Link className="text-button" href="/watchlist">Abrir lista <ChevronRight size={15}/></Link></div><div className="empty-inline">Organize os ativos que deseja estudar, sem confundir favoritos com posições investidas. <Link href="/watchlist">Abrir lista de observação <ChevronRight size={13}/></Link></div></article>
             <article className="panel academy-panel"><div className="academy-symbol"><BookOpen size={21}/></div><span className="eyebrow">FORMAÇÃO FINANCEIRA</span><h2>Conhecimento antes do capital.</h2><p>Trilhas progressivas com teoria, exercícios, fontes públicas e acompanhamento de aprendizagem.</p><div className="academy-actions"><Link href="/academy" className="academy-link">Explorar academia <ArrowUpRight size={15}/></Link><Link href="/glossary" className="academy-link">Consultar glossário <ArrowUpRight size={15}/></Link></div></article>
           </section>
-          <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.8.1</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
+          <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.9.2</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
         </div>
       </section>
     </main>
