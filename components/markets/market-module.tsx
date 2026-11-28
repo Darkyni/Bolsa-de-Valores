@@ -27,7 +27,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
   return <div className="market-module">
     <section className="market-module-status">
       <div className="market-module-status-icon"><Database size={20}/></div>
-      <div className="market-module-status-copy"><span className="eyebrow">STATUS DA INTEGRAÇÃO</span><strong>{loading ? 'Consultando fontes…' : failed ? 'Status indisponível' : provider?.configured ? 'Configuração detectada · não verificada' : 'Fonte ainda não conectada'}</strong><p>{provider?.note || (failed ? 'Não foi possível consultar o registro de fontes.' : 'A fonte correspondente não possui configuração cadastrada.')}</p></div>
+      <div className="market-module-status-copy"><span className="eyebrow">{eyebrow} · STATUS DA INTEGRAÇÃO</span><h2>{title}</h2><p>{description}</p><strong>{loading ? 'Consultando fontes…' : failed ? 'Status indisponível' : provider?.configured ? 'Configuração detectada · não verificada' : 'Fonte ainda não conectada'}</strong><p>{provider?.note || (failed ? 'Não foi possível consultar o registro de fontes.' : 'A fonte correspondente não possui configuração cadastrada.')}</p></div>
       <span className={provider?.configured ? 'market-module-badge pending' : 'market-module-badge'}>{provider?.configured ? 'A validar' : 'Pendente'}</span>
     </section>
     <div className="market-module-grid">
