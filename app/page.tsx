@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Globe2, Landmark, LineChart, Search, ShieldCheck, SlidersHorizontal, Wallet } from 'lucide-react';
+import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Database, Globe2, Landmark, LineChart, Search, ShieldCheck, SlidersHorizontal, Wallet } from 'lucide-react';
 
 const navigation = [
   { label: 'Visão geral', slug: '', icon: BarChart3, active: true, group: 'Painel' },
@@ -16,6 +16,7 @@ const navigation = [
   { label: 'Lista de observação', slug: 'watchlist', icon: Bookmark, group: 'Analisar' },
   { label: 'Notícias', slug: 'news', icon: Activity, group: 'Informação' },
   { label: 'Calendário', slug: 'calendar', icon: CalendarDays, group: 'Informação' },
+  { label: 'Fontes de dados', slug: 'data-sources', icon: Database, group: 'Informação' },
   { label: 'Academia', slug: 'academy', icon: BookOpen, group: 'Aprender' },
   { label: 'Glossário', slug: 'glossary', icon: BookOpen, group: 'Aprender' },
 ];
