@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
     order: 'denomination.asc',
     limit: '12',
   });
-  if (digits.length === 14 && /^[0-9./\\s-]+$/.test(query)) {
+  if (digits.length === 14 && /^[0-9./\s-]+$/.test(query)) {
     params.set('or', `(cnpj_classe.eq.${digits},cnpj_fundo.eq.${digits})`);
   } else {
     const safe = query.replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
