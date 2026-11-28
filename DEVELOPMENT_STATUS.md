@@ -15,8 +15,6 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [x] CVM latest report summary selects the latest competence and aggregates only additive subclass measures; quota value and investor count are withheld when multiple subclasses prevent valid aggregation.
 - [x] CVM search enrichment now batches daily observations for the visible result set in one request instead of making one request per fund. CNPJs are normalized before grouping; separate classes are never mixed.
 - [x] CVM ingestion worker, read-only API and scheduled workflow prepared; actual Supabase setup, migrations and first ingestion remain unverified.
-- [x] /comparison: existing CDB CDI-linked vs prefixado comparator, plus reusable fixed-income scenario calculation with disclosed simplified assumptions.
-- [x] /portfolio: hypothetical local portfolio with manual positions, HHI concentration and effective number of priced positions. FX conversion, cash flows, tax lots and benchmark attribution remain pending.
 - [x] /academy: 12 lessons in six tracks, local progress and integrated spaced-repetition self-assessment with due dates and review queue count.
 - [x] /news: official Banco Central news feed API and UI. Only headlines/summary and links from BCB domain are shown; full content remains on the official site.
 - [x] /calendar: official Copom meeting dates published by BCB for December 2026 and calendar year 2027. This is not yet a complete IBGE/Tesouro/CVM/corporate/global calendar.
@@ -28,7 +26,7 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [x] Kraken public Spot API: keyless exchange-specific crypto tickers for supported USD pairs, explicitly not represented as a global market average.
 - [x] Equity/FII 3-month daily history endpoint using adjustedClose when provided; interactive chart is available from the module page.
 - [x] /glossary, /watchlist, dashboard navigation, methodology and data-source documentation.
-- [x] Automated tests added for market-data contracts, performance, rankings, portfolio, fixed-income engines, spaced repetition, latest CVM summary and batched grouping, RSS parsing and Copom calendar.
+- [x] Automated tests added for market-data contracts, performance, rankings, fixed-income engines, spaced repetition, latest CVM summary and batched grouping, RSS parsing and Copom calendar.
 
 ## Validation and deployment
 - [ ] Full npm run typecheck, npm test, npm run lint and npm run build have not been executed successfully in a dependency-enabled environment.
@@ -46,7 +44,6 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [ ] Connect eligible live data to ranking/screener; no fabricated or unlicensed rankings.
 - [ ] Expand news beyond BCB only after official source/feed verification and source terms review.
 - [ ] Expand economic calendar to IBGE, Tesouro, CVM, corporate disclosures and global events with explicit source/timezone.
-- [ ] Portfolio cash flows, time-weighted/money-weighted returns, benchmark attribution, risk contribution and tax lots.
 - [ ] Academy adaptive diagnostics, scored assessments and durable per-account review queue.
 - [ ] Auth, cloud persistence, account security, observability, load/performance tests and production release review.
 
@@ -59,7 +56,8 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - Kraken crypto quotes are public, exchange-specific USD pairs; they are not global consolidated prices.
 - Broader fund search still requires Supabase/CVM ingestion; broad B3 fundamentals, official B3 licensing, issuer fixed-income and international assets remain pending.
 - The CDB comparator uses user-supplied assumptions and simplified tax estimates; it does not model all product terms or tax exceptions.
-- Portfolio and academy progress are local to the browser/device.
+- Academy progress and watchlist are local to the browser/device.
+- The dedicated virtual portfolio and investment comparator routes have been removed by product decision.
 - The CVM batched enrichment reads at most 1,000 daily rows for the current result set; large class groups should be monitored for pagination needs before production.
 
 ## Release gate
@@ -67,3 +65,11 @@ A feature is production-ready only after source/license review, automated tests,
 
 ## Version
 0.10.0 — alternative public market data providers, real quote tables, Treasury Direct indicative rates and equity/FII historical chart.
+
+## 2026-11-28 mobile and product-scope update
+- [x] Removed the dedicated `/portfolio` and `/comparison` pages and navigation entries.
+- [x] Removed the fixed-income comparison widget from the fixed-income module; that area now focuses on rates, public Treasury references and risk/issuer information.
+- [x] Reworked the mobile shell: compact sticky header, horizontal touch navigation, responsive content grids, touch targets, reduced-motion support and safe-area padding.
+- [x] Added live dashboard quote overview for equities, FIIs and crypto using the existing server-side provider routes; empty/error states remain explicit and no fallback prices are fabricated.
+- [x] Updated market catalog labels to reflect the actual alternative providers and their coverage limitations.
+- Deployment remains subject to Vercel account build limits; a successful deployment has not been confirmed.

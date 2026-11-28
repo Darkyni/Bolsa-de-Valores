@@ -47,8 +47,6 @@ A fonte oficial de Informes Diários da CVM foi avaliada e documentada em `docs/
 ## Versão 0.5.0 — ferramentas educacionais e de acompanhamento
 
 - `/academy`: 12 aulas estruturadas em seis trilhas, com objetivos, teoria, exercícios e fontes públicas. O progresso é salvo no navegador.
-- `/comparison`: comparador educacional de dois cenários de CDB (percentual do CDI e prefixado), com IR regressivo e IOF estimado. As taxas devem ser informadas pelo usuário; não são cotações atuais.
-- `/portfolio`: carteira hipotética local, com cadastro manual de posições e preços de referência inseridos pelo usuário. Não há integração com corretoras ou ordens.
 - `database/002_market_intelligence.sql`: modelo inicial para catálogo de fontes, auditoria de ingestão, cadastro de classes CVM, informes diários e observações de mercado. A migração não foi aplicada a um projeto Supabase.
 
 As ferramentas de comparação usam aproximações explícitas e não incorporam todas as condições contratuais de produtos. Leia as limitações exibidas na interface.
@@ -93,7 +91,7 @@ A consulta histórica depende da integração Supabase configurada, das migraç�
 ## Novidades da versão 0.8.0
 
 - **Glossário financeiro:** pesquisa por termo e categoria, explicações em linguagem simples, exemplos e conceitos relacionados.
-- **Lista de observação:** organização local de ativos por código, categoria e anotação pessoal. Não exibe cotações nem se confunde com a carteira virtual.
+- **Lista de observação:** organização local de ativos por código, categoria e anotação pessoal; não representa posições investidas.
 - **Painel simplificado:** atalhos para a lista de observação e para o glossário.
 
 Os dados da lista de observação ficam apenas no navegador atual. A sincronização entre dispositivos depende de autenticação e persistência em servidor, ainda pendentes.
@@ -102,7 +100,6 @@ Os dados da lista de observação ficam apenas no navegador atual. A sincroniza�
 ## Versão 0.9.2 — expansão de inteligência e informação oficial
 
 - /funds: filtros opcionais por tipo, classificação e situação cadastral; agregação de métricas recentes por competência com cuidado para não somar cotas ou cotistas de subclasses.
-- /portfolio: métricas de concentração (HHI) e número efetivo de posições com preços de referência inseridos manualmente.
 - /academy: revisões espaçadas com autoavaliação e próxima data de revisão, armazenadas localmente.
 - /news: manchetes e links de notícias oficiais do Banco Central, por feed RSS. O conteúdo integral permanece no site de origem.
 - /calendar: datas publicadas das reuniões do Copom para dezembro de 2026 e 2027, com atribuição ao calendário oficial.
@@ -114,7 +111,7 @@ A expansão não conecta por si só provedores licenciados de cotações da B3, 
 
 - /markets reúne as áreas de acompanhamento.
 - /equities e /fiis apresentam a cobertura planejada para ações e fundos imobiliários.
-- /fixed-income reúne o comparador educacional existente e a situação das fontes de títulos/emissores.
+- /fixed-income reúne referências indicativas do Tesouro Direto e transparência sobre a cobertura de títulos e emissores.
 - /crypto apresenta o escopo de monitoramento de criptoativos.
 
 Essas páginas já estruturam os fluxos de navegação e exibem o estado do provedor. Enquanto a fonte de preços não for conectada, licenciada e validada, elas não exibem cotações, gráficos ou rankings fictícios.
@@ -147,3 +144,7 @@ A documentação da fonte também esclarece que as APIs B3 são destinadas a cli
 - Todas as chamadas externas passam pelo servidor; chaves opcionais não são expostas no navegador. Erros e ausência de cobertura são informados sem gerar valores fictícios.
 
 Limites conhecidos: a integração brapi não é um feed oficial licenciado da B3; o plano gratuito é limitado e tem atraso aproximado de 30 minutos para ações. A Kraken entrega preço de sua própria exchange. A consulta ampla de fundos da CVM continua condicionada ao Supabase e à ingestão. Dados de redistribuição pública/comercial devem ser avaliados conforme os termos do provedor antes de ampliar a audiência.
+
+
+### Escopo atual da interface
+As páginas dedicadas de carteira virtual e comparador de investimentos foram removidas. A plataforma permanece focada em acompanhamento de mercados, indicadores, pesquisa de fundos, renda fixa, criptoativos, lista de observação e educação financeira. A lista de observação não registra operações ou posições.
