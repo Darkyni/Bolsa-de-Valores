@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { Search, Database, AlertCircle, ExternalLink, Building2, ChevronDown, BookOpen, Activity } from 'lucide-react';
+import { Search, Database, AlertCircle, ExternalLink, Building2, ChevronDown, BookOpen, Activity, SlidersHorizontal } from 'lucide-react';
 import { FundHistory } from '@/components/funds/fund-history';
 
 type Latest = { competence_date: string; net_asset_value: number | null; quota_value: number | null; subscriptions: number | null; redemptions: number | null; investor_count: number | null } | null;
@@ -13,6 +13,9 @@ const integer = (value: number | null | undefined) => value == null ? '—' : ne
 
 export function FundSearch() {
   const [query, setQuery] = useState('');
+  const [type, setType] = useState('');
+  const [classification, setClassification] = useState('');
+  const [situation, setSituation] = useState('');
   const [data, setData] = useState<ApiResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -24,12 +27,16 @@ export function FundSearch() {
     if (query.trim().length < 2) { setError('Digite pelo menos dois caracteres ou um CNPJ.'); return; }
     setLoading(true); setError('');
     try {
-      const response = await fetch(`/api/funds?q=${encodeURIComponent(query.trim())}`, { cache: 'no-store' });
+      const params = new URLSearchParams({ q: query.trim() });
+      if (type.trim()) params.set('type', type.trim());
+      if (classification.trim()) params.set('classification', classification.trim());
+      if (situation.trim()) params.set('situation', situation.trim());
+      const response = await fetch(`/api/funds?${params.toString()}`, { cache: 'no-store' });
       const result = await response.json() as ApiResult;
       if (!response.ok) throw new Error(result.message || 'Não foi possível consultar os fundos.');
       setData(result);
       if (result.status === 'not_configured') setError('A integração com o banco de dados ainda não foi configurada.');
-      else if (!result.results?.length) setError('Nenhum fundo encontrado na base cadastrada. A base pode ainda não ter sido importada.');
+      else if (!result.results?.length) setError('Nenhum fundo encontrado com esses critérios. Confira os filtros ou tente uma busca mais ampla.');
     } catch (err) { setError(err instanceof Error ? err.message : 'Falha inesperada na consulta.'); setData(null); }
     finally { setLoading(false); }
   }
@@ -40,9 +47,14 @@ export function FundSearch() {
       <form className="fund-search-form" onSubmit={submit}>
         <label htmlFor="fund-query">Nome do fundo ou CNPJ</label>
         <div className="fund-search-control"><input id="fund-query" value={query} onChange={e => setQuery(e.target.value)} placeholder="Ex.: fundo de ações ou 00.000.000/0000-00" maxLength={80}/><button type="submit" disabled={loading}>{loading ? 'Consultando…' : <><Search size={15}/> Consultar</>}</button></div>
-        <small>Pesquise pelo nome ou CNPJ. Exemplo: digite parte do nome do fundo ou os 14 números do CNPJ.</small>
+        <div className="fund-filter-grid">
+          <label htmlFor="fund-type">Tipo do fundo <input id="fund-type" value={type} onChange={e => setType(e.target.value)} placeholder="Ex.: FIF" maxLength={60}/></label>
+          <label htmlFor="fund-classification">Classificação <input id="fund-classification" value={classification} onChange={e => setClassification(e.target.value)} placeholder="Ex.: Ações" maxLength={60}/></label>
+          <label htmlFor="fund-situation">Situação cadastral <input id="fund-situation" value={situation} onChange={e => setSituation(e.target.value)} placeholder="Ex.: Em funcionamento" maxLength={60}/></label>
+        </div>
+        <small>Os filtros são opcionais e consultam os campos cadastrais importados da CVM. A nomenclatura depende do cadastro oficial.</small>
         <button type="button" className="fund-guide-toggle" onClick={() => setShowGuide(value => !value)} aria-expanded={showGuide}><BookOpen size={13}/> Como entender os resultados <ChevronDown size={13}/></button>
-        {showGuide ? <div className="fund-guide"><p><strong>Patrimônio líquido:</strong> valor dos ativos do fundo menos suas obrigações na data do informe.</p><p><strong>Valor da cota:</strong> preço contábil de uma cota na data informada; não é necessariamente o preço de negociação.</p><p><strong>Cotistas:</strong> quantidade informada pelo administrador. Não mede, isoladamente, qualidade ou segurança.</p><p><strong>Data do informe:</strong> dia a que os números se referem, que pode ser anterior à data de consulta.</p></div> : null}
+        {showGuide ? <div className="fund-guide"><p><strong>Patrimônio líquido:</strong> valor dos ativos do fundo menos suas obrigações na data do informe.</p><p><strong>Valor da cota:</strong> preço contábil de uma cota na data informada; não é necessariamente o preço de negociação.</p><p><strong>Cotistas:</strong> quantidade informada pelo administrador. Quando existem várias subclasses, a contagem não é somada para evitar dupla contagem.</p><p><strong>Data do informe:</strong> dia a que os números se referem, que pode ser anterior à data de consulta.</p></div> : null}
       </form>
       {error && <div className="fund-search-message"><AlertCircle size={16}/><span>{error}</span></div>}
     </section>
@@ -63,6 +75,6 @@ export function FundSearch() {
         {expandedFund === fund.cnpj_classe ? <FundHistory cnpj={fund.cnpj_classe}/> : null}
       </article>)}
       <p className="fund-attribution">Fonte: {data.source}. Dados cadastrais e informes diários sujeitos à data de atualização da CVM. Base derivada sob ODbL 1.0. <a href="https://dados.cvm.gov.br/dataset/fi-cad" target="_blank" rel="noreferrer">Cadastro CVM <ExternalLink size={11}/></a></p>
-    </section> : data?.status === 'not_configured' ? <section className="fund-empty-state"><Database size={24}/><strong>Integração ainda não configurada</strong><p>Para consultar dados reais, é necessário conectar o Supabase, aplicar as migrações e importar os arquivos oficiais da CVM.</p><span>Fonte prevista: CVM · Dados Abertos</span></section> : data ? <section className="fund-empty-state"><Database size={24}/><strong>Nenhum resultado para esta pesquisa</strong><p>Confira a grafia ou tente pesquisar por outro trecho do nome ou pelo CNPJ. A consulta depende da base CVM já importada.</p><span>Fonte: CVM · Dados Abertos</span></section> : <section className="fund-empty-state"><Database size={24}/><strong>Pesquise um fundo de investimento</strong><p>Digite o nome ou CNPJ para consultar dados cadastrais, patrimônio líquido, valor da cota e cotistas, sempre acompanhados da data do informe.</p><span>Fonte: CVM · Dados Abertos</span></section>}
+    </section> : data?.status === 'not_configured' ? <section className="fund-empty-state"><Database size={24}/><strong>Integração ainda não configurada</strong><p>Para consultar dados reais, é necessário conectar o Supabase, aplicar as migrações e importar os arquivos oficiais da CVM.</p><span>Fonte prevista: CVM · Dados Abertos</span></section> : data ? <section className="fund-empty-state"><Database size={24}/><strong>Nenhum resultado para esta pesquisa</strong><p>Confira a grafia ou tente pesquisar por outro trecho do nome ou pelo CNPJ. A consulta depende da base CVM já importada.</p><span>Fonte: CVM · Dados Abertos</span></section> : <section className="fund-empty-state"><SlidersHorizontal size={24}/><strong>Pesquise e refine os fundos</strong><p>Combine nome ou CNPJ com tipo, classificação e situação cadastral. Os resultados mostram patrimônio, cotas, cotistas e data de referência quando disponíveis.</p><span>Fonte: CVM · Dados Abertos</span></section>}
   </div>;
 }
