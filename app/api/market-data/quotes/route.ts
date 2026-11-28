@@ -1,0 +1,140 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+type AssetClass = 'equity' | 'fii' | 'crypto';
+type Quote = {
+  symbol: string;
+  name: string;
+  price: number;
+  currency: string;
+  changeAbsolute?: number;
+  changePercent?: number;
+  volume?: number;
+  asOf?: string;
+  delayedMinutes?: number;
+  source: string;
+  sourceUrl: string;
+  status: 'close' | 'delayed' | 'indicative';
+  notes: string[];
+};
+
+const SYMBOL = /^[A-Z0-9]{2,15}(?:-[A-Z]{2,5})?$/;
+const BRAPI = 'https://brapi.dev/api';
+
+function numberOrUndefined(value: unknown): number | undefined {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function normalizeBrapi(item: Record<string, unknown>, fallback: string, assetClass: AssetClass): Quote | null {
+  const data = (item.data && typeof item.data === 'object' ? item.data : item) as Record<string, unknown>;
+  const price = numberOrUndefined(data.regularMarketPrice ?? data.price ?? data.close);
+  if (price === undefined || price < 0) return null;
+  const symbol = String(data.symbol ?? item.symbol ?? fallback).toUpperCase();
+  return {
+    symbol,
+    name: String(data.longName ?? data.shortName ?? data.name ?? symbol),
+    price,
+    currency: String(data.currency ?? 'BRL').toUpperCase(),
+    changeAbsolute: numberOrUndefined(data.regularMarketChange ?? data.change),
+    changePercent: numberOrUndefined(data.regularMarketChangePercent ?? data.changePercent),
+    volume: numberOrUndefined(data.regularMarketVolume ?? data.volume),
+    asOf: typeof data.regularMarketTime === 'string' ? data.regularMarketTime : undefined,
+    source: 'brapi.dev',
+    sourceUrl: assetClass === 'fii' ? 'https://brapi.dev/docs/fiis' : 'https://brapi.dev/docs/acoes/cotacao',
+    status: 'delayed',
+    delayedMinutes: 30,
+    notes: ['Fonte agregadora independente; não é feed oficial da B3.', 'Horário de referência informado pelo provedor; confirme a defasagem antes de decisões.'],
+  };
+}
+
+async function getBrapiQuote(symbol: string, assetClass: AssetClass): Promise<Quote | null> {
+  const headers: HeadersInit = { Accept: 'application/json' };
+  if (process.env.BRAPI_API_KEY) headers.Authorization = `Bearer ${process.env.BRAPI_API_KEY}`;
+  const url = assetClass === 'fii'
+    ? `${BRAPI}/quote/${encodeURIComponent(symbol)}`
+    : `${BRAPI}/v2/stocks/quote?symbols=${encodeURIComponent(symbol)}`;
+  const response = await fetch(url, { headers, next: { revalidate: 60 }, signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`brapi respondeu HTTP ${response.status}`);
+  const payload = await response.json() as Record<string, unknown>;
+  const results = Array.isArray(payload.results) ? payload.results as Record<string, unknown>[] : [];
+  return results.length ? normalizeBrapi(results[0], symbol, assetClass) : normalizeBrapi(payload, symbol, assetClass);
+}
+
+const KRAKEN_PAIRS: Record<string, string> = {
+  BTC: 'XBTUSD', ETH: 'ETHUSD', SOL: 'SOLUSD', XRP: 'XRPUSD',
+  ADA: 'ADAUSD', DOGE: 'XDGUSD', LINK: 'LINKUSD', DOT: 'DOTUSD',
+  AVAX: 'AVAXUSD', LTC: 'LTCUSD', BCH: 'BCHUSD', XLM: 'XLMUSD',
+};
+
+async function getCryptoQuotes(symbols: string[]): Promise<Quote[]> {
+  const pairs = symbols.map((symbol) => KRAKEN_PAIRS[symbol]).filter(Boolean);
+  if (!pairs.length) return [];
+  const url = new URL('https://api.kraken.com/0/public/Ticker');
+  url.searchParams.set('pair', pairs.join(','));
+  const response = await fetch(url, { next: { revalidate: 15 }, signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`Kraken respondeu HTTP ${response.status}`);
+  const payload = await response.json() as { error?: string[]; result?: Record<string, Record<string, unknown>> };
+  if (payload.error?.length) throw new Error(payload.error.join('; '));
+  const result = payload.result ?? {};
+  return Object.entries(result).flatMap(([key, row]) => {
+    const pair = key.toUpperCase();
+    const symbol = Object.entries(KRAKEN_PAIRS).find(([, value]) => pair.includes(value.replace('USD', '')))?.[0]
+      ?? symbols.find((item) => KRAKEN_PAIRS[item] === pair);
+    const close = Array.isArray(row.c) ? numberOrUndefined(row.c[0]) : undefined;
+    const open = numberOrUndefined(row.o);
+    const volume = Array.isArray(row.v) ? numberOrUndefined(row.v[1]) : undefined;
+    if (!symbol || close === undefined) return [];
+    const changePercent = open && open > 0 ? ((close - open) / open) * 100 : undefined;
+    return [{
+      symbol,
+      name: symbol === 'BTC' ? 'Bitcoin' : symbol === 'ETH' ? 'Ethereum' : symbol,
+      price: close,
+      currency: 'USD',
+      changePercent,
+      volume,
+      source: 'Kraken Spot',
+      sourceUrl: 'https://support.kraken.com/br/articles/360000919986-public-endpoint-examples-you-can-try-them-directly-in-a-web-browser-',
+      status: 'indicative' as const,
+      notes: ['Preço do par negociado na exchange Kraken, não média global de todas as exchanges.', 'Dados públicos sem chave; confira os termos de uso antes de redistribuição comercial.'],
+    }];
+  });
+}
+
+export async function GET(request: NextRequest) {
+  const assetClass = request.nextUrl.searchParams.get('class') as AssetClass | null;
+  const rawSymbols = request.nextUrl.searchParams.get('symbols') ?? '';
+  if (!assetClass || !(['equity', 'fii', 'crypto'] as string[]).includes(assetClass)) {
+    return NextResponse.json({ status: 'invalid_request', message: 'Classe deve ser equity, fii ou crypto.', results: [] }, { status: 400 });
+  }
+  const symbols = [...new Set(rawSymbols.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean))];
+  if (!symbols.length || symbols.length > 10 || symbols.some((s) => !SYMBOL.test(s))) {
+    return NextResponse.json({ status: 'invalid_request', message: 'Informe de 1 a 10 tickers válidos.', results: [] }, { status: 400 });
+  }
+  const checkedAt = new Date().toISOString();
+  try {
+    const results = assetClass === 'crypto'
+      ? await getCryptoQuotes(symbols)
+      : (await Promise.all(symbols.map((symbol) => getBrapiQuote(symbol, assetClass)))).filter((item): item is Quote => item !== null);
+    return NextResponse.json({
+      status: results.length ? 'ok' : 'no_data',
+      assetClass,
+      checkedAt,
+      sourcePolicy: 'Dados de terceiros para acompanhamento informativo; não são oferta, recomendação ou cotação executável.',
+      results,
+      missingSymbols: symbols.filter((symbol) => !results.some((item) => item.symbol === symbol)),
+    }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Falha ao consultar o provedor.';
+    return NextResponse.json({
+      status: 'provider_unavailable',
+      assetClass,
+      checkedAt,
+      results: [],
+      message,
+      setup: assetClass === 'crypto' ? 'Verifique a disponibilidade dos mercados públicos da Kraken e tente novamente.' : 'A brapi permite testar alguns tickers sem chave; para cobertura maior, configure BRAPI_API_KEY.',
+    }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
+}
