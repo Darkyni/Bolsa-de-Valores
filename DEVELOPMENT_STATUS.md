@@ -23,8 +23,12 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [x] Quantitative analysis laboratory with transparent scoring, explicit weights and missing-data coverage.
 - [x] `/comparison`: interactive educational CDB CDI-linked vs prefixado calculator, estimated regressive IR and IOF, explicit assumptions.
 - [x] `/academy`: 12 lessons across six tracks; local learning progress.
+- [x] Academy lessons now integrate spaced-repetition self-assessment, next review dates and a due-review count, persisted locally (`components/academy/academy-library.tsx`).
 - [x] `/portfolio`: hypothetical manual portfolio with local browser persistence.
+- [x] Portfolio UI now displays HHI concentration and effective position count using only manually priced BRL positions (`components/portfolio/virtual-portfolio.tsx`).
 - [x] `/funds`: CVM fund/class search interface with NAV, quota value, investor count and competence date when records exist.
+- [x] CVM fund search now supports optional type, classification and situation filters with server-side validation (`components/funds/fund-search.tsx`, `app/api/funds/route.ts`).
+- [x] Latest CVM subclass observations now aggregate only additive measures on the latest competence date; quota and investor count are withheld when multiple subclasses would make aggregation invalid (`lib/funds/latest.ts`).
 - [x] `/api/funds`: server-side, read-only Supabase REST proxy using only the public anon key; bounded query and explicit unavailable/configuration states.
 - [x] CVM ingestion worker `scripts/cvm_ingest.py`: official monthly ZIP download, streaming CSV parsing, current/legacy daily schema normalization, class/fund registry join, validation, batch deduplication, idempotent upsert and ingestion-run audit.
 - [x] `database/003_cvm_public_read.sql`: read-only public policies for CVM-published tables; ingestion audit remains private.
@@ -62,6 +66,7 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [x] Provider-readiness endpoint that reports configured environment slots without exposing secrets (`/api/market-data/status`).
 - [x] User-facing data-source transparency page at `/data-sources`, exposed in dashboard navigation; it distinguishes configured slots from verified provider health.
 - [x] Unit tests added for portfolio, fixed-income and spaced-repetition engines (`tests/portfolio.test.ts`, `tests/fixed-income.test.ts`, `tests/spaced-repetition.test.ts`).
+- [x] Unit tests cover safe aggregation of latest CVM observations across subclasses (`tests/fund-latest.test.ts`).
 
 ## In progress / deployment prerequisites
 - [ ] Configure Supabase URL, anon key and server-only service-role key.
@@ -71,10 +76,10 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [ ] Run Next build, typecheck, lint, frontend tests and browser/accessibility checks in a dependency-enabled environment.
 
 ## Pending
-- [ ] CVM fund search filters, detailed profile, peer groups, return analysis and flow analysis with correct total-return methodology.
-- [ ] Integrate portfolio analytics into the portfolio UI; add cash flows, time-weighted/money-weighted returns, benchmark attribution and tax lots.
-- [ ] Integrate spaced-repetition scheduling into academy UI with durable per-account review queue, adaptive diagnostics and assessment content.
-- [ ] Add dedicated provider status UI and verified provider health checks; current endpoint only reports environment-variable presence.
+- [ ] CVM detailed profile, peer groups, return analysis and flow analysis with correct total-return methodology. Search filters are now implemented; fund performance still requires a valid share-class time series and distribution adjustments.
+- [ ] Add cash flows, time-weighted/money-weighted returns, benchmark attribution and tax lots to the portfolio UI; current concentration metrics use manually priced positions only.
+- [ ] Add durable per-account review queue, adaptive diagnostics and scored assessment content; spaced repetition is now integrated locally as a self-assessment.
+- [ ] Add verified provider health checks; the `/data-sources` UI and endpoint currently report environment-variable presence, not live source health.
 - [ ] B3 equities, FIIs, ETFs, corporate actions, dividends and licensed historical/current prices.
 - [ ] Fixed-income public reference curves and issuer-specific terms; comparator remains user-input only.
 - [ ] International markets, FX, commodities and crypto feeds with rights review.
