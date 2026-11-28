@@ -4,6 +4,8 @@ export const dynamic = "force-dynamic";
 
 const providers = [
   { id: "bcb_sgs", label: "Banco Central — SGS", configured: true, coverage: ["CDI", "Selic", "IPCA", "câmbio de referência"], note: "Fonte pública conectada pelas rotas macroeconômicas existentes." },
+  { id: "bcb_news", label: "Banco Central — notícias RSS", configured: true, coverage: ["Manchetes", "Comunicados e notícias"], note: "Rota oficial RSS implementada; disponibilidade e formato do feed precisam de monitoramento." },
+  { id: "bcb_copom_calendar", label: "Banco Central — calendário Copom", configured: true, coverage: ["Reuniões Copom 2026–2027"], note: "Datas publicadas integradas; a agenda completa de indicadores e outros órgãos permanece pendente." },
   { id: "cvm_open_data", label: "CVM — fundos", configured: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY), coverage: ["Cadastro de fundos", "Informes diários"], note: "Exige Supabase configurado, migrações aplicadas e ingestão CVM executada." },
   { id: "b3_market_data", label: "B3 — ações, FIIs e ETFs", configured: Boolean(process.env.B3_DATA_API_URL && process.env.B3_DATA_API_KEY), coverage: ["Ações", "FIIs", "ETFs", "Eventos corporativos"], note: "A integração só será habilitada após contrato, licença e validação de redistribuição." },
   { id: "fixed_income", label: "Renda fixa — curvas e emissores", configured: Boolean(process.env.FIXED_INCOME_DATA_API_URL && process.env.FIXED_INCOME_DATA_API_KEY), coverage: ["Curvas de referência", "Termos de emissores"], note: "O simulador educativo funciona com premissas informadas pelo usuário; dados de emissores ainda não estão conectados." },
