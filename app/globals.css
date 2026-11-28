@@ -540,3 +540,16 @@ button:active:not(:disabled) { transform:translateY(1px); }
 @media (prefers-reduced-motion:reduce) {
   .app-nav-link, button:not(:disabled) { transition:none; }
 }
+
+
+/* Home workspace follows the same brand system as the shared module shell. */
+.sidebar { background:#21172b; }
+.brand-mark { background:#7040a0; border-color:#8c65ae; color:#fff; border-radius:11px; }
+.brand-copy em { color:#c6afd8; }
+.workspace-label, .nav-group-label { color:#a995b3; }
+.nav-item { border-radius:7px; }
+.nav-item:hover { background:#ffffff0d; color:#fff; }
+.nav-item.active { background:#7040a0; color:#fff; }
+.nav-item.active svg { color:#fff; }
+.nav-indicator { background:#e9a15b; }
+.integrity-card { border-radius:8px; }
