@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Activity, RefreshCw } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
@@ -22,7 +22,7 @@ export function EconomicHistoryChart() {
   const [error, setError] = useState(false);
   const selected = indicators.find((item) => item.id === indicator) ?? indicators[0];
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(false);
     try {
@@ -31,9 +31,9 @@ export function EconomicHistoryChart() {
       if (!response.ok) throw new Error(payload.error ?? 'Falha na consulta');
       setData(payload);
     } catch { setError(true); } finally { setLoading(false); }
-  }
+  }, [indicator, period]);
 
-  useEffect(() => { void load(); }, [indicator, period]);
+  useEffect(() => { void load(); }, [load]);
   const formatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: indicator === 'usd' ? 4 : 3 });
 
   return <section className="history-panel" aria-labelledby="history-title">
