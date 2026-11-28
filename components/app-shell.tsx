@@ -1,0 +1,79 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  Activity, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness,
+  CalendarDays, CircleDollarSign, Database, Globe2, GraduationCap,
+  Landmark, LineChart, Newspaper, Search, ShieldCheck,
+} from 'lucide-react';
+
+const groups = [
+  { label: 'Painel', items: [{ label: 'Visão geral', href: '/', icon: BarChart3 }] },
+  { label: 'Mercados', items: [
+    { label: 'Visão de mercado', href: '/markets', icon: Globe2 },
+    { label: 'Ações brasileiras', href: '/equities', icon: LineChart },
+    { label: 'Fundos imobiliários', href: '/fiis', icon: Landmark },
+    { label: 'Fundos', href: '/funds', icon: BriefcaseBusiness },
+    { label: 'Renda fixa', href: '/fixed-income', icon: CircleDollarSign },
+    { label: 'Criptoativos', href: '/crypto', icon: Bitcoin },
+    { label: 'Economia', href: '/economy', icon: Activity },
+  ]},
+  { label: 'Explorar', items: [
+    { label: 'Laboratório de análise', href: '/analysis-lab', icon: Search },
+    { label: 'Lista de observação', href: '/watchlist', icon: Bookmark },
+    { label: 'Notícias', href: '/news', icon: Newspaper },
+    { label: 'Calendário', href: '/calendar', icon: CalendarDays },
+    { label: 'Fontes de dados', href: '/data-sources', icon: Database },
+  ]},
+  { label: 'Aprender', items: [
+    { label: 'Academia', href: '/academy', icon: GraduationCap },
+    { label: 'Glossário', href: '/glossary', icon: BookOpen },
+  ]},
+];
+
+const labels = groups.flatMap((group) => group.items).reduce<Record<string, string>>((acc, item) => {
+  acc[item.href] = item.label;
+  return acc;
+}, {});
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  if (pathname === '/') return children;
+
+  return (
+    <div className="app-frame">
+      <aside className="app-sidebar">
+        <Link href="/" className="app-brand" aria-label="Finance Intelligence — início">
+          <span className="app-brand-mark"><LineChart size={20} strokeWidth={2}/></span>
+          <span className="app-brand-name"><strong>finance</strong><small>intelligence</small></span>
+        </Link>
+        <div className="app-workspace-label">ESPAÇO DE TRABALHO</div>
+        <nav className="app-navigation" aria-label="Navegação principal">
+          {groups.map((group) => (
+            <section className="app-nav-group" key={group.label}>
+              <h2>{group.label}</h2>
+              {group.items.map(({ label, href, icon: Icon }) => {
+                const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
+                return <Link key={href} href={href} className={`app-nav-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
+                  <Icon size={17} strokeWidth={1.85}/><span>{label}</span>
+                </Link>;
+              })}
+            </section>
+          ))}
+        </nav>
+        <div className="app-sidebar-foot">
+          <ShieldCheck size={16}/>
+          <span><strong>Dados com contexto</strong><small>Fonte, data e cobertura identificadas</small></span>
+        </div>
+      </aside>
+      <div className="app-frame-main">
+        <header className="app-topbar">
+          <div className="app-breadcrumb"><span>FINANCE INTELLIGENCE</span><i>/</i>{labels[pathname] ?? 'MÓDULO'}</div>
+          <div className="app-topbar-status"><i/> Dados de referência</div>
+        </header>
+        <div className="app-frame-content">{children}</div>
+      </div>
+    </div>
+  );
+}
