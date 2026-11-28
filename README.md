@@ -109,3 +109,12 @@ Os dados da lista de observação ficam apenas no navegador atual. A sincroniza�
 - /data-sources: transparência sobre configuração das fontes e integrações pendentes.
 
 A expansão não conecta por si só provedores licenciados de cotações da B3, criptoativos, renda fixa privada ou mercados internacionais. A disponibilidade do feed de notícias e a publicação do calendário devem ser monitoradas; consulte DEVELOPMENT_STATUS.md e docs/DATA_SOURCES.md. A suíte completa, build e deploy continuam sujeitos a validação.
+
+## Módulos por classe de ativo
+
+- /markets reúne as áreas de acompanhamento.
+- /equities e /fiis apresentam a cobertura planejada para ações e fundos imobiliários.
+- /fixed-income reúne o comparador educacional existente e a situação das fontes de títulos/emissores.
+- /crypto apresenta o escopo de monitoramento de criptoativos.
+
+Essas páginas já estruturam os fluxos de navegação e exibem o estado do provedor. Enquanto a fonte de preços não for conectada, licenciada e validada, elas não exibem cotações, gráficos ou rankings fictícios.
