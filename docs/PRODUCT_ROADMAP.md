@@ -27,5 +27,5 @@
 - B3 instruments: equities, FIIs, ETFs, corporate actions and licensed quote/history feed. (pending provider/license)
 - Fixed income: public bond references, product terms, issuer data and tax-aware scenarios. (partial: manual-input CDB comparison)
 - International and crypto: multi-provider quotes, currency conversion, historical data and source reconciliation. (pending)
-- Research layer: transparent rankings, peer groups, screeners and portfolio risk. (pending)
+- Research layer: reusable price-performance and risk metrics plus an eligibility-gated, explainable ranking engine. Provider integration, peer-group datasets, screeners and portfolio risk attribution remain pending.
 - Production: auth, cloud persistence, jobs, alerting, observability, security/accessibility audit and deployment. (pending)
