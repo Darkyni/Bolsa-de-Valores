@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   Activity, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness,
   CalendarDays, CircleDollarSign, Database, Globe2, GraduationCap,
-  Landmark, LineChart, Newspaper, Search, ShieldCheck,
+  Landmark, LineChart, Newspaper, Search, ShieldCheck, MoreHorizontal,
 } from 'lucide-react';
 
 const groups = [
@@ -37,43 +37,79 @@ const labels = groups.flatMap((group) => group.items).reduce<Record<string, stri
   return acc;
 }, {});
 
+const primaryMobile = [
+  { label: 'Início', href: '/', icon: BarChart3 },
+  { label: 'Mercados', href: '/markets', icon: Globe2 },
+  { label: 'Ações', href: '/equities', icon: LineChart },
+  { label: 'Observação', href: '/watchlist', icon: Bookmark },
+  { label: 'Academia', href: '/academy', icon: GraduationCap },
+];
+
+function MobileNavigation({ pathname }: { pathname: string }) {
+  return (
+    <nav className="mobile-bottom-nav" aria-label="Navegação rápida">
+      {primaryMobile.map(({ label, href, icon: Icon }) => {
+        const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
+        return <Link key={href} href={href} className={`mobile-bottom-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
+          <Icon size={19} strokeWidth={active ? 2.2 : 1.8}/><span>{label}</span>
+        </Link>;
+      })}
+      <details className="mobile-more">
+        <summary aria-label="Mais áreas"><MoreHorizontal size={20}/><span>Mais</span></summary>
+        <div className="mobile-more-panel">
+          <strong>Explorar plataforma</strong>
+          {groups.slice(1).flatMap((group) => group.items).filter((item) => !primaryMobile.some((primary) => primary.href === item.href)).map(({ label, href, icon: Icon }) => (
+            <Link key={href} href={href} onClick={(event) => { const details = event.currentTarget.closest('details'); details?.removeAttribute('open'); }}>
+              <Icon size={17}/><span>{label}</span>
+            </Link>
+          ))}
+        </div>
+      </details>
+    </nav>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  if (pathname === '/') return children;
+
+  if (pathname === '/') return <>{children}<MobileNavigation pathname={pathname}/></>;
 
   return (
-    <div className="app-frame">
-      <aside className="app-sidebar">
-        <Link href="/" className="app-brand" aria-label="Finance Intelligence — início">
-          <span className="app-brand-mark"><LineChart size={20} strokeWidth={2}/></span>
-          <span className="app-brand-name"><strong>finance</strong><small>intelligence</small></span>
-        </Link>
-        <div className="app-workspace-label">ESPAÇO DE TRABALHO</div>
-        <nav className="app-navigation" aria-label="Navegação principal">
-          {groups.map((group) => (
-            <section className="app-nav-group" key={group.label}>
-              <h2>{group.label}</h2>
-              {group.items.map(({ label, href, icon: Icon }) => {
-                const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
-                return <Link key={href} href={href} className={`app-nav-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
-                  <Icon size={17} strokeWidth={1.85}/><span>{label}</span>
-                </Link>;
-              })}
-            </section>
-          ))}
-        </nav>
-        <div className="app-sidebar-foot">
-          <ShieldCheck size={16}/>
-          <span><strong>Dados com contexto</strong><small>Fonte, data e cobertura identificadas</small></span>
+    <>
+      <div className="app-frame">
+        <aside className="app-sidebar">
+          <Link href="/" className="app-brand" aria-label="Finance Intelligence — início">
+            <span className="app-brand-mark"><LineChart size={20} strokeWidth={2}/></span>
+            <span className="app-brand-name"><strong>finance</strong><small>intelligence</small></span>
+          </Link>
+          <div className="app-workspace-label">ESPAÇO DE TRABALHO</div>
+          <nav className="app-navigation" aria-label="Navegação principal">
+            {groups.map((group) => (
+              <section className="app-nav-group" key={group.label}>
+                <h2>{group.label}</h2>
+                {group.items.map(({ label, href, icon: Icon }) => {
+                  const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
+                  return <Link key={href} href={href} className={`app-nav-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
+                    <Icon size={17} strokeWidth={1.85}/><span>{label}</span>
+                  </Link>;
+                })}
+              </section>
+            ))}
+          </nav>
+          <div className="app-sidebar-foot">
+            <ShieldCheck size={16}/>
+            <span><strong>Dados com contexto</strong><small>Fonte, data e cobertura identificadas</small></span>
+          </div>
+        </aside>
+        <div className="app-frame-main">
+          <header className="app-topbar">
+            <div className="app-breadcrumb"><span>FINANCE INTELLIGENCE</span><i>/</i>{labels[pathname] ?? 'MÓDULO'}</div>
+            <div className="app-topbar-status"><i/> Dados de referência</div>
+          </header>
+          <div className="app-frame-content">{children}</div>
         </div>
-      </aside>
-      <div className="app-frame-main">
-        <header className="app-topbar">
-          <div className="app-breadcrumb"><span>FINANCE INTELLIGENCE</span><i>/</i>{labels[pathname] ?? 'MÓDULO'}</div>
-          <div className="app-topbar-status"><i/> Dados de referência</div>
-        </header>
-        <div className="app-frame-content">{children}</div>
       </div>
-    </div>
+      <MobileNavigation pathname={pathname}/>
+    </>
   );
 }
