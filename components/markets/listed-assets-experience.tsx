@@ -1,6 +1,6 @@
 'use client';
 import { useCallback,useEffect,useMemo,useState } from 'react';
-import { Activity,ArrowDownRight,ArrowUpRight,Clock3,RefreshCw,Search,Star,TrendingUp,BookmarkPlus } from 'lucide-react';
+import { Activity,ArrowDownRight,ArrowUpRight,Clock3,RefreshCw,Search,TrendingUp,BookmarkPlus } from 'lucide-react';
 import { addFinanceWatchItem } from '@/lib/watchlist/client';
 import { Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis } from 'recharts';
 
