@@ -94,3 +94,10 @@ button:disabled{opacity:.58;cursor:not-allowed}.text-button{text-decoration:none
 .academy-actions { display: flex; flex-wrap: wrap; gap: 16px; }
 .empty-inline a { display: inline-flex; align-items: center; gap: 3px; margin-left: 5px; color: #375a79; font-weight: 650; text-decoration: none; }
 @media (max-width: 760px) { .watchlist-layout { grid-template-columns: 1fr; } .glossary-term-detail { padding-left: 18px; } .glossary-term-copy small { font-size: 11px; } .glossary-search-panel { padding: 17px; } }
+
+/* CVM advanced filters */
+.fund-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 7px}
+.fund-filter-grid label{display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:600;color:#647386}
+.fund-filter-grid input{width:100%;min-width:0;height:36px;border:1px solid #e1e6eb;border-radius:3px;background:#fff;padding:0 9px;color:#26384a;font:11px var(--sans);outline:none}
+.fund-filter-grid input:focus{border-color:#7893aa;box-shadow:0 0 0 2px #7893aa20}
+@media(max-width:680px){.fund-filter-grid{grid-template-columns:1fr}}
