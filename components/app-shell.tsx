@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Activity, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness,
-  CalendarDays, CircleDollarSign, Database, Globe2, GraduationCap,
-  Landmark, LineChart, Newspaper, Search, ShieldCheck, MoreHorizontal,
+  Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness,
+  CircleDollarSign, Database, Globe2, GraduationCap,
+  Landmark, LineChart, Newspaper, ShieldCheck, MoreHorizontal,
 } from 'lucide-react';
 
 const groups = [
