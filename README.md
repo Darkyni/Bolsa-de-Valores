@@ -148,3 +148,8 @@ Limites conhecidos: a integração brapi não é um feed oficial licenciado da B
 
 ### Escopo atual da interface
 As páginas dedicadas de carteira virtual e comparador de investimentos foram removidas. A plataforma permanece focada em acompanhamento de mercados, indicadores, pesquisa de fundos, renda fixa, criptoativos, lista de observação e educação financeira. A lista de observação não registra operações ou posições.
+
+
+### Câmbio internacional
+- `/api/market-data/fx` consulta Frankfurter v2, sem chave, com taxas de referência diárias e histórico por período. As taxas são médias de referência institucionais, não preços executáveis intradiários. Fonte: https://frankfurter.dev/.
+- A tela Fontes de dados oferece teste sob demanda de disponibilidade HTTP para BCB SGS, brapi, Kraken e Frankfurter. Um HTTP 200 confirma apenas resposta do endpoint, não cobertura de todos os ativos nem licença de redistribuição.

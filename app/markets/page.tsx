@@ -7,7 +7,7 @@ const modules = [
   { href: '/funds', title: 'Fundos de investimento', description: 'Cadastro CVM, informes diários, cotas e patrimônio quando a base estiver conectada.', icon: BriefcaseBusiness, state: 'CVM depende do Supabase' },
   { href: '/fixed-income', title: 'Renda fixa', description: 'Indexadores, cenários, títulos públicos e risco de crédito.', icon: CircleDollarSign, state: 'Tesouro Direto indicativo · crédito privado pendente' },
   { href: '/crypto', title: 'Criptoativos', description: 'Cotações, volume, histórico, volatilidade e riscos de custódia.', icon: Bitcoin, state: 'Kraken Spot · pares suportados em USD' },
-  { href: '/economy', title: 'Macroeconomia', description: 'CDI, Selic, IPCA e câmbio com séries estatísticas do Banco Central.', icon: Globe2, state: 'Séries oficiais conectadas' },
+  { href: '/economy', title: 'Macroeconomia', description: 'CDI, Selic, IPCA, PTAX e taxas internacionais de referência.', icon: Globe2, state: 'BCB SGS + Frankfurter' },
 ];
 
 export const metadata = { title: 'Mercados | Finance Intelligence' };

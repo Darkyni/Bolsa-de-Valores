@@ -73,3 +73,12 @@ A feature is production-ready only after source/license review, automated tests,
 - [x] Added live dashboard quote overview for equities, FIIs and crypto using the existing server-side provider routes; empty/error states remain explicit and no fallback prices are fabricated.
 - [x] Updated market catalog labels to reflect the actual alternative providers and their coverage limitations.
 - Deployment remains subject to Vercel account build limits; a successful deployment has not been confirmed.
+
+
+## 2026-11-28 global FX and provider health cycle
+- [x] Added Frankfurter no-key reference FX endpoint with allowlisted currencies, optional date-range support, caching and explicit institutional-reference methodology.
+- [x] Added an FX panel to the macroeconomics page with selectable base currency and daily reference rates.
+- [x] Reworked provider status to distinguish implemented integrations from verified endpoint reachability.
+- [x] Added on-demand HTTP probes for BCB SGS, brapi, Kraken and Frankfurter; the UI reports HTTP status and latency and explicitly warns that endpoint reachability does not validate every symbol or data license.
+- [ ] CVM fund search still requires configured Supabase migrations and scheduled ingestion; no unauthenticated full-dataset replacement is assumed.
+- [ ] Private fixed-income issuer offers and official B3 redistribution remain unavailable without appropriate data agreements.
