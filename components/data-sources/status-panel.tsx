@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Database, RefreshCw, ShieldCheck, AlertCircle } from 'lucide-react';
 
 type Provider = { id: string; label: string; configured: boolean; status: string; coverage: string[]; note: string };
@@ -11,7 +11,7 @@ export function DataSourceStatus() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -23,9 +23,9 @@ export function DataSourceStatus() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   return <section className="section-block">
     <div className="section-heading">
