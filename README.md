@@ -118,3 +118,13 @@ A expansão não conecta por si só provedores licenciados de cotações da B3, 
 - /crypto apresenta o escopo de monitoramento de criptoativos.
 
 Essas páginas já estruturam os fluxos de navegação e exibem o estado do provedor. Enquanto a fonte de preços não for conectada, licenciada e validada, elas não exibem cotações, gráficos ou rankings fictícios.
+
+## Versão 0.9.3 — otimização da consulta CVM
+
+- A busca cadastral agora consulta os informes diários das classes exibidas em uma única chamada agrupada, reduzindo o número de requisições simultâneas.
+- Os CNPJs são normalizados antes da associação das observações; dados de classes distintas não são misturados.
+- Os testes cobrem agregação por classe, CNPJ formatado, datas inválidas e métricas não aditivas entre subclasses.
+- A consulta diária usa limite de 1.000 linhas por resposta. A paginação precisa ser monitorada se a cobertura por classes/subclasses ultrapassar esse volume.
+- A integração continua condicionada à configuração do Supabase, aplicação das migrações e execução da ingestão oficial da CVM.
+
+A documentação da fonte também esclarece que as APIs B3 são destinadas a clientes B2B e que a API pública da CVM está prevista no plano 2026–2028, sem pressupor que já exista um endpoint público geral disponível para esta aplicação.
