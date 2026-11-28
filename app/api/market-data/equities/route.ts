@@ -117,6 +117,7 @@ export async function GET(request: NextRequest) {
       headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
     });
   } catch (error) {
+    try { const fallback=await fetchCapitalList('acoes',Math.min(limit,200)); const assets=fallback.assets.map(item=>({symbol:item.symbol,name:item.name,close:item.close,changePercent:item.changePercent,changeAbsolute:item.changeAbsolute,volume:item.volume,marketCap:item.marketCap,sector:item.sector,subsector:null,subType:null,logo:null})); if(assets.length)return NextResponse.json({status:'ok',assets,count:assets.length,totalCount:assets.length,availableSectors:[...new Set(assets.map(a=>a.sector).filter((x):x is string=>Boolean(x)))],requestedAt:fallback.asOf??new Date().toISOString(),source:fallback.source,sourceUrl:'https://capitalagora.com.br/api',methodology:'Fechamento diário alternativo; a brapi ficou indisponível.'},{headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=600'}}); } catch {}
     return NextResponse.json({status:'provider_unavailable',message:error instanceof Error?error.message:'Não foi possível carregar a lista de ações neste momento.',assets:[],sourcesTried:['brapi.dev','Capital Agora']},{status:503,headers:{'Cache-Control':'no-store'}});
   }
 }
