@@ -812,3 +812,8 @@ img, svg, canvas, video { max-width: 100%; }
 .fund-empty-state p{margin:0}
 @media(max-width:900px){.listed-workspace{grid-template-columns:minmax(0,1fr)}.listed-overview{align-items:flex-start}.listed-count{align-items:flex-end}.listed-detail{order:2}}
 @media(max-width:560px){.listed-experience{margin-top:16px;gap:12px}.listed-overview{padding:17px;gap:10px}.listed-overview h2{font-size:19px}.listed-overview p{font-size:12px}.listed-count strong{font-size:22px}.listed-count span{font-size:9px;text-align:right}.listed-list,.listed-detail{padding:13px;border-radius:10px}.listed-row{grid-template-columns:34px minmax(0,1fr) minmax(82px,auto);gap:8px;padding:10px 5px}.listed-value strong{font-size:11px}.listed-name small{font-size:9px}.listed-price{font-size:26px}.listed-chart{height:205px}.listed-metrics>div{padding:10px}.fund-market-filters{gap:7px}}
+
+.listed-watch-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #ded3e9;background:#faf7fc;color:#68428b;border-radius:8px;padding:9px 12px;margin-top:14px;font:650 11px var(--sans);cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.listed-watch-button:hover{background:#f1e9f7;border-color:#c8b4d9}
+.listed-watch-button:focus-visible{outline:2px solid #7041a5;outline-offset:2px}
+@media(max-width:560px){.listed-watch-button{width:100%;min-height:40px}}
