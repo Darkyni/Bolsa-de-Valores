@@ -35,7 +35,7 @@ export function DataSourceStatus() {
     {loading && <div className="tool-intro"><Database size={17}/> Consultando configuração das fontes…</div>}
     {error && <div className="tool-intro"><AlertCircle size={17}/>{error}</div>}
     {data && <>
-      <div className="tool-intro"><ShieldCheck size={18}/><p>{data.policy} Esta tela não representa um teste de conexão do provedor.</p></div>
+      <div className="tool-intro"><ShieldCheck size={18}/><p>{data.policy} A verificação testa a resposta HTTP do endpoint; não garante cobertura de todos os ativos, atualização em tempo real ou licença de redistribuição.</p></div>
       <div className="indicator-grid">
         {data.providers.map((provider) => <article className="indicator-card" key={provider.id}>
           <div className="indicator-top"><span className="ticker-icon"><Database size={16}/></span><span className="instrument-type">{provider.health?.availability === 'reachable' ? 'Endpoint respondeu' : provider.health ? 'Falha na consulta' : provider.configured ? 'Implementado · não verificado' : 'Pendente'}</span></div>
