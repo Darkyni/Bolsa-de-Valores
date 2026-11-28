@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Globe2, Landmark, LineChart, Search, ShieldCheck, SlidersHorizontal, Wallet } from 'lucide-react';
 
 const navigation = [
@@ -70,18 +71,18 @@ export default function Home() {
             <button className="outline-button" disabled title="Personalização será implementada em etapa posterior"><SlidersHorizontal size={15}/> Personalizar painel</button>
           </section>
 
-          <section className="notice" role="status"><div className="notice-icon"><Activity size={18}/></div><div><strong>Dados macroeconômicos oficiais disponíveis</strong><p>A seção Economia já consulta séries públicas do Banco Central. Cotações de bolsa, fundos e ativos internacionais dependem de provedores específicos e validação de licenças.</p></div><a className="notice-tag" href="/economy">VER ECONOMIA</a></section>
+          <section className="notice" role="status"><div className="notice-icon"><Activity size={18}/></div><div><strong>Dados macroeconômicos oficiais disponíveis</strong><p>A seção Economia já consulta séries públicas do Banco Central. Cotações de bolsa, fundos e ativos internacionais dependem de provedores específicos e validação de licenças.</p></div><Link className="notice-tag" href="/economy">VER ECONOMIA</Link></section>
           <section className="quick-start" aria-labelledby="quick-start-title">
             <div className="quick-start-heading"><div><span className="eyebrow">COMECE POR AQUI</span><h2 id="quick-start-title">O que você deseja fazer?</h2><p>Escolha uma tarefa. Cada área explica os dados e os conceitos usados.</p></div></div>
             <div className="quick-start-grid">
-              <a href="/economy"><span className="quick-start-number">01</span><strong>Entender a economia</strong><small>Veja Selic, CDI, inflação e câmbio com histórico oficial.</small><span className="quick-start-link">Abrir indicadores <ChevronRight size={13}/></span></a>
-              <a href="/funds"><span className="quick-start-number">02</span><strong>Pesquisar fundos</strong><small>Consulte dados cadastrais e informes publicados à CVM.</small><span className="quick-start-link">Pesquisar fundos <ChevronRight size={13}/></span></a>
-              <a href="/comparison"><span className="quick-start-number">03</span><strong>Comparar investimentos</strong><small>Simule cenários de renda fixa e entenda as premissas.</small><span className="quick-start-link">Abrir comparador <ChevronRight size={13}/></span></a>
+              <Link href="/economy"><span className="quick-start-number">01</span><strong>Entender a economia</strong><small>Veja Selic, CDI, inflação e câmbio com histórico oficial.</small><span className="quick-start-link">Abrir indicadores <ChevronRight size={13}/></span></Link>
+              <Link href="/funds"><span className="quick-start-number">02</span><strong>Pesquisar fundos</strong><small>Consulte dados cadastrais e informes publicados à CVM.</small><span className="quick-start-link">Pesquisar fundos <ChevronRight size={13}/></span></Link>
+              <Link href="/comparison"><span className="quick-start-number">03</span><strong>Comparar investimentos</strong><small>Simule cenários de renda fixa e entenda as premissas.</small><span className="quick-start-link">Abrir comparador <ChevronRight size={13}/></span></Link>
             </div>
           </section>
 
           <section className="section-block">
-            <div className="section-heading"><div><span className="eyebrow">MONITORAMENTO GLOBAL</span><h2>Indicadores de mercado</h2></div><a className="text-button" href="/markets">Ver todos <ChevronRight size={15}/></a></div>
+            <div className="section-heading"><div><span className="eyebrow">MONITORAMENTO GLOBAL</span><h2>Indicadores de mercado</h2></div><Link className="text-button" href="/markets">Ver todos <ChevronRight size={15}/></Link></div>
             <div className="indicator-grid">
               {indicators.map((item) => <article className="indicator-card" key={item.ticker}><div className="indicator-top"><span className="ticker-icon">{item.icon}</span><span className="instrument-type">{item.market}</span></div><div className="instrument-name">{item.name}</div><div className="instrument-value">— — —</div><div className="instrument-foot"><DataUnavailable compact/><span className="ticker-code">{item.ticker}</span></div></article>)}
             </div>
@@ -93,10 +94,10 @@ export default function Home() {
           </section>
 
           <section className="section-block bottom-grid">
-            <article className="panel list-panel"><div className="panel-heading"><div><span className="eyebrow">ACOMPANHAMENTO</span><h2>Lista de observação</h2></div><a className="text-button" href="/watchlist">Abrir lista <ChevronRight size={15}/></a></div><div className="empty-inline">Organize os ativos que deseja estudar, sem confundir favoritos com posições investidas. <a href="/watchlist">Abrir lista de observação <ChevronRight size={13}/></a></div></article>
-            <article className="panel academy-panel"><div className="academy-symbol"><BookOpen size={21}/></div><span className="eyebrow">FORMAÇÃO FINANCEIRA</span><h2>Conhecimento antes do capital.</h2><p>Trilhas progressivas com teoria, exercícios, fontes públicas e acompanhamento de aprendizagem.</p><div className="academy-actions"><a href="/academy" className="academy-link">Explorar academia <ArrowUpRight size={15}/></a><a href="/glossary" className="academy-link">Consultar glossário <ArrowUpRight size={15}/></a></div></article>
+            <article className="panel list-panel"><div className="panel-heading"><div><span className="eyebrow">ACOMPANHAMENTO</span><h2>Lista de observação</h2></div><Link className="text-button" href="/watchlist">Abrir lista <ChevronRight size={15}/></Link></div><div className="empty-inline">Organize os ativos que deseja estudar, sem confundir favoritos com posições investidas. <Link href="/watchlist">Abrir lista de observação <ChevronRight size={13}/></Link></div></article>
+            <article className="panel academy-panel"><div className="academy-symbol"><BookOpen size={21}/></div><span className="eyebrow">FORMAÇÃO FINANCEIRA</span><h2>Conhecimento antes do capital.</h2><p>Trilhas progressivas com teoria, exercícios, fontes públicas e acompanhamento de aprendizagem.</p><div className="academy-actions"><Link href="/academy" className="academy-link">Explorar academia <ArrowUpRight size={15}/></Link><Link href="/glossary" className="academy-link">Consultar glossário <ArrowUpRight size={15}/></Link></div></article>
           </section>
-          <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.8.0</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
+          <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.8.1</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
         </div>
       </section>
     </main>
