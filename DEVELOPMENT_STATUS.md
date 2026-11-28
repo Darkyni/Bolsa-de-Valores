@@ -89,3 +89,17 @@ A feature is production-ready only after source/license review, automated tests,
 - [x] CoinGecko foi integrado como fallback de cotações e histórico agregado quando a Kraken falhar ou não cobrir um ativo.
 - [x] O retorno identifica a fonte efetivamente usada; a fonte agregada não é apresentada como preço de exchange.
 - [ ] Para estabilidade de uso público, configurar opcionalmente `COINGECKO_DEMO_API_KEY` com uma chave gratuita do plano Demo. Sem chave, o endpoint público pode impor limites dinâmicos.
+
+
+## 2026-11-28 — correção prioritária de build e módulos B3
+- [x] Corrigido erro de sintaxe TypeScript em `app/api/market-data/treasury/route.ts`, que interrompia o typecheck e impedia os testes, lint e build de produção de rodarem.
+- [x] Corrigido o endpoint de histórico de FIIs para usar `/api/v2/fii/historical`; o endpoint de ações permanece separado em `/api/v2/stocks/historical`.
+- [x] Normalização das respostas do histórico de FIIs e ações, com filtro de janela de 1 ou 3 meses e uso de `adjustedClose` quando fornecido.
+- [x] Adicionada consulta de indicadores dos FIIs: preço, VP/cota, P/VP, DY de 1 e 12 meses, cotistas, patrimônio e segmento, com data do informe.
+- [x] A página de FIIs agora exibe painel próprio de indicadores e deixa explícita a restrição de cobertura da fonte.
+- [x] A consulta de cotações de ações/FIIs agora preserva resultados válidos mesmo quando um dos tickers falha.
+- [x] Documentadas as variáveis `BRAPI_API_KEY` e `COINGECKO_DEMO_API_KEY` em `env.example`.
+- [ ] O workflow de qualidade precisa concluir typecheck, testes, lint e build após esta correção.
+- [ ] A build de produção no Vercel precisa ser confirmada separadamente; não presumir deploy bem-sucedido.
+- [ ] Indicadores, histórico avançado, rendimentos e relatórios completos de FIIs podem exigir token/plano brapi compatível; sem token, a brapi limita endpoints avançados a MXRF11 e HGLG11.
+- [ ] A chave `BRAPI_API_KEY` deve ser adicionada pelo proprietário em Vercel > Project Settings > Environment Variables (Production e Preview, conforme desejado). Nunca colocar a chave no código ou em variável `NEXT_PUBLIC_*`.
