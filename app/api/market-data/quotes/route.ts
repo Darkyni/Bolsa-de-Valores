@@ -67,7 +67,9 @@ async function getBrapiQuote(symbol: string, assetClass: AssetClass): Promise<Qu
   if (!response.ok) throw new Error(`brapi respondeu HTTP ${response.status}`);
   const payload = await response.json() as Record<string, unknown>;
   const results = Array.isArray(payload.results) ? payload.results as Record<string, unknown>[] : [];
-  return results.length ? normalizeBrapi(results[0], symbol, assetClass) : normalizeBrapi(payload, symbol, assetClass);
+  const normalized = results.length ? normalizeBrapi(results[0], symbol, assetClass) : normalizeBrapi(payload, symbol, assetClass);
+  if (!normalized) throw new Error(`brapi não retornou cotação válida para ${symbol}`);
+  return normalized;
 }
 
 const COINGECKO_IDS: Record<string,string> = {
