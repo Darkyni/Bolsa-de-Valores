@@ -97,3 +97,15 @@ A consulta histórica depende da integração Supabase configurada, das migraç�
 - **Painel simplificado:** atalhos para a lista de observação e para o glossário.
 
 Os dados da lista de observação ficam apenas no navegador atual. A sincronização entre dispositivos depende de autenticação e persistência em servidor, ainda pendentes.
+
+
+## Versão 0.9.2 — expansão de inteligência e informação oficial
+
+- /funds: filtros opcionais por tipo, classificação e situação cadastral; agregação de métricas recentes por competência com cuidado para não somar cotas ou cotistas de subclasses.
+- /portfolio: métricas de concentração (HHI) e número efetivo de posições com preços de referência inseridos manualmente.
+- /academy: revisões espaçadas com autoavaliação e próxima data de revisão, armazenadas localmente.
+- /news: manchetes e links de notícias oficiais do Banco Central, por feed RSS. O conteúdo integral permanece no site de origem.
+- /calendar: datas publicadas das reuniões do Copom para dezembro de 2026 e 2027, com atribuição ao calendário oficial.
+- /data-sources: transparência sobre configuração das fontes e integrações pendentes.
+
+A expansão não conecta por si só provedores licenciados de cotações da B3, criptoativos, renda fixa privada ou mercados internacionais. A disponibilidade do feed de notícias e a publicação do calendário devem ser monitoradas; consulte DEVELOPMENT_STATUS.md e docs/DATA_SOURCES.md. A suíte completa, build e deploy continuam sujeitos a validação.
