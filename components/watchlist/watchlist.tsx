@@ -17,14 +17,20 @@ export function Watchlist() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) setItems(parsed.filter((item): item is WatchItem => Boolean(item && typeof item.id === 'string' && typeof item.symbol === 'string' && typeof item.name === 'string' && typeof item.category === 'string' && typeof item.note === 'string' && typeof item.createdAt === 'string')));
-      }
-    } catch { setMessage('Não foi possível recuperar a lista salva neste navegador.'); }
+    const sync = () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed: unknown = JSON.parse(saved);
+          if (Array.isArray(parsed)) setItems(parsed.filter((item): item is WatchItem => Boolean(item && typeof item.id === 'string' && typeof item.symbol === 'string' && typeof item.name === 'string' && typeof item.category === 'string' && typeof item.note === 'string' && typeof item.createdAt === 'string')));
+        } else setItems([]);
+      } catch { setMessage('Não foi possível recuperar a lista salva neste navegador.'); }
+    };
+    sync();
     setReady(true);
+    window.addEventListener('storage', sync);
+    window.addEventListener('finance-watchlist-updated', sync);
+    return () => { window.removeEventListener('storage', sync); window.removeEventListener('finance-watchlist-updated', sync); };
   }, []);
 
   useEffect(() => {
