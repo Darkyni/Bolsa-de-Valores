@@ -51,7 +51,7 @@ function normalizeBrapi(item: Record<string, unknown>, fallback: string, assetCl
 }
 
 async function getBrapiQuote(symbol: string, assetClass: AssetClass): Promise<Quote | null> {
-  const headers: HeadersInit = { Accept: 'application/json' };
+  const headers: Record<string,string> = { Accept: 'application/json' };
   if (process.env.BRAPI_API_KEY) headers.Authorization = `Bearer ${process.env.BRAPI_API_KEY}`;
   const url = assetClass === 'fii'
     ? `${BRAPI}/quote/${encodeURIComponent(symbol)}`
@@ -112,7 +112,7 @@ async function getCryptoQuotes(symbols: string[]): Promise<Quote[]> {
 async function getCoinGeckoQuotes(symbols:string[]):Promise<Quote[]>{
  const ids=symbols.map(symbol=>COINGECKO_IDS[symbol]).filter(Boolean);
  if(!ids.length)return [];
- const headers:HeadersInit={Accept:'application/json'};
+ const headers:Record<string,string>={Accept:'application/json'};
  if(process.env.COINGECKO_DEMO_API_KEY)headers['x-cg-demo-api-key']=process.env.COINGECKO_DEMO_API_KEY;
  const url=new URL('https://api.coingecko.com/api/v3/coins/markets');
  url.searchParams.set('vs_currency','usd');url.searchParams.set('ids',ids.join(','));

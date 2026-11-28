@@ -20,7 +20,7 @@ const KRAKEN_PAIRS: Record<string, string> = {
 async function getCoinGeckoHistory(symbol:string,range:'1mo'|'3mo'){
  const id=COINGECKO_IDS[symbol];
  if(!id)throw new Error('Ativo não mapeado no CoinGecko');
- const headers:HeadersInit={Accept:'application/json'};
+ const headers:Record<string,string>={Accept:'application/json'};
  if(process.env.COINGECKO_DEMO_API_KEY)headers['x-cg-demo-api-key']=process.env.COINGECKO_DEMO_API_KEY;
  const url=new URL('https://api.coingecko.com/api/v3/coins/'+id+'/market_chart');
  url.searchParams.set('vs_currency','usd');url.searchParams.set('days',range==='1mo'?'30':'90');
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({status:points.length?'ok':'no_data',symbol,range,points,requestedAt:new Date().toISOString(),source,sourceUrl,methodology},{headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=600'}});
     }
 
-    const headers: HeadersInit = { Accept: 'application/json' };
+    const headers: Record<string,string> = { Accept: 'application/json' };
     if (process.env.BRAPI_API_KEY) headers.Authorization = `Bearer ${process.env.BRAPI_API_KEY}`;
     const url = new URL('https://brapi.dev/api/v2/stocks/historical');
     url.searchParams.set('symbols', symbol);

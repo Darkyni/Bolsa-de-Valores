@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { EconomicIndicators } from '@/components/economic-indicators';
 import { MarketOverview } from '@/components/markets/market-overview';
-import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Database, Globe2, Landmark, LineChart, Search, ShieldCheck } from 'lucide-react';
+import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Database, Globe2, Landmark, LineChart, ShieldCheck } from 'lucide-react';
 
 const navigation = [
   { label: 'Visão geral', slug: '', icon: BarChart3, active: true, group: 'Painel' },
@@ -54,13 +54,12 @@ export default function Home() {
       <section className="main-area" id="overview">
         <header className="topbar">
           <div className="breadcrumb">INTELLIGENCE <span>/</span> VISÃO GERAL</div>
-          <div className="top-actions"><span className="market-status"><i/> Ambiente de desenvolvimento</span><button className="icon-button" aria-label="Pesquisa global em desenvolvimento" disabled title="Pesquisa global será implementada na próxima etapa"><Search size={18}/></button><button className="avatar avatar-small" aria-label="Perfil">FI</button></div>
+          <div className="top-actions"><span className="market-status"><i/> Dados de referência</span><span className="avatar avatar-small" aria-label="Finance Intelligence">FI</span></div>
         </header>
 
         <div className="content">
           <section className="page-heading">
-            <div><div className="eyebrow">{today}</div><h1>Painel de mercado</h1><p>Uma visão consolidada dos mercados. Dados serão exibidos somente após validação das fontes.</p></div>
-            <button className="outline-button" disabled title="Personalização será implementada em etapa posterior"><SlidersHorizontal size={15}/> Personalizar painel</button>
+            <div><div className="eyebrow">{today}</div><h1>Painel de mercado</h1><p>Acompanhe indicadores econômicos e cotações de provedores identificados, com origem e limitações transparentes.</p></div>
           </section>
 
           <section className="notice" role="status"><div className="notice-icon"><Activity size={18}/></div><div><strong>Dados macroeconômicos oficiais disponíveis</strong><p>A seção Economia já consulta séries públicas do Banco Central. Cotações de bolsa, fundos e ativos internacionais dependem de provedores específicos e validação de licenças.</p></div><Link className="notice-tag" href="/economy">VER ECONOMIA</Link></section>
