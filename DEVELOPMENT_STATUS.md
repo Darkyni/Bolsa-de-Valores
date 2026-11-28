@@ -139,3 +139,20 @@ A feature is production-ready only after source/license review, automated tests,
 - [ ] Bolsai is optional and only active after `BOLSAI_API_KEY` is set in Vercel/server environment; no key is embedded or assumed.
 - [ ] CVM/Supabase ingestion still requires live credentials, applied migrations and a successful scheduled run. The repository workflow alone does not prove the production database is populated.
 - [ ] Vercel deployment can be blocked by the account build-rate limit; GitHub CI success does not equal production deployment.
+
+
+## 2026-11-28 — reformulação de experiência, academia e notícias globais
+- [x] PR #15 integrado após TypeScript, testes, ESLint e build do GitHub Actions concluírem com sucesso. O check de Vercel continua sujeito ao limite de builds do plano Hobby.
+- [x] Navegação principal simplificada: removidos atalhos redundantes/avançados para Laboratório de análise, Calendário e Glossário; rotas preservadas no projeto.
+- [x] Academia ampliada com trilha "Economia sem complicação", cinco aulas de fundamentos: economia e escassez, oferta e procura, inflação, juros/Selic e economia mundial.
+- [x] Cada aula nova traz explicação em linguagem simples, exemplo cotidiano, objetivos, teoria, exercício e fontes públicas.
+- [x] Notícias ampliadas com feeds institucionais internacionais (Federal Reserve, FMI, BCE e Banco Mundial), mantendo BCB como fonte brasileira primária e Capital Agora como alternativa.
+- [x] Criado arquivo educativo de marcos históricos: Grande Depressão, choque do petróleo, Plano Real, crise asiática, crise de 2008, pandemia e choque de commodities de 2022.
+- [x] Filtros por região, origem da matéria, data e links para a publicação original; arquivo histórico claramente separado de notícias atuais.
+- [x] Valores de criptoativos exibidos em reais usando câmbio de referência USD/BRL do Frankfurter; se a conversão falhar, a interface não mostra o valor USD como se fosse BRL.
+- [x] Estimador de valor de cotas para fundos abertos com base no valor de cota informado pela CVM, com aviso de que não é preço de negociação nem mínimo de aplicação.
+- [x] Catálogo de FIIs corrigido para acionar fallback também quando a brapi responde sem ativos válidos; erros das fontes são explicitados, sem preencher com zeros.
+- [ ] A execução de CI desta nova etapa precisa concluir typecheck, testes, lint e build antes de merge.
+- [ ] A disponibilidade efetiva dos quatro feeds globais precisa ser confirmada em ambiente de produção; cada feed pode falhar de forma independente.
+- [ ] A base CVM/Supabase depende de variáveis, migrações e ingestão configuradas pelo proprietário; sem isso, não existe preço real de cota para calcular.
+- [ ] A publicação Vercel deve ser confirmada separadamente do sucesso do GitHub Actions.

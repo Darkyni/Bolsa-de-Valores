@@ -817,3 +817,36 @@ img, svg, canvas, video { max-width: 100%; }
 .listed-watch-button:hover{background:#f1e9f7;border-color:#c8b4d9}
 .listed-watch-button:focus-visible{outline:2px solid #7041a5;outline-offset:2px}
 @media(max-width:560px){.listed-watch-button{width:100%;min-height:40px}}
+
+
+/* Learning and global-news experience */
+.lesson-simple{background:#f2f6f3;border:1px solid #dce9e0;border-left:3px solid #5e9277;padding:14px 16px;margin:16px 0;border-radius:4px}
+.lesson-simple strong{font:700 12px var(--display);color:#315d49}
+.lesson-simple p{font-size:13px;line-height:1.75;color:#3e5548;margin:7px 0}
+.lesson-simple small{display:block;color:#6d7e72;font-size:11px;line-height:1.6}
+.news-filter-row{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}
+.news-filter-row button{flex:none;border:1px solid #dce2e8;background:#fff;border-radius:20px;padding:7px 12px;color:#647386;font:500 10px var(--sans);cursor:pointer}
+.news-filter-row button.selected{background:#172638;border-color:#172638;color:#fff}
+.news-source-name{display:block;color:#8b96a2;font:10px var(--mono);margin-top:8px}
+.news-history{margin-top:28px;background:#fff;border:1px solid var(--line);padding:18px}
+.news-history-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:transparent;color:#293b4e;font:700 14px var(--display);cursor:pointer;text-align:left}
+.news-history-toggle>span:first-child{display:flex;align-items:center;gap:9px}
+.news-history-toggle>span:last-child{font:500 10px var(--sans);color:#62788d}
+.news-history-intro{font-size:11px;color:#748091;line-height:1.7;margin:13px 0 16px}
+.news-history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.news-history-card{border:1px solid #e7ebef;padding:15px;min-width:0}
+.news-history-card>small{font:10px var(--mono);color:#a08759;text-transform:capitalize}
+.news-history-card h3{font:700 14px var(--display);margin:8px 0;color:#26384b}
+.news-history-card p{font-size:11px;line-height:1.65;color:#748091;margin:0 0 12px}
+.news-history-card>div{border-top:1px solid #edf0f3;padding-top:9px;display:flex;flex-direction:column;gap:5px}
+.news-history-card>div strong{font-size:10px;color:#485b6e}
+.news-history-card>div span{font-size:10px;color:#778493;line-height:1.5}
+.news-history-card>a{display:inline-flex;align-items:center;gap:5px;margin-top:12px;color:#55718b;text-decoration:none;font-size:10px}
+.fund-cost-estimator{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:12px;align-items:end;background:#f7f8fa;border:1px solid #e6eaee;padding:14px;margin:16px 0}
+.fund-cost-estimator label{display:flex;flex-direction:column;gap:6px;color:#718091;font-size:10px}
+.fund-cost-estimator input{width:100%;height:37px;border:1px solid #dce2e8;background:#fff;padding:0 10px;border-radius:3px;color:#26384b;font:500 13px var(--mono)}
+.fund-cost-total{display:flex;flex-direction:column;gap:5px}
+.fund-cost-total small{font-size:10px;color:#788493}
+.fund-cost-total strong{font:600 22px var(--mono);letter-spacing:-.6px;color:#26384b}
+.fund-cost-estimator p{grid-column:1/-1;font-size:10px;color:#8994a0;line-height:1.55;margin:0}
+@media(max-width:650px){.news-history-grid{grid-template-columns:1fr}.news-history{padding:14px}.fund-cost-estimator{grid-template-columns:1fr}.fund-cost-total strong{font-size:20px}}
