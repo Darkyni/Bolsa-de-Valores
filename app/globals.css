@@ -183,3 +183,80 @@ button:disabled{opacity:.58;cursor:not-allowed}.text-button{text-decoration:none
 .market-history-chart{height:245px;width:100%;margin:8px 0 4px}
 .market-history-block .market-quote-meta a{color:#577b98}
 @media(max-width:560px){.market-history-heading{align-items:flex-start;flex-direction:column}.market-history-chart{height:215px}}
+
+
+/* Mobile-first refinement · touch, safe areas and readable data tables */
+html,body{max-width:100%;overflow-x:hidden}
+a,button,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}
+:focus-visible{outline:2px solid #6686a0;outline-offset:3px}
+@media(max-width:700px){
+  .shell{display:flex;flex-direction:column;min-height:100svh}
+  .sidebar{position:sticky;top:0;z-index:30;height:auto;min-height:0;padding:10px 12px 8px;box-shadow:0 3px 14px #14253612}
+  .brand{padding:0 4px 9px;gap:9px}
+  .brand-mark{width:32px;height:32px}
+  .brand-copy strong{font-size:13px}
+  .brand-copy em{font-size:8px}
+  .navigation{display:flex;flex-direction:row;gap:5px;overflow-x:auto;overflow-y:hidden;padding:3px 1px 5px;margin:0 -2px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .navigation::-webkit-scrollbar{display:none}
+  .navigation>div{flex:0 0 auto}
+  .nav-group-label{display:none}
+  .nav-item{height:36px;min-height:36px;padding:0 11px;border:1px solid #ffffff12;border-radius:18px;font-size:11px;gap:7px}
+  .nav-item svg{width:14px;height:14px}
+  .nav-item.active{background:#ffffff18;border-color:#b89a6170;color:#fff}
+  .nav-indicator{display:none}
+  .main-area{width:100%;min-width:0}
+  .topbar{height:43px;padding:0 15px}
+  .breadcrumb{font-size:9px}
+  .top-actions{gap:9px}
+  .content{width:100%;max-width:100%;padding:20px 14px calc(26px + env(safe-area-inset-bottom))}
+  .page-heading{gap:12px;margin-bottom:18px}
+  .page-heading h1{font-size:clamp(22px,6vw,27px);line-height:1.15}
+  .page-heading p{font-size:12px;max-width:52ch}
+  .notice{gap:10px;margin-bottom:22px;padding:12px}
+  .notice strong{font-size:11px;line-height:1.45}
+  .notice p{font-size:10px;line-height:1.55}
+  .quick-start{margin-bottom:22px}
+  .quick-start-grid{grid-template-columns:1fr;gap:8px}
+  .quick-start-grid>a{min-height:0;padding:13px 14px;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;row-gap:3px}
+  .quick-start-number{grid-row:1/4;align-self:start}
+  .quick-start-grid>a strong,.quick-start-grid>a small,.quick-start-link{grid-column:2}
+  .quick-start-grid>a strong{font-size:12px}
+  .quick-start-grid>a small{font-size:10px;line-height:1.5}
+  .section-block{margin-bottom:23px}
+  .section-heading,.panel-heading{align-items:flex-start;gap:9px}
+  .section-heading h2,.panel-heading h2{font-size:15px;line-height:1.3}
+  .text-button{font-size:10px;white-space:nowrap}
+  .indicator-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .indicator-card{padding:12px 11px;min-height:118px}
+  .instrument-name{font-size:11px}
+  .instrument-value{font-size:17px;overflow-wrap:anywhere}
+  .market-layout,.bottom-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .panel{padding:14px 13px}
+  .empty-chart{height:165px;padding:12px}
+  .chart-legend{flex-wrap:wrap;gap:9px 13px;font-size:9px}
+  .source-label{margin-left:0}
+  .movers-empty{height:112px}
+  .footer{flex-direction:column;gap:7px;font-size:8px;line-height:1.5}
+  .market-module-status{padding:12px;gap:9px}
+  .market-module-status-icon{width:32px;height:32px}
+  .market-module-status-copy h2{font-size:13px}
+  .market-module-status-copy p{overflow-wrap:anywhere}
+  .market-module-badge{font-size:8px;padding:4px 5px}
+  .finance-tool-panel{min-width:0;padding:14px}
+  .market-quote-table-wrap{max-width:calc(100vw - 56px);overscroll-behavior-x:contain}
+  .market-quote-table{min-width:620px}
+  .market-history-chart{height:205px}
+  .market-quote-search input{height:42px;font-size:16px}
+  .market-quote-search button{min-height:40px}
+  .fund-filter-grid{grid-template-columns:1fr}
+  .official-news-item,.official-calendar-item{padding:14px}
+  .academy-actions{gap:10px}
+}
+@media(min-width:390px) and (max-width:700px){
+  .quick-start-grid{grid-template-columns:1fr}
+  .indicator-grid{gap:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
