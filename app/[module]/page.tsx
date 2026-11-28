@@ -10,8 +10,6 @@ const modules: Record<string, { title: string; description: string }> = {
   funds: { title: 'Fundos de investimento', description: 'Comparação de fundos, benchmarks, custos, prazos e histórico de desempenho.' },
   'fixed-income': { title: 'Renda fixa', description: 'Informações de títulos públicos e privados, indexadores, prazos, liquidez e tributação.' },
   crypto: { title: 'Criptoativos', description: 'Monitoramento de criptoativos, capitalização, volume, dominância e histórico.' },
-  comparison: { title: 'Comparador de investimentos', description: 'Comparação transparente de desempenho, risco, custos, liquidez e cenários hipotéticos.' },
-  portfolio: { title: 'Carteira virtual', description: 'Registro exclusivamente hipotético de operações para acompanhamento e aprendizagem.' },
   news: { title: 'Notícias', description: 'Informações econômicas e financeiras com fonte original, data de publicação e contexto.' },
   calendar: { title: 'Calendário econômico', description: 'Eventos macroeconômicos, divulgações oficiais e decisões de política monetária.' },
   academy: { title: 'Academia financeira', description: 'Formação progressiva em finanças, mercado de capitais, produtos e análise de risco.' },

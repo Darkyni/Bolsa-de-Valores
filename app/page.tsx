@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { EconomicIndicators } from '@/components/economic-indicators';
-import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Database, Globe2, Landmark, LineChart, Search, ShieldCheck, SlidersHorizontal, Wallet } from 'lucide-react';
+import { MarketOverview } from '@/components/markets/market-overview';
+import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Database, Globe2, Landmark, LineChart, Search, ShieldCheck } from 'lucide-react';
 
 const navigation = [
   { label: 'Visão geral', slug: '', icon: BarChart3, active: true, group: 'Painel' },
@@ -11,9 +12,7 @@ const navigation = [
   { label: 'Fundos', slug: 'funds', icon: BriefcaseBusiness, group: 'Acompanhar' },
   { label: 'Renda fixa', slug: 'fixed-income', icon: CircleDollarSign, group: 'Acompanhar' },
   { label: 'Criptoativos', slug: 'crypto', icon: Bitcoin, group: 'Acompanhar' },
-  { label: 'Comparador', slug: 'comparison', icon: SlidersHorizontal, group: 'Analisar' },
   { label: 'Laboratório', slug: 'analysis-lab', icon: Activity, group: 'Analisar' },
-  { label: 'Carteira virtual', slug: 'portfolio', icon: Wallet, group: 'Analisar' },
   { label: 'Lista de observação', slug: 'watchlist', icon: Bookmark, group: 'Analisar' },
   { label: 'Notícias', slug: 'news', icon: Activity, group: 'Informação' },
   { label: 'Calendário', slug: 'calendar', icon: CalendarDays, group: 'Informação' },
@@ -47,7 +46,7 @@ export default function Home() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="integrity-card"><ShieldCheck size={17}/><div><strong>Integridade dos dados</strong><span>Macroeconomia conectada · cotações pendentes</span></div></div>
+          <div className="integrity-card"><ShieldCheck size={17}/><div><strong>Integridade dos dados</strong><span>Fontes identificadas · cobertura varia por ativo</span></div></div>
           <a className="profile-link" href="#settings"><span className="avatar">FI</span><span><strong>Área pessoal</strong><small>Configurações</small></span><ChevronRight size={15}/></a>
         </div>
       </aside>
@@ -70,7 +69,7 @@ export default function Home() {
             <div className="quick-start-grid">
               <Link href="/economy"><span className="quick-start-number">01</span><strong>Entender a economia</strong><small>Veja Selic, CDI, inflação e câmbio com histórico oficial.</small><span className="quick-start-link">Abrir indicadores <ChevronRight size={13}/></span></Link>
               <Link href="/funds"><span className="quick-start-number">02</span><strong>Pesquisar fundos</strong><small>Consulte dados cadastrais e informes publicados à CVM.</small><span className="quick-start-link">Pesquisar fundos <ChevronRight size={13}/></span></Link>
-              <Link href="/comparison"><span className="quick-start-number">03</span><strong>Comparar investimentos</strong><small>Simule cenários de renda fixa e entenda as premissas.</small><span className="quick-start-link">Abrir comparador <ChevronRight size={13}/></span></Link>
+              <Link href="/markets"><span className="quick-start-number">03</span><strong>Acompanhar mercados</strong><small>Explore ações, fundos imobiliários e criptoativos com dados de provedores identificados.</small><span className="quick-start-link">Explorar mercados <ChevronRight size={13}/></span></Link>
             </div>
           </section>
 
@@ -79,16 +78,13 @@ export default function Home() {
             <EconomicIndicators />
           </section>
 
-          <section className="section-block market-layout">
-            <article className="panel chart-panel"><div className="panel-heading"><div><span className="eyebrow">DESEMPENHO</span><h2>Mercado em perspectiva</h2></div><span className="period-select">Últimos 30 dias⌄</span></div><div className="empty-chart"><div className="chart-watermark"><LineChart size={36} strokeWidth={1}/></div><strong>Histórico ainda indisponível</strong><span>O gráfico será habilitado após a primeira carga histórica validada.</span></div><div className="chart-legend"><span><i className="legend-dot blue"/> Índice selecionado</span><span><i className="legend-dot gold"/> Benchmark</span><span className="source-label">SEM FONTE CONECTADA</span></div></article>
-            <article className="panel movers-panel"><div className="panel-heading"><div><span className="eyebrow">RENDA VARIÁVEL</span><h2>Movimentações</h2></div><button className="more-button" aria-label="Opções em desenvolvimento" disabled title="Opções indisponíveis nesta versão">•••</button></div><div className="mover-tabs"><span className="selected">Maiores altas</span><span>Maiores quedas</span></div><div className="movers-empty"><DataUnavailable/><p>Não há ativos classificados sem cotações verificadas.</p></div></article>
-          </section>
+          <section className="section-block"><MarketOverview /></section>
 
           <section className="section-block bottom-grid">
             <article className="panel list-panel"><div className="panel-heading"><div><span className="eyebrow">ACOMPANHAMENTO</span><h2>Lista de observação</h2></div><Link className="text-button" href="/watchlist">Abrir lista <ChevronRight size={15}/></Link></div><div className="empty-inline">Organize os ativos que deseja estudar, sem confundir favoritos com posições investidas. <Link href="/watchlist">Abrir lista de observação <ChevronRight size={13}/></Link></div></article>
             <article className="panel academy-panel"><div className="academy-symbol"><BookOpen size={21}/></div><span className="eyebrow">FORMAÇÃO FINANCEIRA</span><h2>Conhecimento antes do capital.</h2><p>Trilhas progressivas com teoria, exercícios, fontes públicas e acompanhamento de aprendizagem.</p><div className="academy-actions"><Link href="/academy" className="academy-link">Explorar academia <ArrowUpRight size={15}/></Link><Link href="/glossary" className="academy-link">Consultar glossário <ArrowUpRight size={15}/></Link></div></article>
           </section>
-          <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.9.2</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
+          <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.10.0</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
         </div>
       </section>
     </main>
