@@ -25,10 +25,10 @@ export function calculateFixedIncomeScenario(input: FixedIncomeScenario): FixedI
   if (!Number.isFinite(principal) || principal <= 0 || !Number.isInteger(days) || days < 1 || days > 3650) return null;
   let annualRate: number;
   if (product === "cdi") {
-    if (!Number.isFinite(input.cdiAnnualRate) || !Number.isFinite(input.cdiPercent) || (input.cdiAnnualRate ?? -1) < 0 || (input.cdiPercent ?? -1) < 0) return null;
+    if (typeof input.cdiAnnualRate !== "number" || !Number.isFinite(input.cdiAnnualRate) || typeof input.cdiPercent !== "number" || !Number.isFinite(input.cdiPercent) || input.cdiAnnualRate < 0 || input.cdiPercent < 0) return null;
     annualRate = (input.cdiAnnualRate ?? 0) * (input.cdiPercent ?? 0) / 100;
   } else {
-    if (!Number.isFinite(input.annualRate) || input.annualRate < 0) return null;
+    if (typeof input.annualRate !== "number" || !Number.isFinite(input.annualRate) || input.annualRate < 0) return null;
     annualRate = input.annualRate;
   }
   // Calendar-day approximation (365-day year), consistent with the platform's CDB comparator.
