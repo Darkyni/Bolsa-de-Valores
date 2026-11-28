@@ -174,3 +174,12 @@ button:disabled{opacity:.58;cursor:not-allowed}.text-button{text-decoration:none
 .market-quote-source{margin:4px 0!important}
 .market-quote-source a{color:#577b98}
 @media(max-width:560px){.market-quote-search>div{flex-wrap:wrap}.market-quote-search input{flex-basis:100%}.market-quote-search button{height:36px;flex:1}}
+
+.market-history-block{margin-top:16px;padding-top:14px;border-top:1px solid #edf1f4}
+.market-history-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.market-history-heading h3{font:700 13px var(--display);margin:4px 0;color:#34495d}
+.market-history-heading button{display:inline-flex;align-items:center;gap:6px;border:1px solid #d6e0e8;background:#f5f8fa;color:#45627b;padding:8px 11px;border-radius:3px;font:600 10px var(--sans);cursor:pointer;white-space:nowrap}
+.market-history-heading button:disabled{opacity:.5;cursor:not-allowed}
+.market-history-chart{height:245px;width:100%;margin:8px 0 4px}
+.market-history-block .market-quote-meta a{color:#577b98}
+@media(max-width:560px){.market-history-heading{align-items:flex-start;flex-direction:column}.market-history-chart{height:215px}}
