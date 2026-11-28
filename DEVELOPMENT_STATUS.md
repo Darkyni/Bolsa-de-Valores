@@ -32,7 +32,8 @@ A standalone, Portuguese-language financial intelligence and education platform.
 
 ## Validation and deployment
 - [ ] Full npm run typecheck, npm test, npm run lint and npm run build have not been executed successfully in a dependency-enabled environment.
-- [ ] Vercel deployment status must be checked for the latest branch commit; a pending status is not a successful deployment.
+- [ ] Production deployment of PR #2 is blocked by the Vercel build-rate-limit response; no live update is confirmed.
+- [ ] GitHub Actions run was not returned for the PR head; typecheck, tests, lint and build still need a successful run.
 - [ ] Browser, responsive and WCAG 2.2 AA checks remain pending.
 - [ ] Supabase migrations 001–003 and CVM ingestion have not been verified against a live project.
 - [ ] GitHub Actions ingestion workflow secrets and scheduled run remain unverified.
