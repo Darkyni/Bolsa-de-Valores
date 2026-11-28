@@ -126,3 +126,16 @@ A feature is production-ready only after source/license review, automated tests,
 - Diretrizes: hierarquia tipográfica clara, densidade controlada, estados de foco acessíveis, feedback discreto, consistência entre módulos e ausência de gráficos/dados fictícios.
 - Referências de processo: princípios de clareza, humanização, contexto e co-criação descritos pelo Nubank; uso de tokens, componentes reutilizáveis e governança de design system; trilhas progressivas e organização didática da Alura.
 - Próxima etapa: auditoria visual por rota e refinamento de cada experiência (fundos, FIIs, renda fixa, cripto, economia, notícias, calendário, laboratório, academia e glossário), incluindo revisão de estados vazios, loading, erro e mobile.
+
+
+## Cycle 0.11 — free provider failover and watchlist quotes (2026-11-28)
+- [x] Merged PR #14: Capital Agora daily close fallback for Brazilian equity/FII catalogs, selected quotes and FII indicators; optional Bolsai key fallback for equity/FII quotes, FII fundamentals and Treasury Direct.
+- [x] BCB official news feed with Capital Agora news aggregator fallback; original article links are retained.
+- [x] Shared watchlist actions from equity, FII and crypto modules; browser-tab updates use the same localStorage key.
+- [x] Follow-up fix: an empty/invalid brapi quote response is treated as provider failure, so the alternative provider is actually attempted.
+- [x] Watchlist can request current available quotes on demand for supported stocks, FIIs and mapped cryptoassets; missing symbols remain explicitly unavailable.
+- [ ] The watchlist remains local to this browser/device; no account/cloud sync or automatic alert engine.
+- [ ] Capital Agora daily data is not intraday. Respect its published cache, 240 requests/minute/IP, attribution requirement and prohibition on mirroring its full database.
+- [ ] Bolsai is optional and only active after `BOLSAI_API_KEY` is set in Vercel/server environment; no key is embedded or assumed.
+- [ ] CVM/Supabase ingestion still requires live credentials, applied migrations and a successful scheduled run. The repository workflow alone does not prove the production database is populated.
+- [ ] Vercel deployment can be blocked by the account build-rate limit; GitHub CI success does not equal production deployment.
