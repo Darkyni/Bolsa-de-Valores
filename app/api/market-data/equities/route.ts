@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchCapitalList } from '@/lib/market-data/capital-agora';
 
 export const runtime = 'nodejs';
 export const revalidate = 300;
@@ -54,11 +55,10 @@ export async function GET(request: NextRequest) {
     });
 
     if (!response.ok) {
-      return NextResponse.json({
-        status: 'provider_unavailable',
-        message: `A brapi respondeu HTTP ${response.status} ao listar ações. Tente novamente em instantes.`,
-        assets: [],
-      }, { status: response.status === 429 ? 429 : 503 });
+      const fallback = await fetchCapitalList('acoes', Math.min(limit, 200));
+      const assets = fallback.assets.filter((item) => !search || item.symbol.includes(search.toUpperCase()) || item.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'))).filter((item) => !sector || item.sector === sector).map((item) => ({ symbol:item.symbol,name:item.name,close:item.close,changePercent:item.changePercent,changeAbsolute:item.changeAbsolute,volume:item.volume,marketCap:item.marketCap,sector:item.sector,subsector:null,subType:null,logo:null }));
+      if (assets.length) return NextResponse.json({status:'ok',assets,count:assets.length,totalCount:assets.length,availableSectors:[...new Set(assets.map(a=>a.sector).filter((x):x is string=>Boolean(x)))],requestedAt:fallback.asOf??new Date().toISOString(),source:fallback.source,sourceUrl:'https://capitalagora.com.br/api',methodology:'Último fechamento diário publicado; não é cotação intradiária. A fonte alternativa substituiu a brapi nesta consulta.',coverage:'Catálogo de ações com limite de até 200 ativos por consulta.'},{headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=600'}});
+      throw new Error('brapi HTTP '+response.status+'; Capital Agora não retornou ativos para os filtros.');
     }
 
     const payload = await response.json() as {
@@ -96,6 +96,12 @@ export async function GET(request: NextRequest) {
       }];
     });
 
+    if (!assets.length) {
+      const fallback = await fetchCapitalList('acoes', Math.min(limit, 200));
+      const alternative = fallback.assets.map((item) => ({symbol:item.symbol,name:item.name,close:item.close,changePercent:item.changePercent,changeAbsolute:item.changeAbsolute,volume:item.volume,marketCap:item.marketCap,sector:item.sector,subsector:null,subType:null,logo:null}));
+      if (alternative.length) return NextResponse.json({status:'ok',assets:alternative,count:alternative.length,totalCount:alternative.length,availableSectors:[...new Set(alternative.map(a=>a.sector).filter((x):x is string=>Boolean(x)))],requestedAt:fallback.asOf??new Date().toISOString(),source:fallback.source,sourceUrl:'https://capitalagora.com.br/api',methodology:'Último fechamento diário publicado; não é cotação intradiária. Fonte alternativa usada porque a brapi retornou lista vazia.'},{headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=600'}});
+    }
+
     return NextResponse.json({
       status: assets.length ? 'ok' : 'no_data',
       assets,
@@ -110,11 +116,7 @@ export async function GET(request: NextRequest) {
     }, {
       headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
     });
-  } catch {
-    return NextResponse.json({
-      status: 'provider_unavailable',
-      message: 'Não foi possível carregar a lista de ações neste momento.',
-      assets: [],
-    }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) {
+    return NextResponse.json({status:'provider_unavailable',message:error instanceof Error?error.message:'Não foi possível carregar a lista de ações neste momento.',assets:[],sourcesTried:['brapi.dev','Capital Agora']},{status:503,headers:{'Cache-Control':'no-store'}});
   }
 }
