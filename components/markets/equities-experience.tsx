@@ -67,6 +67,8 @@ export function EquitiesExperience() {
   const [catalog, setCatalog] = useState<Equity[]>([]);
   const [sectors, setSectors] = useState<string[]>([]);
   const [catalogDate, setCatalogDate] = useState('');
+  const [catalogSource, setCatalogSource] = useState('brapi.dev');
+  const [catalogSourceUrl, setCatalogSourceUrl] = useState('https://brapi.dev/docs/acoes/list');
   const [totalCount, setTotalCount] = useState(0);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [catalogError, setCatalogError] = useState('');
@@ -95,6 +97,8 @@ export function EquitiesExperience() {
       setCatalog(payload.assets ?? []);
       setSectors(payload.availableSectors ?? []);
       setCatalogDate(payload.requestedAt ?? '');
+      setCatalogSource(payload.source ?? 'brapi.dev');
+      setCatalogSourceUrl(payload.sourceUrl ?? 'https://brapi.dev/docs/acoes/list');
       setTotalCount(payload.totalCount ?? payload.assets?.length ?? 0);
       if (!payload.assets?.length) setCatalogError('A fonte não retornou ações para exibição.');
       if (payload.assets?.length) setSelectedSymbol((current) => current && payload.assets.some((item) => item.symbol === current) ? current : payload.assets[0].symbol);
@@ -310,7 +314,7 @@ export function EquitiesExperience() {
           <div className="equities-data-note"><Activity size={15}/><p>Dados para acompanhamento, não para execução de ordens. A lista mostra o último fechamento publicado; a consulta individual pode ter atraso do provedor. Confirme fonte e horário antes de tomar decisões.</p></div>
         </div>
       </section>
-      <p className="equities-source-line">Fonte: <a href="https://brapi.dev/docs/acoes/list" target="_blank" rel="noreferrer">brapi.dev · catálogo de ações da B3</a>. {totalCount.toLocaleString('pt-BR')} ativos retornados pelo catálogo; cobertura e classificação dependem do provedor.</p>
+      <p className="equities-source-line">Fonte: <a href={catalogSourceUrl} target="_blank" rel="noreferrer">{catalogSource}</a>. {totalCount.toLocaleString('pt-BR')} ativos retornados pelo catálogo; cobertura e classificação dependem do provedor.</p>
     </div>
   );
 }
