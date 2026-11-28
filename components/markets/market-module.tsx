@@ -37,7 +37,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
     finally { setLoadingStatus(false); }
   }, [providerId]);
 
-  const loadQuotes = useCallback(async (requested = symbols) => {
+  const loadQuotes = useCallback(async (requested: string) => {
     if (!assetClass) return;
     setLoading(true); setError('');
     try {
@@ -52,7 +52,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
       setQuotes([]);
       setError(cause instanceof Error ? cause.message : 'Falha inesperada ao consultar dados.');
     } finally { setLoading(false); }
-  }, [assetClass, symbols]);
+  }, [assetClass]);
 
   useEffect(() => { void refreshStatus(); }, [refreshStatus]);
   useEffect(() => { if (assetClass) void loadQuotes(defaults[assetClass]); }, [assetClass, loadQuotes]);
