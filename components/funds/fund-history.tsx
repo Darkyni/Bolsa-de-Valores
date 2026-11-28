@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, AlertCircle, RefreshCw } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
@@ -16,7 +16,7 @@ export function FundHistory({ cnpj }: { cnpj: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  async function load(selectedPeriod = period) {
+  const load = useCallback(async (selectedPeriod = period) => {
     setLoading(true);
     setError('');
     try {
@@ -28,9 +28,9 @@ export function FundHistory({ cnpj }: { cnpj: string }) {
       setPayload(null);
       setError(cause instanceof Error ? cause.message : 'Falha inesperada na consulta.');
     } finally { setLoading(false); }
-  }
+  }, [cnpj, period]);
 
-  useEffect(() => { void load(period); }, [cnpj, period]);
+  useEffect(() => { void load(period); }, [load, period]);
 
   const points = useMemo(() => (payload?.points ?? []).filter(point => metric === 'netAssetValue' ? point.netAssetValue !== null : true).map(point => ({
     ...point,
