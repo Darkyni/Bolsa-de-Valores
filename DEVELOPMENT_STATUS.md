@@ -82,3 +82,10 @@ A feature is production-ready only after source/license review, automated tests,
 - [x] Added on-demand HTTP probes for BCB SGS, brapi, Kraken and Frankfurter; the UI reports HTTP status and latency and explicitly warns that endpoint reachability does not validate every symbol or data license.
 - [ ] CVM fund search still requires configured Supabase migrations and scheduled ingestion; no unauthenticated full-dataset replacement is assumed.
 - [ ] Private fixed-income issuer offers and official B3 redistribution remain unavailable without appropriate data agreements.
+
+
+## Fallback de criptoativos
+- [x] Kraken Spot permanece como fonte primária para pares disponíveis.
+- [x] CoinGecko foi integrado como fallback de cotações e histórico agregado quando a Kraken falhar ou não cobrir um ativo.
+- [x] O retorno identifica a fonte efetivamente usada; a fonte agregada não é apresentada como preço de exchange.
+- [ ] Para estabilidade de uso público, configurar opcionalmente `COINGECKO_DEMO_API_KEY` com uma chave gratuita do plano Demo. Sem chave, o endpoint público pode impor limites dinâmicos.

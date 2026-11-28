@@ -20,7 +20,7 @@ const money = (value: number, currency: string) => new Intl.NumberFormat('pt-BR'
 const dateTime = (value?: string) => value ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : 'Horário não informado';
 
 export function MarketModule({ providerId, title, eyebrow, description, coverage, capabilities, learningTrack }: Props) {
-  const assetClass: AssetClass | null = providerId === 'brapi_quotes' ? (title.toLowerCase().includes('imobiliários') ? 'fii' : 'equity') : providerId === 'crypto_market_data' ? 'crypto' : null;
+  const assetClass: AssetClass | null = providerId === 'b3_market_data' ? (eyebrow === 'B3' && title.toLowerCase().includes('imobiliários') ? 'fii' : 'equity') : providerId === 'crypto_market_data' ? 'crypto' : null;
   const [provider, setProvider] = useState<Provider | null>(null);
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [symbols, setSymbols] = useState(assetClass ? defaults[assetClass] : '');

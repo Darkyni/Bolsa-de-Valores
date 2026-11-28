@@ -153,3 +153,7 @@ As páginas dedicadas de carteira virtual e comparador de investimentos foram re
 ### Câmbio internacional
 - `/api/market-data/fx` consulta Frankfurter v2, sem chave, com taxas de referência diárias e histórico por período. As taxas são médias de referência institucionais, não preços executáveis intradiários. Fonte: https://frankfurter.dev/.
 - A tela Fontes de dados oferece teste sob demanda de disponibilidade HTTP para BCB SGS, brapi, Kraken e Frankfurter. Um HTTP 200 confirma apenas resposta do endpoint, não cobertura de todos os ativos nem licença de redistribuição.
+
+
+### Fallback de criptoativos
+Kraken Spot é a fonte primária; CoinGecko é fallback para pares suportados, com preço agregado em USD e histórico de mercado. A API pública sem chave pode ter limites dinâmicos; a chave Demo gratuita é opcional. A fonte utilizada é informada em cada resposta.

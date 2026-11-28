@@ -63,6 +63,11 @@ async function getBrapiQuote(symbol: string, assetClass: AssetClass): Promise<Qu
   return results.length ? normalizeBrapi(results[0], symbol, assetClass) : normalizeBrapi(payload, symbol, assetClass);
 }
 
+const COINGECKO_IDS: Record<string,string> = {
+ BTC:'bitcoin',ETH:'ethereum',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',
+ LINK:'chainlink',DOT:'polkadot',AVAX:'avalanche-2',LTC:'litecoin',BCH:'bitcoin-cash',XLM:'stellar',
+};
+
 const KRAKEN_PAIRS: Record<string, string> = {
   BTC: 'XBTUSD', ETH: 'ETHUSD', SOL: 'SOLUSD', XRP: 'XRPUSD',
   ADA: 'ADAUSD', DOGE: 'XDGUSD', LINK: 'LINKUSD', DOT: 'DOTUSD',
@@ -103,6 +108,25 @@ async function getCryptoQuotes(symbols: string[]): Promise<Quote[]> {
   });
 }
 
+
+async function getCoinGeckoQuotes(symbols:string[]):Promise<Quote[]>{
+ const ids=symbols.map(symbol=>COINGECKO_IDS[symbol]).filter(Boolean);
+ if(!ids.length)return [];
+ const headers:HeadersInit={Accept:'application/json'};
+ if(process.env.COINGECKO_DEMO_API_KEY)headers['x-cg-demo-api-key']=process.env.COINGECKO_DEMO_API_KEY;
+ const url=new URL('https://api.coingecko.com/api/v3/coins/markets');
+ url.searchParams.set('vs_currency','usd');url.searchParams.set('ids',ids.join(','));
+ url.searchParams.set('price_change_percentage','24h');
+ const response=await fetch(url,{headers,next:{revalidate:30},signal:AbortSignal.timeout(10000)});
+ if(!response.ok)throw new Error('CoinGecko respondeu HTTP '+response.status);
+ const rows=await response.json() as Array<{id:string;symbol:string;name:string;current_price:number|null;price_change_percentage_24h:number|null;total_volume:number|null;last_updated:string|null}>;
+ return rows.flatMap(row=>{
+  const symbol=symbols.find(item=>COINGECKO_IDS[item]===row.id);
+  if(!symbol||typeof row.current_price!=='number'||!Number.isFinite(row.current_price))return [];
+  return [{symbol,name:row.name,price:row.current_price,currency:'USD',changePercent:typeof row.price_change_percentage_24h==='number'?row.price_change_percentage_24h:undefined,volume:typeof row.total_volume==='number'?row.total_volume:undefined,asOf:row.last_updated??undefined,source:'CoinGecko API',sourceUrl:'https://www.coingecko.com/en/api',status:'indicative' as const,notes:['Preço agregado de mercado em USD; metodologia e cobertura próprias do CoinGecko.','Fallback público sujeito a limites dinâmicos; configure COINGECKO_DEMO_API_KEY para cota gratuita estável.']}];
+ });
+}
+
 export async function GET(request: NextRequest) {
   const assetClass = request.nextUrl.searchParams.get('class') as AssetClass | null;
   const rawSymbols = request.nextUrl.searchParams.get('symbols') ?? '';
@@ -115,9 +139,21 @@ export async function GET(request: NextRequest) {
   }
   const checkedAt = new Date().toISOString();
   try {
-    const results = assetClass === 'crypto'
-      ? await getCryptoQuotes(symbols)
-      : (await Promise.all(symbols.map((symbol) => getBrapiQuote(symbol, assetClass)))).filter((item): item is Quote => item !== null);
+    let results: Quote[];
+    if(assetClass==='crypto'){
+      let primary:Quote[]=[];
+      let primaryError:unknown=null;
+      try{primary=await getCryptoQuotes(symbols)}catch(error){primaryError=error}
+      const missing=symbols.filter(symbol=>!primary.some(item=>item.symbol===symbol));
+      let fallback:Quote[]=[];
+      if(missing.length){
+        try{fallback=await getCoinGeckoQuotes(missing)}catch(error){if(!primary.length)throw error}
+      }
+      results=[...primary,...fallback];
+      if(!results.length&&primaryError)throw primaryError;
+    }else{
+      results=(await Promise.all(symbols.map(symbol=>getBrapiQuote(symbol,assetClass)))).filter((item):item is Quote=>item!==null);
+    }
     return NextResponse.json({
       status: results.length ? 'ok' : 'no_data',
       assetClass,
@@ -134,7 +170,7 @@ export async function GET(request: NextRequest) {
       checkedAt,
       results: [],
       message,
-      setup: assetClass === 'crypto' ? 'Verifique a disponibilidade dos mercados públicos da Kraken e tente novamente.' : 'A brapi permite testar alguns tickers sem chave; para cobertura maior, configure BRAPI_API_KEY.',
+      setup: assetClass === 'crypto' ? 'Kraken é a fonte primária; CoinGecko é fallback agregado e pode aplicar limites públicos. Tente novamente ou configure COINGECKO_DEMO_API_KEY.' : 'A brapi permite testar alguns tickers sem chave; para cobertura maior, configure BRAPI_API_KEY.',
     }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 }
