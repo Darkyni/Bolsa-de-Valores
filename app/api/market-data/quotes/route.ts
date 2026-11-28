@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchCapitalQuote } from '@/lib/market-data/capital-agora';
+import { fetchBolsaiQuote } from '@/lib/market-data/bolsai';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -48,6 +50,11 @@ function normalizeBrapi(item: Record<string, unknown>, fallback: string, assetCl
     delayedMinutes: 30,
     notes: ['Fonte agregadora independente; não é feed oficial da B3.', 'Horário de referência informado pelo provedor; confirme a defasagem antes de decisões.'],
   };
+}
+
+async function getCapitalAgoraQuote(symbol: string): Promise<Quote> {
+  const item = await fetchCapitalQuote(symbol);
+  return {symbol:item.symbol,name:item.name,price:item.close as number,currency:'BRL',changeAbsolute:item.changeAbsolute??undefined,changePercent:item.changePercent??undefined,volume:item.volume??undefined,asOf:item.asOf??undefined,source:'Capital Agora · fechamento diário',sourceUrl:'https://capitalagora.com.br/api',status:'close',notes:['Preço de fechamento diário, não cotação intradiária.','Fonte alternativa consultada após indisponibilidade da brapi.']};
 }
 
 async function getBrapiQuote(symbol: string, assetClass: AssetClass): Promise<Quote | null> {
@@ -152,12 +159,21 @@ export async function GET(request: NextRequest) {
       results=[...primary,...fallback];
       if(!results.length&&primaryError)throw primaryError;
     } else {
-      const settled = await Promise.allSettled(symbols.map((symbol) => getBrapiQuote(symbol, assetClass)));
+      const settled = await Promise.allSettled(symbols.map(async (symbol) => {
+        try { return await getBrapiQuote(symbol, assetClass); }
+        catch (primaryError) {
+          if (assetClass === 'equity' || assetClass === 'fii') {
+            try { return await getCapitalAgoraQuote(symbol); }
+            catch { const item=await fetchBolsaiQuote(symbol,assetClass); return { ...item, delayedMinutes: undefined }; }
+          }
+          throw primaryError;
+        }
+      }));
       results = settled.flatMap((item) => item.status === 'fulfilled' && item.value ? [item.value] : []);
       const failedSymbols = settled.flatMap((item, index) => item.status === 'rejected' ? [symbols[index]] : []);
       if (!results.length && failedSymbols.length) {
         const firstFailure = settled.find((item) => item.status === 'rejected');
-        const reason = firstFailure?.status === 'rejected' && firstFailure.reason instanceof Error ? firstFailure.reason.message : 'Falha ao consultar a brapi.';
+        const reason = firstFailure?.status === 'rejected' && firstFailure.reason instanceof Error ? firstFailure.reason.message : 'Falha nos provedores de cotação.';
         throw new Error(reason);
       }
     }
