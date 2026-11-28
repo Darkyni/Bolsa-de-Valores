@@ -19,6 +19,7 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [x] /news: official Banco Central news feed API and UI. Only headlines/summary and links from BCB domain are shown; full content remains on the official site.
 - [x] /calendar: official Copom meeting dates published by BCB for December 2026 and calendar year 2027. This is not yet a complete IBGE/Tesouro/corporate/global calendar.
 - [x] /data-sources: provider configuration transparency. Environment-variable presence is not a live health or licensing check.
+- [x] /markets, /equities, /fiis, /fixed-income and /crypto: dedicated asset-class pages with planned coverage, analysis capabilities and explicit provider status. They intentionally show no market quotes until the relevant feed is validated.
 - [x] /glossary, /watchlist, dashboard navigation, methodology and data-source documentation.
 - [x] Automated tests added for market-data contracts, performance, rankings, portfolio, fixed-income engines, spaced repetition, latest CVM summary, RSS parsing and Copom calendar.
 
@@ -30,7 +31,7 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [ ] GitHub Actions ingestion workflow secrets and scheduled run remain unverified.
 
 ## Pending modules and next work
-- [ ] B3 equities, FIIs, ETFs, corporate actions, dividends and current/historical prices from a licensed source.
+- [ ] B3 equities, FIIs, ETFs, corporate actions, dividends and current/historical prices from a licensed source; the asset-class user journeys now exist, but the data feed remains pending.
 - [ ] Fund detailed profiles, peer groups and total-return analysis with distribution adjustments; do not treat NAV growth as return.
 - [ ] Fixed-income public curves and issuer-specific product terms.
 - [ ] Crypto, international indices, FX and commodities with provider and redistribution-rights review.
