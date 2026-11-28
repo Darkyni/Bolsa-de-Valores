@@ -13,6 +13,7 @@ type Quote = {
   changePercent?: number;
   volume?: number;
   asOf?: string;
+  delayedMinutes?: number;
   source: string;
   sourceUrl: string;
   status: 'close' | 'delayed' | 'indicative';
@@ -43,7 +44,8 @@ function normalizeBrapi(item: Record<string, unknown>, fallback: string, assetCl
     asOf: typeof data.regularMarketTime === 'string' ? data.regularMarketTime : undefined,
     source: 'brapi.dev',
     sourceUrl: assetClass === 'fii' ? 'https://brapi.dev/docs/fiis' : 'https://brapi.dev/docs/acoes/cotacao',
-    status: 'close',
+    status: 'delayed',
+    delayedMinutes: 30,
     notes: ['Fonte agregadora independente; não é feed oficial da B3.', 'Horário de referência informado pelo provedor; confirme a defasagem antes de decisões.'],
   };
 }
