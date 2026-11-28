@@ -6,6 +6,10 @@ Updated: 2026-11-28
 A standalone, Portuguese-language financial intelligence and education platform. It monitors real financial/economic information, explains investment products and risks, compares scenarios and supports hypothetical tracking. It is not a broker, custodian, order router or personalized investment-advice service. Data must carry source, reference date, freshness and licensing status; missing or stale values must never be disguised as current. The interface must be intuitive for beginners without sacrificing analytical depth.
 
 ## Implemented in code
+- [x] Quantitative performance engine: cumulative and annualized price return, sample volatility, maximum drawdown, best/worst period, positive/negative periods, sample coverage and interpretation warnings (`lib/analytics/performance.ts`).
+- [x] Comparable-asset ranking engine with explicit weighted metrics, min-max normalization, same-class/currency/benchmark grouping, freshness/license/history/coverage gates and exclusion ledger (`lib/analytics/market-ranking.ts`).
+- [x] Automated unit tests for performance metrics, invalid observations, insufficient history, ranking comparability, exclusion rules and weights (`tests/performance.test.ts`, `tests/market-ranking.test.ts`).
+- [x] Quantitative analytics methodology and guardrails documented (`lib/analytics/README.md`).
 - [x] Shared provider-neutral market-data contract for equities, FIIs, funds, fixed income, crypto, ETFs, indices, FX, commodities and benchmarks, including explicit source/license, observation and retrieval timestamps, timezone, delay, quality and unavailable states (`lib/market-data/contract.ts`).
 - [x] Unit tests for the shared market-data contract covering valid provenance, currency validation, unknown delay and future-dated observations (`tests/market-data-contract.test.ts`).
 - [x] Contract and publication safeguards documented in `docs/MARKET_DATA_CONTRACT.md`.
@@ -37,6 +41,7 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [x] Added glossary search/filter unit tests and mobile-responsive styling for the new user journeys.
 
 ## Validation performed in this environment
+- [ ] Newly added quantitative analytics tests have been committed but not executed; full Vitest remains pending dependency-enabled CI.
 - [x] Glossary search/filter behavior executed independently with Node assertions (5/5 checks passed).
 - [x] TypeScript/TSX syntax transpilation diagnostics passed for 40 files.
 - [x] CVM worker syntax compilation (`py_compile`).
@@ -62,7 +67,7 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [ ] B3 equities, FIIs, ETFs, corporate actions, dividends and licensed historical/current prices.
 - [ ] Fixed-income public reference curves and issuer-specific terms; comparator remains user-input only.
 - [ ] International markets, FX, commodities and crypto feeds with rights review.
-- [ ] Transparent automated rankings with data sufficiency and comparability gates.
+- [ ] Connect verified provider data to the ranking engine; the engine is implemented but no live market ranking is published until source, licensing and metrics are validated.
 - [ ] News and official economic calendar.
 - [ ] Auth, persistent cross-device watchlists/portfolio and account security.
 - [ ] Portfolio benchmark, tax lots, cash flows and risk attribution.
