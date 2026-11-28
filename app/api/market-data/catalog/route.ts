@@ -3,12 +3,13 @@ export const runtime = 'nodejs';
 export const revalidate = 300;
 const CRYPTO_ASSETS = [
 {symbol:'BTC',name:'Bitcoin'},{symbol:'ETH',name:'Ethereum'},{symbol:'SOL',name:'Solana'},{symbol:'XRP',name:'XRP'},{symbol:'ADA',name:'Cardano'},{symbol:'DOGE',name:'Dogecoin'},{symbol:'LINK',name:'Chainlink'},{symbol:'DOT',name:'Polkadot'},{symbol:'AVAX',name:'Avalanche'},{symbol:'LTC',name:'Litecoin'},{symbol:'BCH',name:'Bitcoin Cash'},{symbol:'XLM',name:'Stellar'}];
-type Fii={symbol?:string;name?:string;price?:number|null;changePercent?:number|null;volume?:number|null;totalInvestors?:number|null;priceToNav?:number|null;dividendYield12m?:number|null;segmentType?:string|null;segmentoAtuacao?:string|null};
+type Fii={symbol?:string;name?:string;price?:number|null;changePercent?:number|null;volume?:number|null;totalInvestors?:number|null;priceToNav?:number|null;dividendYield12m?:number|null;navPerShare?:number|null;segmentType?:string|null;segmentoAtuacao?:string|null};
 export async function GET(request:NextRequest){
 const assetClass=request.nextUrl.searchParams.get('class');
 if(assetClass==='crypto')return NextResponse.json({status:'ok',assetClass,assets:CRYPTO_ASSETS,totalCount:CRYPTO_ASSETS.length,source:'Kraken Spot / CoinGecko',sourceUrl:'https://www.coingecko.com/en/api',requestedAt:new Date().toISOString(),methodology:'Lista inicial de 12 criptoativos mapeados nas fontes disponíveis. Não representa todo o mercado; cobertura depende dos pares e do fallback.'},{headers:{'Cache-Control':'public, s-maxage=3600, stale-while-revalidate=7200'}});
 if(assetClass!=='fii')return NextResponse.json({status:'invalid_request',message:'Classe deve ser fii ou crypto.',assets:[]},{status:400});
-const page=Math.max(1,Math.min(100,Number(request.nextUrl.searchParams.get('page'))||1));\nconst url=new URL('https://brapi.dev/api/v2/fii/list');url.searchParams.set('page',String(page));url.searchParams.set('limit','100');url.searchParams.set('sortBy','totalInvestors');url.searchParams.set('sortOrder','desc');
+const page=Math.max(1,Math.min(100,Number(request.nextUrl.searchParams.get('page'))||1));
+const url=new URL('https://brapi.dev/api/v2/fii/list');url.searchParams.set('page',String(page));url.searchParams.set('limit','100');url.searchParams.set('sortBy','totalInvestors');url.searchParams.set('sortOrder','desc');
 const headers:Record<string,string>={Accept:'application/json'};if(process.env.BRAPI_API_KEY)headers.Authorization=`Bearer ${process.env.BRAPI_API_KEY}`;
 try{const response=await fetch(url,{headers,next:{revalidate:300},signal:AbortSignal.timeout(15000)});
 if(!response.ok){const message=response.status===403?'A listagem completa de FIIs exige plano brapi compatível. Sem token, a fonte libera apenas tickers de amostra, como MXRF11 e HGLG11.':`brapi respondeu HTTP ${response.status}`;return NextResponse.json({status:'provider_unavailable',assetClass,assets:[],message},{status:response.status===429?429:503});}
