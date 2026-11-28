@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Activity, ArrowUpRight, BookOpen, Database, Info, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { Activity, ArrowUpRight, BookOpen, Database, Info, RefreshCw, Search, ShieldCheck, ChartLine } from 'lucide-react';\nimport { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 type AssetClass = 'equity' | 'fii' | 'crypto';
 type Quote = { symbol: string; name: string; price: number; currency: string; changeAbsolute?: number; changePercent?: number; volume?: number; asOf?: string; source: string; sourceUrl: string; status: 'close' | 'delayed' | 'indicative'; notes: string[] };
 type Provider = { id: string; label: string; configured: boolean; status: string; note: string; coverage: string[] };
 type Payload = { providers: Provider[] };\ntype Treasury = { symbol: string; bondType: string; indexer: string; maturityDate: string; baseDate: string; buyRate: number | null; sellRate: number | null; buyPrice: number | null; sellPrice: number | null };\ntype TreasuryPayload = { status: string; source: string; sourceUrl: string; requestedAt: string; results: Treasury[]; note?: string; message?: string };
-type QuotePayload = { status: string; results: Quote[]; checkedAt?: string; message?: string; setup?: string; missingSymbols?: string[] };
+type QuotePayload = { status: string; results: Quote[]; checkedAt?: string; message?: string; setup?: string; missingSymbols?: string[] };\ntype HistoryPayload = { status: string; symbol?: string; points: Array<{ date: string; close: number; volume: number | null }>; methodology?: string; sourceUrl?: string; message?: string };
 type Props = { providerId: string; title: string; eyebrow: string; description: string; coverage: string[]; capabilities: string[]; learningTrack?: string };
 
 const defaults: Record<AssetClass, string> = { equity: 'PETR4,VALE3,ITUB4,MGLU3', fii: 'MXRF11,HGLG11', crypto: 'BTC,ETH,SOL,XRP' };
@@ -24,7 +24,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
   const [loadingStatus, setLoadingStatus] = useState(true);
   const [error, setError] = useState('');
   const [missing, setMissing] = useState<string[]>([]);
-  const [checkedAt, setCheckedAt] = useState('');\n  const [treasury, setTreasury] = useState<TreasuryPayload | null>(null);\n  const [treasuryLoading, setTreasuryLoading] = useState(false);
+  const [checkedAt, setCheckedAt] = useState('');\n  const [treasury, setTreasury] = useState<TreasuryPayload | null>(null);\n  const [treasuryLoading, setTreasuryLoading] = useState(false);\n  const [history, setHistory] = useState<HistoryPayload | null>(null);\n  const [historyLoading, setHistoryLoading] = useState(false);\n  const [historyError, setHistoryError] = useState('');
 
   const refreshStatus = useCallback(async () => {
     setLoadingStatus(true);
@@ -57,7 +57,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
   useEffect(() => { void refreshStatus(); }, [refreshStatus]);
   useEffect(() => { if (assetClass) void loadQuotes(defaults[assetClass]); }, [assetClass, loadQuotes]);\n  useEffect(() => {\n    if (providerId !== 'fixed_income') return;\n    let active = true;\n    setTreasuryLoading(true);\n    fetch('/api/market-data/treasury', { cache: 'no-store' }).then(async (response) => {\n      const payload = await response.json() as TreasuryPayload;\n      if (!response.ok) throw new Error(payload.message || 'Consulta indisponível');\n      if (active) setTreasury(payload);\n    }).catch((cause) => { if (active) setTreasury({ status: 'provider_unavailable', source: 'brapi.dev', sourceUrl: 'https://brapi.dev/docs/tesouro-direto', requestedAt: new Date().toISOString(), results: [], message: cause instanceof Error ? cause.message : 'Falha ao consultar títulos.' }); })\n      .finally(() => { if (active) setTreasuryLoading(false); });\n    return () => { active = false; };\n  }, [providerId]);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const loadHistory = async () => {\n    if (!assetClass || assetClass === 'crypto') return;\n    const symbol = symbols.split(',').map((item) => item.trim().toUpperCase()).find(Boolean);\n    if (!symbol) return;\n    setHistoryLoading(true); setHistoryError(''); setHistory(null);\n    try {\n      const response = await fetch('/api/market-data/history?symbol=' + encodeURIComponent(symbol) + '&range=3mo', { cache: 'no-store' });\n      const payload = await response.json() as HistoryPayload;\n      if (!response.ok) throw new Error(payload.message || 'Histórico indisponível.');\n      setHistory(payload);\n      if (!payload.points.length) setHistoryError('A fonte não retornou pontos históricos para este ticker.');\n    } catch (cause) { setHistoryError(cause instanceof Error ? cause.message : 'Falha ao consultar histórico.'); }\n    finally { setHistoryLoading(false); }\n  };\n\n  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void loadQuotes(symbols);
   };
@@ -81,7 +81,13 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
       {loading && <p className="market-quote-message">Consultando fonte…</p>}
       {error && <p className="market-quote-error" role="alert">{error}{assetClass === 'crypto' ? ' Verifique a disponibilidade da fonte e tente novamente.' : ' Para ampliar a cobertura, configure a chave gratuita da brapi.'}</p>}
       {quotes.length > 0 && <div className="market-quote-table-wrap"><table className="market-quote-table"><thead><tr><th>Ativo</th><th>Último preço</th><th>Variação</th><th>Volume</th><th>Referência</th></tr></thead><tbody>{quotes.map((quote) => <tr key={quote.symbol}><td><strong>{quote.symbol}</strong><small>{quote.name}</small></td><td>{money(quote.price, quote.currency)}</td><td className={quote.changePercent === undefined ? '' : quote.changePercent >= 0 ? 'positive' : 'negative'}>{quote.changePercent === undefined ? '—' : `${quote.changePercent >= 0 ? '+' : ''}${quote.changePercent.toFixed(2)}%`}</td><td>{quote.volume === undefined ? '—' : new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 2 }).format(quote.volume)}</td><td>{dateTime(quote.asOf)}<small>{quote.status === 'indicative' ? 'Preço indicativo' : 'Última referência'}</small></td></tr>)}</tbody></table></div>}
-      {missing.length > 0 && <p className="market-quote-message">Sem retorno para: {missing.join(', ')}.</p>}
+      {missing.length > 0 && <p className="market-quote-message">Sem retorno para: {missing.join(', ')}.</p>}\n      {assetClass !== 'crypto' && <div className="market-history-block">
+        <div className="market-history-heading"><div><span className="eyebrow">SÉRIE HISTÓRICA · 3 MESES</span><h3>Variação do preço ajustado</h3></div><button type="button" onClick={loadHistory} disabled={historyLoading || !symbols.trim()}><ChartLine size={15}/>{historyLoading ? 'Carregando…' : 'Carregar gráfico'}</button></div>
+        {historyError && <p className="market-quote-error">{historyError}</p>}
+        {history?.points?.length ? <div className="market-history-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={history.points} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}><defs><linearGradient id="marketHistoryFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6686a0" stopOpacity={0.25}/><stop offset="95%" stopColor="#6686a0" stopOpacity={0.02}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3" stroke="#e9eef2"/><XAxis dataKey="date" tick={{ fontSize: 9, fill: '#84909b' }} minTickGap={28}/><YAxis domain={['auto','auto']} tick={{ fontSize: 9, fill: '#84909b' }} width={55}/><Tooltip formatter={(value) => [Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 2 }), 'Preço ajustado']} labelFormatter={(label) => 'Data: ' + label}/><Area type="monotone" dataKey="close" stroke="#6686a0" strokeWidth={2} fill="url(#marketHistoryFill)" dot={false} activeDot={{ r: 3 }}/></AreaChart></ResponsiveContainer></div> : <p className="market-quote-message">Carregue o gráfico para consultar o histórico do primeiro ticker informado.</p>}
+        {history?.methodology && <p className="market-quote-meta">{history.methodology} <a href={history.sourceUrl} target="_blank" rel="noreferrer">Documentação da fonte</a>.</p>}
+      </div>}
+
       {checkedAt && <p className="market-quote-meta">Consulta realizada em {dateTime(checkedAt)}. Fonte e referência individual exibidas por ativo.</p>}
       {quotes.map((quote) => <p className="market-quote-source" key={`source-${quote.symbol}`}>Fonte: <a href={quote.sourceUrl} target="_blank" rel="noreferrer">{quote.source}</a>{quote.source === 'Kraken Spot' ? ' · Mercado da exchange Kraken' : ''} · {quote.notes.join(' ')}</p>)}
     </section>}
