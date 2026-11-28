@@ -70,7 +70,7 @@ const COINPAPRIKA_IDS: Record<string, string> = {
 async function getCryptoQuotes(symbols: string[]): Promise<Quote[]> {
   const ids = symbols.map((symbol) => COINPAPRIKA_IDS[symbol]).filter(Boolean);
   const rows = await Promise.all(ids.map(async (id) => {
-    const response = await fetch(`https://api.coinpaprika.com/v1/tickers/${id}`, {
+    let response = await fetch(`https://api.coinpaprika.com/v1/tickers/${id}?quotes=BRL`, {
       next: { revalidate: 120 },
       signal: AbortSignal.timeout(10000),
       headers: { Accept: 'application/json' },
