@@ -61,42 +61,42 @@ async function getBrapiQuote(symbol: string, assetClass: AssetClass): Promise<Qu
   return results.length ? normalizeBrapi(results[0], symbol, assetClass) : normalizeBrapi(payload, symbol, assetClass);
 }
 
-const COINPAPRIKA_IDS: Record<string, string> = {
-  BTC: 'btc-bitcoin', ETH: 'eth-ethereum', SOL: 'sol-solana', BNB: 'bnb-binance-coin',
-  XRP: 'xrp-xrp', ADA: 'ada-cardano', DOGE: 'doge-dogecoin', USDT: 'usdt-tether',
-  USDC: 'usdc-usd-coin', LINK: 'link-chainlink', AVAX: 'avax-avalanche', DOT: 'dot-polkadot',
+const KRAKEN_PAIRS: Record<string, string> = {
+  BTC: 'XBTUSD', ETH: 'ETHUSD', SOL: 'SOLUSD', XRP: 'XRPUSD',
+  ADA: 'ADAUSD', DOGE: 'XDGUSD', LINK: 'LINKUSD', DOT: 'DOTUSD',
+  AVAX: 'AVAXUSD', LTC: 'LTCUSD', BCH: 'BCHUSD', XLM: 'XLMUSD',
 };
 
 async function getCryptoQuotes(symbols: string[]): Promise<Quote[]> {
-  const ids = symbols.map((symbol) => COINPAPRIKA_IDS[symbol]).filter(Boolean);
-  const rows = await Promise.all(ids.map(async (id) => {
-    let response = await fetch(`https://api.coinpaprika.com/v1/tickers/${id}?quotes=BRL`, {
-      next: { revalidate: 120 },
-      signal: AbortSignal.timeout(10000),
-      headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) throw new Error(`CoinPaprika respondeu HTTP ${response.status}`);
-    return await response.json() as Record<string, unknown>;
-  }));
-  return rows.flatMap((row) => {
-    const symbol = String(row.symbol ?? '').toUpperCase();
-    const quotes = (row.quotes && typeof row.quotes === 'object' ? row.quotes : {}) as Record<string, Record<string, unknown>>;
-    const currency = quotes.BRL ? 'BRL' : 'USD';
-    const quote = quotes[currency] ?? {};
-    const price = numberOrUndefined(quote.price);
-    if (!symbol || price === undefined) return [];
+  const pairs = symbols.map((symbol) => KRAKEN_PAIRS[symbol]).filter(Boolean);
+  if (!pairs.length) return [];
+  const url = new URL('https://api.kraken.com/0/public/Ticker');
+  url.searchParams.set('pair', pairs.join(','));
+  const response = await fetch(url, { next: { revalidate: 15 }, signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`Kraken respondeu HTTP ${response.status}`);
+  const payload = await response.json() as { error?: string[]; result?: Record<string, Record<string, unknown>> };
+  if (payload.error?.length) throw new Error(payload.error.join('; '));
+  const result = payload.result ?? {};
+  return Object.entries(result).flatMap(([key, row]) => {
+    const pair = key.toUpperCase();
+    const symbol = Object.entries(KRAKEN_PAIRS).find(([, value]) => pair.includes(value.replace('USD', '')))?.[0]
+      ?? symbols.find((item) => KRAKEN_PAIRS[item] === pair);
+    const close = Array.isArray(row.c) ? numberOrUndefined(row.c[0]) : undefined;
+    const open = numberOrUndefined(row.o);
+    const volume = Array.isArray(row.v) ? numberOrUndefined(row.v[1]) : undefined;
+    if (!symbol || close === undefined) return [];
+    const changePercent = open && open > 0 ? ((close - open) / open) * 100 : undefined;
     return [{
       symbol,
-      name: String(row.name ?? symbol),
-      price,
-      currency,
-      changePercent: numberOrUndefined(quote.percent_change_24h),
-      volume: numberOrUndefined(quote.volume_24h),
-      asOf: typeof row.last_updated === 'string' ? row.last_updated : undefined,
-      source: 'CoinPaprika',
-      sourceUrl: 'https://coinpaprika.com/api',
+      name: symbol === 'BTC' ? 'Bitcoin' : symbol === 'ETH' ? 'Ethereum' : symbol,
+      price: close,
+      currency: 'USD',
+      changePercent,
+      volume,
+      source: 'Kraken Spot',
+      sourceUrl: 'https://support.kraken.com/br/articles/360000919986-public-endpoint-examples-you-can-try-them-directly-in-a-web-browser-',
       status: 'indicative' as const,
-      notes: ['Preço agregado entre mercados; não é cotação executável em uma exchange específica.', 'Plano gratuito destinado a uso pessoal; crédito “Powered by CoinPaprika” obrigatório.'],
+      notes: ['Preço do par negociado na exchange Kraken, não média global de todas as exchanges.', 'Dados públicos sem chave; confira os termos de uso antes de redistribuição comercial.'],
     }];
   });
 }
@@ -132,7 +132,7 @@ export async function GET(request: NextRequest) {
       checkedAt,
       results: [],
       message,
-      setup: assetClass === 'crypto' ? 'Consulte novamente mais tarde ou verifique a disponibilidade do provedor.' : 'A brapi permite testar alguns tickers sem chave; para cobertura maior, configure BRAPI_API_KEY.',
+      setup: assetClass === 'crypto' ? 'Verifique a disponibilidade dos mercados públicos da Kraken e tente novamente.' : 'A brapi permite testar alguns tickers sem chave; para cobertura maior, configure BRAPI_API_KEY.',
     }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 }
