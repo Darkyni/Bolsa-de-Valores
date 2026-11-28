@@ -1,4 +1,4 @@
-# Development status — 0.9.4
+# Development status — 0.10.0
 
 Updated: 2026-11-28
 
@@ -21,7 +21,7 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [x] /news: official Banco Central news feed API and UI. Only headlines/summary and links from BCB domain are shown; full content remains on the official site.
 - [x] /calendar: official Copom meeting dates published by BCB for December 2026 and calendar year 2027. This is not yet a complete IBGE/Tesouro/CVM/corporate/global calendar.
 - [x] /data-sources: provider configuration transparency. Environment-variable presence is not a live health or licensing check.
-- [x] /markets, /equities, /fiis, /fixed-income and /crypto: dedicated asset-class pages with planned coverage, analysis capabilities and explicit provider status. They intentionally show no market quotes until the relevant feed is validated.
+- [x] /markets, /equities, /fiis, /fixed-income and /crypto: dedicated asset-class pages with provider status and real quote/history interfaces.\n- [x] brapi.dev: server-side Brazilian equity quote integration (free tier; documented ~30-minute delay, 15k calls/month, one asset/request, up to 3 months history).\n- [x] brapi.dev: FII simple quote path for tickers covered by its free public endpoint; broader FII indicators and history depend on plan.\n- [x] brapi.dev: public Treasury Direct indicative rates/prices for the three-title free sample; each result displays its own base date.\n- [x] Kraken public Spot API: keyless exchange-specific crypto tickers for supported USD pairs, explicitly not represented as a global market average.\n- [x] Equity/FII 3-month daily history endpoint using adjustedClose when provided; interactive chart is available from the module page.
 - [x] /glossary, /watchlist, dashboard navigation, methodology and data-source documentation.
 - [x] Automated tests added for market-data contracts, performance, rankings, portfolio, fixed-income engines, spaced repetition, latest CVM summary and batched grouping, RSS parsing and Copom calendar.
 
@@ -33,10 +33,10 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [ ] GitHub Actions ingestion workflow secrets and scheduled run remain unverified.
 
 ## Pending modules and next work
-- [ ] B3 equities, FIIs, ETFs, corporate actions, dividends and current/historical prices from a licensed source; the asset-class user journeys now exist, but the data feed remains pending.
+- [ ] Official B3 licensed redistribution feed, corporate actions and full dividend/fundamental datasets; brapi is an independent aggregator and not a licensed B3 redistributor.
 - [ ] Fund detailed profiles, peer groups and total-return analysis with distribution adjustments; do not treat NAV growth as return.
-- [ ] Fixed-income public curves and issuer-specific product terms.
-- [ ] Crypto, international indices, FX and commodities with provider and redistribution-rights review.
+- [ ] Broader fixed-income curves, full Tesouro series and issuer-specific CDB/LCI/LCA/debenture terms.
+- [ ] Crypto global coverage, BRL FX conversion, historical charts and redistribution-rights review; current Kraken quotes are exchange-specific USD pairs.
 - [ ] Connect eligible live data to ranking/screener; no fabricated or unlicensed rankings.
 - [ ] Expand news beyond BCB only after official source/feed verification and source terms review.
 - [ ] Expand economic calendar to IBGE, Tesouro, CVM, corporate disclosures and global events with explicit source/timezone.
@@ -48,7 +48,7 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - BCB SGS is the only currently connected macroeconomic data source. The BCB news route uses an official RSS feed endpoint and validates article links to the BCB domain; availability must be confirmed in deployment.
 - Copom dates are copied from published BCB calendars/communiqués and may be revised. No time is shown unless the source provides it.
 - CVM data is not displayed until Supabase is configured, migrations are applied and ingestion succeeds.
-- B3, issuer fixed-income, crypto and international market prices are not connected.
+- Brazilian stock/FII quotes are connected through brapi's free-tier endpoints with coverage and delay restrictions; this is not an official B3 feed.\n- Treasury Direct has a limited public sample via brapi; baseDate must be checked and can be stale.\n- Kraken crypto quotes are public, exchange-specific USD pairs; they are not global consolidated prices.\n- Broader fund search still requires Supabase/CVM ingestion; broad B3 fundamentals, official B3 licensing, issuer fixed-income and international assets remain pending.
 - The CDB comparator uses user-supplied assumptions and simplified tax estimates; it does not model all product terms or tax exceptions.
 - Portfolio and academy progress are local to the browser/device.
 - The CVM batched enrichment reads at most 1,000 daily rows for the current result set; large class groups should be monitored for pagination needs before production.
@@ -57,4 +57,4 @@ A standalone, Portuguese-language financial intelligence and education platform.
 A feature is production-ready only after source/license review, automated tests, integration tests, security/accessibility checks, operational monitoring and successful deployment validation.
 
 ## Version
-0.9.4 — dashboard macro indicator integration and ranking typecheck fix.
+0.10.0 — alternative public market data providers, real quote tables, Treasury Direct indicative rates and equity/FII historical chart.
