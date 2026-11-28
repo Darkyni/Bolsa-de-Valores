@@ -25,12 +25,12 @@ export async function GET() {
       }, { status: response.status === 429 ? 429 : 503 });
     }
     const payload = await response.json() as { results?: Array<Record<string, unknown>>; requestedAt?: string };
-    const results = (payload.results ?? []).map((item) => ({
+    const results = (payload.results ?? []).map((item) => {\n      const baseDate = String(item.baseDate ?? '');\n      const baseTimestamp = Date.parse(baseDate + 'T00:00:00Z');\n      const isStale = !Number.isFinite(baseTimestamp) || Date.now() - baseTimestamp > 3 * 24 * 60 * 60 * 1000;\n      const rateInfo = item.rateInfo && typeof item.rateInfo === 'object' ? item.rateInfo as Record<string, unknown> : {};\n      return ({
       symbol: String(item.symbol ?? ''),
       bondType: String(item.bondType ?? 'Título público'),
       indexer: String(item.indexer ?? ''),
       maturityDate: String(item.maturityDate ?? ''),
-      baseDate: String(item.baseDate ?? ''),
+      baseDate,\n      isStale,\n      rateDescription: String(rateInfo.description ?? ''),
       buyRate: typeof item.buyRate === 'number' ? item.buyRate : null,
       sellRate: typeof item.sellRate === 'number' ? item.sellRate : null,
       buyPrice: typeof item.buyPrice === 'number' ? item.buyPrice : null,
@@ -43,7 +43,7 @@ export async function GET() {
       sourceUrl: 'https://www.tesourotransparente.gov.br/temas/divida-publica-federal/tesouro-direto',
       requestedAt: payload.requestedAt ?? new Date().toISOString(),
       results,
-      note: 'Taxas e preços indicativos; atualização diária. A taxa do Tesouro Selic é spread sobre a Selic; não confundir com rentabilidade total.',
+      note: 'Taxas e preços indicativos. Confira a data-base individual: registros com mais de 72 horas são marcados como desatualizados. A interpretação da taxa varia por indexador.',
     }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
   } catch {
     return NextResponse.json({ status: 'provider_unavailable', source: 'brapi.dev', message: 'Não foi possível consultar os títulos públicos neste momento.', results: [] }, { status: 503 });
