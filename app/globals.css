@@ -106,3 +106,21 @@ button:disabled{opacity:.58;cursor:not-allowed}.text-button{text-decoration:none
 .review-grade-actions button{border:1px solid #dce3e9;background:#fff;color:#42576b;border-radius:3px;padding:7px 10px;font:600 10px var(--sans);cursor:pointer}
 .review-grade-actions button:hover{border-color:#9aafc0;background:#f5f8fa}
 .portfolio-risk-summary{margin-top:12px}
+
+/* Official news and economic calendar */
+.official-news-list,.official-calendar-list{display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid var(--line);border-radius:5px}
+.official-news-item,.official-calendar-item{padding:17px 19px;border-bottom:1px solid #edf0f3}
+.official-news-item:last-child,.official-calendar-item:last-child{border-bottom:0}
+.official-news-date{font:10px var(--mono);color:#8b96a3;margin-bottom:7px}
+.official-news-item h3{font:650 14px var(--display);margin:0 0 7px;line-height:1.5}
+.official-news-item h3 a{color:#25394d;text-decoration:none}
+.official-news-item h3 a:hover{color:#557b9b}
+.official-news-item h3 svg{display:inline;vertical-align:middle}
+.official-news-item p,.official-calendar-item p{color:#7b8794;font-size:11px;line-height:1.6;margin:0}
+.official-news-item .official-news-date~p{margin-top:5px}
+.official-calendar-item{display:grid;grid-template-columns:115px minmax(0,1fr) 24px;align-items:start;gap:15px}
+.official-calendar-item time{font:500 12px var(--mono);color:#9a8055;padding-top:4px}
+.official-calendar-item h2{font:700 14px var(--display);margin:5px 0}
+.official-calendar-item small{display:block;color:#98a2ad;font-size:10px;margin-top:7px}
+.official-calendar-item>a{color:#73869a;padding-top:6px}
+@media(max-width:600px){.official-calendar-item{grid-template-columns:1fr 24px;gap:6px}.official-calendar-item time{grid-column:1/-1}}
