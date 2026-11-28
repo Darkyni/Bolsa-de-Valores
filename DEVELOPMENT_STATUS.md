@@ -1,4 +1,4 @@
-# Development status — 0.8.0
+# Development status — 0.9.0
 
 Updated: 2026-11-28
 
@@ -55,6 +55,13 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [ ] Supabase migrations and CVM ingestion have not been applied/run against a real project.
 - [ ] Browser, mobile and WCAG 2.2 AA checks remain pending.
 
+- [x] Hypothetical portfolio snapshot analytics: weights, concentration and effective number of positions, with mixed-currency warning (`lib/analytics/portfolio.ts`).
+- [x] Shared weighted-return helper for synchronized asset returns.
+- [x] Fixed-income scenario calculator for CDI-linked and fixed-rate estimates with simplified IOF/IR and explicit assumptions (`lib/fixed-income/scenarios.ts`).
+- [x] SM-2-inspired spaced-repetition scheduling core with grade validation and due-date calculation (`lib/learning/spaced-repetition.ts`).
+- [x] Provider-readiness endpoint that reports configured environment slots without exposing secrets (`/api/market-data/status`).
+- [x] Unit tests added for portfolio, fixed-income and spaced-repetition engines (`tests/portfolio.test.ts`, `tests/fixed-income.test.ts`, `tests/spaced-repetition.test.ts`).
+
 ## In progress / deployment prerequisites
 - [ ] Configure Supabase URL, anon key and server-only service-role key.
 - [ ] Apply migrations 001, 002, 003 in order after reviewing target database.
@@ -64,6 +71,9 @@ A standalone, Portuguese-language financial intelligence and education platform.
 
 ## Pending
 - [ ] CVM fund search filters, detailed profile, peer groups, return analysis and flow analysis with correct total-return methodology.
+- [ ] Integrate portfolio analytics into the portfolio UI; add cash flows, time-weighted/money-weighted returns, benchmark attribution and tax lots.
+- [ ] Integrate spaced-repetition scheduling into academy UI with durable per-account review queue, adaptive diagnostics and assessment content.
+- [ ] Add dedicated provider status UI and verified provider health checks; current endpoint only reports environment-variable presence.
 - [ ] B3 equities, FIIs, ETFs, corporate actions, dividends and licensed historical/current prices.
 - [ ] Fixed-income public reference curves and issuer-specific terms; comparator remains user-input only.
 - [ ] International markets, FX, commodities and crypto feeds with rights review.
