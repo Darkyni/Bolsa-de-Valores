@@ -128,3 +128,10 @@ Essas páginas já estruturam os fluxos de navegação e exibem o estado do prov
 - A integração continua condicionada à configuração do Supabase, aplicação das migrações e execução da ingestão oficial da CVM.
 
 A documentação da fonte também esclarece que as APIs B3 são destinadas a clientes B2B e que a API pública da CVM está prevista no plano 2026–2028, sem pressupor que já exista um endpoint público geral disponível para esta aplicação.
+
+
+## Versão 0.9.4 — correção de validação e painel inicial
+
+- O painel inicial reutiliza o componente de indicadores econômicos oficiais do Banco Central, eliminando cartões vazios que ocultavam as séries já disponíveis em `/economy`.
+- Corrigido o contrato do resultado do ranking para incluir a lista de exclusões exigida pelo tipo `RankingResult`.
+- A versão permanece condicionada à validação CI e ao deploy de produção; módulos dependentes de provedores licenciados ou Supabase não são declarados conectados.
