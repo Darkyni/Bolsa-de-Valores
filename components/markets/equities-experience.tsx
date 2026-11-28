@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, Clock3, RefreshCw, Search, TrendingDown, TrendingUp } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, Clock3, RefreshCw, Search, TrendingDown, TrendingUp, BookmarkPlus } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { addFinanceWatchItem } from '@/lib/watchlist/client';
 
 type Equity = {
   symbol: string;
@@ -82,6 +83,7 @@ export function EquitiesExperience() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [historyRange, setHistoryRange] = useState<'1mo' | '3mo'>('3mo');
   const [lastDetailUpdate, setLastDetailUpdate] = useState('');
+  const [watchMessage, setWatchMessage] = useState('');
 
   const loadCatalog = useCallback(async () => {
     setLoadingCatalog(true);
@@ -260,6 +262,8 @@ export function EquitiesExperience() {
               <span className="equities-selected-icon"><BarChart3 size={19}/></span>
             </div>
             {selected && <>
+              <button type="button" className="listed-watch-button" onClick={() => { const result = addFinanceWatchItem(selected.symbol, selected.name, 'Ação'); setWatchMessage(result.message); }}><BookmarkPlus size={14}/> Adicionar à observação</button>
+              {watchMessage && <p className="equities-chart-note" role="status">{watchMessage}</p>}
               <div className="equities-selected-price">{currency(displayedPrice)}</div>
               <div className={'equities-selected-change ' + (changePositive === null ? 'neutral' : changePositive ? 'positive' : 'negative')}>
                 {changePositive === false ? <ArrowDownRight size={15}/> : <ArrowUpRight size={15}/>}
