@@ -293,3 +293,22 @@ button,a{touch-action:manipulation}
  .market-overview-meta{grid-column:1/-1;flex-direction:row;justify-content:space-between;flex-wrap:wrap}
  .market-overview-foot{flex-direction:column;gap:4px}
 }
+
+.fx-reference-panel{margin:22px 0;padding:19px;background:#fff;border:1px solid #e8edf1;border-radius:5px}
+.fx-reference-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.fx-reference-heading h2{font:700 17px var(--display);margin:5px 0}
+.fx-reference-heading p{font-size:11px;color:#7c8794;margin:0;line-height:1.5}
+.fx-reference-heading button{display:grid;place-items:center;width:36px;height:36px;border:1px solid #dce3e9;border-radius:4px;background:#fff;color:#50677d}
+.fx-base-select{display:flex;align-items:center;gap:10px;margin:16px 0 12px;font-size:11px;color:#6d7c89}
+.fx-base-select select{min-width:100px;height:36px;padding:0 10px;border:1px solid #dce3e9;border-radius:4px;background:#fff;color:#314b63}
+.fx-rate-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fx-rate-card{min-width:0;padding:12px;border:1px solid #e9edf1;border-radius:4px;display:flex;flex-direction:column;gap:7px}
+.fx-rate-card>div{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.fx-rate-card strong{font:600 12px var(--mono);color:#385b78}
+.fx-rate-card small{font-size:9px;color:#8995a1;line-height:1.4}
+.fx-rate-card b{font:600 17px var(--mono);color:#2d4357;overflow-wrap:anywhere}
+.fx-reference-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px;color:#87939e;font-size:9px}
+.fx-methodology{display:flex;gap:7px;align-items:flex-start;margin:10px 0 0;color:#84919d;font-size:9px;line-height:1.5}
+.fx-state,.fx-error{padding:12px;background:#f7f9fa;color:#7b8792;font-size:11px}
+.fx-error{color:#985d54;background:#fbf5f4}
+@media(max-width:700px){.fx-reference-panel{padding:13px}.fx-reference-heading h2{font-size:15px}.fx-rate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-rate-card b{font-size:15px}.fx-reference-foot{flex-direction:column;gap:4px}}
