@@ -22,3 +22,12 @@ export async function fetchBolsaiFiiDetails(symbol:string):Promise<Record<string
  if(!response.ok)throw new Error('Bolsai respondeu HTTP '+response.status);
  return await response.json() as Record<string,unknown>;
 }
+
+export async function fetchBolsaiTreasury():Promise<Array<Record<string,unknown>>>{
+ const key=process.env.BOLSAI_API_KEY;
+ if(!key)throw new Error('BOLSAI_API_KEY não configurada.');
+ const response=await fetch(apiBase+'/tesouro/',{headers:{Accept:'application/json','X-API-Key':key},next:{revalidate:3600},signal:AbortSignal.timeout(12000)});
+ if(!response.ok)throw new Error('Bolsai respondeu HTTP '+response.status);
+ const payload=await response.json() as {bonds?:Array<Record<string,unknown>>};
+ return payload.bonds??[];
+}
