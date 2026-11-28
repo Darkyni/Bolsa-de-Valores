@@ -6,6 +6,9 @@ Updated: 2026-11-28
 A standalone, Portuguese-language financial intelligence and education platform. It monitors real financial/economic information, explains investment products and risks, compares scenarios and supports hypothetical tracking. It is not a broker, custodian, order router or personalized investment-advice service. Data must carry source, reference date, freshness and licensing status; missing or stale values must never be disguised as current. The interface must be intuitive for beginners without sacrificing analytical depth.
 
 ## Implemented in code
+- [x] Shared provider-neutral market-data contract for equities, FIIs, funds, fixed income, crypto, ETFs, indices, FX, commodities and benchmarks, including explicit source/license, observation and retrieval timestamps, timezone, delay, quality and unavailable states (`lib/market-data/contract.ts`).
+- [x] Unit tests for the shared market-data contract covering valid provenance, currency validation, unknown delay and future-dated observations (`tests/market-data-contract.test.ts`).
+- [x] Contract and publication safeguards documented in `docs/MARKET_DATA_CONTRACT.md`.
 - [x] `/glossary`: searchable plain-language financial glossary with 30+ concepts, category filters, examples and related terms.
 - [x] `/watchlist`: local persistent watchlist for assets, categories and personal notes; explicitly separate from invested positions and market quotes.
 - [x] Dashboard navigation and quick links updated to expose watchlist and glossary; build label advanced to 0.8.0.
