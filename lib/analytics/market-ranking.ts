@@ -105,6 +105,7 @@ export function rankComparableCandidates(
         rank: 0,
         coveragePercent: candidate.coveragePercent,
         metricsUsed: options.rules.map(rule => rule.metric),
+        exclusions: [],
       };
     }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
     scored.forEach((item, index) => { item.rank = index + 1; });
