@@ -61,44 +61,42 @@ async function getBrapiQuote(symbol: string, assetClass: AssetClass): Promise<Qu
   return results.length ? normalizeBrapi(results[0], symbol, assetClass) : normalizeBrapi(payload, symbol, assetClass);
 }
 
-const COINGECKO_IDS: Record<string, string> = {
-  BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', BNB: 'binancecoin',
-  XRP: 'ripple', ADA: 'cardano', DOGE: 'dogecoin', USDT: 'tether',
-  USDC: 'usd-coin', LINK: 'chainlink', AVAX: 'avalanche-2', DOT: 'polkadot',
+const COINPAPRIKA_IDS: Record<string, string> = {
+  BTC: 'btc-bitcoin', ETH: 'eth-ethereum', SOL: 'sol-solana', BNB: 'bnb-binance-coin',
+  XRP: 'xrp-xrp', ADA: 'ada-cardano', DOGE: 'doge-dogecoin', USDT: 'usdt-tether',
+  USDC: 'usdc-usd-coin', LINK: 'link-chainlink', AVAX: 'avax-avalanche', DOT: 'dot-polkadot',
 };
 
 async function getCryptoQuotes(symbols: string[]): Promise<Quote[]> {
-  const apiKey = process.env.COINGECKO_DEMO_API_KEY;
-  if (!apiKey) throw new Error('Configure COINGECKO_DEMO_API_KEY para habilitar cotações cripto gratuitas.');
-  const ids = symbols.map((symbol) => COINGECKO_IDS[symbol]).filter(Boolean);
-  if (!ids.length) return [];
-  const url = new URL('https://api.coingecko.com/api/v3/coins/markets');
-  url.searchParams.set('vs_currency', 'brl');
-  url.searchParams.set('ids', ids.join(','));
-  url.searchParams.set('price_change_percentage', '24h');
-  const response = await fetch(url, {
-    headers: { 'x-cg-demo-api-key': apiKey, Accept: 'application/json' },
-    next: { revalidate: 60 },
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!response.ok) throw new Error(`CoinGecko respondeu HTTP ${response.status}`);
-  const rows = await response.json() as Array<Record<string, unknown>>;
+  const ids = symbols.map((symbol) => COINPAPRIKA_IDS[symbol]).filter(Boolean);
+  const rows = await Promise.all(ids.map(async (id) => {
+    const response = await fetch(`https://api.coinpaprika.com/v1/tickers/${id}`, {
+      next: { revalidate: 120 },
+      signal: AbortSignal.timeout(10000),
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) throw new Error(`CoinPaprika respondeu HTTP ${response.status}`);
+    return await response.json() as Record<string, unknown>;
+  }));
   return rows.flatMap((row) => {
     const symbol = String(row.symbol ?? '').toUpperCase();
-    const price = numberOrUndefined(row.current_price);
+    const quotes = (row.quotes && typeof row.quotes === 'object' ? row.quotes : {}) as Record<string, Record<string, unknown>>;
+    const currency = quotes.BRL ? 'BRL' : 'USD';
+    const quote = quotes[currency] ?? {};
+    const price = numberOrUndefined(quote.price);
     if (!symbol || price === undefined) return [];
     return [{
       symbol,
       name: String(row.name ?? symbol),
       price,
-      currency: 'BRL',
-      changePercent: numberOrUndefined(row.price_change_percentage_24h),
-      volume: numberOrUndefined(row.total_volume),
+      currency,
+      changePercent: numberOrUndefined(quote.percent_change_24h),
+      volume: numberOrUndefined(quote.volume_24h),
       asOf: typeof row.last_updated === 'string' ? row.last_updated : undefined,
-      source: 'CoinGecko Demo API',
-      sourceUrl: 'https://www.coingecko.com/en/api',
+      source: 'CoinPaprika',
+      sourceUrl: 'https://coinpaprika.com/api',
       status: 'indicative' as const,
-      notes: ['Preço agregado de mercado em BRL; não representa preço executável em uma exchange específica.'],
+      notes: ['Preço agregado entre mercados; não é cotação executável em uma exchange específica.', 'Plano gratuito destinado a uso pessoal; crédito “Powered by CoinPaprika” obrigatório.'],
     }];
   });
 }
@@ -134,7 +132,7 @@ export async function GET(request: NextRequest) {
       checkedAt,
       results: [],
       message,
-      setup: assetClass === 'crypto' ? 'Adicione COINGECKO_DEMO_API_KEY nas variáveis de ambiente da Vercel.' : 'A brapi permite testar alguns tickers sem chave; para cobertura maior, configure BRAPI_API_KEY.',
+      setup: assetClass === 'crypto' ? 'Consulte novamente mais tarde ou verifique a disponibilidade do provedor.' : 'A brapi permite testar alguns tickers sem chave; para cobertura maior, configure BRAPI_API_KEY.',
     }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 }
