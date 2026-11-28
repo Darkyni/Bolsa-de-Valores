@@ -1,4 +1,4 @@
-# Development status — 0.9.2
+# Development status — 0.9.3
 
 Updated: 2026-11-28
 
@@ -11,17 +11,18 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [x] Provider-neutral market-data contract with provenance, currency, quality, status, timestamps, delay and explicit unavailable states.
 - [x] /economy: official BCB SGS macroeconomic indicators and historical charts (CDI 4389, Selic 432, IPCA 433 and USD/BRL 1).
 - [x] /funds: CVM fund/class search UI, optional filters for type, classification and situation, latest report metrics and historical chart.
-- [x] Latest CVM report summary selects the latest competence and aggregates only additive subclass measures; quota value and investor count are withheld when multiple subclasses prevent valid aggregation (lib/funds/latest.ts).
+- [x] CVM latest report summary selects the latest competence and aggregates only additive subclass measures; quota value and investor count are withheld when multiple subclasses prevent valid aggregation.
+- [x] CVM search enrichment now batches daily observations for the visible result set in one request instead of making one request per fund. CNPJs are normalized before grouping; separate classes are never mixed.
 - [x] CVM ingestion worker, read-only API and scheduled workflow prepared; actual Supabase setup, migrations and first ingestion remain unverified.
 - [x] /comparison: existing CDB CDI-linked vs prefixado comparator, plus reusable fixed-income scenario calculation with disclosed simplified assumptions.
 - [x] /portfolio: hypothetical local portfolio with manual positions, HHI concentration and effective number of priced positions. FX conversion, cash flows, tax lots and benchmark attribution remain pending.
 - [x] /academy: 12 lessons in six tracks, local progress and integrated spaced-repetition self-assessment with due dates and review queue count.
 - [x] /news: official Banco Central news feed API and UI. Only headlines/summary and links from BCB domain are shown; full content remains on the official site.
-- [x] /calendar: official Copom meeting dates published by BCB for December 2026 and calendar year 2027. This is not yet a complete IBGE/Tesouro/corporate/global calendar.
+- [x] /calendar: official Copom meeting dates published by BCB for December 2026 and calendar year 2027. This is not yet a complete IBGE/Tesouro/CVM/corporate/global calendar.
 - [x] /data-sources: provider configuration transparency. Environment-variable presence is not a live health or licensing check.
 - [x] /markets, /equities, /fiis, /fixed-income and /crypto: dedicated asset-class pages with planned coverage, analysis capabilities and explicit provider status. They intentionally show no market quotes until the relevant feed is validated.
 - [x] /glossary, /watchlist, dashboard navigation, methodology and data-source documentation.
-- [x] Automated tests added for market-data contracts, performance, rankings, portfolio, fixed-income engines, spaced repetition, latest CVM summary, RSS parsing and Copom calendar.
+- [x] Automated tests added for market-data contracts, performance, rankings, portfolio, fixed-income engines, spaced repetition, latest CVM summary and batched grouping, RSS parsing and Copom calendar.
 
 ## Validation and deployment
 - [ ] Full npm run typecheck, npm test, npm run lint and npm run build have not been executed successfully in a dependency-enabled environment.
@@ -49,9 +50,10 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - B3, issuer fixed-income, crypto and international market prices are not connected.
 - The CDB comparator uses user-supplied assumptions and simplified tax estimates; it does not model all product terms or tax exceptions.
 - Portfolio and academy progress are local to the browser/device.
+- The CVM batched enrichment reads at most 1,000 daily rows for the current result set; large class groups should be monitored for pagination needs before production.
 
 ## Release gate
 A feature is production-ready only after source/license review, automated tests, integration tests, security/accessibility checks, operational monitoring and successful deployment validation.
 
 ## Version
-0.9.2 — CVM filters and subclass-safe latest metrics; portfolio concentration UI; academy spaced repetition; official BCB news feed and published Copom calendar.
+0.9.3 — batched CVM daily metrics enrichment and subclass-grouping tests.
