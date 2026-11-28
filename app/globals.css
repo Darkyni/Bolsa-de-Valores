@@ -150,3 +150,27 @@ button:disabled{opacity:.58;cursor:not-allowed}.text-button{text-decoration:none
 .market-module-card small{font:10px var(--mono);color:#9a8055}
 .market-module-arrow{transform:rotate(135deg);color:#93a0ac;flex:none}
 @media(max-width:680px){.market-module-grid,.market-module-catalog{grid-template-columns:1fr}.market-module-status{align-items:flex-start}.market-module-badge{margin-left:auto}}
+
+/* Live market quote tables */
+.market-live-panel{min-width:0}
+.market-live-panel>p{font-size:11px;line-height:1.6;color:#788594;margin:9px 0}
+.market-quote-search{margin:14px 0}
+.market-quote-search label{display:block;font-size:10px;font-weight:650;color:#69798a;margin-bottom:6px}
+.market-quote-search>div{display:flex;gap:7px;min-width:0}
+.market-quote-search input{flex:1;min-width:0;height:38px;border:1px solid #dce3e9;border-radius:3px;padding:0 10px;font:12px var(--mono);color:#26384a;background:#fff}
+.market-quote-search button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #d6e0e8;background:#f5f8fa;color:#45627b;padding:0 12px;border-radius:3px;font:600 10px var(--sans);cursor:pointer}
+.market-quote-search button:disabled{opacity:.5;cursor:not-allowed}
+.market-quote-search .icon-button{width:38px;padding:0}
+.market-quote-table-wrap{width:100%;overflow-x:auto;border:1px solid #e8edf1;border-radius:3px}
+.market-quote-table{width:100%;border-collapse:collapse;min-width:570px;background:#fff;text-align:left}
+.market-quote-table th{font:600 9px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:#8793a0;background:#f8fafb;padding:10px;border-bottom:1px solid #e8edf1}
+.market-quote-table td{font:11px var(--mono);color:#394d60;padding:11px 10px;border-bottom:1px solid #edf1f4;white-space:nowrap}
+.market-quote-table tr:last-child td{border-bottom:0}
+.market-quote-table td:first-child strong,.market-quote-table td small{display:block}
+.market-quote-table td small{font:10px var(--sans);color:#8b96a2;margin-top:4px;white-space:normal}
+.market-quote-table .positive{color:#2f8068}.market-quote-table .negative{color:#b35d5d}
+.market-quote-message,.market-quote-meta,.market-quote-source{font-size:10px!important;color:#8793a0!important;line-height:1.6}
+.market-quote-error{font-size:11px!important;color:#a65353!important;background:#fbf5f4;padding:9px 11px;border:1px solid #f0dfdc}
+.market-quote-source{margin:4px 0!important}
+.market-quote-source a{color:#577b98}
+@media(max-width:560px){.market-quote-search>div{flex-wrap:wrap}.market-quote-search input{flex-basis:100%}.market-quote-search button{height:36px;flex:1}}
