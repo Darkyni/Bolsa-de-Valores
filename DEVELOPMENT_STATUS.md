@@ -1,4 +1,4 @@
-# Development status — 0.9.3
+# Development status — 0.9.4
 
 Updated: 2026-11-28
 
@@ -10,6 +10,7 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [x] Comparable-asset ranking engine with explicit weighted metrics, min-max normalization, comparability groups and eligibility/exclusion ledger. No live ranking is published without verified licensed observations.
 - [x] Provider-neutral market-data contract with provenance, currency, quality, status, timestamps, delay and explicit unavailable states.
 - [x] /economy: official BCB SGS macroeconomic indicators and historical charts (CDI 4389, Selic 432, IPCA 433 and USD/BRL 1).
+- [x] Dashboard: reuses the live official macroeconomic indicators component instead of showing hard-coded empty market cards.
 - [x] /funds: CVM fund/class search UI, optional filters for type, classification and situation, latest report metrics and historical chart.
 - [x] CVM latest report summary selects the latest competence and aggregates only additive subclass measures; quota value and investor count are withheld when multiple subclasses prevent valid aggregation.
 - [x] CVM search enrichment now batches daily observations for the visible result set in one request instead of making one request per fund. CNPJs are normalized before grouping; separate classes are never mixed.
@@ -56,4 +57,4 @@ A standalone, Portuguese-language financial intelligence and education platform.
 A feature is production-ready only after source/license review, automated tests, integration tests, security/accessibility checks, operational monitoring and successful deployment validation.
 
 ## Version
-0.9.3 — batched CVM daily metrics enrichment and subclass-grouping tests.
+0.9.4 — dashboard macro indicator integration and ranking typecheck fix.
