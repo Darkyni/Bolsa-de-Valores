@@ -1,5 +1,24 @@
 import Link from 'next/link';
 import { ArrowLeft, TrendingUp } from 'lucide-react';
-import { MarketModule } from '@/components/markets/market-module';
-export const metadata = { title: 'Ações brasileiras | Finance Intelligence' };
-export default function EquitiesPage() { return <main className="tool-page"><div className="tool-page-inner"><Link href="/" className="back-link"><ArrowLeft size={15}/> Voltar ao painel</Link><div className="page-heading"><div><div className="eyebrow">RENDA VARIÁVEL · B3</div><h1><TrendingUp size={24}/> Ações brasileiras</h1><p>Pesquise empresas listadas e acompanhe preços, fundamentos, eventos e proventos quando as fontes forem validadas.</p></div></div><MarketModule providerId="brapi_quotes" title="Ações brasileiras" eyebrow="B3" description="Acompanhe ações listadas na B3." coverage={["Cotações com indicação de atraso ou fechamento","Séries históricas ajustadas por eventos corporativos","Dividendos, juros sobre capital e desdobramentos","Indicadores fundamentalistas e documentos oficiais"]} capabilities={["Busca por ticker, empresa e setor","Comparação por pares e benchmark","Retorno total com proventos e eventos ajustados","Risco, liquidez, volatilidade e drawdown"]} learningTrack="equities"/></div></main>; }
+import { EquitiesExperience } from '@/components/markets/equities-experience';
+
+export const metadata = {
+  title: 'Ações brasileiras | Finance Intelligence',
+  description: 'Acompanhe ações listadas na B3, cotações de referência, variações e histórico em uma única tela.',
+};
+
+export default function EquitiesPage() {
+  return (
+    <main className="equities-page">
+      <div className="equities-page-inner">
+        <Link href="/" className="back-link"><ArrowLeft size={15}/> Voltar ao painel</Link>
+        <header className="equities-page-heading">
+          <div className="eyebrow">RENDA VARIÁVEL · B3</div>
+          <h1><TrendingUp size={25}/> Ações brasileiras</h1>
+          <p>Uma visão simples e completa do mercado de ações, com pesquisa, preços e histórico em um só lugar.</p>
+        </header>
+        <EquitiesExperience />
+      </div>
+    </main>
+  );
+}
