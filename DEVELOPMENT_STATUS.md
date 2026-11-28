@@ -103,3 +103,15 @@ A feature is production-ready only after source/license review, automated tests,
 - [ ] A build de produção no Vercel precisa ser confirmada separadamente; não presumir deploy bem-sucedido.
 - [ ] Indicadores, histórico avançado, rendimentos e relatórios completos de FIIs podem exigir token/plano brapi compatível; sem token, a brapi limita endpoints avançados a MXRF11 e HGLG11.
 - [ ] A chave `BRAPI_API_KEY` deve ser adicionada pelo proprietário em Vercel > Project Settings > Environment Variables (Production e Preview, conforme desejado). Nunca colocar a chave no código ou em variável `NEXT_PUBLIC_*`.
+
+
+## 2026-11-28 — experiência unificada de ações brasileiras
+- [x] Substituída a tela de ações com quatro tickers de demonstração por um catálogo amplo da B3 em uma única página.
+- [x] Novo endpoint servidor `/api/market-data/equities`, usando a lista pública da brapi com filtro de ações, busca, setor, ordenação e limite de até 2.000 ativos por consulta.
+- [x] Lista em painel com rolagem vertical, pesquisa local por ticker/nome e filtros por setor.
+- [x] Cada linha apresenta ticker, empresa, último fechamento e variação percentual informada pela fonte.
+- [x] Seleção de um ativo abre no mesmo lugar a cotação individual, volume, valor de mercado, setor e gráfico histórico de 1 ou 3 meses.
+- [x] Atualização do catálogo e consulta individual sem navegação para outra página.
+- [x] Layout responsivo com lista e painel de detalhes integrados, estados de carregamento/erro e avisos de fonte/atraso.
+- [ ] Verificar build, typecheck, testes, lint e deployment Vercel após merge.
+- [ ] A lista usa dados públicos de fechamento/variação da brapi; a cotação individual e o histórico podem ter cobertura/limites diferentes. A brapi é agregador independente, não feed oficial B3.
