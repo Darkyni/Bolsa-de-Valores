@@ -60,6 +60,7 @@ A standalone, Portuguese-language financial intelligence and education platform.
 - [x] Fixed-income scenario calculator for CDI-linked and fixed-rate estimates with simplified IOF/IR and explicit assumptions (`lib/fixed-income/scenarios.ts`).
 - [x] SM-2-inspired spaced-repetition scheduling core with grade validation and due-date calculation (`lib/learning/spaced-repetition.ts`).
 - [x] Provider-readiness endpoint that reports configured environment slots without exposing secrets (`/api/market-data/status`).
+- [x] User-facing data-source transparency page at `/data-sources`, exposed in dashboard navigation; it distinguishes configured slots from verified provider health.
 - [x] Unit tests added for portfolio, fixed-income and spaced-repetition engines (`tests/portfolio.test.ts`, `tests/fixed-income.test.ts`, `tests/spaced-repetition.test.ts`).
 
 ## In progress / deployment prerequisites
