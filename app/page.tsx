@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { EconomicIndicators } from '@/components/economic-indicators';
+import { MarketOverview } from '@/components/markets/market-overview';
 import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Database, Globe2, Landmark, LineChart, Search, ShieldCheck } from 'lucide-react';
 
 const navigation = [
@@ -77,10 +78,7 @@ export default function Home() {
             <EconomicIndicators />
           </section>
 
-          <section className="section-block market-layout">
-            <article className="panel chart-panel"><div className="panel-heading"><div><span className="eyebrow">DESEMPENHO</span><h2>Mercado em perspectiva</h2></div><span className="period-select">Últimos 30 dias⌄</span></div><div className="empty-chart"><div className="chart-watermark"><LineChart size={36} strokeWidth={1}/></div><strong>Histórico ainda indisponível</strong><span>O gráfico será habilitado após a primeira carga histórica validada.</span></div><div className="chart-legend"><span><i className="legend-dot blue"/> Índice selecionado</span><span><i className="legend-dot gold"/> Benchmark</span><span className="source-label">SEM FONTE CONECTADA</span></div></article>
-            <article className="panel movers-panel"><div className="panel-heading"><div><span className="eyebrow">RENDA VARIÁVEL</span><h2>Movimentações</h2></div><button className="more-button" aria-label="Opções em desenvolvimento" disabled title="Opções indisponíveis nesta versão">•••</button></div><div className="mover-tabs"><span className="selected">Maiores altas</span><span>Maiores quedas</span></div><div className="movers-empty"><DataUnavailable/><p>Não há ativos classificados sem cotações verificadas.</p></div></article>
-          </section>
+          <section className="section-block"><MarketOverview /></section>
 
           <section className="section-block bottom-grid">
             <article className="panel list-panel"><div className="panel-heading"><div><span className="eyebrow">ACOMPANHAMENTO</span><h2>Lista de observação</h2></div><Link className="text-button" href="/watchlist">Abrir lista <ChevronRight size={15}/></Link></div><div className="empty-inline">Organize os ativos que deseja estudar, sem confundir favoritos com posições investidas. <Link href="/watchlist">Abrir lista de observação <ChevronRight size={13}/></Link></div></article>
