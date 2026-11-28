@@ -79,12 +79,12 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
   }, [providerId]);
 
   const loadHistory = async () => {
-    if (!assetClass || assetClass === 'crypto') return;
+    if (!assetClass) return;
     const symbol = symbols.split(',').map((item) => item.trim().toUpperCase()).find(Boolean);
     if (!symbol) return;
     setHistoryLoading(true); setHistoryError(''); setHistory(null);
     try {
-      const response = await fetch('/api/market-data/history?symbol=' + encodeURIComponent(symbol) + '&range=3mo', { cache: 'no-store' });
+      const response = await fetch('/api/market-data/history?symbol=' + encodeURIComponent(symbol) + '&class=' + assetClass + '&range=3mo', { cache: 'no-store' });
       const payload = await response.json() as HistoryPayload;
       if (!response.ok) throw new Error(payload.message || 'Histórico indisponível.');
       setHistory(payload);
@@ -118,7 +118,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
       {error && <p className="market-quote-error" role="alert">{error}{assetClass === 'crypto' ? ' Verifique a disponibilidade da fonte e tente novamente.' : ' Para ampliar a cobertura, configure a chave gratuita da brapi.'}</p>}
       {quotes.length > 0 && <div className="market-quote-table-wrap"><table className="market-quote-table"><thead><tr><th>Ativo</th><th>Último preço</th><th>Variação</th><th>Volume</th><th>Referência</th></tr></thead><tbody>{quotes.map((quote) => <tr key={quote.symbol}><td><strong>{quote.symbol}</strong><small>{quote.name}</small></td><td>{money(quote.price, quote.currency)}</td><td className={quote.changePercent === undefined ? '' : quote.changePercent >= 0 ? 'positive' : 'negative'}>{quote.changePercent === undefined ? '—' : `${quote.changePercent >= 0 ? '+' : ''}${quote.changePercent.toFixed(2)}%`}</td><td>{quote.volume === undefined ? '—' : new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 2 }).format(quote.volume)}</td><td>{dateTime(quote.asOf)}<small>{quote.status === 'indicative' ? 'Preço indicativo' : 'Última referência'}</small></td></tr>)}</tbody></table></div>}
       {missing.length > 0 && <p className="market-quote-message">Sem retorno para: {missing.join(', ')}.</p>}
-      {assetClass !== 'crypto' && <div className="market-history-block">
+      {assetClass && <div className="market-history-block">
         <div className="market-history-heading"><div><span className="eyebrow">SÉRIE HISTÓRICA · 3 MESES</span><h3>Variação do preço ajustado</h3></div><button type="button" onClick={loadHistory} disabled={historyLoading || !symbols.trim()}><Activity size={15}/>{historyLoading ? 'Carregando…' : 'Carregar gráfico'}</button></div>
         {historyError && <p className="market-quote-error">{historyError}</p>}
         {history?.points?.length ? <div className="market-history-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={history.points} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}><defs><linearGradient id="marketHistoryFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6686a0" stopOpacity={0.25}/><stop offset="95%" stopColor="#6686a0" stopOpacity={0.02}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3" stroke="#e9eef2"/><XAxis dataKey="date" tick={{ fontSize: 9, fill: '#84909b' }} minTickGap={28}/><YAxis domain={['auto','auto']} tick={{ fontSize: 9, fill: '#84909b' }} width={55}/><Tooltip formatter={(value) => [Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 2 }), 'Preço ajustado']} labelFormatter={(label) => 'Data: ' + label}/><Area type="monotone" dataKey="close" stroke="#6686a0" strokeWidth={2} fill="url(#marketHistoryFill)" dot={false} activeDot={{ r: 3 }}/></AreaChart></ResponsiveContainer></div> : <p className="market-quote-message">Carregue o gráfico para consultar o histórico do primeiro ticker informado.</p>}
