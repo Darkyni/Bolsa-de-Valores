@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
         });
         if (!points.length) throw new Error('Kraken não retornou candles para este par.');
       } catch {
-        points = await getCoinGeckoHistory(symbol, range);
+        points = await getCoinGeckoHistory(symbol, range as '1mo' | '3mo');
         source = 'CoinGecko API';
         sourceUrl = 'https://www.coingecko.com/en/api';
         methodology = 'Histórico agregado de mercado em USD via CoinGecko; fallback público sujeito a limites dinâmicos. Não é série de uma exchange específica.';
