@@ -115,3 +115,14 @@ A feature is production-ready only after source/license review, automated tests,
 - [x] Layout responsivo com lista e painel de detalhes integrados, estados de carregamento/erro e avisos de fonte/atraso.
 - [ ] Verificar build, typecheck, testes, lint e deployment Vercel após merge.
 - [ ] A lista usa dados públicos de fechamento/variação da brapi; a cotação individual e o histórico podem ter cobertura/limites diferentes. A brapi é agregador independente, não feed oficial B3.
+
+
+## Ciclo visual 1.0 — identidade unificada (2026-11-28)
+
+- Criado um sistema visual global com identidade própria: roxo profundo e lavanda como eixo de marca, superfícies claras, tipografia DM Sans/Manrope e acento quente reservado a estados e aprendizagem.
+- Criado o componente compartilhado `AppShell`, com navegação persistente, agrupamento de módulos, indicação de rota ativa e adaptação para navegação horizontal em telas pequenas.
+- Aplicado o shell compartilhado às rotas internas sem alterar a experiência funcional da página inicial nem remover componentes de dados existentes.
+- Refinados estilos transversais de painéis, avisos, ações, módulos de mercado e experiência de ações.
+- Diretrizes: hierarquia tipográfica clara, densidade controlada, estados de foco acessíveis, feedback discreto, consistência entre módulos e ausência de gráficos/dados fictícios.
+- Referências de processo: princípios de clareza, humanização, contexto e co-criação descritos pelo Nubank; uso de tokens, componentes reutilizáveis e governança de design system; trilhas progressivas e organização didática da Alura.
+- Próxima etapa: auditoria visual por rota e refinamento de cada experiência (fundos, FIIs, renda fixa, cripto, economia, notícias, calendário, laboratório, academia e glossário), incluindo revisão de estados vazios, loading, erro e mobile.

@@ -411,3 +411,145 @@ button,a{touch-action:manipulation}
 @media(max-width:760px){.equities-page{padding:21px 13px 36px}.equities-page-heading h1{font-size:24px}.equities-overview{padding:16px;align-items:flex-start}.equities-overview-stat{min-width:94px;padding-left:13px}.equities-overview-stat strong{font-size:21px}.equities-workspace{grid-template-columns:1fr}.equities-scroll{height:440px;max-height:56vh;min-height:280px}.equities-detail-column{order:2}.equities-list-column{order:1}.equities-row{grid-template-columns:minmax(0,1.3fr) minmax(88px,.75fr) minmax(65px,.55fr);gap:5px;padding:9px 10px}.equities-symbol{width:30px;height:30px}.equities-company{gap:7px}.equities-company-text small{max-width:145px;font-size:9px}.equities-row-price,.equities-row-change{font-size:9px}.equities-table-head{font-size:8px}.equities-list-foot{font-size:8px;flex-wrap:wrap}.equities-selected-card{padding:16px}.equities-selected-price{font-size:27px}.equities-chart-card{padding:15px}.equities-chart{height:220px}}
 @media(max-width:380px){.equities-filter-row{grid-template-columns:1fr}.equities-filter-row label>span{min-width:40px}.equities-row{grid-template-columns:minmax(0,1.15fr) minmax(78px,.75fr) minmax(58px,.55fr)}.equities-company-text small{max-width:100px}.equities-selected-metrics{gap:5px}}
 @media(prefers-reduced-motion:reduce){.equities-spin{animation:none}.equities-stock-row{transition:none}}
+
+
+/* Finance Intelligence — design system 1.0
+   Product direction: clarity-first fintech + editorial learning experience. */
+:root {
+  --bg: #f7f6f8;
+  --surface: #ffffff;
+  --ink: #211b27;
+  --muted: #746d7c;
+  --line: #e9e5ed;
+  --nav: #21172b;
+  --nav2: #2b1d37;
+  --gold: #e9a15b;
+  --blue: #7040a0;
+  --green: #21845b;
+  --red: #c4545e;
+  --violet: #7040a0;
+  --violet-strong: #642c98;
+  --violet-soft: #f1eaf7;
+  --learning: #e88c43;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --display: 'Manrope', sans-serif;
+}
+body { background: var(--bg); color: var(--ink); }
+a { text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #9b71c4 !important; outline-offset: 2px; }
+::selection { background: #e8d9f2; color: #321744; }
+
+/* Consistent application frame on every module */
+.app-frame { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0,1fr); background: var(--bg); }
+.app-sidebar { background: #21172b; color: #eee8f2; min-height: 100vh; height: 100vh; position: sticky; top: 0; display: flex; flex-direction: column; padding: 24px 15px 16px; overflow-y: auto; }
+.app-brand { display:flex; align-items:center; gap:11px; padding: 2px 10px 28px; color:#fff; text-decoration:none; }
+.app-brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:11px; background:#7040a0; color:white; }
+.app-brand-name { display:flex; flex-direction:column; line-height:1; letter-spacing:-.5px; }
+.app-brand-name strong { font:800 17px var(--display); }
+.app-brand-name small { font:600 9px var(--sans); letter-spacing:1.6px; text-transform:uppercase; color:#c6afd8; margin-top:5px; }
+.app-workspace-label { padding:0 11px 13px; color:#9f8ba9; font:500 9px var(--mono); letter-spacing:1.1px; }
+.app-navigation { display:flex; flex-direction:column; gap:17px; }
+.app-nav-group h2 { margin:0 0 6px; padding:0 11px; color:#9f8ba9; font:500 9px var(--mono); letter-spacing:1.15px; text-transform:uppercase; }
+.app-nav-link { min-height:37px; display:flex; align-items:center; gap:11px; padding:0 11px; border-radius:7px; color:#c8bdcf; text-decoration:none; font:500 11.5px var(--sans); transition:background .16s ease,color .16s ease; }
+.app-nav-link svg { color:#a994b7; flex:none; }
+.app-nav-link:hover { background:#ffffff0d; color:#fff; }
+.app-nav-link.active { background:#7040a0; color:#fff; box-shadow:inset 3px 0 #e9a15b; }
+.app-nav-link.active svg { color:#fff; }
+.app-sidebar-foot { display:flex; gap:10px; align-items:flex-start; margin-top:auto; padding:13px 10px 3px; border-top:1px solid #ffffff1b; color:#d7c5e1; }
+.app-sidebar-foot svg { flex:none; color:#e9a15b; }
+.app-sidebar-foot span { display:flex; flex-direction:column; gap:4px; }
+.app-sidebar-foot strong { font-size:10px; font-weight:600; }
+.app-sidebar-foot small { color:#a995b3; font-size:9px; line-height:1.4; }
+.app-frame-main { min-width:0; }
+.app-topbar { height:60px; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:0 clamp(18px,3vw,40px); background:#fff; border-bottom:1px solid var(--line); }
+.app-breadcrumb { display:flex; align-items:center; gap:10px; color:#4b3b57; font:600 10px var(--mono); letter-spacing:.55px; text-transform:uppercase; }
+.app-breadcrumb span { color:#a49aa9; font-weight:400; }
+.app-breadcrumb i { color:#c6bdca; font-style:normal; }
+.app-topbar-status { display:flex; align-items:center; gap:7px; color:#817887; font-size:10px; white-space:nowrap; }
+.app-topbar-status i { width:7px; height:7px; border-radius:50%; background:#d89a53; }
+.app-frame-content { min-width:0; }
+.app-frame-content > main { min-height:calc(100vh - 60px); }
+
+/* Shared visual language for all existing modules */
+.page-heading h1, .economy-page-heading h1, .equities-page-heading h1 { color:#241b2b; }
+.eyebrow { color:#8a7795; }
+.back-link { color:#7040a0; font-weight:600; }
+.back-link:hover, .text-button:hover { color:#4f2478; }
+.tool-page, .economy-page, .equities-page { background:var(--bg); }
+.tool-page-inner, .economy-page-inner, .equities-page-inner { max-width:1440px; }
+.panel, .indicator-card, .economic-section, .methodology-panel, .tool-intro, .market-module-card,
+.finance-tool-panel, .fund-search-panel, .fund-detail-panel, .academy-library-card,
+.glossary-card, .news-card, .watchlist-panel { border-radius:10px; border-color:var(--line); box-shadow:0 1px 2px #28183408; }
+.indicator-card, .panel, .economic-section { background:#fff; }
+.indicator-card:hover, .market-module-card:hover { border-color:#d6c4e4; }
+button, select, input, textarea { font-family:var(--sans); }
+button:not(:disabled) { transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease; }
+button:active:not(:disabled) { transform:translateY(1px); }
+.notice, .economy-disclaimer, .market-module-notice, .equities-data-note { border-radius:8px; }
+.notice-icon { background:#f4edf8; color:#7040a0; }
+.notice { border-left-color:#7040a0; }
+.notice-tag { color:#7040a0; border-color:#e7dced; border-radius:5px; }
+.academy-panel { background:#2b1d37; border-color:#2b1d37; border-radius:10px; }
+.academy-symbol { border-radius:9px; color:#f0b477; }
+.academy-panel .eyebrow { color:#e5b17c; }
+.academy-link { color:#f0c18f; }
+.market-module-card { background:#fff; }
+.market-module-card > span { background:#f2eaf7; color:#7040a0; border-radius:9px; }
+.market-module-arrow { transform:rotate(180deg); }
+.tool-page { padding:30px 24px 48px; }
+.economy-page, .equities-page { padding:30px 24px 48px; }
+.equities-overview { border-radius:12px; background:#2b1d37; }
+.equities-kicker { color:#907d9b; }
+.equities-overview .equities-kicker { color:#d7b4eb; }
+.equities-overview h2 { color:#fff; }
+.equities-overview p { color:#d0c5d7; }
+.equities-overview-stat strong { color:#fff; }
+.equities-overview-stat span { color:#d0c5d7; }
+.equities-workspace { gap:16px; }
+.equities-list-column, .equities-selected-card, .equities-chart-card { border-radius:10px; border-color:var(--line); box-shadow:0 1px 2px #28183408; }
+.equities-refresh { background:#7040a0; border-color:#7040a0; border-radius:7px; color:#fff; }
+.equities-refresh:hover { background:#5b2f86; }
+.equities-search:focus-within { border-color:#9a70ba; box-shadow:0 0 0 3px #7040a014; }
+.equities-stock-row.active { background:#f5eff9; box-shadow:inset 3px 0 #7040a0; }
+.equities-symbol { background:#f1eaf7; color:#7040a0; border-radius:8px; }
+.equities-periods button.active { color:#7040a0; border-color:#7040a0; }
+.equities-selected-icon { background:#f1eaf7; color:#7040a0; border-radius:9px; }
+.equities-source-line a, .economy-footer a { color:#7040a0; }
+
+/* Mobile navigation and accessibility */
+@media (max-width:900px) {
+  .app-frame { grid-template-columns:1fr; }
+  .app-sidebar { position:relative; height:auto; min-height:0; padding:13px 14px 10px; overflow:visible; }
+  .app-brand { padding:0 4px 12px; }
+  .app-workspace-label, .app-sidebar-foot { display:none; }
+  .app-navigation { flex-direction:row; overflow-x:auto; gap:8px; padding:3px 0 5px; scrollbar-width:thin; }
+  .app-nav-group { display:contents; }
+  .app-nav-group h2 { display:none; }
+  .app-nav-link { min-height:34px; flex:none; white-space:nowrap; padding:0 10px; font-size:10.5px; background:#ffffff0a; }
+  .app-nav-link.active { box-shadow:inset 0 -2px #e9a15b; }
+  .app-topbar { height:48px; padding:0 16px; }
+  .app-frame-content > main { min-height:calc(100vh - 48px); }
+}
+@media (max-width:560px) {
+  .app-breadcrumb { font-size:9px; gap:7px; }
+  .app-topbar-status { font-size:0; }
+  .app-topbar-status i { width:7px; height:7px; }
+  .tool-page, .economy-page, .equities-page { padding:22px 14px 36px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-nav-link, button:not(:disabled) { transition:none; }
+}
+
+
+/* Home workspace follows the same brand system as the shared module shell. */
+.sidebar { background:#21172b; }
+.brand-mark { background:#7040a0; border-color:#8c65ae; color:#fff; border-radius:11px; }
+.brand-copy em { color:#c6afd8; }
+.workspace-label, .nav-group-label { color:#a995b3; }
+.nav-item { border-radius:7px; }
+.nav-item:hover { background:#ffffff0d; color:#fff; }
+.nav-item.active { background:#7040a0; color:#fff; }
+.nav-item.active svg { color:#fff; }
+.nav-indicator { background:#e9a15b; }
+.integrity-card { border-radius:8px; }
