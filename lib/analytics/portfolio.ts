@@ -6,10 +6,11 @@ export type PortfolioPosition = {
 };
 
 export type PortfolioSnapshot = {
-  totalValue: number;
-  positions: Array<{ id: string; value: number; weight: number; currency: string }>;
-  concentration: number;
-  effectivePositions: number;
+  /** Null when positions use different currencies and no FX conversion was supplied. */
+  totalValue: number | null;
+  positions: Array<{ id: string; value: number; weight: number | null; currency: string }>;
+  concentration: number | null;
+  effectivePositions: number | null;
   warnings: string[];
 };
 
@@ -19,15 +20,17 @@ export function analyzePortfolio(positions: PortfolioPosition[]): PortfolioSnaps
   const valid = positions.filter((p) => Number.isFinite(p.value) && p.value > 0 && p.id.trim().length > 0);
   if (valid.length !== positions.length) warnings.push("Posições inválidas ou sem valor positivo foram excluídas.");
   const currencies = new Set(valid.map((p) => p.currency.toUpperCase()));
-  if (currencies.size > 1) warnings.push("Há moedas diferentes. Converta todos os valores para uma moeda-base antes de interpretar pesos.");
-  const totalValue = valid.reduce((sum, p) => sum + p.value, 0);
-  const mapped = valid.map((p) => ({ id: p.id, value: p.value, currency: p.currency.toUpperCase(), weight: totalValue > 0 ? p.value / totalValue : 0 }));
-  const concentration = mapped.reduce((sum, p) => sum + p.weight ** 2, 0);
+  const comparable = currencies.size <= 1;
+  if (!comparable) warnings.push("Há moedas diferentes. Converta todos os valores para uma moeda-base antes de calcular pesos e concentração.");
+  const total = valid.reduce((sum, p) => sum + p.value, 0);
+  const totalValue = comparable ? total : null;
+  const mapped = valid.map((p) => ({ id: p.id, value: p.value, currency: p.currency.toUpperCase(), weight: comparable && total > 0 ? p.value / total : null }));
+  const concentration = comparable && total > 0 ? mapped.reduce((sum, p) => sum + (p.weight ?? 0) ** 2, 0) : null;
   return {
     totalValue,
     positions: mapped,
     concentration,
-    effectivePositions: concentration > 0 ? 1 / concentration : 0,
+    effectivePositions: concentration !== null && concentration > 0 ? 1 / concentration : null,
     warnings,
   };
 }
