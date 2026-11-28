@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchCapitalList } from '@/lib/market-data/capital-agora';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,17 +31,10 @@ export async function GET(request: NextRequest) {
     });
 
     if (!response.ok) {
-      const message = response.status === 403
-        ? 'A brapi restringe indicadores detalhados de FIIs por plano. Sem token, a amostra pública é limitada a MXRF11 e HGLG11. Configure BRAPI_API_KEY com um plano que inclua FIIs para ampliar a cobertura.'
-        : response.status === 401
-          ? 'A chave BRAPI_API_KEY está ausente ou inválida para este endpoint.'
-          : `A brapi respondeu HTTP ${response.status} ao consultar indicadores de FIIs.`;
-      return NextResponse.json({
-        status: 'provider_unavailable',
-        message,
-        results: [],
-        source: 'brapi.dev',
-      }, { status: response.status === 429 ? 429 : 503 });
+      const fallback = await fetchCapitalList('fiis', 200);
+      const results = fallback.assets.filter(item => symbols.includes(item.symbol)).map(item => ({symbol:item.symbol,name:item.name,price:item.close,navPerShare:null,priceToNav:item.priceToBook,dividendYield12m:item.dividendYield,dividendYield1m:null,monthlyReturn:null,totalInvestors:null,equity:null,totalAssets:null,segmentType:item.sector,segment:item.sector,asOfDate:item.asOf}));
+      if (results.length) return NextResponse.json({status:'ok',source:'Capital Agora · indicadores disponíveis na listagem',sourceUrl:'https://capitalagora.com.br/api/fiis',requestedAt:fallback.asOf??new Date().toISOString(),results,missingSymbols:symbols.filter(s=>!results.some(r=>r.symbol===s)),methodology:'Indicadores alternativos publicados pela fonte. Campos ausentes permanecem nulos; a cobertura e a data de referência são as da fonte.'},{headers:{'Cache-Control':'public, s-maxage=1800, stale-while-revalidate=3600'}});
+      return NextResponse.json({status:'provider_unavailable',message:'brapi e Capital Agora não retornaram indicadores para os tickers solicitados.',results:[],source:'brapi.dev / Capital Agora'},{status:503});
     }
 
     const payload = await response.json() as {
@@ -74,11 +68,7 @@ export async function GET(request: NextRequest) {
       missingSymbols: symbols.filter((symbol) => !results.some((item) => item.symbol === symbol)),
       methodology: 'P/VP compara preço de mercado com valor patrimonial por cota. Dividend yield é uma fração: 0,10 equivale a 10% em 12 meses. A data do informe patrimonial é exibida separadamente.',
     }, { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600' } });
-  } catch {
-    return NextResponse.json({
-      status: 'provider_unavailable',
-      message: 'Não foi possível consultar os indicadores dos FIIs neste momento.',
-      results: [],
-    }, { status: 503 });
+  } catch (error) {
+    return NextResponse.json({status:'provider_unavailable',message:error instanceof Error?error.message:'Não foi possível consultar os indicadores dos FIIs neste momento.',results:[],sourcesTried:['brapi.dev','Capital Agora']},{status:503});
   }
 }
