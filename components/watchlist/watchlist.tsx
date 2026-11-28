@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Bookmark, Plus, Trash2 } from 'lucide-react';
+import { Bookmark, Plus, Trash2, RefreshCw } from 'lucide-react';
 
 type WatchItem = { id: string; symbol: string; name: string; category: string; note: string; createdAt: string };
+type WatchQuote = { price:number; currency:string; changePercent?:number; source:string; asOf?:string; status:string };
 const STORAGE_KEY = 'finance-intelligence-watchlist-v1';
 const categories = ['Ação', 'FII', 'ETF', 'Fundo', 'Renda fixa', 'Criptoativo', 'Índice', 'Outro'];
 
@@ -15,6 +16,31 @@ export function Watchlist() {
   const [note, setNote] = useState('');
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState('');
+  const [quotes, setQuotes] = useState<Record<string,WatchQuote>>({});
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [quoteMessage, setQuoteMessage] = useState('');
+
+  async function refreshQuotes() {
+    setQuoteLoading(true); setQuoteMessage('');
+    const classes:Record<string,string>={'Ação':'equity','FII':'fii','Criptoativo':'crypto'};
+    const groups = Object.entries(classes).map(([category,assetClass])=>({assetClass,symbols:items.filter(item=>item.category===category).map(item=>item.symbol)})).filter(group=>group.symbols.length);
+    const next:Record<string,WatchQuote>={}; const failures:string[]=[];
+    for (const group of groups) {
+      for (let index=0; index<group.symbols.length; index+=10) {
+        const batch=group.symbols.slice(index,index+10);
+        try {
+          const response=await fetch('/api/market-data/quotes?class='+group.assetClass+'&symbols='+encodeURIComponent(batch.join(',')),{cache:'no-store'});
+          const payload=await response.json();
+          if(!response.ok) throw new Error(payload.message||'Fonte indisponível');
+          for(const quote of payload.results??[]) next[quote.symbol]={price:quote.price,currency:quote.currency,changePercent:quote.changePercent,source:quote.source,asOf:quote.asOf,status:quote.status};
+          if(payload.missingSymbols?.length) failures.push(...payload.missingSymbols);
+        } catch { failures.push(...batch); }
+      }
+    }
+    setQuotes(current=>({...current,...next}));
+    setQuoteMessage(Object.keys(next).length?`${Object.keys(next).length} cotação(ões) atualizada(s).${failures.length?` Sem retorno para: ${failures.join(', ')}.`:''}`: 'Não foi possível atualizar as cotações. Confira a disponibilidade das fontes.');
+    setQuoteLoading(false);
+  }
 
   useEffect(() => {
     const sync = () => {
@@ -70,9 +96,11 @@ export function Watchlist() {
       </section>
       <section className="finance-tool-panel">
         <div className="tool-title"><Bookmark size={18}/><div><span className="eyebrow">SEUS FAVORITOS</span><h2>Lista de observação <span className="watchlist-count">{items.length}</span></h2></div></div>
-        {!items.length ? <div className="tool-empty"><Bookmark size={22}/><strong>Sua lista ainda está vazia</strong><span>Adicione ativos que deseja estudar ou acompanhar. Não exibimos preços sem uma fonte de dados conectada.</span></div> : <div className="watchlist-items">{sortedItems.map((item) => <article className="watchlist-item" key={item.id}><div className="watchlist-item-main"><span className="watchlist-symbol">{item.symbol}</span><div><strong>{item.name}</strong><small>{item.category}{item.note ? ` · ${item.note}` : ''}</small></div></div><button type="button" className="watchlist-remove" aria-label={`Remover ${item.symbol}`} onClick={() => setItems((current) => current.filter((candidate) => candidate.id !== item.id))}><Trash2 size={15}/></button></article>)}</div>}
+        <button type="button" className="primary-tool-button" onClick={()=>void refreshQuotes()} disabled={quoteLoading||!items.some(item=>['Ação','FII','Criptoativo'].includes(item.category))}><RefreshCw size={15}/> {quoteLoading?'Consultando fontes…':'Atualizar cotações'}</button>
+        {quoteMessage?<p className="watchlist-message" role="status">{quoteMessage}</p>:null}
+        {!items.length ? <div className="tool-empty"><Bookmark size={22}/><strong>Sua lista ainda está vazia</strong><span>Adicione ativos que deseja estudar ou acompanhar. Não exibimos preços sem uma fonte de dados conectada.</span></div> : <div className="watchlist-items">{sortedItems.map((item) => <article className="watchlist-item" key={item.id}><div className="watchlist-item-main"><span className="watchlist-symbol">{item.symbol}</span><div><strong>{item.name}</strong><small>{item.category}{item.note ? ` · ${item.note}` : ''}</small>{quotes[item.symbol]?<small><strong>{new Intl.NumberFormat('pt-BR',{style:'currency',currency:quotes[item.symbol].currency,maximumFractionDigits:quotes[item.symbol].currency==='USD'?4:2}).format(quotes[item.symbol].price)}</strong>{quotes[item.symbol].changePercent!==undefined?` · ${quotes[item.symbol].changePercent>0?'+':''}${quotes[item.symbol].changePercent.toLocaleString('pt-BR',{maximumFractionDigits:2})}%`:''} · {quotes[item.symbol].source}{quotes[item.symbol].asOf?` · ${new Date(quotes[item.symbol].asOf).toLocaleDateString('pt-BR')}`:''}</small>:null}</div></div><button type="button" className="watchlist-remove" aria-label={`Remover ${item.symbol}`} onClick={() => setItems((current) => current.filter((candidate) => candidate.id !== item.id))}><Trash2 size={15}/></button></article>)}</div>}
       </section>
     </div>
-    <p className="watchlist-disclaimer">A lista é salva somente neste navegador e não sincroniza entre dispositivos. Ela não contém cotações nem alertas automáticos. Os dados inseridos servem apenas para organização pessoal.</p>
+    <p className="watchlist-disclaimer">A lista é salva somente neste navegador e não sincroniza entre dispositivos. As cotações são consultadas sob demanda nas fontes disponíveis; podem ser fechamentos diários ou preços de uma exchange específica. Não há alertas automáticos nem execução de ordens.</p>
   </div>;
 }
