@@ -3,8 +3,22 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Database, RefreshCw, ShieldCheck, AlertCircle } from 'lucide-react';
 
-type Provider = { id: string; label: string; configured: boolean; status: string; coverage: string[]; note: string; health?: { availability: string; httpStatus: number | null; latencyMs: number } | null };
-type StatusPayload = { generatedAt: string; policy: string; providers: Provider[]; summary: { total: number; configured: number; pending: number } };
+type Provider = {
+  id: string; label: string; configured: boolean; status: string; coverage: string[]; note: string;
+  configurationHint?: string;
+  health?: { availability: string; httpStatus: number | null; latencyMs: number } | null;
+};
+type StatusPayload = {
+  generatedAt: string; policy: string; providers: Provider[];
+  summary: { total: number; configured: number; pending: number; reachable?: number; failed?: number };
+};
+
+function statusLabel(provider: Provider) {
+  if (!provider.configured) return 'Integração pendente';
+  if (provider.health?.availability === 'reachable') return 'Endpoint respondeu';
+  if (provider.health) return provider.health.availability === 'provider_error' ? 'Provedor retornou erro' : 'Sem conexão';
+  return 'Implementado · não testado';
+}
 
 export function DataSourceStatus() {
   const [data, setData] = useState<StatusPayload | null>(null);
@@ -30,22 +44,23 @@ export function DataSourceStatus() {
   return <section className="section-block">
     <div className="section-heading">
       <div><span className="eyebrow">TRANSPARÊNCIA E PROCEDÊNCIA</span><h2>Conectividade das fontes</h2></div>
-      <button className="outline-button" onClick={() => void refresh(true)} disabled={loading}><RefreshCw size={14}/> Atualizar</button>
+      <button className="outline-button" onClick={() => void refresh(true)} disabled={loading}><RefreshCw size={14}/> {loading ? 'Verificando' : 'Testar conexões'}</button>
     </div>
     {loading && <div className="tool-intro"><Database size={17}/> Consultando configuração das fontes…</div>}
     {error && <div className="tool-intro"><AlertCircle size={17}/>{error}</div>}
     {data && <>
-      <div className="tool-intro"><ShieldCheck size={18}/><p>{data.policy} Esta tela não representa um teste de conexão do provedor.</p></div>
+      <div className="tool-intro"><ShieldCheck size={18}/><p>{data.policy}</p></div>
       <div className="indicator-grid">
         {data.providers.map((provider) => <article className="indicator-card" key={provider.id}>
-          <div className="indicator-top"><span className="ticker-icon"><Database size={16}/></span><span className="instrument-type">{provider.health?.availability === 'reachable' ? 'Endpoint respondeu' : provider.health ? 'Falha na consulta' : provider.configured ? 'Implementado · não verificado' : 'Pendente'}</span></div>
+          <div className="indicator-top"><span className="ticker-icon"><Database size={16}/></span><span className="instrument-type">{statusLabel(provider)}</span></div>
           <div className="instrument-name">{provider.label}</div>
-          <div className="instrument-foot"><span className="data-unavailable compact">{provider.health ? provider.health.availability === 'reachable' ? `HTTP ${provider.health.httpStatus} · ${provider.health.latencyMs} ms` : `Sem resposta · ${provider.health.httpStatus ?? 'timeout'}` : provider.configured ? 'Clique em Atualizar para testar' : 'Requer integração'}</span></div>
+          <div className="instrument-foot"><span className="data-unavailable compact">{provider.health ? provider.health.availability === 'reachable' ? `HTTP ${provider.health.httpStatus} · ${provider.health.latencyMs} ms` : `Sem resposta · ${provider.health.httpStatus ?? 'timeout'}` : provider.configured ? 'Teste ainda não executado' : 'Requer integração/configuração'}</span></div>
           <p>{provider.note}</p>
+          {provider.configurationHint && <small>{provider.configurationHint}</small>}
           <small>{provider.coverage.join(' · ')}</small>
         </article>)}
       </div>
-      <p className="source-label">Integrações implementadas: {data.summary.configured} de {data.summary.total} · pendentes: {data.summary.pending}</p>
+      <p className="source-label">Configuradas: {data.summary.configured} de {data.summary.total} · pendentes: {data.summary.pending}{data.summary.reachable !== undefined ? ` · endpoints acessíveis: ${data.summary.reachable} · falhas: ${data.summary.failed ?? 0}` : ''}</p>
       <p className="source-label">Consulta: {new Date(data.generatedAt).toLocaleString('pt-BR')}</p>
     </>}
   </section>;
