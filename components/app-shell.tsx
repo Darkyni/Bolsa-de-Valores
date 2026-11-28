@@ -20,15 +20,12 @@ const groups = [
     { label: 'Economia', href: '/economy', icon: Activity },
   ]},
   { label: 'Explorar', items: [
-    { label: 'Laboratório de análise', href: '/analysis-lab', icon: Search },
     { label: 'Lista de observação', href: '/watchlist', icon: Bookmark },
     { label: 'Notícias', href: '/news', icon: Newspaper },
-    { label: 'Calendário', href: '/calendar', icon: CalendarDays },
     { label: 'Fontes de dados', href: '/data-sources', icon: Database },
   ]},
   { label: 'Aprender', items: [
     { label: 'Academia', href: '/academy', icon: GraduationCap },
-    { label: 'Glossário', href: '/glossary', icon: BookOpen },
   ]},
 ];
 
