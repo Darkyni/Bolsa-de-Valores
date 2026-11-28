@@ -698,3 +698,17 @@ img, svg, canvas, video { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .mobile-bottom-nav *, .mobile-more-panel { scroll-behavior: auto !important; transition: none !important; }
 }
+
+@media (max-width: 760px) {
+  .shell { display: block; min-height: 100svh; }
+  .shell > .sidebar { position: relative; top: auto; height: auto; min-height: 0; padding: 10px 16px; display: block; }
+  .shell > .sidebar .brand { padding: 0; min-height: 38px; }
+  .shell > .sidebar .workspace-label, .shell > .sidebar .navigation, .shell > .sidebar .sidebar-bottom { display: none; }
+  .shell .main-area { min-width: 0; }
+  .shell .topbar { position: sticky; top: 0; z-index: 30; height: 43px; padding: 0 16px; }
+  .shell .content { width: 100%; padding: 20px 14px 28px; }
+  .shell .page-heading h1 { font-size: clamp(23px, 6vw, 28px); line-height: 1.15; }
+  .shell .quick-start-grid { grid-template-columns: minmax(0,1fr); }
+  .shell .quick-start-grid > a { min-height: 0; }
+  .shell .market-overview, .shell .market-overview-grid { min-width: 0; }
+}
