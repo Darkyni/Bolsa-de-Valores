@@ -6,21 +6,24 @@ const providers = [
   { id: "bcb_sgs", label: "Banco Central — SGS", configured: true, coverage: ["CDI", "Selic", "IPCA", "câmbio de referência"], note: "Fonte pública conectada pelas rotas macroeconômicas existentes." },
   { id: "bcb_news", label: "Banco Central — notícias RSS", configured: true, coverage: ["Manchetes", "Comunicados e notícias"], note: "Rota oficial RSS implementada; disponibilidade e formato do feed precisam de monitoramento." },
   { id: "bcb_copom_calendar", label: "Banco Central — calendário Copom", configured: true, coverage: ["Reuniões Copom 2026–2027"], note: "Datas publicadas integradas; a agenda completa de indicadores e outros órgãos permanece pendente." },
+  { id: "brapi_quotes", label: "brapi.dev — cotações brasileiras", configured: true, coverage: ["Ações", "FIIs (cobertura gratuita limitada)", "Cotações e histórico conforme plano"], note: "Plano gratuito documentado: 15 mil requisições/mês, um ativo por chamada e até três meses de histórico. Sem token, somente tickers de teste/amostra; cobertura e atraso variam por ativo." },
+  { id: "brapi_treasury", label: "brapi.dev — Tesouro Direto", configured: true, coverage: ["Taxas e preços indicativos de títulos públicos"], note: "Amostra gratuita de três títulos; dados diários. Conferir a data-base de cada título." },
+  { id: "coingecko_demo", label: "CoinGecko Demo API", configured: Boolean(process.env.COINGECKO_DEMO_API_KEY), coverage: ["Preços agregados em BRL", "Variação de 24 horas", "Volume de mercado"], note: "Plano Demo gratuito requer chave própria; limite publicado de 10 mil chamadas/mês e 100 chamadas/minuto." },
   { id: "cvm_open_data", label: "CVM — fundos", configured: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY), coverage: ["Cadastro de fundos", "Informes diários"], note: "Exige Supabase configurado, migrações aplicadas e ingestão CVM executada." },
-  { id: "b3_market_data", label: "B3 — ações, FIIs e ETFs", configured: Boolean(process.env.B3_DATA_API_URL && process.env.B3_DATA_API_KEY), coverage: ["Ações", "FIIs", "ETFs", "Eventos corporativos"], note: "A integração só será habilitada após contrato, licença e validação de redistribuição." },
-  { id: "fixed_income", label: "Renda fixa — curvas e emissores", configured: Boolean(process.env.FIXED_INCOME_DATA_API_URL && process.env.FIXED_INCOME_DATA_API_KEY), coverage: ["Curvas de referência", "Termos de emissores"], note: "O simulador educativo funciona com premissas informadas pelo usuário; dados de emissores ainda não estão conectados." },
-  { id: "crypto_market_data", label: "Criptoativos", configured: Boolean(process.env.CRYPTO_DATA_API_URL && process.env.CRYPTO_DATA_API_KEY), coverage: ["Cotações", "Volume", "Histórico"], note: "Requer provedor aprovado e revisão dos termos de uso e redistribuição." },
-  { id: "international_market_data", label: "Mercados internacionais, FX e commodities", configured: Boolean(process.env.GLOBAL_MARKET_DATA_API_URL && process.env.GLOBAL_MARKET_DATA_API_KEY), coverage: ["Índices", "Moedas", "Commodities"], note: "Requer provedor e licença compatíveis com exibição pública." },
+  { id: "b3_market_data", label: "B3 — dados oficiais licenciados", configured: Boolean(process.env.B3_DATA_API_URL && process.env.B3_DATA_API_KEY), coverage: ["Dados oficiais e eventos corporativos"], note: "A integração oficial só será habilitada após contrato, licença e validação de redistribuição. A brapi é fonte agregadora alternativa, não redistribuidora licenciada da B3." },
+  { id: "fixed_income", label: "Renda fixa — Tesouro e emissores", configured: true, coverage: ["Tesouro Direto — amostra gratuita", "Simulador de cenários"], note: "Taxas indicativas de títulos públicos conectadas via brapi; CDB, LCI, LCA e debêntures por emissor ainda não possuem feed amplo conectado." },
+  { id: "crypto_market_data", label: "Criptoativos — CoinGecko", configured: Boolean(process.env.COINGECKO_DEMO_API_KEY), coverage: ["Cotações agregadas", "Volume", "Variação de 24 horas"], note: "Configure COINGECKO_DEMO_API_KEY para habilitar o plano Demo gratuito." },
+  { id: "international_market_data", label: "Mercados internacionais, FX e commodities", configured: false, coverage: ["Índices", "Moedas", "Commodities"], note: "Aguardando fonte gratuita com cobertura e termos adequados para exibição pública." },
 ];
 
 export async function GET() {
   const result = providers.map((provider) => ({
     ...provider,
-    status: provider.configured ? "configured_not_yet_verified" : "not_configured",
+    status: provider.configured ? "configured_or_public_endpoint" : "not_configured",
   }));
   return NextResponse.json({
     generatedAt: new Date().toISOString(),
-    policy: "A presença de variáveis de ambiente não comprova disponibilidade, qualidade ou licença dos dados.",
+    policy: "A presença de uma rota pública ou variável de ambiente não comprova cobertura integral, atualização em tempo real ou direito de redistribuição. Cada observação deve mostrar fonte e data de referência.",
     providers: result,
     summary: {
       total: result.length,
