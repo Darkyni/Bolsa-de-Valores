@@ -24,9 +24,9 @@
 - Macro intelligence: BCB indicators and historical charts. (implemented; storage and monitoring pending)
 - Learning and personal tools: academy, manual-input comparator and local virtual portfolio. (implemented as first version)
 - CVM funds: registry/daily ingestion workers, read-only search, optional type/classification/situation filters, historical charts and subclass-safe latest metrics. (application code implemented; Supabase configuration, migrations and first ingestion pending)
-- B3 instruments: equities, FIIs, ETFs, corporate actions and licensed quote/history feed. (pending provider/license)
-- Fixed income: public bond references, product terms, issuer data and tax-aware scenarios. (partial: manual-input CDB comparison)
-- International and crypto: multi-provider quotes, currency conversion, historical data and source reconciliation. (pending)
+- B3 instruments: dedicated /equities and /fiis module pages and navigation implemented; equities, FIIs, ETFs, corporate actions and licensed quote/history feed remain pending provider/license.
+- Fixed income: /fixed-income module page, existing manual-input CDB comparison and shared scenario calculator implemented; public bond references, product terms and issuer data pending.
+- Crypto: /crypto module page and provider-status wiring implemented; multi-provider quotes, currency conversion, history and source reconciliation pending. International markets remain pending.
 - Research layer: reusable price-performance and risk metrics plus an eligibility-gated, explainable ranking engine. (core implemented; provider integration, peer-group datasets, screeners and portfolio risk attribution remain pending)
 - Portfolio analytics: concentration and effective positions integrated into local portfolio UI; cash flows, tax lots and benchmark attribution pending.
 - Learning intelligence: SM-2-inspired spaced-repetition self-assessment integrated into academy lessons with local due dates; durable account sync, scored diagnostics and adaptive assessment pending.
