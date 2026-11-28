@@ -1,0 +1,49 @@
+name: CVM open-data ingestion
+
+on:
+  workflow_dispatch:
+  schedule:
+    # CVM publishes/refreshes files in the morning (Brasília time); run after that window.
+    - cron: '30 12 * * 2-6'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cvm-ingestion
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ingest current and previous month plus registry
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in GitHub Actions secrets." >&2
+            exit 1
+          fi
+          read -r CURRENT PREVIOUS < <(python - <<'PY'
+          from datetime import date
+          from zoneinfo import ZoneInfo
+          today = date.today()
+          # Runner clock is UTC; the reporting month is evaluated in São Paulo.
+          from datetime import datetime
+          today = datetime.now(ZoneInfo('America/Sao_Paulo')).date()
+          first = today.replace(day=1)
+          prev_last = first.fromordinal(first.toordinal() - 1)
+          print(today.strftime('%Y%m'), prev_last.strftime('%Y%m'))
+          PY
+          )
+          python scripts/cvm_ingest.py --month "$CURRENT" --registry
+          python scripts/cvm_ingest.py --month "$PREVIOUS"
