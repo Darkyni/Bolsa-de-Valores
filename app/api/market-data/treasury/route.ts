@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { fetchBolsaiTreasury } from '@/lib/market-data/bolsai';
 
 export const runtime = 'nodejs';
 export const revalidate = 3600;
@@ -23,12 +24,8 @@ export async function GET() {
     });
 
     if (!response.ok) {
-      return NextResponse.json({
-        status: 'provider_unavailable',
-        source: 'brapi.dev · Tesouro Direto',
-        message: `A fonte respondeu HTTP ${response.status}. O plano gratuito pode restringir títulos fora da amostra liberada.`,
-        results: [],
-      }, { status: response.status === 429 ? 429 : 503 });
+      if(process.env.BOLSAI_API_KEY){const bonds=await fetchBolsaiTreasury();if(bonds.length)return NextResponse.json({status:'ok',source:'Bolsai · Tesouro Direto / Tesouro Nacional',sourceUrl:'https://api.usebolsai.com/docs',requestedAt:new Date().toISOString(),results:bonds.map(item=>({symbol:String(item.slug??''),bondType:String(item.bond_type??'Título público'),indexer:'',maturityDate:String(item.maturity_date??''),baseDate:String(item.reference_date??''),isStale:!item.reference_date||Date.now()-Date.parse(String(item.reference_date)+'T00:00:00Z')>3*86400000,rateDescription:'Taxa anual informada pelo provedor',buyRate:typeof item.buy_rate==='number'?item.buy_rate:null,sellRate:typeof item.sell_rate==='number'?item.sell_rate:null,buyPrice:typeof item.buy_price==='number'?item.buy_price:null,sellPrice:typeof item.sell_price==='number'?item.sell_price:null,rateInfo:null})),note:'Taxas e preços unitários de referência diária; não são intradiários.'},{headers:{'Cache-Control':'public, s-maxage=3600, stale-while-revalidate=7200'}});}
+      return NextResponse.json({status:'provider_unavailable',source:'brapi.dev / Bolsai',message:'brapi indisponível e fallback Bolsai sem dados. Configure BOLSAI_API_KEY para ativar a fonte alternativa gratuita.',results:[]},{status:503});
     }
 
     const payload = await response.json() as {
@@ -71,12 +68,8 @@ export async function GET() {
     }, {
       headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' },
     });
-  } catch {
-    return NextResponse.json({
-      status: 'provider_unavailable',
-      source: 'brapi.dev',
-      message: 'Não foi possível consultar os títulos públicos neste momento.',
-      results: [],
-    }, { status: 503 });
+  } catch (error) {
+    try { if(process.env.BOLSAI_API_KEY){const bonds=await fetchBolsaiTreasury();if(bonds.length)return NextResponse.json({status:'ok',source:'Bolsai · Tesouro Direto / Tesouro Nacional',sourceUrl:'https://api.usebolsai.com/docs',requestedAt:new Date().toISOString(),results:bonds.map(item=>({symbol:String(item.slug??''),bondType:String(item.bond_type??'Título público'),indexer:'',maturityDate:String(item.maturity_date??''),baseDate:String(item.reference_date??''),isStale:!item.reference_date||Date.now()-Date.parse(String(item.reference_date)+'T00:00:00Z')>3*86400000,rateDescription:'Taxa anual informada pelo provedor',buyRate:typeof item.buy_rate==='number'?item.buy_rate:null,sellRate:typeof item.sell_rate==='number'?item.sell_rate:null,buyPrice:typeof item.buy_price==='number'?item.buy_price:null,sellPrice:typeof item.sell_price==='number'?item.sell_price:null,rateInfo:null})),note:'Taxas e preços unitários de referência diária; não são intradiários.'},{headers:{'Cache-Control':'public, s-maxage=3600, stale-while-revalidate=7200'}});} } catch {}
+    return NextResponse.json({status:'provider_unavailable',source:'brapi.dev / Bolsai',message:error instanceof Error?error.message:'Não foi possível consultar os títulos públicos.',results:[]},{status:503});
   }
 }
