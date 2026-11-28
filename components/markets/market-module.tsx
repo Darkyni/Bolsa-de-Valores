@@ -11,7 +11,7 @@ type Payload = { providers: Provider[] };\ntype Treasury = { symbol: string; bon
 type QuotePayload = { status: string; results: Quote[]; checkedAt?: string; message?: string; setup?: string; missingSymbols?: string[] };
 type Props = { providerId: string; title: string; eyebrow: string; description: string; coverage: string[]; capabilities: string[]; learningTrack?: string };
 
-const defaults: Record<AssetClass, string> = { equity: 'PETR4,VALE3,ITUB4,MGLU3', fii: 'MXRF11,HGLG11', crypto: 'BTC,ETH,SOL,BNB' };
+const defaults: Record<AssetClass, string> = { equity: 'PETR4,VALE3,ITUB4,MGLU3', fii: 'MXRF11,HGLG11', crypto: 'BTC,ETH,SOL,XRP' };
 const money = (value: number, currency: string) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency, maximumFractionDigits: currency === 'BRL' ? 2 : 4 }).format(value);
 const dateTime = (value?: string) => value ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : 'Horário não informado';
 
@@ -83,7 +83,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
       {quotes.length > 0 && <div className="market-quote-table-wrap"><table className="market-quote-table"><thead><tr><th>Ativo</th><th>Último preço</th><th>Variação</th><th>Volume</th><th>Referência</th></tr></thead><tbody>{quotes.map((quote) => <tr key={quote.symbol}><td><strong>{quote.symbol}</strong><small>{quote.name}</small></td><td>{money(quote.price, quote.currency)}</td><td className={quote.changePercent === undefined ? '' : quote.changePercent >= 0 ? 'positive' : 'negative'}>{quote.changePercent === undefined ? '—' : `${quote.changePercent >= 0 ? '+' : ''}${quote.changePercent.toFixed(2)}%`}</td><td>{quote.volume === undefined ? '—' : new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 2 }).format(quote.volume)}</td><td>{dateTime(quote.asOf)}<small>{quote.status === 'indicative' ? 'Preço indicativo' : 'Última referência'}</small></td></tr>)}</tbody></table></div>}
       {missing.length > 0 && <p className="market-quote-message">Sem retorno para: {missing.join(', ')}.</p>}
       {checkedAt && <p className="market-quote-meta">Consulta realizada em {dateTime(checkedAt)}. Fonte e referência individual exibidas por ativo.</p>}
-      {quotes.map((quote) => <p className="market-quote-source" key={`source-${quote.symbol}`}>Fonte: <a href={quote.sourceUrl} target="_blank" rel="noreferrer">{quote.source}</a>{quote.source === 'CoinPaprika' ? ' · Powered by CoinPaprika' : ''} · {quote.notes.join(' ')}</p>)}
+      {quotes.map((quote) => <p className="market-quote-source" key={`source-${quote.symbol}`}>Fonte: <a href={quote.sourceUrl} target="_blank" rel="noreferrer">{quote.source}</a>{quote.source === 'Kraken Spot' ? ' · Mercado da exchange Kraken' : ''} · {quote.notes.join(' ')}</p>)}
     </section>}
     <section className="market-module-status">
       <div className="market-module-status-icon"><Database size={20}/></div>
