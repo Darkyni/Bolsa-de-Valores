@@ -40,6 +40,12 @@ Operational caveats:
 
 B3's Market Data policy distinguishes internal use, distribution, delayed data and real-time data. Real-time or delayed data redistribution requires the applicable prior license/contract; the FAQ notes end-of-day and historical data from D-1 can be distributed without charge under the described conditions. This is not blanket permission for all B3-derived datasets or third-party sources. Review current terms before any public production feed.
 
+## Banco Central do Brasil — notícias oficiais e agenda Copom
+
+- Notícias: rota /api/news consulta o feed de notícias do Banco Central em https://www.bcb.gov.br/api/feed/sitebcb/sitefeeds/noticias?ano=AAAA, com cache de 10 minutos. O parser aceita RSS/Atom, limita o tamanho do documento, deduplica links e só publica URLs HTTPS do domínio bcb.gov.br. O título/resumo é exibido com link para o conteúdo no site do BC; o feed deve ser monitorado quanto a mudanças de formato. O Banco Central informa que oferece feeds RSS para notícias, indicadores e publicações: https://www.bcb.gov.br/en/about/rssen.
+- Calendário: /calendar contém as datas de reuniões do Copom publicadas para dezembro de 2026 e 2027. Fonte geral: https://www.bcb.gov.br/acessoinformacao/calendariobc. Calendário de 2027: Comunicado BCB 45.452, publicado em 23/06/2026. As datas são referências oficiais sujeitas a alteração; nenhum horário é inventado.
+- Limitação: não é um calendário econômico completo. IBGE, Tesouro, CVM, divulgações corporativas e eventos internacionais ainda não estão agregados.
+
 ## Not yet connected
 
 - B3 equities, indices, FIIs, ETFs and listed derivatives.
