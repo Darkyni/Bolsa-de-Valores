@@ -7,7 +7,7 @@ import { Activity, ArrowUpRight, BookOpen, Database, Info, RefreshCw, Search, Sh
 type AssetClass = 'equity' | 'fii' | 'crypto';
 type Quote = { symbol: string; name: string; price: number; currency: string; changeAbsolute?: number; changePercent?: number; volume?: number; asOf?: string; source: string; sourceUrl: string; status: 'close' | 'delayed' | 'indicative'; notes: string[] };
 type Provider = { id: string; label: string; configured: boolean; status: string; note: string; coverage: string[] };
-type Payload = { providers: Provider[] };
+type Payload = { providers: Provider[] };\ntype Treasury = { symbol: string; bondType: string; indexer: string; maturityDate: string; baseDate: string; buyRate: number | null; sellRate: number | null; buyPrice: number | null; sellPrice: number | null };\ntype TreasuryPayload = { status: string; source: string; sourceUrl: string; requestedAt: string; results: Treasury[]; note?: string; message?: string };
 type QuotePayload = { status: string; results: Quote[]; checkedAt?: string; message?: string; setup?: string; missingSymbols?: string[] };
 type Props = { providerId: string; title: string; eyebrow: string; description: string; coverage: string[]; capabilities: string[]; learningTrack?: string };
 
@@ -24,7 +24,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
   const [loadingStatus, setLoadingStatus] = useState(true);
   const [error, setError] = useState('');
   const [missing, setMissing] = useState<string[]>([]);
-  const [checkedAt, setCheckedAt] = useState('');
+  const [checkedAt, setCheckedAt] = useState('');\n  const [treasury, setTreasury] = useState<TreasuryPayload | null>(null);\n  const [treasuryLoading, setTreasuryLoading] = useState(false);
 
   const refreshStatus = useCallback(async () => {
     setLoadingStatus(true);
@@ -55,7 +55,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
   }, [assetClass]);
 
   useEffect(() => { void refreshStatus(); }, [refreshStatus]);
-  useEffect(() => { if (assetClass) void loadQuotes(defaults[assetClass]); }, [assetClass, loadQuotes]);
+  useEffect(() => { if (assetClass) void loadQuotes(defaults[assetClass]); }, [assetClass, loadQuotes]);\n  useEffect(() => {\n    if (providerId !== 'fixed_income') return;\n    let active = true;\n    setTreasuryLoading(true);\n    fetch('/api/market-data/treasury', { cache: 'no-store' }).then(async (response) => {\n      const payload = await response.json() as TreasuryPayload;\n      if (!response.ok) throw new Error(payload.message || 'Consulta indisponível');\n      if (active) setTreasury(payload);\n    }).catch((cause) => { if (active) setTreasury({ status: 'provider_unavailable', source: 'brapi.dev', sourceUrl: 'https://brapi.dev/docs/tesouro-direto', requestedAt: new Date().toISOString(), results: [], message: cause instanceof Error ? cause.message : 'Falha ao consultar títulos.' }); })\n      .finally(() => { if (active) setTreasuryLoading(false); });\n    return () => { active = false; };\n  }, [providerId]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -63,6 +63,14 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
   };
 
   return <div className="market-module">
+    {providerId === 'fixed_income' && <section className="finance-tool-panel market-live-panel">
+      <div className="tool-title"><Activity size={18}/><div><span className="eyebrow">TESOURO DIRETO · DADOS PÚBLICOS</span><h2>Taxas e preços indicativos</h2></div></div>
+      <p>Consulta diária de títulos públicos disponíveis na amostra gratuita do provedor. Os valores são indicativos e variam com as condições de mercado.</p>
+      {treasuryLoading && <p className="market-quote-message">Consultando títulos públicos…</p>}
+      {!treasuryLoading && treasury?.results?.length ? <div className="market-quote-table-wrap"><table className="market-quote-table"><thead><tr><th>Título</th><th>Vencimento</th><th>Taxa compra</th><th>Taxa venda</th><th>Preço compra</th></tr></thead><tbody>{treasury.results.map((item) => <tr key={item.symbol}><td><strong>{item.bondType}</strong><small>{item.indexer}</small></td><td>{item.maturityDate}</td><td>{item.buyRate === null ? '—' : item.buyRate.toFixed(2) + '% a.a.'}</td><td>{item.sellRate === null ? '—' : item.sellRate.toFixed(2) + '% a.a.'}</td><td>{item.buyPrice === null ? '—' : money(item.buyPrice, 'BRL')}</td></tr>)}</tbody></table></div> : !treasuryLoading && <p className="market-quote-error">{treasury?.message || 'A fonte não retornou títulos para esta consulta.'}</p>}
+      {treasury?.note && <p className="market-quote-meta">{treasury.note}</p>}
+      {treasury && <p className="market-quote-source">Fonte: <a href={treasury.sourceUrl || 'https://brapi.dev/docs/tesouro-direto'} target="_blank" rel="noreferrer">{treasury.source}</a> · referência do provedor: {dateTime(treasury.requestedAt)}</p>}
+    </section>}
     {assetClass && <section className="finance-tool-panel market-live-panel">
       <div className="tool-title"><Activity size={18}/><div><span className="eyebrow">CONSULTA DE MERCADO · FONTE EXTERNA</span><h2>Cotações e acompanhamento</h2></div></div>
       <p>Pesquise tickers e consulte os últimos dados retornados pelo provedor. A atualização é sob demanda e pode estar atrasada ou representar o último fechamento.</p>
