@@ -17,7 +17,6 @@ const brapiHeaders: HeadersInit = {
 
 const providers: Provider[] = [
   { id: "capital_agora", label: "Capital Agora — ações, FIIs e indicadores", configured: true, coverage: ["Catálogo diário de ações", "Catálogo diário de FIIs", "Fechamento e indicadores publicados"], note: "Fonte alternativa sem chave; preços de fechamento diário, não intradiários. Requer crédito e respeito ao cache." },
-  { id: "bolsai_optional", label: "Bolsai — dados brasileiros", configured: Boolean(process.env.BOLSAI_API_KEY), coverage: ["Ações", "FIIs", "Fundamentos", "Tesouro Direto"], note: "Plano gratuito anunciado com 200 requisições/dia; exige chave gratuita no servidor.", configurationHint: process.env.BOLSAI_API_KEY ? "Chave configurada." : "Opcional: crie chave gratuita e configure BOLSAI_API_KEY." },
   { id: "bcb_sgs", label: "Banco Central — SGS", configured: true, coverage: ["CDI", "Selic", "IPCA", "câmbio PTAX"], note: "Séries estatísticas oficiais; frequência e data de referência variam por indicador." },
   { id: "bcb_news", label: "Banco Central — notícias RSS", configured: true, coverage: ["Comunicados", "Notícias oficiais"], note: "Feed oficial integrado; o formato e a disponibilidade podem mudar." },
   { id: "bcb_copom_calendar", label: "Banco Central — calendário Copom", configured: true, coverage: ["Reuniões Copom publicadas"], note: "Calendário de reuniões; não equivale à agenda econômica completa." },
