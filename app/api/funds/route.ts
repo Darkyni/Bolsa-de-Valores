@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { summarizeLatestFundObservations, type FundLatestObservation } from '@/lib/funds/latest';
+import { summarizeLatestFundObservationsByClass, type FundClassDailyObservation } from '@/lib/funds/latest';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -58,21 +58,40 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ status: 'source_unavailable', source: SOURCE, results: [], message: 'Não foi possível consultar a base neste momento.' }, { status: 502 });
     }
     const funds = await response.json() as Array<Record<string, unknown>>;
-    const enriched = await Promise.all(funds.map(async (fund) => {
+    const classIds = [...new Set(funds
+      .map((fund) => String(fund.cnpj_classe ?? '').replace(/\D/g, ''))
+      .filter((cnpj) => /^\d{14}$/.test(cnpj)))];
+
+    // Fetch the daily reports in one request instead of issuing one request per result.
+    // The 1,000-row ceiling matches the usual PostgREST default; the summary always
+    // selects the latest competence present in the returned data and never invents values.
+    let summaries: Record<string, ReturnType<typeof summarizeLatestFundObservationsByClass>[string]> = {};
+    if (classIds.length > 0) {
       const dailyParams = new URLSearchParams({
-        select: 'competence_date,net_asset_value,quota_value,subscriptions,redemptions,investor_count',
-        cnpj_fundo_classe: `eq.${String(fund.cnpj_classe)}`,
+        select: 'cnpj_fundo_classe,competence_date,net_asset_value,quota_value,subscriptions,redemptions,investor_count',
+        cnpj_fundo_classe: `in.(${classIds.join(',')})`,
         order: 'competence_date.desc',
-        limit: '100',
+        limit: '1000',
       });
       try {
         const dailyResponse = await fetch(`${base.replace(/\/$/, '')}/rest/v1/cvm_fund_daily?${dailyParams.toString()}`, {
-          headers: { apikey: key, Authorization: `Bearer ${key}` }, cache: 'no-store', signal: AbortSignal.timeout(8000),
+          headers: { apikey: key, Authorization: `Bearer ${key}` },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(12000),
         });
-        const daily = dailyResponse.ok ? await dailyResponse.json() as FundLatestObservation[] : [];
-        return { ...fund, latest: summarizeLatestFundObservations(daily) };
-      } catch { return { ...fund, latest: null }; }
-    }));
+        if (dailyResponse.ok) {
+          const daily = await dailyResponse.json() as FundClassDailyObservation[];
+          summaries = summarizeLatestFundObservationsByClass(daily);
+        }
+      } catch {
+        // Keep the cadastral search usable when the daily-report endpoint is unavailable.
+      }
+    }
+
+    const enriched = funds.map((fund) => {
+      const classId = String(fund.cnpj_classe ?? '').replace(/\D/g, '');
+      return { ...fund, latest: summaries[classId] ?? null };
+    });
     return NextResponse.json({ status: 'ok', source: SOURCE, license: 'ODbL 1.0', filters: { type: typeFilter, classification: classificationFilter, situation: situationFilter }, results: enriched }, {
       headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' },
     });
