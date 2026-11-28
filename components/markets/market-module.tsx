@@ -130,7 +130,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
     </section>}
     <section className="market-module-status">
       <div className="market-module-status-icon"><Database size={20}/></div>
-      <div className="market-module-status-copy"><span className="eyebrow">{eyebrow} · STATUS DA INTEGRAÇÃO</span><h2>{title}</h2><p>{description}</p><strong>{loadingStatus ? 'Consultando fontes…' : provider?.configured ? 'Configuração detectada · não verificada' : assetClass ? 'Consulta alternativa habilitada' : 'Fonte ainda não conectada'}</strong><p>{provider?.note || (assetClass ? 'Cotações alternativas são consultadas diretamente pelo servidor; recursos adicionais dependem das credenciais e limites de cada fonte.' : 'A fonte correspondente não possui configuração cadastrada.')}</p></div>
+      <div className="market-module-status-copy"><span className="eyebrow">{eyebrow} · STATUS DA INTEGRAÇÃO</span><h2>{title}</h2><p>{description}</p><strong>{loadingStatus ? 'Consultando fontes…' : provider?.configured ? 'Integração disponível · consulta não verificada' : assetClass ? 'Consulta alternativa habilitada' : 'Fonte ainda não conectada'}</strong><p>{provider?.note || (assetClass ? 'Cotações alternativas são consultadas diretamente pelo servidor; recursos adicionais dependem das credenciais e limites de cada fonte.' : 'A fonte correspondente não possui configuração cadastrada.')}</p></div>
       <span className={assetClass ? 'market-module-badge pending' : 'market-module-badge'}>{assetClass ? 'Fonte alternativa' : 'Pendente'}</span>
     </section>
     <div className="market-module-grid">
