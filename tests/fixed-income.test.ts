@@ -11,7 +11,7 @@ describe('fixed income educational comparator', () => {
 
   it('applies IOF only before day 30', () => {
     expect(iofRate(1)).toBe(96);
-    expect(iofRate(29)).toBeCloseTo(3.3333333333);
+    expect(iofRate(29)).toBe(3);
     expect(iofRate(30)).toBe(0);
   });
 
