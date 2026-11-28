@@ -130,9 +130,14 @@ export async function GET(request: NextRequest) {
       }, { status: response.status === 429 ? 429 : 503 });
     }
 
+    type HistoricalItem = {
+      symbol?: string;
+      data?: { historicalDataPrice?: Array<Record<string, unknown>> };
+      historicalDataPrice?: Array<Record<string, unknown>>;
+    };
     const payload = await response.json() as {
-      results?: Array<{ symbol?: string; data?: { historicalDataPrice?: Array<Record<string, unknown>> } }>;
-      fiis?: Array<{ symbol?: string; historicalDataPrice?: Array<Record<string, unknown>> }>;
+      results?: HistoricalItem[];
+      fiis?: HistoricalItem[];
       requestedAt?: string;
     };
     const item = assetClass === 'fii' ? payload.fiis?.[0] : payload.results?.[0];
