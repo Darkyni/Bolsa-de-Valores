@@ -1,59 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-
 export const runtime = 'nodejs';
 export const revalidate = 300;
-
 const CRYPTO_ASSETS = [
-  { symbol: 'BTC', name: 'Bitcoin' }, { symbol: 'ETH', name: 'Ethereum' },
-  { symbol: 'USDT', name: 'Tether' }, { symbol: 'BNB', name: 'BNB' },
-  { symbol: 'SOL', name: 'Solana' }, { symbol: 'XRP', name: 'XRP' },
-  { symbol: 'USDC', name: 'USDC' }, { symbol: 'ADA', name: 'Cardano' },
-  { symbol: 'DOGE', name: 'Dogecoin' }, { symbol: 'TRX', name: 'TRON' },
-  { symbol: 'LINK', name: 'Chainlink' }, { symbol: 'AVAX', name: 'Avalanche' },
-];
-
-type BrapiFii = { symbol?: string; name?: string; close?: number | null; change?: number | null; change_abs?: number | null; volume?: number | null; market_cap?: number | null; logo?: string | null; segment?: string | null; };
-
-export async function GET(request: NextRequest) {
-  const assetClass = request.nextUrl.searchParams.get('class');
-  if (assetClass === 'crypto') return NextResponse.json({
-    status: 'ok', assetClass, assets: CRYPTO_ASSETS, totalCount: CRYPTO_ASSETS.length,
-    source: 'Kraken Spot / CoinGecko', sourceUrl: 'https://www.coingecko.com/en/api',
-    requestedAt: new Date().toISOString(),
-    methodology: 'Lista inicial de criptoativos de grande capitalização mapeados nas fontes disponíveis. Não representa todo o mercado; cobertura de cotações depende dos pares e do fallback.',
-  }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
-  if (assetClass !== 'fii') return NextResponse.json({ status: 'invalid_request', message: 'Classe deve ser fii ou crypto.', assets: [] }, { status: 400 });
-
-  const url = new URL('https://brapi.dev/api/quote/list');
-  url.searchParams.set('type', 'fund');
-  url.searchParams.set('limit', '2000');
-  url.searchParams.set('sortBy', 'volume');
-  url.searchParams.set('sortOrder', 'desc');
-  const headers: Record<string,string> = { Accept: 'application/json' };
-  if (process.env.BRAPI_API_KEY) headers.Authorization = `Bearer ${process.env.BRAPI_API_KEY}`;
-  try {
-    const response = await fetch(url, { headers, next: { revalidate: 300 }, signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error(`brapi respondeu HTTP ${response.status}`);
-    const payload = await response.json() as { stocks?: BrapiFii[]; results?: BrapiFii[]; requestedAt?: string; totalCount?: number; };
-    const assets = (payload.stocks ?? payload.results ?? []).flatMap(item => {
-      const symbol = String(item.symbol ?? '').trim().toUpperCase();
-      if (!/^[A-Z0-9]{5,6}$/.test(symbol) || !symbol.endsWith('11')) return [];
-      return [{
-        symbol, name: String(item.name ?? symbol),
-        close: typeof item.close === 'number' ? item.close : null,
-        changePercent: typeof item.change === 'number' ? item.change : null,
-        changeAbsolute: typeof item.change_abs === 'number' ? item.change_abs : null,
-        volume: typeof item.volume === 'number' ? item.volume : null,
-        marketCap: typeof item.market_cap === 'number' ? item.market_cap : null,
-        segment: typeof item.segment === 'string' ? item.segment : null,
-      }];
-    });
-    return NextResponse.json({
-      status: assets.length ? 'ok' : 'no_data', assetClass, assets, totalCount: payload.totalCount ?? assets.length,
-      requestedAt: payload.requestedAt ?? new Date().toISOString(), source: 'brapi.dev',
-      sourceUrl: 'https://brapi.dev/docs/fiis', methodology: 'Catálogo de FIIs conforme classificação do provedor. Cobertura e atualização dependem do plano e dos ativos reconhecidos pela brapi.',
-    }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
-  } catch (error) {
-    return NextResponse.json({ status: 'provider_unavailable', assetClass, assets: [], message: error instanceof Error ? error.message : 'Catálogo de FIIs indisponível.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
-  }
+{symbol:'BTC',name:'Bitcoin'},{symbol:'ETH',name:'Ethereum'},{symbol:'SOL',name:'Solana'},{symbol:'XRP',name:'XRP'},{symbol:'ADA',name:'Cardano'},{symbol:'DOGE',name:'Dogecoin'},{symbol:'LINK',name:'Chainlink'},{symbol:'DOT',name:'Polkadot'},{symbol:'AVAX',name:'Avalanche'},{symbol:'LTC',name:'Litecoin'},{symbol:'BCH',name:'Bitcoin Cash'},{symbol:'XLM',name:'Stellar'}];
+type Fii={symbol?:string;name?:string;price?:number|null;changePercent?:number|null;volume?:number|null;totalInvestors?:number|null;priceToNav?:number|null;dividendYield12m?:number|null;segmentType?:string|null;segmentoAtuacao?:string|null};
+export async function GET(request:NextRequest){
+const assetClass=request.nextUrl.searchParams.get('class');
+if(assetClass==='crypto')return NextResponse.json({status:'ok',assetClass,assets:CRYPTO_ASSETS,totalCount:CRYPTO_ASSETS.length,source:'Kraken Spot / CoinGecko',sourceUrl:'https://www.coingecko.com/en/api',requestedAt:new Date().toISOString(),methodology:'Lista inicial de 12 criptoativos mapeados nas fontes disponíveis. Não representa todo o mercado; cobertura depende dos pares e do fallback.'},{headers:{'Cache-Control':'public, s-maxage=3600, stale-while-revalidate=7200'}});
+if(assetClass!=='fii')return NextResponse.json({status:'invalid_request',message:'Classe deve ser fii ou crypto.',assets:[]},{status:400});
+const url=new URL('https://brapi.dev/api/v2/fii/list');url.searchParams.set('page','1');url.searchParams.set('limit','100');url.searchParams.set('sortBy','totalInvestors');url.searchParams.set('sortOrder','desc');
+const headers:Record<string,string>={Accept:'application/json'};if(process.env.BRAPI_API_KEY)headers.Authorization=`Bearer ${process.env.BRAPI_API_KEY}`;
+try{const response=await fetch(url,{headers,next:{revalidate:300},signal:AbortSignal.timeout(15000)});
+if(!response.ok){const message=response.status===403?'A listagem completa de FIIs exige plano brapi compatível. Sem token, a fonte libera apenas tickers de amostra, como MXRF11 e HGLG11.':`brapi respondeu HTTP ${response.status}`;return NextResponse.json({status:'provider_unavailable',assetClass,assets:[],message},{status:response.status===429?429:503});}
+const payload=await response.json() as {fiis?:Fii[];results?:Fii[];totalCount?:number;totalPages?:number;currentPage?:number;requestedAt?:string};
+const assets=(payload.fiis??payload.results??[]).flatMap(item=>{const symbol=String(item.symbol??'').trim().toUpperCase();if(!/^[A-Z0-9]{5,6}$/.test(symbol))return[];return[{symbol,name:String(item.name??symbol),close:typeof item.price==='number'?item.price:null,changePercent:typeof item.changePercent==='number'?item.changePercent:null,volume:null,totalInvestors:typeof item.totalInvestors==='number'?item.totalInvestors:null,priceToNav:typeof item.priceToNav==='number'?item.priceToNav:null,dividendYield12m:typeof item.dividendYield12m==='number'?item.dividendYield12m:null,segmentType:item.segmentType??null,segment:item.segmentoAtuacao??null}];});
+return NextResponse.json({status:assets.length?'ok':'no_data',assetClass,assets,totalCount:payload.totalCount??assets.length,currentPage:payload.currentPage??1,totalPages:payload.totalPages??1,requestedAt:payload.requestedAt??new Date().toISOString(),source:'brapi.dev',sourceUrl:'https://brapi.dev/docs/fiis/listagem',methodology:'Catálogo de FIIs e indicadores conforme dados do provedor. A listagem é paginada; esta tela carrega a primeira página. Cobertura completa exige plano compatível.'},{headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=600'}});
+}catch(error){return NextResponse.json({status:'provider_unavailable',assetClass,assets:[],message:error instanceof Error?error.message:'Catálogo de FIIs indisponível.'},{status:503,headers:{'Cache-Control':'no-store'}});}
 }
