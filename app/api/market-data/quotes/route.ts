@@ -161,7 +161,7 @@ export async function GET(request: NextRequest) {
       const settled = await Promise.allSettled(symbols.map(async (symbol) => {
         try { return await getBrapiQuote(symbol, assetClass); }
         catch (primaryError) {
-          if (assetClass === 'equity') return getCapitalAgoraQuote(symbol);
+          if (assetClass === 'equity' || assetClass === 'fii') return getCapitalAgoraQuote(symbol);
           throw primaryError;
         }
       }));
