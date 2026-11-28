@@ -101,3 +101,8 @@ button:disabled{opacity:.58;cursor:not-allowed}.text-button{text-decoration:none
 .fund-filter-grid input{width:100%;min-width:0;height:36px;border:1px solid #e1e6eb;border-radius:3px;background:#fff;padding:0 9px;color:#26384a;font:11px var(--sans);outline:none}
 .fund-filter-grid input:focus{border-color:#7893aa;box-shadow:0 0 0 2px #7893aa20}
 @media(max-width:680px){.fund-filter-grid{grid-template-columns:1fr}}
+
+.review-grade-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.review-grade-actions button{border:1px solid #dce3e9;background:#fff;color:#42576b;border-radius:3px;padding:7px 10px;font:600 10px var(--sans);cursor:pointer}
+.review-grade-actions button:hover{border-color:#9aafc0;background:#f5f8fa}
+.portfolio-risk-summary{margin-top:12px}
