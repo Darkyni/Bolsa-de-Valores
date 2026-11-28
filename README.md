@@ -135,3 +135,15 @@ A documentação da fonte também esclarece que as APIs B3 são destinadas a cli
 - O painel inicial reutiliza o componente de indicadores econômicos oficiais do Banco Central, eliminando cartões vazios que ocultavam as séries já disponíveis em `/economy`.
 - Corrigido o contrato do resultado do ranking para incluir a lista de exclusões exigida pelo tipo `RankingResult`.
 - A versão permanece condicionada à validação CI e ao deploy de produção; módulos dependentes de provedores licenciados ou Supabase não são declarados conectados.
+
+
+## Versão 0.10.0 — fontes alternativas de mercado
+
+- Ações brasileiras: cotações pela brapi.dev, com consulta server-side, cache, indicação de fonte e horário de referência. O plano gratuito tem limites de cobertura, chamadas e atraso; alguns tickers de teste respondem sem chave.
+- FIIs: consulta de cotação simples pelo endpoint público da brapi quando o ticker está disponível; indicadores, relatórios e séries completas dependem de cobertura/plano.
+- Tesouro Direto: taxas e preços indicativos da amostra pública gratuita da brapi, com data-base por título. A taxa do Tesouro Selic é spread sobre a Selic, não a rentabilidade total.
+- Criptoativos: tickers públicos da Kraken Spot, em USD e por par de negociação da própria exchange. Não representam preço médio global.
+- Ações e FIIs: gráfico de histórico diário de três meses, usando fechamento ajustado quando fornecido pela fonte.
+- Todas as chamadas externas passam pelo servidor; chaves opcionais não são expostas no navegador. Erros e ausência de cobertura são informados sem gerar valores fictícios.
+
+Limites conhecidos: a integração brapi não é um feed oficial licenciado da B3; o plano gratuito é limitado e tem atraso aproximado de 30 minutos para ações. A Kraken entrega preço de sua própria exchange. A consulta ampla de fundos da CVM continua condicionada ao Supabase e à ingestão. Dados de redistribuição pública/comercial devem ser avaliados conforme os termos do provedor antes de ampliar a audiência.
