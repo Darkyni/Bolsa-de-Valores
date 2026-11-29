@@ -16,6 +16,7 @@ type Props = {
 };
 
 type Profile = { summary: string; function: string; exposure: string; risks: string[]; governance?: string };
+type LearningDetails = { revenue: string; example: string; checklist: string[] };
 
 const equityProfiles: Record<string, Profile> = {
   PETR3: { summary: 'A Petrobras é uma companhia integrada de energia, com atuação relevante em petróleo e gás.', function: 'Explora e produz petróleo e gás, refina derivados, transporta produtos e comercializa energia e combustíveis.', exposure: 'O resultado depende do preço internacional do petróleo, câmbio, produção, custos de extração, refino e decisões de investimento.', risks: ['Oscilação do petróleo e do dólar', 'Risco operacional e ambiental', 'Decisões regulatórias e influência estatal', 'Endividamento e execução de projetos'] },
@@ -121,6 +122,97 @@ const cryptoDocs: Record<string, string> = {
   LINK: 'https://chain.link/', AVAX: 'https://www.avax.network/', DOT: 'https://polkadot.com/', LTC: 'https://litecoin.org/',
 };
 
+
+const equityBusinessModels: Record<string, { revenue: string; example: string }> = {
+  PETR3: { revenue: 'Vende petróleo, gás natural, diesel, gasolina, querosene e outros derivados. Também recebe por serviços e infraestrutura ligados à energia.', example: 'Quando vende combustível ou petróleo por um preço superior ao custo de produzir e processar, gera margem. O preço internacional e o dólar influenciam o resultado.' },
+  PETR4: { revenue: 'Vende petróleo, gás natural, diesel, gasolina, querosene e outros derivados. Também recebe por serviços e infraestrutura ligados à energia.', example: 'Quando vende combustível ou petróleo por um preço superior ao custo de produzir e processar, gera margem. O preço internacional e o dólar influenciam o resultado.' },
+  VALE3: { revenue: 'Extrai e vende minério de ferro, pelotas e metais como níquel para siderúrgicas e indústrias.', example: 'Uma siderúrgica compra minério para fabricar aço. Se o preço de venda do minério supera os custos de extração e transporte, a Vale obtém margem.' },
+  ITUB4: { revenue: 'Recebe juros de empréstimos, tarifas de serviços, receitas de cartões, seguros e gestão de recursos.', example: 'O banco empresta dinheiro e recebe juros; também presta serviços e cobra tarifas. Inadimplência e custo de captação reduzem o resultado.' },
+  BBDC4: { revenue: 'Recebe juros de crédito, tarifas bancárias, receitas de cartões e seguros, além de serviços financeiros.', example: 'Concede um empréstimo e recebe juros ao longo do tempo. O lucro depende de cobrar mais do que paga para captar recursos e cobrir perdas e despesas.' },
+  BBAS3: { revenue: 'Recebe juros de crédito rural, empresarial e pessoal, além de tarifas, seguros e serviços financeiros.', example: 'Financia um produtor rural para custear a safra e recebe juros conforme o contrato. A capacidade de pagamento do cliente afeta o risco.' },
+  BPAC11: { revenue: 'Gera receitas com banco de investimento, crédito, gestão de patrimônio, investimentos, seguros e serviços financeiros.', example: 'Pode receber taxas ao estruturar uma emissão de dívida, administrar recursos ou conceder crédito.' },
+  SANB11: { revenue: 'Recebe juros de empréstimos e financiamentos, tarifas, receitas de cartões e serviços financeiros.', example: 'O banco capta recursos, concede crédito e busca ganhar a diferença entre o que recebe e o que paga, descontadas perdas e despesas.' },
+  WEGE3: { revenue: 'Fabrica e vende motores elétricos, geradores, transformadores, automação e soluções industriais e de energia.', example: 'Uma fábrica compra motores e sistemas de automação da WEG para operar suas máquinas. A venda e os serviços associados geram receita.' },
+  ABEV3: { revenue: 'Produz, distribui e vende cervejas, refrigerantes e outras bebidas por marcas próprias e canais comerciais.', example: 'Supermercados, bares e distribuidores compram bebidas da Ambev. Volume vendido, preço, custos de embalagem e logística determinam as margens.' },
+  B3SA3: { revenue: 'Cobra tarifas e taxas por negociação, registro, liquidação, custódia, dados e infraestrutura de mercado.', example: 'Quando investidores negociam ações ou empresas registram operações, a B3 pode receber tarifas pelos serviços prestados.' },
+  ELET3: { revenue: 'Recebe pela geração e venda de energia elétrica e pela disponibilização de infraestrutura de transmissão.', example: 'Usinas geram energia vendida por contratos ou no mercado; linhas de transmissão recebem remuneração regulada pela infraestrutura.' },
+  ELET6: { revenue: 'Recebe pela geração e venda de energia elétrica e pela disponibilização de infraestrutura de transmissão.', example: 'Usinas geram energia vendida por contratos ou no mercado; linhas de transmissão recebem remuneração regulada pela infraestrutura.' },
+  EQTL3: { revenue: 'Recebe principalmente tarifas pela distribuição de energia e receitas de outros serviços de infraestrutura do grupo.', example: 'A distribuidora entrega energia ao consumidor e recebe tarifas reguladas para cobrir custos e remunerar investimentos.' },
+  CPLE6: { revenue: 'Gera, transmite e distribui energia; recebe por energia comercializada e pela infraestrutura disponibilizada.', example: 'A energia gerada é vendida por contratos e a rede de distribuição atende residências e empresas mediante tarifas reguladas.' },
+  CPFE3: { revenue: 'Recebe por geração, comercialização e distribuição de energia elétrica.', example: 'A empresa fornece energia a consumidores e recebe tarifas ou pagamentos contratuais, conforme a atividade e as regras do setor.' },
+  PRIO3: { revenue: 'Produz e vende petróleo, com foco em operar campos e aumentar a eficiência de extração.', example: 'Extrai barris de petróleo e vende a produção. Preço do barril, volume produzido e custo por barril influenciam a margem.' },
+  RENT3: { revenue: 'Aluga carros e frotas para pessoas e empresas e vende veículos usados ao fim do ciclo de locação.', example: 'Compra um carro, aluga por diária ou contrato e depois o revende. Taxa de utilização, depreciação e custo de financiamento são decisivos.' },
+  RADL3: { revenue: 'Vende medicamentos, produtos de higiene, beleza e conveniência em farmácias físicas e digitais.', example: 'Compra produtos de fornecedores e revende ao consumidor. Volume, margem, localização das lojas e eficiência logística importam.' },
+  SUZB3: { revenue: 'Produz e exporta celulose e papéis usados em embalagens, higiene e outros produtos.', example: 'Fábricas de papel compram celulose da Suzano como matéria-prima. Preço internacional, câmbio e custo florestal influenciam a rentabilidade.' },
+  JBSS3: { revenue: 'Processa e comercializa carnes e alimentos em diferentes países e canais de distribuição.', example: 'Compra animais, processa a carne e vende para supermercados, restaurantes e exportadores. Custos de matéria-prima e preços de venda determinam a margem.' },
+  GGBR4: { revenue: 'Produz e vende aço para construção, indústria, infraestrutura e fabricantes.', example: 'Construtoras e indústrias compram aço para obras e produtos. Demanda, preço do aço, sucata e energia afetam o lucro.' },
+  CSNA3: { revenue: 'Atua em siderurgia e mineração, vendendo aço e minério de ferro, além de negócios relacionados.', example: 'Vende aço para construção e indústria e minério para clientes do setor. Preços, demanda e custos de produção são fundamentais.' },
+  USIM5: { revenue: 'Produz e comercializa aços planos utilizados pela indústria automotiva, de máquinas e de transformação.', example: 'Montadoras e fabricantes compram chapas de aço para produzir veículos e equipamentos.' },
+  EMBR3: { revenue: 'Vende aeronaves comerciais, executivas e de defesa e presta serviços, manutenção e suporte.', example: 'Uma companhia aérea compra aviões e serviços de manutenção; entregas, contratos e suporte geram receitas ao longo do tempo.' },
+  VIVT3: { revenue: 'Recebe mensalidades e pagamentos por telefonia móvel, internet fixa, conectividade e serviços digitais.', example: 'Clientes pagam planos mensais de celular e fibra. A receita recorrente depende de clientes, preço médio e cancelamentos.' },
+  TIMS3: { revenue: 'Recebe mensalidades de planos móveis, serviços de dados, conectividade e soluções empresariais.', example: 'A empresa cobra pelo plano de celular e pelo uso de serviços. Número de clientes, consumo e preço médio influenciam a receita.' },
+  MGLU3: { revenue: 'Vende produtos em lojas e canais digitais e pode receber comissões de vendedores do marketplace e serviços associados.', example: 'Ganha margem ao revender produtos e pode cobrar comissão quando outro lojista vende pelo marketplace.' },
+  LREN3: { revenue: 'Vende roupas, calçados e acessórios em lojas e canais digitais; também possui operações financeiras relacionadas ao varejo.', example: 'Compra ou desenvolve produtos e os vende ao consumidor. Estoque, descontos, fluxo de clientes e margem são importantes.' },
+  RAIL3: { revenue: 'Cobra pelo transporte ferroviário e por serviços logísticos, terminais e armazenagem.', example: 'Produtores e tradings pagam para transportar grãos e outras cargas até portos e centros consumidores.' },
+  CCRO3: { revenue: 'Recebe tarifas de pedágio e receitas de concessões de mobilidade, aeroportos e serviços relacionados.', example: 'Motoristas pagam pedágio para utilizar rodovias concedidas. Tráfego, tarifas e obrigações de investimento influenciam o negócio.' },
+  UGPA3: { revenue: 'Atua em distribuição de combustíveis, armazenagem e negócios de energia e logística.', example: 'Distribui combustíveis para postos e clientes empresariais, obtendo margem sobre volumes comercializados e serviços.' },
+  HAPV3: { revenue: 'Recebe mensalidades de planos de saúde e pagamentos por serviços hospitalares e médicos do grupo.', example: 'Beneficiários pagam mensalidades; a empresa precisa administrar custos de consultas, exames, internações e rede própria.' },
+  HYPE3: { revenue: 'Vende medicamentos e produtos farmacêuticos de marcas próprias e licenciadas.', example: 'Farmácias e distribuidores compram os medicamentos. Vendas, preços, portfólio e custos industriais determinam as margens.' },
+  ENEV3: { revenue: 'Recebe por geração termelétrica e comercialização de energia e atua na produção e venda de gás natural.', example: 'Quando uma usina é acionada e entrega energia conforme contratos e regras do sistema, a operação gera receita.' },
+  TOTS3: { revenue: 'Recebe assinaturas, licenças e pagamentos por softwares de gestão, serviços, suporte e soluções digitais.', example: 'Uma empresa paga para usar um sistema de gestão e recebe atualizações e suporte; contratos recorrentes sustentam parte da receita.' },
+  CASH3: { revenue: 'Atua em serviços financeiros e soluções digitais, com receitas ligadas a produtos e parcerias comerciais.', example: 'A receita depende da monetização dos serviços e da capacidade de converter usuários em clientes pagantes.' },
+  CYRE3: { revenue: 'Vende unidades imobiliárias e reconhece receitas de empreendimentos residenciais conforme as regras contábeis.', example: 'Desenvolve um prédio, comercializa apartamentos e recebe pagamentos conforme contratos e etapas da obra.' },
+  MRVE3: { revenue: 'Desenvolve e vende moradias, com foco relevante em habitação econômica, e atua em negócios imobiliários relacionados.', example: 'Constrói unidades residenciais e recebe pagamentos dos compradores e financiamentos, conforme a evolução do empreendimento.' },
+  ASAI3: { revenue: 'Vende alimentos e produtos de consumo em lojas de atacarejo para famílias e pequenos comerciantes.', example: 'Compra grandes volumes de fornecedores e revende em lojas com foco em preço e giro elevado.' },
+  PCAR3: { revenue: 'Vende alimentos e produtos de consumo por supermercados e formatos de varejo alimentar.', example: 'Compra mercadorias de fornecedores e revende aos consumidores, buscando margem e alto giro de estoque.' },
+  BRFS3: { revenue: 'Produz e comercializa alimentos processados e proteínas para o mercado interno e exportação.', example: 'Vende alimentos congelados e processados para varejistas e distribuidores; custos de grãos, produção e câmbio influenciam margens.' },
+  BEEF3: { revenue: 'Compra, processa e comercializa carne bovina e produtos relacionados, incluindo exportações.', example: 'Adquire gado, processa a carne e vende para clientes nacionais e internacionais.' },
+  MULT3: { revenue: 'Recebe aluguéis de lojas, receitas de estacionamento e outras receitas dos shopping centers que administra ou dos quais participa.', example: 'Lojistas pagam aluguel e encargos para operar dentro dos shoppings; ocupação e vendas influenciam negociações.' },
+  IGTI11: { revenue: 'Recebe aluguéis e receitas de participação em shopping centers e empreendimentos comerciais.', example: 'Lojas pagam aluguel para funcionar nos shoppings; fluxo de visitantes e vendas ajudam a sustentar a operação.' },
+  FLRY3: { revenue: 'Recebe pagamentos por exames laboratoriais, diagnóstico por imagem e serviços de medicina diagnóstica.', example: 'Pacientes e planos de saúde pagam por exames e procedimentos realizados nas unidades e laboratórios.' },
+  COGN3: { revenue: 'Recebe mensalidades e pagamentos por cursos e serviços educacionais em diferentes modalidades.', example: 'Alunos pagam por cursos de graduação, pós-graduação e serviços de ensino.' },
+  YDUQ3: { revenue: 'Recebe mensalidades de cursos de graduação, pós-graduação e educação continuada.', example: 'Estudantes pagam mensalidades por cursos presenciais e digitais.' },
+  CVCB3: { revenue: 'Recebe comissões e margens pela venda de pacotes, passagens, hospedagem e serviços de turismo.', example: 'O cliente compra uma viagem pela plataforma ou agência; a empresa recebe comissão ou margem pela intermediação.' },
+};
+
+function learningDetailsFor(assetClass: AssetClass, symbol: string, profile: Profile, classification?: string | null): LearningDetails {
+  if (assetClass === 'equity') {
+    const model = equityBusinessModels[symbol];
+    return {
+      revenue: model?.revenue ?? 'A empresa gera receita com a atividade descrita acima. Para detalhar produtos, regiões, clientes e participação de cada segmento, consulte o formulário de referência e as demonstrações financeiras mais recentes.',
+      example: model?.example ?? 'Pense na atividade principal da empresa como um negócio: ela oferece produtos ou serviços a clientes e precisa gerar receitas suficientes para pagar custos, despesas, investimentos e dívidas.',
+      checklist: ['Crescimento da receita e das vendas', 'Margem de lucro e geração de caixa', 'Dívida, juros e capacidade de pagamento', 'Concorrência, governança e riscos do setor'],
+    };
+  }
+  if (assetClass === 'fii') {
+    const isCredit = /recebíveis|crédito/i.test(profile.summary);
+    return {
+      revenue: isCredit ? 'A carteira tende a receber juros e correção monetária dos créditos imobiliários. O resultado depende dos pagamentos dos devedores, indexadores e custos do fundo.' : 'A carteira tende a gerar aluguéis, receitas de participações ou ganhos com compra e venda de imóveis e cotas. O resultado depende da ocupação, dos contratos e dos preços dos ativos.',
+      example: isCredit ? 'Imagine que o fundo financie uma operação imobiliária por meio de um CRI. O devedor paga juros e principal conforme o contrato; atrasos podem reduzir os rendimentos.' : 'Imagine um fundo dono de parte de um galpão alugado. A empresa locatária paga aluguel, e esse dinheiro entra na receita do fundo, descontadas despesas e reservas.',
+      checklist: ['Relatório gerencial mais recente e data-base da carteira', 'Imóveis, CRIs, devedores e locatários efetivos', 'Vacância, inadimplência e concentração', 'Taxas, liquidez, dívidas e política de distribuição'],
+    };
+  }
+  if (assetClass === 'fund') {
+    return {
+      revenue: 'O fundo não é uma empresa operacional: o resultado vem da valorização, dos juros, dividendos ou outros rendimentos dos ativos da carteira, descontadas as taxas e despesas.',
+      example: 'Ao comprar uma cota, você participa proporcionalmente do patrimônio da classe. Se os ativos valorizarem, o valor da cota pode subir; se perderem valor ou houver inadimplência, pode cair.',
+      checklist: ['Regulamento e política de investimento', 'Carteira divulgada e data-base', 'Histórico e consistência da estratégia', 'Taxas, benchmark, liquidez e prazo de resgate'],
+    };
+  }
+  if (assetClass === 'crypto') {
+    return {
+      revenue: 'Criptoativos não representam participação em uma empresa. A utilidade e a demanda podem vir de pagamentos, taxas de rede, aplicações, staking ou governança, conforme o protocolo.',
+      example: 'Em uma rede de contratos inteligentes, usuários pagam taxas para executar operações. O token pode ter uma função na rede, mas isso não garante que seu preço suba.',
+      checklist: ['Utilidade real e adoção da rede', 'Emissão, distribuição e concentração de tokens', 'Segurança, governança e histórico de falhas', 'Liquidez, custódia e riscos regulatórios'],
+    };
+  }
+  return {
+    revenue: 'O retorno vem da remuneração contratada, que pode ser prefixada, pós-fixada ou ligada à inflação, conforme o título.',
+    example: 'Ao comprar um título público, você empresta dinheiro à União e recebe a remuneração prevista nas condições do título, respeitando o preço de compra e o prazo.',
+    checklist: ['Emissor, prazo e vencimento', 'Indexador e taxa contratada', 'Risco de vender antes do vencimento', 'Impostos, custos e liquidez'],
+  };
+}
+
 function profileFor(assetClass: AssetClass, symbol: string, classification?: string | null, sector?: string | null, segment?: string | null): Profile {
   if (assetClass === 'equity') {
     const profile = equityProfiles[symbol] ?? generic.equity;
@@ -128,7 +220,7 @@ function profileFor(assetClass: AssetClass, symbol: string, classification?: str
   }
   if (assetClass === 'crypto') return cryptoProfiles[symbol] ?? generic.crypto;
   if (assetClass === 'fii') {
-    const profile = fiiProfiles[symbol] ?? fiiSegmentProfiles[fiiSegmentBySymbol[symbol] ?? 'receivables'];
+    const profile = fiiProfiles[symbol] ?? (fiiSegmentBySymbol[symbol] ? fiiSegmentProfiles[fiiSegmentBySymbol[symbol]] : generic.fii);
     return segment ? { ...profile, exposure: profile.exposure + ' Segmento cadastrado: ' + segment + '.' } : profile;
   }
   if (assetClass === 'fund') {
@@ -141,6 +233,7 @@ function profileFor(assetClass: AssetClass, symbol: string, classification?: str
 
 export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, classification, segment, administrator, manager, situation }: Props) {
   const profile = profileFor(assetClass, symbol.toUpperCase(), classification, sector, segment);
+  const learning = learningDetailsFor(assetClass, symbol.toUpperCase(), profile, classification);
   const title = assetClass === 'equity' ? 'Conheça a empresa' : assetClass === 'fii' ? 'Entenda este FII' : assetClass === 'crypto' ? 'Entenda este protocolo' : assetClass === 'fund' ? 'Entenda este fundo' : 'Como funciona este título';
   const primarySource = assetClass === 'fund' || assetClass === 'fii' ? 'CVM · Dados Abertos' : assetClass === 'equity' ? 'B3 · Empresas listadas' : assetClass === 'crypto' ? 'Documentação do protocolo' : 'Tesouro Nacional';
   const primaryUrl = assetClass === 'fii' ? 'https://dados.cvm.gov.br/dataset/fi-doc-cda' : assetClass === 'fund' ? 'https://dados.cvm.gov.br/dataset/fi-cad' : assetClass === 'equity' ? 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm' : assetClass === 'crypto' ? (cryptoDocs[symbol] ?? 'https://ethereum.org/pt-br/') : 'https://www.tesourotransparente.gov.br/';
@@ -149,9 +242,12 @@ export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, cla
     <div className="asset-knowledge-heading"><span className="asset-knowledge-mark"><BookOpen size={17}/></span><div><span className="equities-kicker">GUIA DO ATIVO</span><h4 id="asset-knowledge-title">{title}</h4></div></div>
     <p className="asset-knowledge-summary">{profile.summary}</p>
     <div className="asset-knowledge-grid">
-      <article><span>O que faz / função</span><p>{profile.function}</p></article>
-      <article><span>{assetClass === 'equity' ? 'De onde vem a receita' : assetClass === 'crypto' ? 'Como a rede funciona' : 'Onde o dinheiro é investido'}</span><p>{profile.exposure}</p></article>
+      <article><span>{assetClass === 'equity' ? 'O que a empresa faz' : 'Finalidade do ativo'}</span><p>{profile.function}</p></article>
+      <article><span>{assetClass === 'equity' ? 'Em qual atividade atua' : assetClass === 'crypto' ? 'Como a rede funciona' : 'Onde o dinheiro é investido'}</span><p>{profile.exposure}</p></article>
+      <article><span>{assetClass === 'equity' ? 'Como a empresa ganha dinheiro' : assetClass === 'crypto' ? 'De onde vem a utilidade' : 'Como pode gerar retorno'}</span><p>{learning.revenue}</p></article>
+      <article><span>Exemplo simples</span><p>{learning.example}</p></article>
     </div>
+    <div className="asset-knowledge-checklist"><strong>O que analisar antes de investir</strong><ul>{learning.checklist.map((item) => <li key={item}>{item}</li>)}</ul></div>
     <div className="asset-knowledge-governance">
       <div className="asset-knowledge-governance-icon"><Building2 size={16}/></div>
       <div><strong>{assetClass === 'equity' ? 'Empresa emissora' : assetClass === 'crypto' ? 'Quem administra?' : assetClass === 'fixed-income' ? 'Emissor do título' : 'Administração e gestão'}</strong>
@@ -160,6 +256,6 @@ export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, cla
       </div>
     </div>
     <div className="asset-knowledge-risks"><div><ShieldAlert size={15}/><strong>Principais riscos para observar</strong></div><ul>{profile.risks.map((risk) => <li key={risk}>{risk}</li>)}</ul></div>
-    <div className="asset-knowledge-footer"><CircleHelp size={14}/><p>Fonte contextual: {primarySource}. Esta é uma explicação educativa. A carteira efetiva pode mudar. Para saber exatamente em quais ativos o fundo investe hoje, consulte o relatório mais recente e os documentos oficiais; campos não disponíveis não são estimados.</p><a href={primaryUrl.split(' ; ')[0]} target="_blank" rel="noreferrer">Fonte oficial <ExternalLink size={12}/></a></div>
+    <div className="asset-knowledge-footer"><CircleHelp size={14}/><p>Fonte contextual: {primarySource}. Esta é uma explicação educativa. Estratégias e carteiras mudam. Para saber exatamente quais ativos o fundo detém, consulte a composição e o relatório gerencial mais recentes; não tratamos uma estratégia típica como se fosse a carteira atual.</p><a href={primaryUrl.split(' ; ')[0]} target="_blank" rel="noreferrer">Fonte oficial <ExternalLink size={12}/></a></div>
   </section>;
 }
