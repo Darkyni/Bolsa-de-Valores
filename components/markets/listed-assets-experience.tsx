@@ -3,6 +3,7 @@ import { useCallback,useEffect,useMemo,useState } from 'react';
 import { Activity,ArrowDownRight,ArrowUpRight,Clock3,RefreshCw,Search,TrendingUp,BookmarkPlus } from 'lucide-react';
 import { addFinanceWatchItem } from '@/lib/watchlist/client';
 import { AssetKnowledgePanel } from '@/components/markets/asset-knowledge-panel';
+import { DetailDrawer } from '@/components/ui/detail-drawer';
 import { Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis } from 'recharts';
 
 type Asset={symbol:string;name:string;close:number|null;changePercent:number|null;volume:number|null;totalInvestors?:number|null;priceToNav?:number|null;dividendYield12m?:number|null;segmentType?:string|null;segment?:string|null;administrator?:string|null;manager?:string|null};
@@ -15,7 +16,7 @@ const compact=(v:number|null|undefined)=>v==null?'—':new Intl.NumberFormat('pt
 const names:Record<string,string>={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',ADA:'Cardano',DOGE:'Dogecoin',LINK:'Chainlink',DOT:'Polkadot',AVAX:'Avalanche',LTC:'Litecoin',BCH:'Bitcoin Cash',XLM:'Stellar'};
 export function ListedAssetsExperience({assetClass}:Props){
 const [assets,setAssets]=useState<Asset[]>([]),[quotes,setQuotes]=useState<Record<string,Quote>>({});
-const [selected,setSelected]=useState(''),[search,setSearch]=useState(''),[sort,setSort]=useState('volume');
+const [selected,setSelected]=useState(''),[search,setSearch]=useState(''),[sort,setSort]=useState('volume'),[detailOpen,setDetailOpen]=useState(false);
 const [loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false),[error,setError]=useState('');
 const [catalogInfo,setCatalogInfo]=useState<{source:string;requestedAt:string;methodology:string;totalCount:number;totalPages?:number;currentPage?:number}|null>(null);
 const [page,setPage]=useState(1),[history,setHistory]=useState<Point[]>([]),[historySource,setHistorySource]=useState(''),[historyError,setHistoryError]=useState('');
@@ -46,12 +47,12 @@ return <div className="listed-experience">
 <div className="listed-sort"><span>Ordenar</span><select value={sort} onChange={e=>setSort(e.target.value)}><option value="volume">Volume</option><option value="change">Maior variação</option><option value="price">Preço</option><option value="name">Nome A–Z</option>{assetClass==='fii'&&<option value="yield">Dividend yield 12m</option>}</select></div>
 {error&&<div className="listed-error">{error}<button type="button" onClick={()=>void loadCatalog(1,false)}>Tentar novamente</button></div>}
 {loading&&<div className="equities-list-state"><RefreshCw size={16} className="equities-spin"/>Carregando ativos…</div>}
-{!loading&&filtered.map(a=>{const q=quotes[a.symbol],p=q?.price??a.close,c=q?.changePercent??a.changePercent;return <button type="button" key={a.symbol} className={'listed-row'+(selected===a.symbol?' active':'')} onClick={()=>setSelected(a.symbol)}><span className="listed-symbol">{a.symbol.slice(0,4)}</span><span className="listed-name"><strong>{a.symbol}</strong><small>{a.name}</small></span><span className="listed-value"><strong>{assetClass==='fii'?brl(p):q?.currency==='USD'&&usdBrl!=null&&p!=null?brl(p*usdBrl):q?.currency==='USD'?'—':q?brl(p):'—'}</strong><small className={c==null?'':c>=0?'positive':'negative'}>{pct(c)}</small></span></button>})}
+{!loading&&filtered.map(a=>{const q=quotes[a.symbol],p=q?.price??a.close,c=q?.changePercent??a.changePercent;return <button type="button" key={a.symbol} className={'listed-row'+(selected===a.symbol?' active':'')} onClick={()=>{setSelected(a.symbol);setDetailOpen(true)}}><span className="listed-symbol">{a.symbol.slice(0,4)}</span><span className="listed-name"><strong>{a.symbol}</strong><small>{a.name}</small></span><span className="listed-value"><strong>{assetClass==='fii'?brl(p):q?.currency==='USD'&&usdBrl!=null&&p!=null?brl(p*usdBrl):q?.currency==='USD'?'—':q?brl(p):'—'}</strong><small className={c==null?'':c>=0?'positive':'negative'}>{pct(c)}</small></span></button>})}
 {!loading&&filtered.length===0&&!error&&<div className="equities-list-state">Nenhum ativo encontrado.</div>}
 {assetClass==='fii'&&(catalogInfo?.totalPages??1)>page&&<button className="listed-more" type="button" onClick={()=>void loadCatalog(page+1,true)} disabled={loading}>Carregar próxima página</button>}
 <p className="listed-source">Fonte: {catalogInfo?.source??'—'} · {catalogInfo?.requestedAt?new Date(catalogInfo.requestedAt).toLocaleString('pt-BR'):'data não informada'}</p>
 </div>
-<div className="listed-detail">
+<DetailDrawer open={detailOpen && !!asset} onClose={()=>setDetailOpen(false)} title={asset?.symbol??"Detalhes do ativo"} subtitle={asset?.name} eyebrow={assetClass==="fii"?"ANÁLISE DO FII":"ANÁLISE DO CRIPTOATIVO"}><div className="listed-detail">
 <div className="listed-detail-top"><div><span className="equities-kicker">DETALHES DO ATIVO</span><h3>{asset?.symbol??'Selecione um ativo'}</h3><p>{asset?.name??'Escolha um item da lista para consultar.'}</p></div><span className="listed-detail-icon"><TrendingUp size={20}/></span></div>
 {asset&&<><button type="button" className="listed-watch-button" onClick={()=>{const result=addFinanceWatchItem(selected,asset?.name??selected,assetClass==='fii'?'FII':'Criptoativo');setWatchMessage(result.message)}}><BookmarkPlus size={14}/> Adicionar à observação</button>{watchMessage&&<p className="listed-source" role="status">{watchMessage}</p>}<div className="listed-price">{assetClass==='fii'?brl(price):quote?.currency==='USD'&&displayedPrice!=null?brl(displayedPrice):quote?.currency==='USD'?'Câmbio indisponível':quote?brl(displayedPrice):'Cotação indisponível'}</div><div className={'listed-change '+(change==null?'':change>=0?'positive':'negative')}>{change!=null&& (change>=0?<ArrowUpRight size={15}/>:<ArrowDownRight size={15}/>)}{pct(change)} <span>{assetClass==='fii'?'variação informada':'variação 24h do provedor'}</span></div>
 <div className="listed-metrics">{assetClass==='fii'?<><div><small>Dividend yield 12m</small><strong>{indicators&&typeof indicators.dividendYield12m==='number'?pct(indicators.dividendYield12m*100):'—'}</strong></div><div><small>P/VP</small><strong>{indicators&&typeof indicators.priceToNav==='number'?indicators.priceToNav.toFixed(2)+'x':'—'}</strong></div><div><small>Valor patrimonial/cota</small><strong>{indicators&&typeof indicators.navPerShare==='number'?brl(indicators.navPerShare):'—'}</strong></div><div><small>Cotistas</small><strong>{indicators&&typeof indicators.totalInvestors==='number'?compact(indicators.totalInvestors):'—'}</strong></div></>:<><div><small>Volume 24h (USD)</small><strong>{compact(quote?.volume)}</strong></div><div><small>Fonte</small><strong>{quote?.source??'—'}</strong></div><div><small>Moeda de cotação</small><strong>{quote?.currency??'—'}</strong></div><div><small>Par</small><strong>{selected}/USD</strong></div></>}</div>
@@ -63,7 +64,7 @@ return <div className="listed-experience">
 <p className="listed-source">Fonte do detalhe: {quote?.source??historySource??'—'} · preço e histórico podem ter frequência e moeda diferentes.</p>
 {assetClass==='fii'&&<p className="listed-note">DY e P/VP dependem da data do informe patrimonial. Dividend yield passado não garante rendimentos futuros.</p>}
 {assetClass==='crypto'&&<p className="listed-note">A cotação primária vem de pares da Kraken em USD; o fallback CoinGecko é agregado. Não representa necessariamente preço executável em outra exchange.</p>}
-</>}</div></section>
+</>}</div></DetailDrawer></section>
 {catalogInfo?.methodology&&<p className="listed-note">{catalogInfo.methodology}</p>}
 </div>;
 }
