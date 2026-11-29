@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-  Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness, Moon, Sun,
+  Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness, Moon, Sun, Sparkles,
   CircleDollarSign, Database, Globe2, GraduationCap, CalendarDays,
   Landmark, LineChart, Newspaper, ShieldCheck, MoreHorizontal, BookOpen, X,
 } from 'lucide-react';
@@ -13,6 +13,7 @@ const groups = [
   { label: 'Painel', items: [{ label: 'Visão geral', href: '/', icon: BarChart3 }] },
   { label: 'Mercados', items: [
     { label: 'Visão de mercado', href: '/markets', icon: Globe2 },
+    { label: 'Melhores oportunidades', href: '/opportunities', icon: Sparkles },
     { label: 'Ações brasileiras', href: '/equities', icon: LineChart },
     { label: 'Fundos imobiliários', href: '/fiis', icon: Landmark },
     { label: 'Fundos', href: '/funds', icon: BriefcaseBusiness },
