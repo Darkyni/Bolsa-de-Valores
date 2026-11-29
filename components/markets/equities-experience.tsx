@@ -5,6 +5,7 @@ import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, Clock3, RefreshCw, S
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { addFinanceWatchItem } from '@/lib/watchlist/client';
 import { AssetKnowledgePanel } from '@/components/markets/asset-knowledge-panel';
+import { DetailDrawer } from '@/components/ui/detail-drawer';
 
 type Equity = {
   symbol: string;
@@ -77,6 +78,7 @@ export function EquitiesExperience() {
   const [sector, setSector] = useState('all');
   const [sort, setSort] = useState('volume');
   const [selectedSymbol, setSelectedSymbol] = useState('');
+  const [detailOpen, setDetailOpen] = useState(false);
   const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [historySource, setHistorySource] = useState('');
@@ -238,7 +240,7 @@ export function EquitiesExperience() {
                 const active = selectedSymbol === item.symbol;
                 const positive = item.changePercent === null ? null : item.changePercent >= 0;
                 return (
-                  <button type="button" role="listitem" key={item.symbol} className={'equities-row equities-stock-row' + (active ? ' active' : '')} onClick={() => setSelectedSymbol(item.symbol)} aria-pressed={active}>
+                  <button type="button" role="listitem" key={item.symbol} className={'equities-row equities-stock-row' + (active ? ' active' : '')} onClick={() => { setSelectedSymbol(item.symbol); setDetailOpen(true); }} aria-pressed={active}>
                     <span className="equities-company">
                       <span className="equities-symbol">{item.symbol.slice(0, 4)}</span>
                       <span className="equities-company-text"><strong>{item.symbol}</strong><small>{item.name}</small></span>
@@ -256,7 +258,7 @@ export function EquitiesExperience() {
           </div>
         </div>
 
-        <div className="equities-detail-column">
+        <DetailDrawer open={detailOpen && !!selected} onClose={() => setDetailOpen(false)} title={selected?.symbol ?? "Detalhes da ação"} subtitle={selected?.name} eyebrow="ANÁLISE DO ATIVO"><div className="equities-detail-column">
           <section className="equities-selected-card">
             <div className="equities-selected-top">
               <div>
@@ -314,7 +316,7 @@ export function EquitiesExperience() {
           </section>
           {selected && <AssetKnowledgePanel assetClass="equity" symbol={selected.symbol} name={selected.name} sector={selected.sector} classification={selected.subsector}/>}
           <div className="equities-data-note"><Activity size={15}/><p>Dados para acompanhamento, não para execução de ordens. A lista mostra o último fechamento publicado; a consulta individual pode ter atraso do provedor. Confirme fonte e horário antes de tomar decisões.</p></div>
-        </div>
+        </div></DetailDrawer>
       </section>
       <p className="equities-source-line">Fonte: <a href={catalogSourceUrl} target="_blank" rel="noreferrer">{catalogSource}</a>. {totalCount.toLocaleString('pt-BR')} ativos retornados pelo catálogo; cobertura e classificação dependem do provedor.</p>
     </div>
