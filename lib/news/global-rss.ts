@@ -3,7 +3,18 @@ export type GlobalFeedArticle = { title: string; url: string; publishedAt: strin
 function decode(value: string): string {
   return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)));
 }
-function cleanSummary(value: string | null): string | null {\n  if (!value) return null;\n  const cleaned = value.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ").replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\\s+/g, " ").trim();\n  return cleaned || null;\n}\nfunction tag(block: string, names: string[]): string | null {
+function cleanSummary(value: string | null): string | null {
+  if (!value) return null;
+  const cleaned = value
+    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
+    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+  return cleaned || null;
+}
+function tag(block: string, names: string[]): string | null {
   for (const name of names) {
     const match = block.match(new RegExp("<" + name + "\\b[^>]*>([\\s\\S]*?)<\\/" + name + "\\s*>", "i"));
     if (match?.[1]) return decode(match[1]).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
