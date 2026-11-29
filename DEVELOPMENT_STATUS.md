@@ -156,3 +156,17 @@ A feature is production-ready only after source/license review, automated tests,
 - [ ] A disponibilidade efetiva dos quatro feeds globais precisa ser confirmada em ambiente de produção; cada feed pode falhar de forma independente.
 - [ ] A base CVM/Supabase depende de variáveis, migrações e ingestão configuradas pelo proprietário; sem isso, não existe preço real de cota para calcular.
 - [ ] A publicação Vercel deve ser confirmada separadamente do sucesso do GitHub Actions.
+
+
+## 2026-11-29 — correção de provedores e fallback sem chaves
+- [x] Removidas as chamadas restantes à Bolsai das rotas de FIIs, ações, cotações e Tesouro Direto; a variável `BOLSAI_API_KEY` não é mais requisito nem caminho de fallback.
+- [x] Removida a integração Capital Agora das rotas de mercado e notícias após respostas HTTP 403; a aplicação não depende mais desse provedor.
+- [x] Catálogo de FIIs: quando a listagem avançada da brapi exige plano/token, a interface usa uma seleção de acompanhamento sem chave e tenta obter preço pelo endpoint público de gráficos do Yahoo Finance. Fundamentos ausentes ficam nulos. A seleção é parcial, não é catálogo integral da B3.
+- [x] Ações: fallback sem chave para uma seleção de ações brasileiras, com preço/histórico do Yahoo Finance quando disponível. A lista alternativa não é o universo completo da B3.
+- [x] Cotações e históricos individuais de ações/FIIs: Yahoo Finance chart como alternativa sem chave, com aviso de que o endpoint não é oficial e pode mudar ou limitar requisições.
+- [x] Indicadores de FIIs: removida a dependência de Bolsai/Capital Agora; o fallback retorna apenas preço/variação e mantém P/VP, DY, patrimônio e cotistas vazios sem fonte validada.
+- [x] Tesouro Direto: substituída a dependência da brapi por dados abertos oficiais do Tesouro Transparente (CSV diário, licença ODbL, com atribuição); taxas/preços da manhã e data-base explícitos.
+- [x] Notícias brasileiras: BCB continua como fonte primária; se falhar, os feeds globais ainda podem abastecer a página, sem chamada ao Capital Agora.
+- [ ] O Yahoo Finance é uma fonte pública não oficial, sem SLA ou garantia de redistribuição; manter cache, limites e rótulo de procedência. Não apresentar seus dados como feed oficial da B3.
+- [ ] A lista alternativa de ações/FIIs é uma seleção de acompanhamento, não catálogo completo. Para universo integral com indicadores de todos os papéis será necessário um feed aberto/licenciado validado ou ingestão de dados oficiais.
+- [ ] CI e deploy Vercel precisam ser confirmados separadamente; alterações no GitHub não provam que a versão pública já foi atualizada.
