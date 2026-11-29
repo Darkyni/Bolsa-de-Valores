@@ -1405,3 +1405,35 @@ img, svg, canvas, video { max-width: 100%; }
   color:#aab5c0!important;
 }
 :root[data-theme="night"] .official-news-item:hover { background:#262f38!important; }
+
+
+/* Sidebar navigation: independent scroll area, no clipped footer or viewport overflow */
+.app-frame { min-height:100dvh; }
+.app-sidebar {
+  box-sizing:border-box;
+  height:100dvh;
+  min-height:0;
+  overflow:hidden;
+  overscroll-behavior:contain;
+}
+.app-navigation {
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:2px 3px 12px 0;
+  scrollbar-width:thin;
+  scrollbar-color:#665273 transparent;
+  overscroll-behavior:contain;
+}
+.app-navigation::-webkit-scrollbar { width:5px; }
+.app-navigation::-webkit-scrollbar-thumb { background:#665273;border-radius:8px; }
+.app-nav-group { flex:0 0 auto; }
+.app-sidebar-foot { flex:0 0 auto; margin-top:10px; padding-bottom:8px; }
+.app-sidebar, .app-navigation { min-width:0; }
+:root[data-theme="night"] .app-sidebar { background:#17131d!important; }
+@media(max-width:900px) {
+  .app-sidebar { height:auto;min-height:0;overflow:visible; }
+  .app-navigation { flex:initial;min-height:auto;overflow-x:auto;overflow-y:hidden; }
+  .app-sidebar-foot { display:none; }
+}
