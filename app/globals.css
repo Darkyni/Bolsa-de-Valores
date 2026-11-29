@@ -2318,3 +2318,13 @@ button,select,input,textarea { border-radius:9px; }
 /* Detail content now lives in a portal; keep the catalog column full width. */
 .equities-workspace,.listed-workspace,.fund-market-workspace{grid-template-columns:minmax(0,1fr)!important}
 .equities-list-column,.listed-list{width:100%;max-width:none}
+
+/* Visible affordance: tapping a row opens its analysis drawer. */
+.equities-stock-row{grid-template-columns:minmax(0,1.45fr) minmax(95px,.8fr) minmax(75px,.62fr) auto}
+.equities-stock-row::after,.listed-row::after{content:'Ver detalhes';display:inline-flex;align-items:center;justify-content:flex-end;white-space:nowrap;color:#66819a;font-size:9px;font-weight:700;padding-left:5px}
+.listed-row{grid-template-columns:38px minmax(0,1fr) minmax(95px,auto) auto}
+@media(max-width:680px){
+ .equities-stock-row{grid-template-columns:minmax(0,1fr) auto auto}
+ .equities-stock-row::after,.listed-row::after{content:'Ver ›';font-size:9px}
+ .listed-row{grid-template-columns:30px minmax(0,1fr) auto auto;gap:6px;padding:10px 5px}
+}
