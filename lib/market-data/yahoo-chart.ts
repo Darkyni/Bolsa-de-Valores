@@ -61,7 +61,7 @@ export function normalizeYahooChart(payload: YahooPayload, requestedSymbol: stri
   };
 }
 
-export async function fetchYahooMarketData(symbol: string, range: '1d' | '1mo' | '3mo' = '5d' as '1d' | '1mo' | '3mo'): Promise<YahooMarketData> {
+export async function fetchYahooMarketData(symbol: string, range: '1d' | '5d' | '1mo' | '3mo' = '5d'): Promise<YahooMarketData> {
   const yahooSymbol = symbol.toUpperCase().endsWith('.SA') ? symbol.toUpperCase() : `${symbol.toUpperCase()}.SA`;
   let lastError: unknown;
   for (const host of ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']) {
