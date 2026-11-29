@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchYahooMarketData } from '@/lib/market-data/yahoo-chart';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -122,12 +123,23 @@ export async function GET(request: NextRequest) {
 
     const response = await fetch(url, { headers, next: { revalidate: 900 }, signal: AbortSignal.timeout(12000) });
     if (!response.ok) {
-      const detail = response.status === 403 && assetClass === 'fii'
-        ? 'O histórico detalhado de FIIs exige plano compatível; sem token, a brapi libera apenas uma amostra de tickers.'
-        : `brapi respondeu HTTP ${response.status}; verifique a cobertura do ticker e o plano.`;
-      return NextResponse.json({
-        status: 'provider_unavailable', message: detail, points: [],
-      }, { status: response.status === 429 ? 429 : 503 });
+      try {
+        const fallback = await fetchYahooMarketData(symbol, range as '1mo' | '3mo');
+        return NextResponse.json({
+          status: fallback.points.length ? 'ok' : 'no_data',
+          symbol, range, points: fallback.points,
+          requestedAt: new Date().toISOString(),
+          source: 'Yahoo Finance · gráfico público alternativo',
+          sourceUrl: 'https://finance.yahoo.com/',
+          methodology: 'Histórico diário obtido pelo endpoint público não oficial do Yahoo Finance. Pode sofrer alterações, atrasos ou bloqueios; não é feed oficial da B3.',
+        }, { headers: { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800' } });
+      } catch {
+        return NextResponse.json({
+          status: 'provider_unavailable',
+          message: `brapi respondeu HTTP ${response.status} e a fonte alternativa não retornou histórico para ${symbol}. Tente novamente mais tarde.`,
+          points: [],
+        }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+      }
     }
 
     type HistoricalItem = {
