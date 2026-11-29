@@ -16,7 +16,22 @@ describe('Tesouro Transparente CSV', () => {
     expect(result[0].indexer).toBe('SELIC');
   });
 
-  it('resolves the active CSV from the official CKAN catalog instead of assuming a permanent resource ID', () => {\n    const url = resolveTreasuryCsvUrl({\n      success: true,\n      result: { resources: [\n        { state: 'active', format: 'PDF', name: 'Metadados', url: 'https://www.tesourotransparente.gov.br/meta.pdf' },\n        { state: 'active', format: 'CSV', name: 'Taxas dos Títulos Ofertados pelo Tesouro Direto', url: 'https://www.tesourotransparente.gov.br/ckan/dataset/example/resource/new-id/download/taxas.csv' },\n      ] },\n    });\n    expect(url).toBe('https://www.tesourotransparente.gov.br/ckan/dataset/example/resource/new-id/download/taxas.csv');\n  });\n\n  it('rejects non-official download URLs from catalog metadata', () => {\n    expect(resolveTreasuryCsvUrl({ success: true, result: { resources: [{ state: 'active', format: 'CSV', url: 'https://example.com/fake.csv' }] } })).toBeNull();\n  });\n\n  it('returns no rows for an unexpected schema instead of inventing values', () => {
+  it('resolves the active CSV from the official CKAN catalog instead of assuming a permanent resource ID', () => {
+    const url = resolveTreasuryCsvUrl({
+      success: true,
+      result: { resources: [
+        { state: 'active', format: 'PDF', name: 'Metadados', url: 'https://www.tesourotransparente.gov.br/meta.pdf' },
+        { state: 'active', format: 'CSV', name: 'Taxas dos Títulos Ofertados pelo Tesouro Direto', url: 'https://www.tesourotransparente.gov.br/ckan/dataset/example/resource/new-id/download/taxas.csv' },
+      ] },
+    });
+    expect(url).toBe('https://www.tesourotransparente.gov.br/ckan/dataset/example/resource/new-id/download/taxas.csv');
+  });
+
+  it('rejects non-official download URLs from catalog metadata', () => {
+    expect(resolveTreasuryCsvUrl({ success: true, result: { resources: [{ state: 'active', format: 'CSV', url: 'https://example.com/fake.csv' }] } })).toBeNull();
+  });
+
+  it('returns no rows for an unexpected schema instead of inventing values', () => {
     expect(parseTreasuryCsv('foo;bar\na;b')).toEqual([]);
   });
 });
