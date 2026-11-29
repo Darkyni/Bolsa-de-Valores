@@ -165,7 +165,18 @@ export async function GET(request: NextRequest) {
       methodology: 'Série diária em reais; usa adjustedClose quando disponível, que considera proventos e eventos corporativos conforme a documentação do provedor.',
     }, { headers: { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800' } });
   } catch (error) {
+    if (assetClass === 'equity' || assetClass === 'fii') {
+      try {
+        const fallback = await fetchYahooMarketData(symbol, range as '1mo' | '3mo');
+        return NextResponse.json({
+          status: fallback.points.length ? 'ok' : 'no_data', symbol, range, points: fallback.points,
+          requestedAt: new Date().toISOString(), source: 'Yahoo Finance · gráfico público alternativo',
+          sourceUrl: 'https://finance.yahoo.com/',
+          methodology: 'Histórico diário obtido pelo endpoint público não oficial do Yahoo Finance; sujeito a alterações, atraso ou bloqueio.',
+        }, { headers: { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800' } });
+      } catch { /* Return a clear unavailable state below. */ }
+    }
     const message = error instanceof Error ? error.message : 'Não foi possível consultar o histórico neste momento.';
-    return NextResponse.json({ status: 'provider_unavailable', message, points: [] }, { status: 503 });
+    return NextResponse.json({ status: 'provider_unavailable', message, points: [] }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 }
