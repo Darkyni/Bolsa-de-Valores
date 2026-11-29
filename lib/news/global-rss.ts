@@ -27,7 +27,7 @@ export function parseGlobalFeed(xml: string, base: string, source: string, regio
     seen.add(url);
     const date = tag(block, ["pubDate", "published", "updated", "dc:date"]);
     const timestamp = date ? Date.parse(date) : NaN;
-    const summary = tag(block, ["description", "summary", "content"]);
+    const summary = cleanSummary(tag(block, ["description", "summary", "content"]));
     return [{ title: title.slice(0, 240), url, publishedAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null, summary: summary?.slice(0, 360) ?? null, source, region }];
   }).sort((a, b) => (Date.parse(b.publishedAt ?? "") || 0) - (Date.parse(a.publishedAt ?? "") || 0)).slice(0, limit);
 }
