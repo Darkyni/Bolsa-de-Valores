@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Activity, AlertTriangle, ArrowUpRight, RefreshCw, ShieldCheck, Clock3, X, ChevronRight } from 'lucide-react';
+import { AlertTriangle, RefreshCw, X, ChevronRight } from 'lucide-react';
 
 type Opportunity = {symbol:string;name:string;price:number|null;currency:string;score:number|null;changePercent:number|null;volume:number|null;thesis:string[];risks:string[];source:string;asOf:string|null;metrics:Record<string,string|number|null>};
 type Category = {id:string;name:string;status:string;items:Opportunity[];source?:string;sourceUrl?:string;asOf?:string;method?:string;message?:string};
@@ -40,7 +40,7 @@ export function OpportunitiesDashboard(){
      <section><h3>Por que entrou no radar</h3>{(active.item.thesis?.length?active.item.thesis:['A fonte não forneceu justificativa detalhada para este ativo.']).map((line,i)=><p key={i}>{line}</p>)}</section>
      <section><h3>Riscos e pontos de atenção</h3>{(active.item.risks?.length?active.item.risks:['Riscos específicos ainda não foram detalhados pela fonte.']).map((line,i)=><p className="opportunity-risk-line" key={i}><AlertTriangle size={14}/>{line}</p>)}</section>
      <section><h3>Indicadores disponíveis</h3><dl className="opportunity-metrics">{Object.entries(active.item.metrics??{}).filter(([,v])=>v!==null&&v!==undefined&&v!=='').map(([key,value])=><div key={key}><dt>{key}</dt><dd>{typeof value==='number'?new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(value):String(value)}</dd></div>)}</dl>{Object.keys(active.item.metrics??{}).length===0&&<p>Não há indicadores adicionais disponíveis.</p>}</section>
-     <section className="opportunity-origin"><h3>Origem e atualização</h3><p><strong>Fonte:</strong> {active.item.source||active.category.source||'Não informada'}</p><p><strong>Referência:</strong> {date(active.item.asOf??active.category.asOf)}</p>{active.category.method&&<p><strong>Critério:</strong> {active.category.method}</p>}{active.category.sourceUrl&&<a href={active.category.sourceUrl} target="_blank" rel="noreferrer">Abrir fonte original <ArrowUpRight size={14}/></a>}</section>
+     <section className="opportunity-origin"><h3>Origem e atualização</h3><p><strong>Fonte:</strong> {active.item.source||active.category.source||'Não informada'}</p><p><strong>Referência:</strong> {date(active.item.asOf??active.category.asOf)}</p>{active.category.method&&<p><strong>Critério:</strong> {active.category.method}</p>}<p>Os detalhes permanecem nesta tela; a fonte é identificada para conferência, sem redirecionamento automático.</p></section>
      <p className="opportunity-detail-disclaimer">Este destaque é um filtro quantitativo limitado aos dados disponíveis. Não representa recomendação personalizada nem previsão de rentabilidade.</p>
     </div>
     <footer className="opportunity-detail-footer"><button type="button" onClick={()=>setActive(null)}>Fechar análise</button></footer>
@@ -57,14 +57,12 @@ export function OpportunitiesDashboard(){
     <div className="opportunities-category-head"><div><h2>{category.name}</h2><p>{category.source??'Fonte ainda não validada'}</p></div><span>{category.items?.length??0} destaques</span></div>
     {category.items?.length>0?<div className="opportunity-cards">{category.items.map((item,index)=><article className="opportunity-card" key={item.symbol}>
      <div className="opportunity-card-rank">#{index+1}</div><div className="opportunity-card-main"><strong>{item.name}</strong><small>{item.symbol}</small><p>{item.thesis?.[0]??'Ativo selecionado pelos dados disponíveis no radar.'}</p></div>
-     <div className="opportunity-card-value"><strong>{category.id==='fixedIncome'?String(item.metrics['Taxa de venda (% a.a.)']??'—')+'% a.a.':money(item.price,item.currency)}</strong><small>{item.score===null?'Sem pontuação':'Radar '+item.score+'/100'}</small></div>
+     <div className="opportunity-card-value"><strong>{category.id==='fixedIncome'?String(item.metrics['Taxa de venda (% a.a.)']??'—')+'% a.a.':money(item.price,item.currency)}</strong><small>{item.score===null?'Indicadores parciais':'Radar '+item.score+'/100'}</small></div>
      <button type="button" className="opportunity-detail-trigger" onClick={()=>setActive({category,item})}>Ver análise <ChevronRight size={15}/></button>
     </article>)}</div>:<div className="opportunities-empty"><AlertTriangle size={17}/><div><strong>{category.status==='insufficient_data'?'Dados insuficientes para classificar':'Nenhuma oportunidade validada nesta consulta'}</strong><p>{category.message??category.method??'A fonte não retornou dados suficientes. O sistema não preenche lacunas com estimativas.'}</p></div></div>}
     {category.method&&<p className="opportunities-method-note">Método: {category.method}</p>}
    </section>)}
-   <section className="opportunities-horizons-live"><div className="opportunities-category-head"><div><h2>Horizontes de investimento</h2><p>O que os dados atuais permitem afirmar</p></div></div><div className="opportunities-horizon-grid">
-    <article><Clock3 size={17}/><strong>Curto prazo</strong><span>Radar atual</span><p>{data.horizons.short}</p></article><article><Activity size={17}/><strong>Médio prazo</strong><span>Sem ranking confiável</span><p>{data.horizons.medium}</p></article><article><ShieldCheck size={17}/><strong>Longo prazo</strong><span>Sem ranking confiável</span><p>{data.horizons.long}</p></article>
-   </div></section>
+   <div className="opportunities-compact-note">Os detalhes, indicadores e riscos são abertos pelo botão de cada ativo, sem sair deste módulo.</div>
    <p className="opportunities-disclaimer">{data.disclaimer}</p>
   </div>}
   {detailPanel}
