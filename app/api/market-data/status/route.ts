@@ -10,17 +10,12 @@ type Health = { id: string; availability: "reachable" | "provider_error" | "unre
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const brapiHeaders: HeadersInit = {
-  Accept: "application/json",
-  ...(process.env.BRAPI_API_KEY ? { Authorization: `Bearer ${process.env.BRAPI_API_KEY}` } : {}),
-};
-
 const providers: Provider[] = [
   { id: "yahoo_chart_fallback", label: "Yahoo Finance — gráfico público alternativo", configured: true, coverage: ["Cotações e histórico de ativos mapeados"], note: "Endpoint público não oficial, sem chave; pode mudar, atrasar ou bloquear requisições. Usado apenas como fallback, sem fundamentos." },
   { id: "bcb_sgs", label: "Banco Central — SGS", configured: true, coverage: ["CDI", "Selic", "IPCA", "câmbio PTAX"], note: "Séries estatísticas oficiais; frequência e data de referência variam por indicador." },
   { id: "bcb_news", label: "Banco Central — notícias RSS", configured: true, coverage: ["Comunicados", "Notícias oficiais"], note: "Feed oficial integrado; o formato e a disponibilidade podem mudar." },
   { id: "bcb_copom_calendar", label: "Banco Central — calendário Copom", configured: true, coverage: ["Reuniões Copom publicadas"], note: "Calendário de reuniões; não equivale à agenda econômica completa." },
-  { id: "brapi_quotes", label: "brapi.dev — ações e FIIs", configured: true, coverage: ["Cotações brasileiras", "Histórico conforme plano"], note: "Agregador independente, não feed oficial B3. Cobertura, atraso e limites variam.", configurationHint: process.env.BRAPI_API_KEY ? "Token BRAPI_API_KEY presente no servidor." : "Sem token BRAPI_API_KEY; cobertura pública limitada." },
+  { id: "brapi_quotes", label: "brapi.dev — ações e FIIs", configured: true, coverage: ["Cotações brasileiras", "Histórico conforme plano"], note: "Agregador independente, não feed oficial B3. O endpoint simples permite consultas públicas sem chave; cobertura e atraso variam.", configurationHint: process.env.BRAPI_API_KEY ? "Token BRAPI_API_KEY presente no servidor." : "Sem token BRAPI_API_KEY; cobertura pública limitada." },
   { id: "tesouro_transparente", label: "Tesouro Nacional — Tesouro Transparente", configured: true, coverage: ["Taxas e preços oficiais da manhã", "Preços unitários e vencimentos"], note: "Dados abertos oficiais, atualização diária; valores não são intradiários. Licença ODbL com atribuição." },
   { id: "kraken_public", label: "Kraken Spot — API pública", configured: true, coverage: ["Pares cripto em USD", "Ticker e candles diários"], note: "Preço específico da exchange, não média global. Usa endpoints públicos." },
   { id: "coingecko_fallback", label: "CoinGecko — agregador cripto", configured: true, coverage: ["Preço agregado em USD", "Histórico de mercado"], note: "Fallback agregado sujeito a limites dinâmicos.", configurationHint: process.env.COINGECKO_DEMO_API_KEY ? "Chave Demo presente no servidor." : "Chave Demo opcional não configurada; limites públicos podem variar." },
@@ -48,7 +43,7 @@ export async function GET(request: NextRequest) {
     const probes: Array<Promise<Health>> = [
       probe("bcb_sgs", "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json"),
       probe("bcb_news", "https://www.bcb.gov.br/api/feed/sitebcb/sitefeeds/noticias?ano=" + new Date().getFullYear()),
-      probe("brapi_quotes", "https://brapi.dev/api/quote/PETR4", brapiHeaders),
+      probe("brapi_quotes", "https://brapi.dev/api/quote/PETR4"),
       probe("yahoo_chart_fallback", "https://query1.finance.yahoo.com/v8/finance/chart/PETR4.SA?range=1d&interval=1d"),
       probe("tesouro_transparente", "https://www.tesourotransparente.gov.br/ckan/api/3/action/package_show?id=taxas-dos-titulos-ofertados-pelo-tesouro-direto"),
       probe("kraken_public", "https://api.kraken.com/0/public/Ticker?pair=XBTUSD"),
