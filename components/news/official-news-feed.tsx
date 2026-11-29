@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ExternalLink, Newspaper, RefreshCw, AlertCircle, Globe2, History } from 'lucide-react';
+import { ExternalLink, RefreshCw, AlertCircle, Globe2, History } from 'lucide-react';
 
 type Article = { title: string; url: string; publishedAt: string | null; summary: string | null; source?: string; region?: string };
 type Historical = { date: string; title: string; summary: string; impact: string; source: string; url: string };
