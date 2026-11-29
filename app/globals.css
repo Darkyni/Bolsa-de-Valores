@@ -1200,3 +1200,146 @@ img, svg, canvas, video { max-width: 100%; }
 :root[data-theme="night"] .history-chart {
   color-scheme:dark;
 }
+
+
+/* Complete coverage for components that use fixed light-mode colors */
+:root[data-theme="night"] .page-heading h1,
+:root[data-theme="night"] .economy-page-heading h1,
+:root[data-theme="night"] .equities-page-heading h1,
+:root[data-theme="night"] .tool-page .page-heading h1,
+:root[data-theme="night"] .economic-heading h2,
+:root[data-theme="night"] .fx-reference-heading h2,
+:root[data-theme="night"] .methodology-panel h2,
+:root[data-theme="night"] .market-module-status-copy h2,
+:root[data-theme="night"] .quick-start-grid>a strong,
+:root[data-theme="night"] .quick-start-heading h2 {
+  color:#e3e7eb!important;
+}
+:root[data-theme="night"] .quick-start-grid>a,
+:root[data-theme="night"] .market-module-status,
+:root[data-theme="night"] .fx-reference-panel,
+:root[data-theme="night"] .fx-rate-card,
+:root[data-theme="night"] .economic-section,
+:root[data-theme="night"] .methodology-panel,
+:root[data-theme="night"] .economy-disclaimer,
+:root[data-theme="night"] .economic-card,
+:root[data-theme="night"] .academy-progress,
+:root[data-theme="night"] .academy-track,
+:root[data-theme="night"] .academy-lesson,
+:root[data-theme="night"] .academy-search,
+:root[data-theme="night"] .academy-no-results,
+:root[data-theme="night"] .portfolio-summary article,
+:root[data-theme="night"] .portfolio-grid .panel,
+:root[data-theme="night"] .scenario-card,
+:root[data-theme="night"] .holding-row {
+  background:#20262d!important;
+  background-image:none!important;
+  color:#e2e5e8!important;
+  border-color:#39434e!important;
+}
+:root[data-theme="night"] .quick-start-grid>a:hover,
+:root[data-theme="night"] .academy-track:hover,
+:root[data-theme="night"] .academy-track.selected {
+  background:#29323b!important;
+  border-color:#586777!important;
+}
+:root[data-theme="night"] .quick-start-grid small,
+:root[data-theme="night"] .quick-start-heading p,
+:root[data-theme="night"] .fx-reference-heading p,
+:root[data-theme="night"] .fx-base-select,
+:root[data-theme="night"] .fx-reference-foot,
+:root[data-theme="night"] .fx-methodology,
+:root[data-theme="night"] .fx-rate-card small,
+:root[data-theme="night"] .economic-heading p,
+:root[data-theme="night"] .economic-card-top,
+:root[data-theme="night"] .economic-meta,
+:root[data-theme="night"] .economic-source,
+:root[data-theme="night"] .economy-disclaimer p,
+:root[data-theme="night"] .methodology-panel p,
+:root[data-theme="night"] .market-module-status-copy p,
+:root[data-theme="night"] .academy-track>small,
+:root[data-theme="night"] .academy-lesson-title small,
+:root[data-theme="night"] .scenario-card>span,
+:root[data-theme="night"] .scenario-card>small {
+  color:#aeb9c4!important;
+}
+:root[data-theme="night"] .quick-start-link,
+:root[data-theme="night"] .text-button,
+:root[data-theme="night"] .back-link,
+:root[data-theme="night"] .economy-footer a {
+  color:#a9c0d4!important;
+}
+:root[data-theme="night"] .fx-reference-heading button,
+:root[data-theme="night"] .refresh-button,
+:root[data-theme="night"] .fx-base-select select,
+:root[data-theme="night"] .fx-rate-card,
+:root[data-theme="night"] .academy-search input,
+:root[data-theme="night"] .academy-search input:focus {
+  background:#252d35!important;
+  color:#e2e5e8!important;
+  border-color:#414c58!important;
+}
+:root[data-theme="night"] .fx-rate-card strong,
+:root[data-theme="night"] .fx-rate-card b,
+:root[data-theme="night"] .economic-card>strong,
+:root[data-theme="night"] .economic-card>strong small,
+:root[data-theme="night"] .academy-track>strong,
+:root[data-theme="night"] .academy-lesson-title strong,
+:root[data-theme="night"] .methodology-panel strong {
+  color:#e2e5e8!important;
+}
+:root[data-theme="night"] .fx-state,
+:root[data-theme="night"] .fx-error,
+:root[data-theme="night"] .economic-state,
+:root[data-theme="night"] .economic-partial,
+:root[data-theme="night"] .economic-disclaimer,
+:root[data-theme="night"] .finance-inline-note,
+:root[data-theme="night"] .tool-empty,
+:root[data-theme="night"] .lesson-objectives,
+:root[data-theme="night"] .lesson-exercise,
+:root[data-theme="night"] .lesson-theory,
+:root[data-theme="night"] .comparison-delta {
+  background:#252d35!important;
+  color:#c3cdd6!important;
+  border-color:#414c58!important;
+}
+:root[data-theme="night"] .market-module-status-icon,
+:root[data-theme="night"] .methodology-icon,
+:root[data-theme="night"] .fx-rate-card .freshness,
+:root[data-theme="night"] .academy-lesson-icon {
+  background:#303943!important;
+  color:#c5b08a!important;
+  border-color:#46515c!important;
+}
+:root[data-theme="night"] .market-module-status-copy strong,
+:root[data-theme="night"] .market-module-badge {
+  color:#d7c29b!important;
+  border-color:#65583e!important;
+}
+:root[data-theme="night"] .market-module-badge.pending {
+  color:#b6cadb!important;
+  border-color:#4a5a68!important;
+}
+:root[data-theme="night"] .fx-error,
+:root[data-theme="night"] .listed-error {
+  background:#392927!important;
+  color:#efaaa2!important;
+  border-color:#67413d!important;
+}
+:root[data-theme="night"] .economic-meta,
+:root[data-theme="night"] .fx-reference-foot,
+:root[data-theme="night"] .fx-methodology {
+  border-color:#39434e!important;
+}
+:root[data-theme="night"] .page-heading .eyebrow,
+:root[data-theme="night"] .quick-start .eyebrow,
+:root[data-theme="night"] .economic-heading .eyebrow,
+:root[data-theme="night"] .fx-reference-heading .eyebrow {
+  color:#c3ad83!important;
+}
+:root[data-theme="night"] .academy-progress-track,
+:root[data-theme="night"] .mover-tabs,
+:root[data-theme="night"] .empty-inline,
+:root[data-theme="night"] .economic-meta {
+  border-color:#39434e!important;
+}
