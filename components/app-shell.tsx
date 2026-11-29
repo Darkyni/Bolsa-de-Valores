@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import {
-  Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness,
+  Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness, Moon, Sun,
   CircleDollarSign, Database, Globe2, GraduationCap,
   Landmark, LineChart, Newspaper, ShieldCheck, MoreHorizontal,
 } from 'lucide-react';
@@ -66,6 +67,40 @@ function MobileNavigation({ pathname }: { pathname: string }) {
   );
 }
 
+function EyeComfortToggle() {
+  const [night, setNight] = useState(false);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem('finance-eye-comfort');
+    const enabled = saved === 'night';
+    setNight(enabled);
+    document.documentElement.dataset.theme = enabled ? 'night' : 'light';
+    document.documentElement.style.colorScheme = enabled ? 'dark' : 'light';
+  }, []);
+
+  function toggle() {
+    const next = !night;
+    setNight(next);
+    document.documentElement.dataset.theme = next ? 'night' : 'light';
+    document.documentElement.style.colorScheme = next ? 'dark' : 'light';
+    window.localStorage.setItem('finance-eye-comfort', next ? 'night' : 'light');
+  }
+
+  return (
+    <button
+      type="button"
+      className="eye-comfort-toggle"
+      onClick={toggle}
+      aria-label={night ? 'Ativar tema claro' : 'Ativar modo conforto visual'}
+      aria-pressed={night}
+      title={night ? 'Tema claro' : 'Modo conforto visual'}
+    >
+      {night ? <Sun size={16}/> : <Moon size={16}/>}
+      <span>{night ? 'Tema claro' : 'Conforto visual'}</span>
+    </button>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
@@ -101,7 +136,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="app-frame-main">
           <header className="app-topbar">
             <div className="app-breadcrumb"><span>FINANCE INTELLIGENCE</span><i>/</i>{labels[pathname] ?? 'MÓDULO'}</div>
-            <div className="app-topbar-status"><i/> Dados de referência</div>
+            <div className="app-topbar-actions"><EyeComfortToggle/><div className="app-topbar-status"><i/> Dados de referência</div></div>
           </header>
           <div className="app-frame-content">{children}</div>
         </div>
