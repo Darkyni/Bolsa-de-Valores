@@ -91,12 +91,12 @@ function EyeComfortToggle() {
       type="button"
       className="eye-comfort-toggle"
       onClick={toggle}
-      aria-label={night ? 'Ativar tema claro' : 'Ativar modo conforto visual'}
+      aria-label={night ? 'Alternar para modo claro' : 'Alternar para modo noturno'}
       aria-pressed={night}
-      title={night ? 'Tema claro' : 'Modo conforto visual'}
+      title={night ? 'Desativar modo noturno' : 'Ativar modo noturno'}
     >
       {night ? <Sun size={16}/> : <Moon size={16}/>}
-      <span>{night ? 'Tema claro' : 'Conforto visual'}</span>
+      <span>{night ? 'Modo claro' : 'Modo noturno'}</span>
     </button>
   );
 }
