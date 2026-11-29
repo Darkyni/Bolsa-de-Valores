@@ -170,3 +170,17 @@ A feature is production-ready only after source/license review, automated tests,
 - [ ] O Yahoo Finance é uma fonte pública não oficial, sem SLA ou garantia de redistribuição; manter cache, limites e rótulo de procedência. Não apresentar seus dados como feed oficial da B3.
 - [ ] A lista alternativa de ações/FIIs é uma seleção de acompanhamento, não catálogo completo. Para universo integral com indicadores de todos os papéis será necessário um feed aberto/licenciado validado ou ingestão de dados oficiais.
 - [ ] CI e deploy Vercel precisam ser confirmados separadamente; alterações no GitHub não provam que a versão pública já foi atualizada.
+
+
+## 2026-11-29 — fichas de conhecimento por ativo
+
+- Criado o componente reutilizável `AssetKnowledgePanel`, aberto automaticamente ao selecionar ações, FIIs, criptoativos, fundos regulados e títulos do Tesouro Direto.
+- A ficha explica em linguagem simples o que é o ativo, sua função econômica, de onde vêm as receitas ou como funciona o protocolo, principais exposições e riscos.
+- Ações: perfis descritivos para os principais tickers da lista, com setor cadastrado quando disponível. A ficha diferencia empresa emissora de gestor de fundo e orienta a consultar governança e formulário de referência.
+- FIIs: perfis por estratégia/segmento (recebíveis, logística, shoppings, escritórios, fundos e renda urbana), com alerta de que a descrição setorial não substitui a carteira atual. Administrador e gestor só são mostrados quando o provedor entrega esses campos.
+- Fundos abertos: a ficha usa classificação, administrador, gestor e situação já retornados pela base CVM/Supabase. Explica a diferença entre administrador e gestor.
+- Criptoativos: perfis educativos para os principais protocolos e esclarecimento de que rede descentralizada não equivale a uma empresa com CEO ou administrador central.
+- Tesouro Direto: cada linha pode ser selecionada; a ficha explica o papel do emissor público e o indexador do título.
+- Incluídos estilos responsivos para celular e desktop.
+- Limitação transparente: a composição individual e atual das carteiras de fundos ainda não foi conectada à interface. A CVM publica os arquivos CDA de composição e diversificação, mas o painel orienta consultar os documentos oficiais e não apresenta exposição típica como se fosse a carteira efetiva. Próxima etapa técnica: ingestão CDA e relatórios gerenciais de FIIs, com data-base, percentuais e origem por posição.
+- Limitação transparente: perfis empresariais são material educativo e não substituem formulário de referência, demonstrações financeiras ou comunicados oficiais. CEOs/diretores não são exibidos sem uma fonte atualizada e validada.
