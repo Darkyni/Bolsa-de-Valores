@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchYahooMarketData } from '@/lib/market-data/yahoo-chart';
+import { fetchBrapiPublicQuote } from '@/lib/market-data/brapi-public';
 
 export const runtime = 'nodejs';
 export const revalidate = 900;
