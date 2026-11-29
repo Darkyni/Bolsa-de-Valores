@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness, Moon, Sun,
   CircleDollarSign, Database, Globe2, GraduationCap, CalendarDays,
-  Landmark, LineChart, Newspaper, ShieldCheck, MoreHorizontal, BookOpen,
+  Landmark, LineChart, Newspaper, ShieldCheck, MoreHorizontal, BookOpen, X,
 } from 'lucide-react';
 
 const groups = [
@@ -33,40 +33,79 @@ const groups = [
   ]},
 ];
 
-const labels = groups.flatMap((group) => group.items).reduce<Record<string, string>>((acc, item) => {
+const allItems = groups.flatMap((group) => group.items);
+const labels = allItems.reduce<Record<string, string>>((acc, item) => {
   acc[item.href] = item.label;
   return acc;
 }, {});
 
 const primaryMobile = [
-  { label: 'Visão geral', href: '/', icon: BarChart3 },
+  { label: 'Início', href: '/', icon: BarChart3 },
   { label: 'Mercados', href: '/markets', icon: Globe2 },
   { label: 'Ações', href: '/equities', icon: LineChart },
   { label: 'Observação', href: '/watchlist', icon: Bookmark },
   { label: 'Academia', href: '/academy', icon: GraduationCap },
 ];
 
+function isActive(pathname: string, href: string) {
+  return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
+}
+
 function MobileNavigation({ pathname }: { pathname: string }) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const extraItems = allItems.filter((item) => !primaryMobile.some((primary) => primary.href === item.href));
+  const extraActive = extraItems.some((item) => isActive(pathname, item.href));
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [moreOpen]);
+
   return (
-    <nav className="mobile-bottom-nav" aria-label="Navegação rápida">
-      {primaryMobile.map(({ label, href, icon: Icon }) => {
-        const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
-        return <Link key={href} href={href} className={`mobile-bottom-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
-          <Icon size={19} strokeWidth={active ? 2.2 : 1.8}/><span>{label}</span>
-        </Link>;
-      })}
-      <details className="mobile-more">
-        <summary aria-label="Mais áreas"><MoreHorizontal size={20}/><span>Mais</span></summary>
-        <div className="mobile-more-panel">
-          <strong>Explorar plataforma</strong>
-          {groups.flatMap((group) => group.items).filter((item) => !primaryMobile.some((primary) => primary.href === item.href)).map(({ label, href, icon: Icon }) => (
-            <Link key={href} href={href} onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); }}>
-              <Icon size={17}/><span>{label}</span>
-            </Link>
-          ))}
-        </div>
-      </details>
-    </nav>
+    <>
+      {moreOpen && (
+        <>
+          <button className="mobile-more-backdrop" type="button" aria-label="Fechar menu de módulos" onClick={() => setMoreOpen(false)} />
+          <section className="mobile-more-panel" id="mobile-module-menu" aria-label="Todos os módulos">
+            <div className="mobile-more-heading">
+              <div><strong>Todos os módulos</strong><span>Acesse qualquer área da plataforma</span></div>
+              <button type="button" onClick={() => setMoreOpen(false)} aria-label="Fechar menu"><X size={19}/></button>
+            </div>
+            {groups.map((group) => (
+              <div className="mobile-more-group" key={group.label}>
+                <h2>{group.label}</h2>
+                {group.items.filter((item) => extraItems.some((extra) => extra.href === item.href)).map(({ label, href, icon: Icon }) => {
+                  const active = isActive(pathname, href);
+                  return <Link key={href} href={href} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined}>
+                    <Icon size={18}/><span>{label}</span>
+                  </Link>;
+                })}
+              </div>
+            ))}
+          </section>
+        </>
+      )}
+      <nav className="mobile-bottom-nav" aria-label="Navegação principal">
+        {primaryMobile.map(({ label, href, icon: Icon }) => {
+          const active = isActive(pathname, href);
+          return <Link key={href} href={href} className={`mobile-bottom-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
+            <Icon size={20} strokeWidth={active ? 2.3 : 1.8}/><span>{label}</span>
+          </Link>;
+        })}
+        <button type="button" className={`mobile-more-trigger${moreOpen || extraActive ? ' active' : ''}`}
+          aria-expanded={moreOpen} aria-controls="mobile-module-menu" onClick={() => setMoreOpen((value) => !value)}>
+          {moreOpen ? <X size={20}/> : <MoreHorizontal size={20}/>}<span>Mais</span>
+        </button>
+      </nav>
+    </>
   );
 }
 
@@ -116,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <section className="app-nav-group" key={group.label}>
                 <h2>{group.label}</h2>
                 {group.items.map(({ label, href, icon: Icon }) => {
-                  const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
+                  const active = isActive(pathname, href);
                   return <Link key={href} href={href} className={`app-nav-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
                     <Icon size={17} strokeWidth={1.85}/><span>{label}</span>
                   </Link>;
