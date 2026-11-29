@@ -1763,3 +1763,92 @@ button,select,input,textarea { border-radius:9px; }
 @media (prefers-reduced-motion:reduce) {
   .quick-start-grid>a:hover { transform:none; }
 }
+
+
+/* RESPONSIVE REPAIR — one navigation layer and true mobile layouts */
+@media (max-width: 1100px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  .app-frame, .app-frame-main, .app-frame-content { width:100%; min-width:0; max-width:100%; }
+  .app-frame-main { padding-left:clamp(12px,3vw,22px); padding-right:clamp(12px,3vw,22px); }
+  .app-sidebar { flex:0 0 auto; }
+  .app-topbar { margin-left:calc(clamp(12px,3vw,22px) * -1); margin-right:calc(clamp(12px,3vw,22px) * -1); }
+  .mobile-bottom-nav { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .mobile-more { position:static; }
+  .mobile-more-panel {
+    display:none;
+    position:fixed!important;
+    left:auto!important;
+    right:10px!important;
+    bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;
+    width:min(320px,calc(100vw - 20px))!important;
+    max-height:min(62vh,520px)!important;
+    overflow-y:auto!important;
+    z-index:1400!important;
+    padding:12px!important;
+    border-radius:16px!important;
+    box-shadow:0 16px 48px rgba(0,0,0,.28)!important;
+  }
+  .mobile-more[open] .mobile-more-panel { display:flex!important; flex-direction:column; gap:4px; }
+  .mobile-more-panel a { display:flex!important; align-items:center; gap:10px; padding:11px 12px; min-height:42px; }
+  .mobile-more-panel strong { display:block; padding:6px 10px 9px; }
+  .app-frame-content > main { min-width:0; max-width:100%; }
+  .tool-page-inner,.economy-page-inner,.equities-page-inner { width:100%; max-width:100%; }
+}
+@media (max-width:760px) {
+  .app-frame-main { padding-left:14px; padding-right:14px; }
+  .app-topbar { margin-left:-14px; margin-right:-14px; }
+  .tool-page { padding:18px 0 28px!important; }
+  .tool-page-inner { width:100%!important; max-width:100%!important; }
+  .tool-page .page-heading { display:block; }
+  .tool-page .page-heading h1 { font-size:clamp(23px,6vw,29px); line-height:1.15; }
+  .tool-intro { align-items:flex-start; gap:10px; padding:13px!important; }
+  .tool-intro p { font-size:12px!important; line-height:1.55!important; }
+  .academy-library { display:flex; flex-direction:column; gap:16px; width:100%; min-width:0; }
+  .academy-progress { padding:15px!important; border-radius:14px!important; }
+  .academy-progress-top { align-items:center; gap:10px; }
+  .academy-progress-top h2 { font-size:16px!important; }
+  .academy-progress small { display:block; line-height:1.5; margin-top:7px; }
+  .academy-track-grid { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:9px!important; width:100%; }
+  .academy-track { min-width:0!important; width:100%; padding:13px!important; text-align:left; }
+  .academy-track strong { display:block; font-size:13px!important; line-height:1.35; }
+  .academy-track small { display:block; font-size:11px!important; line-height:1.45; }
+  .academy-track em { font-size:9px!important; }
+  .academy-lessons-heading { display:flex!important; flex-direction:column!important; align-items:stretch!important; gap:11px!important; }
+  .academy-search { width:100%!important; min-width:0!important; }
+  .academy-search input { width:100%; min-width:0; font-size:13px!important; }
+  .academy-lesson-list { display:flex; flex-direction:column; gap:7px; width:100%; min-width:0; }
+  .academy-lesson { width:100%; min-width:0; border-radius:12px!important; overflow:hidden; }
+  .academy-lesson-toggle { display:flex!important; width:100%; min-width:0; gap:9px!important; padding:12px!important; align-items:center!important; }
+  .academy-lesson-title { min-width:0; flex:1 1 auto; }
+  .academy-lesson-title strong { display:block; white-space:normal!important; font-size:12px!important; line-height:1.4; }
+  .academy-lesson-title small { display:block; white-space:normal; font-size:10px!important; line-height:1.35; }
+  .academy-lesson-duration { flex:0 0 auto; font-size:9px!important; white-space:nowrap; }
+  .academy-lesson-body { padding:0 12px 14px!important; }
+  .academy-lesson-body p,.lesson-theory p,.lesson-exercise p { font-size:12px!important; line-height:1.7!important; overflow-wrap:anywhere; }
+  .lesson-objectives,.lesson-simple,.lesson-theory,.lesson-exercise { padding:12px!important; margin-top:10px!important; border-radius:10px; }
+  .lesson-objectives li { font-size:11px!important; line-height:1.55; }
+  .review-grade-actions { display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px!important; }
+  .review-grade-actions button { min-width:0; white-space:normal; padding:8px 5px!important; font-size:10px!important; }
+  .lesson-sources { display:flex; flex-wrap:wrap; gap:8px 12px; font-size:11px; }
+  .lesson-complete { width:100%; min-height:42px; }
+  .academy-disclaimer { font-size:10px!important; line-height:1.6; }
+  /* The More panel is a popover, never a second inline footer menu. */
+  .mobile-more-panel:not(details[open] .mobile-more-panel) { display:none!important; }
+  .mobile-bottom-nav { min-height:66px!important; padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))!important; }
+  body { padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important; }
+}
+@media (max-width:480px) {
+  .academy-track-grid { grid-template-columns:minmax(0,1fr)!important; }
+  .academy-track { padding:14px!important; }
+  .academy-lesson-duration { font-size:0!important; gap:0!important; }
+  .academy-lesson-duration svg { width:14px; height:14px; }
+  .academy-lesson-toggle > svg:last-child { flex:0 0 auto; }
+  .review-grade-actions { grid-template-columns:1fr!important; }
+  .review-grade-actions button { min-height:38px; }
+}
+@media (min-width:761px) and (max-width:1100px) {
+  .academy-track-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .academy-lesson,.academy-track,.mobile-more-panel { transition:none!important; }
+}
