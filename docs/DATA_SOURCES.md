@@ -71,3 +71,13 @@ References:
 - News and macroeconomic calendar feeds.
 
 Every source requires review of coverage, latency, historical depth, symbol mapping, corporate actions, rate limits, uptime, redistribution and total cost.
+
+
+## Tesouro Nacional — Tesouro Direto (CSV oficial via catálogo CKAN)
+
+- Catálogo oficial: https://www.tesourotransparente.gov.br/ckan/api/3/action/package_show?id=taxas-dos-titulos-ofertados-pelo-tesouro-direto
+- Página de referência: https://www.tesourotransparente.gov.br/temas/divida-publica-federal/tesouro-direto
+- A integração resolve o recurso CSV ativo pelo catálogo CKAN em vez de depender exclusivamente de um identificador de arquivo fixo. Isso reduz falhas HTTP 404 quando o Tesouro substitui o recurso diário e seu identificador.
+- O download é validado por status HTTP, tipo de conteúdo e cabeçalhos esperados. Se o catálogo ou o arquivo falhar, a API retorna indisponibilidade com diagnóstico; não apresenta cotações inventadas.
+- Os dados são taxas e preços da manhã, não cotações intradiárias. A data-base do arquivo é exibida separadamente da hora em que a plataforma consultou o provedor.
+- Fonte declara atualização diária e licença ODbL; preservar atribuição: Tesouro Nacional / Tesouro Transparente.
