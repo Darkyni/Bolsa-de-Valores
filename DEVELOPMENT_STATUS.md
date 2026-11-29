@@ -184,3 +184,16 @@ A feature is production-ready only after source/license review, automated tests,
 - Incluídos estilos responsivos para celular e desktop.
 - Limitação transparente: a composição individual e atual das carteiras de fundos ainda não foi conectada à interface. A CVM publica os arquivos CDA de composição e diversificação, mas o painel orienta consultar os documentos oficiais e não apresenta exposição típica como se fosse a carteira efetiva. Próxima etapa técnica: ingestão CDA e relatórios gerenciais de FIIs, com data-base, percentuais e origem por posição.
 - Limitação transparente: perfis empresariais são material educativo e não substituem formulário de referência, demonstrações financeiras ou comunicados oficiais. CEOs/diretores não são exibidos sem uma fonte atualizada e validada.
+
+
+## 2026-11-29 — fichas educativas ampliadas e notícias em pt-BR
+
+- Fichas de ações: além de explicar o setor e a atividade, agora descrevem como cada empresa da lista acompanhada gera receita, com exemplos cotidianos de clientes, produtos, serviços, tarifas, aluguéis ou contratos. Incluída lista objetiva do que observar antes de investir: receita, margens, caixa, dívida, concorrência e governança.
+- Fichas de FIIs: finalidade, estratégia, forma típica de geração de renda e exemplo simples para fundos de recebíveis e fundos de imóveis. A ficha diferencia estratégia do segmento e carteira efetiva.
+- Fundos abertos: acrescentadas explicações para FIDC, FIP, Fiagro, ETF e crédito privado, além das classificações já existentes. Exibe administrador e gestor quando os dados cadastrais estão disponíveis.
+- Criptoativos e renda fixa: exemplos de utilidade dos protocolos e funcionamento de títulos públicos, com riscos e itens de análise.
+- Corrigida classificação de FIIs desconhecidos: não são mais presumidos como fundos de recebíveis. Quando não há estratégia confirmada, a ficha usa a explicação geral de FII.
+- Notícias: substituídos feeds internacionais em inglês por feeds em português de Agência Brasil (Economia e Internacional), InfoMoney e CNN Brasil, mantendo o Banco Central como fonte institucional brasileira.
+- Notícias: API revalida feeds a cada 15 minutos e o painel aberto também atualiza automaticamente a cada 15 minutos; cada matéria exibe fonte, região, horário e identificação de português brasileiro.
+- A atualização de notícias depende da publicação das fontes externas e de sua disponibilidade. A plataforma não republica o texto integral nem inventa notícias quando um feed falha.
+- Limitação mantida: as fichas de FIIs explicam estratégia e tipo de ativo, mas ainda não exibem a lista individual e percentuais atuais de imóveis/CRIs de cada carteira. A ingestão e associação do CDA da CVM por CNPJ permanece como próximo trabalho técnico; o painel não apresenta carteira típica como se fosse a carteira real.
