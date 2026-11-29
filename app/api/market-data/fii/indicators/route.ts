@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchYahooMarketData } from '@/lib/market-data/yahoo-chart';
+import { fetchBrapiPublicQuote } from '@/lib/market-data/brapi-public';
 
 export const runtime = 'nodejs';
 export const revalidate = 1800;
@@ -51,8 +52,13 @@ export async function GET(request: NextRequest) {
       const index = cursor++;
       const symbol = symbols[index];
       try {
-        const quote = await fetchYahooMarketData(symbol, '5d');
-        results[index] = { symbol, name: quote.name || symbol, price: quote.price, navPerShare: null, priceToNav: null, dividendYield12m: null, dividendYield1m: null, monthlyReturn: quote.changePercent === null ? null : quote.changePercent / 100, totalInvestors: null, equity: null, totalAssets: null, segmentType: null, segment: null, asOfDate: quote.asOf };
+        try {
+          const quote = await fetchBrapiPublicQuote(symbol);
+          results[index] = { symbol, name: quote.name || symbol, price: quote.price, navPerShare: null, priceToNav: null, dividendYield12m: null, dividendYield1m: null, monthlyReturn: quote.changePercent === null ? null : quote.changePercent / 100, totalInvestors: null, equity: null, totalAssets: null, segmentType: null, segment: null, asOfDate: quote.asOf };
+        } catch {
+          const quote = await fetchYahooMarketData(symbol, '5d');
+          results[index] = { symbol, name: quote.name || symbol, price: quote.price, navPerShare: null, priceToNav: null, dividendYield12m: null, dividendYield1m: null, monthlyReturn: quote.changePercent === null ? null : quote.changePercent / 100, totalInvestors: null, equity: null, totalAssets: null, segmentType: null, segment: null, asOfDate: quote.asOf };
+        }
       } catch { results[index] = null; }
     }
   });
