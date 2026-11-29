@@ -220,17 +220,46 @@ function learningDetailsFor(assetClass: AssetClass, symbol: string, profile: Pro
 
 function profileFor(assetClass: AssetClass, symbol: string, classification?: string | null, sector?: string | null, segment?: string | null): Profile {
   if (assetClass === 'equity') {
-    const profile = equityProfiles[symbol] ?? generic.equity;
-    return sector ? { ...profile, exposure: profile.exposure + ' Setor cadastrado para a companhia: ' + sector + '.' } : profile;
+    const known = equityProfiles[symbol];
+    const model = equityBusinessModels[symbol];
+    // Every covered ticker gets a profile built from its own business model.
+    // Never silently replace a known company's activity with the generic "any company" text.
+    const profile: Profile = known ?? (model ? {
+      summary: sector ? `Companhia listada na B3, classificada no setor de ${sector}. A atividade abaixo foi identificada para este ticker.` : 'Companhia listada na B3. A atividade econômica específica está descrita a partir do modelo de receita cadastrado para este ticker.',
+      function: model.revenue,
+      exposure: model.example,
+      risks: ['Queda da demanda pelos produtos ou serviços', 'Pressão de custos e redução de margens', 'Endividamento, juros e geração de caixa', 'Concorrência, regulação e governança'],
+    } : {
+      summary: 'Não há perfil empresarial individual validado para este ticker nesta versão.',
+      function: 'A atividade, os produtos, os clientes e as unidades de negócio ainda precisam ser confirmados em documento oficial da companhia.',
+      exposure: 'Não exibimos uma atividade presumida. Consulte o Formulário de Referência e as demonstrações financeiras da empresa na CVM.',
+      risks: ['Modelo de negócio ainda não validado', 'Receitas e margens não detalhadas', 'Estrutura de dívida não confirmada', 'Verificar documentos oficiais antes de comparar'],
+    });
+    return sector && !known ? { ...profile, exposure: profile.exposure + ' Setor cadastrado na fonte de mercado: ' + sector + '.' } : profile;
   }
-  if (assetClass === 'crypto') return cryptoProfiles[symbol] ?? generic.crypto;
+  if (assetClass === 'crypto') return cryptoProfiles[symbol] ?? {
+    summary: 'Este criptoativo ainda não possui ficha técnica individual validada.',
+    function: 'A função do token, sua rede de origem, mecanismos de consenso e utilidade precisam ser confirmados na documentação oficial do projeto.',
+    exposure: 'Não presumimos que o token tenha staking, governança, pagamentos ou participação em uma empresa. Essas características variam por protocolo.',
+    risks: ['Tokenomics e distribuição ainda não verificadas', 'Segurança e governança do protocolo', 'Liquidez e concentração de mercado', 'Riscos de custódia e regulação'],
+  };
   if (assetClass === 'fii') {
-    const profile = fiiProfiles[symbol] ?? (fiiSegmentBySymbol[symbol] ? fiiSegmentProfiles[fiiSegmentBySymbol[symbol]] : generic.fii);
-    return segment ? { ...profile, exposure: profile.exposure + ' Segmento cadastrado: ' + segment + '.' } : profile;
+    const profile = fiiProfiles[symbol] ?? (fiiSegmentBySymbol[symbol] ? fiiSegmentProfiles[fiiSegmentBySymbol[symbol]] : {
+      summary: 'Fundo imobiliário listado. A estratégia específica deste ticker ainda não foi confirmada por um cadastro individual validado.',
+      function: 'O regulamento e o relatório gerencial do fundo determinam se investe em imóveis, CRIs, cotas de outros FIIs ou uma combinação.',
+      exposure: 'A carteira efetiva não é inferida pelo nome do fundo. É necessário consultar o informe/CDA e o relatório gerencial mais recente.',
+      risks: ['Ativos e estratégia ainda não confirmados', 'Concentração e qualidade dos locatários/devedores', 'Vacância ou inadimplência', 'Juros, liquidez e oscilação da cota'],
+    });
+    return segment ? { ...profile, exposure: profile.exposure + ' Segmento informado pelo cadastro: ' + segment + '.' } : profile;
   }
   if (assetClass === 'fund') {
     const key = Object.keys(classProfiles).find((item) => (classification ?? '').toLocaleLowerCase('pt-BR').includes(item.toLocaleLowerCase('pt-BR')));
-    return key ? classProfiles[key] : generic.fund;
+    return key ? classProfiles[key] : {
+      summary: 'Fundo de investimento registrado. A classificação detalhada não foi identificada nos dados recebidos para esta classe.',
+      function: 'A finalidade, os limites de investimento e as regras de resgate devem ser lidos no regulamento e na lâmina da classe.',
+      exposure: 'Não presumimos a carteira a partir do nome comercial. A composição deve ser confirmada no informe de carteira/CDA mais recente da CVM.',
+      risks: ['Política e carteira ainda não confirmadas', 'Taxas e benchmark do regulamento', 'Liquidez e prazo de resgate', 'Riscos dos emissores e ativos investidos'],
+    };
   }
   if (assetClass === 'fixed-income') return { ...generic['fixed-income'], exposure: generic['fixed-income'].exposure + (classification ? ' Neste título, o indexador informado é ' + classification + '.' : '') };
   return generic.fii;
@@ -241,7 +270,7 @@ export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, cla
   const learning = learningDetailsFor(assetClass, symbol.toUpperCase(), profile, classification);
   const title = assetClass === 'equity' ? 'Conheça a empresa' : assetClass === 'fii' ? 'Entenda este FII' : assetClass === 'crypto' ? 'Entenda este protocolo' : assetClass === 'fund' ? 'Entenda este fundo' : 'Como funciona este título';
   const primarySource = assetClass === 'fund' || assetClass === 'fii' ? 'CVM · Dados Abertos' : assetClass === 'equity' ? 'B3 · Empresas listadas' : assetClass === 'crypto' ? 'Documentação do protocolo' : 'Tesouro Nacional';
-  const primaryUrl = assetClass === 'fii' ? 'https://dados.cvm.gov.br/dataset/fi-doc-cda' : assetClass === 'fund' ? 'https://dados.cvm.gov.br/dataset/fi-cad' : assetClass === 'equity' ? 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm' : assetClass === 'crypto' ? (cryptoDocs[symbol] ?? 'https://ethereum.org/pt-br/') : 'https://www.tesourotransparente.gov.br/';
+  const primaryUrl = assetClass === 'fii' ? 'https://dados.cvm.gov.br/dataset/fi-doc-cda' : assetClass === 'fund' ? 'https://dados.cvm.gov.br/dataset/fi-cad' : assetClass === 'equity' ? 'https://dados.cvm.gov.br/dataset/cia_aberta-doc-fre' : assetClass === 'crypto' ? cryptoDocs[symbol] : 'https://www.tesourotransparente.gov.br/';
 
   return <section className="asset-knowledge" aria-labelledby="asset-knowledge-title">
     <div className="asset-knowledge-heading"><span className="asset-knowledge-mark"><BookOpen size={17}/></span><div><span className="equities-kicker">GUIA DO ATIVO</span><h4 id="asset-knowledge-title">{title}</h4></div></div>
@@ -262,6 +291,6 @@ export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, cla
       </div>
     </div>
     <div className="asset-knowledge-risks"><div><ShieldAlert size={15}/><strong>Principais riscos para observar</strong></div><ul>{profile.risks.map((risk) => <li key={risk}>{risk}</li>)}</ul></div>
-    <div className="asset-knowledge-footer"><CircleHelp size={14}/><p>Fonte contextual: {primarySource}. Esta é uma explicação educativa. Estratégias e carteiras mudam. Para saber exatamente quais ativos o fundo detém, consulte a composição e o relatório gerencial mais recentes; não tratamos uma estratégia típica como se fosse a carteira atual.</p><a href={primaryUrl.split(' ; ')[0]} target="_blank" rel="noreferrer">Fonte oficial <ExternalLink size={12}/></a></div>
+    <div className="asset-knowledge-footer"><CircleHelp size={14}/><p>Fonte contextual: {primarySource}. {assetClass === 'equity' ? 'Use o Formulário de Referência da CVM para confirmar atividades, receitas por segmento, riscos, administração e estrutura de capital. A descrição operacional desta ficha não substitui os dados financeiros mais recentes.' : assetClass === 'fii' || assetClass === 'fund' ? 'A carteira efetiva deve ser conferida no CDA/informe da CVM e no relatório gerencial ou regulamento do próprio fundo. Quando a composição individual estiver sob confidencialidade, a CVM publica apenas dados consolidados; a plataforma não inventa posições nem percentuais.' : assetClass === 'crypto' ? 'A documentação oficial do protocolo é a referência para validar tokenomics, governança, consenso e utilidade. Não trate uma empresa ou fundação associada como controladora automática da rede.' : 'Confira emissor, indexador, taxa, vencimento e condições contratuais do título.'}</p>{primaryUrl && <a href={primaryUrl} target="_blank" rel="noreferrer">Fonte oficial <ExternalLink size={12}/></a>}</div>
   </section>;
 }
