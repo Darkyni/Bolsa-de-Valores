@@ -121,10 +121,16 @@ const cryptoDocs: Record<string, string> = {
   LINK: 'https://chain.link/', AVAX: 'https://www.avax.network/', DOT: 'https://polkadot.com/', LTC: 'https://litecoin.org/',
 };
 
-function profileFor(assetClass: AssetClass, symbol: string, classification?: string | null, segment?: string | null): Profile {
-  if (assetClass === 'equity') return equityProfiles[symbol] ?? generic.equity;
+function profileFor(assetClass: AssetClass, symbol: string, classification?: string | null, sector?: string | null, segment?: string | null): Profile {
+  if (assetClass === 'equity') {
+    const profile = equityProfiles[symbol] ?? generic.equity;
+    return sector ? { ...profile, exposure: profile.exposure + ' Setor cadastrado para a companhia: ' + sector + '.' } : profile;
+  }
   if (assetClass === 'crypto') return cryptoProfiles[symbol] ?? generic.crypto;
-  if (assetClass === 'fii') return fiiProfiles[symbol] ?? fiiSegmentProfiles[fiiSegmentBySymbol[symbol] ?? 'receivables'];
+  if (assetClass === 'fii') {
+    const profile = fiiProfiles[symbol] ?? fiiSegmentProfiles[fiiSegmentBySymbol[symbol] ?? 'receivables'];
+    return segment ? { ...profile, exposure: profile.exposure + ' Segmento cadastrado: ' + segment + '.' } : profile;
+  }
   if (assetClass === 'fund') {
     const key = Object.keys(classProfiles).find((item) => (classification ?? '').toLocaleLowerCase('pt-BR').includes(item.toLocaleLowerCase('pt-BR')));
     return key ? classProfiles[key] : generic.fund;
@@ -134,7 +140,7 @@ function profileFor(assetClass: AssetClass, symbol: string, classification?: str
 }
 
 export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, classification, segment, administrator, manager, situation }: Props) {
-  const profile = profileFor(assetClass, symbol.toUpperCase(), classification, segment);
+  const profile = profileFor(assetClass, symbol.toUpperCase(), classification, sector, segment);
   const title = assetClass === 'equity' ? 'Conheça a empresa' : assetClass === 'fii' ? 'Entenda este FII' : assetClass === 'crypto' ? 'Entenda este protocolo' : assetClass === 'fund' ? 'Entenda este fundo' : 'Como funciona este título';
   const primarySource = assetClass === 'fund' || assetClass === 'fii' ? 'CVM · Dados Abertos' : assetClass === 'equity' ? 'B3 · Empresas listadas' : assetClass === 'crypto' ? 'Documentação do protocolo' : 'Tesouro Nacional';
   const primaryUrl = assetClass === 'fii' ? 'https://dados.cvm.gov.br/dataset/fi-doc-cda' : assetClass === 'fund' ? 'https://dados.cvm.gov.br/dataset/fi-cad' : assetClass === 'equity' ? 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm' : assetClass === 'crypto' ? (cryptoDocs[symbol] ?? 'https://ethereum.org/pt-br/') : 'https://www.tesourotransparente.gov.br/';
