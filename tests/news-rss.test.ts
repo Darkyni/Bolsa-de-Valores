@@ -25,12 +25,12 @@ import { parseGlobalFeed } from "../lib/news/global-rss";
 
 describe("global RSS parser", () => {
   it("normalizes Atom entries and source metadata", () => {
-    const xml = '<feed><entry><title>Global rates &amp; inflation</title><link href="https://www.federalreserve.gov/newsevents/test.htm"/><updated>2026-11-28T12:00:00Z</updated><summary>Policy outlook</summary></entry></feed>';
-    const result = parseGlobalFeed(xml, "https://www.federalreserve.gov/feeds/press_all.xml", "Federal Reserve", "Estados Unidos");
+    const xml = '<feed><entry><title>Juros globais &amp; inflação</title><link href="https://www.federalreserve.gov/newsevents/test.htm"/><updated>2026-11-28T12:00:00Z</updated><summary>Perspectivas de política monetária</summary></entry></feed>';
+    const result = parseGlobalFeed(xml, "https://www.federalreserve.gov/feeds/press_all.xml", "CNN Brasil", "Mundo");
     expect(result).toHaveLength(1);
-    expect(result[0].title).toBe("Global rates & inflation");
-    expect(result[0].source).toBe("Federal Reserve");
-    expect(result[0].region).toBe("Estados Unidos");
+    expect(result[0].title).toBe("Juros globais & inflação");
+    expect(result[0].source).toBe("CNN Brasil");
+    expect(result[0].region).toBe("Mundo");
   });
   it("rejects non-HTTPS URLs, deduplicates and limits oversized feeds", () => {
     const xml = '<rss><item><title>Bad</title><link>javascript:alert(1)</link></item><item><title>Good</title><link>https://www.imf.org/a</link></item><item><title>Duplicate</title><link>https://www.imf.org/a</link></item></rss>';
