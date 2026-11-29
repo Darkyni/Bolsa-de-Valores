@@ -1343,3 +1343,65 @@ img, svg, canvas, video { max-width: 100%; }
 :root[data-theme="night"] .economic-meta {
   border-color:#39434e!important;
 }
+
+
+/* Dark theme: news feed, global topbar and remaining light cards */
+:root[data-theme="night"] .app-topbar,
+:root[data-theme="night"] .topbar,
+:root[data-theme="night"] .official-news-item,
+:root[data-theme="night"] .official-news-list,
+:root[data-theme="night"] .news-history-card,
+:root[data-theme="night"] .quick-start-grid>a,
+:root[data-theme="night"] .fx-reference-panel,
+:root[data-theme="night"] .fx-rate-card,
+:root[data-theme="night"] .market-module-status,
+:root[data-theme="night"] .economic-section,
+:root[data-theme="night"] .academy-lesson,
+:root[data-theme="night"] .academy-track {
+  background:#20262d!important;
+  background-image:none!important;
+  color:#e2e5e8!important;
+  border-color:#39434e!important;
+}
+:root[data-theme="night"] .official-news-item {
+  border-bottom:1px solid #39434e!important;
+}
+:root[data-theme="night"] .official-news-item h3,
+:root[data-theme="night"] .official-news-item h3 a,
+:root[data-theme="night"] .official-news-item p,
+:root[data-theme="night"] .official-news-item small,
+:root[data-theme="night"] .official-news-date,
+:root[data-theme="night"] .news-source-name,
+:root[data-theme="night"] .news-history-card h3,
+:root[data-theme="night"] .news-history-card small,
+:root[data-theme="night"] .news-history-card span {
+  color:#d4dbe2!important;
+}
+:root[data-theme="night"] .official-news-item p,
+:root[data-theme="night"] .official-news-date,
+:root[data-theme="night"] .news-source-name {
+  color:#aab5c0!important;
+}
+:root[data-theme="night"] .official-news-item a { color:#b7cce0!important; }
+:root[data-theme="night"] .page-heading h1,
+:root[data-theme="night"] .page-heading h2,
+:root[data-theme="night"] .section-heading h2,
+:root[data-theme="night"] .panel-heading h2,
+:root[data-theme="night"] .economic-heading h2,
+:root[data-theme="night"] .history-heading h2,
+:root[data-theme="night"] .analysis-panel-heading h2,
+:root[data-theme="night"] .equities-page-heading h1,
+:root[data-theme="night"] .news-page h1,
+:root[data-theme="night"] h1,
+:root[data-theme="night"] h2,
+:root[data-theme="night"] h3 {
+  color:#e2e5e8!important;
+}
+:root[data-theme="night"] .app-topbar {
+  background:#1b2128!important;
+}
+:root[data-theme="night"] .app-topbar .app-breadcrumb,
+:root[data-theme="night"] .app-topbar .app-topbar-status {
+  color:#aab5c0!important;
+}
+:root[data-theme="night"] .official-news-item:hover { background:#262f38!important; }
