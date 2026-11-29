@@ -73,7 +73,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
       const payload = await response.json() as TreasuryPayload;
       if (!response.ok) throw new Error(payload.message || 'Consulta indisponível');
       if (active) setTreasury(payload);
-    }).catch((cause) => { if (active) setTreasury({ status: 'provider_unavailable', source: 'brapi.dev', sourceUrl: 'https://brapi.dev/docs/tesouro-direto', requestedAt: new Date().toISOString(), results: [], message: cause instanceof Error ? cause.message : 'Falha ao consultar títulos.' }); })
+    }).catch((cause) => { if (active) setTreasury({ status: 'provider_unavailable', source: 'Tesouro Transparente', sourceUrl: 'https://www.tesourotransparente.gov.br/temas/divida-publica-federal/tesouro-direto', requestedAt: new Date().toISOString(), results: [], message: cause instanceof Error ? cause.message : 'Falha ao consultar títulos.' }); })
       .finally(() => { if (active) setTreasuryLoading(false); });
     return () => { active = false; };
   }, [providerId]);
@@ -101,7 +101,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
   return <div className="market-module">
     {providerId === 'fixed_income' && <section className="finance-tool-panel market-live-panel">
       <div className="tool-title"><Activity size={18}/><div><span className="eyebrow">TESOURO DIRETO · DADOS PÚBLICOS</span><h2>Taxas e preços indicativos</h2></div></div>
-      <p>Consulta diária de títulos públicos disponíveis na amostra gratuita do provedor. Os valores são indicativos e variam com as condições de mercado.</p>
+      <p>Consulta diária das taxas e preços oficiais publicados pelo Tesouro Nacional. Os valores são da manhã e não representam cotações intradiárias.</p>
       {treasuryLoading && <p className="market-quote-message">Consultando títulos públicos…</p>}
       {!treasuryLoading && treasury?.results?.length ? <div className="market-quote-table-wrap"><table className="market-quote-table"><thead><tr><th>Título</th><th>Vencimento</th><th>Taxa compra</th><th>Taxa venda</th><th>Preço compra</th><th>Data-base</th><th>Interpretação</th></tr></thead><tbody>{treasury.results.map((item) => <tr key={item.symbol}><td><strong>{item.bondType}</strong><small>{item.indexer}</small></td><td>{new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(item.maturityDate + 'T00:00:00Z'))}</td><td>{item.buyRate === null ? '—' : item.buyRate.toFixed(2) + '% a.a.'}</td><td>{item.sellRate === null ? '—' : item.sellRate.toFixed(2) + '% a.a.'}</td><td>{item.buyPrice === null ? '—' : money(item.buyPrice, 'BRL')}</td><td className={item.isStale ? 'negative' : ''}>{item.baseDate ? new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(item.baseDate + 'T00:00:00Z')) : '—'}<small>{item.isStale ? 'Desatualizada' : 'Recente'}</small></td><td><small>{item.rateDescription || 'Consulte o indexador do título.'}</small></td></tr>)}</tbody></table></div> : !treasuryLoading && <p className="market-quote-error">{treasury?.message || 'A fonte não retornou títulos para esta consulta.'}</p>}
       {treasury?.note && <p className="market-quote-meta">{treasury.note}</p>}
