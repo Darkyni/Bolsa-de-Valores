@@ -4,7 +4,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 type Asset = Record<string, unknown>;
-type Ranked = { symbol:string; name:string; price:number|null; currency:string; score:number; changePercent:number|null; volume:number|null; thesis:string[]; risks:string[]; source:string; asOf:string|null; metrics:Record<string,string|number|null> };
+type Ranked = { symbol:string; name:string; price:number|null; currency:string; score:number|null; changePercent:number|null; volume:number|null; thesis:string[]; risks:string[]; source:string; asOf:string|null; metrics:Record<string,string|number|null> };
 
 // The route aggregates provider payloads whose schemas are validated by the consuming adapters.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,37 +20,38 @@ function percentile(values:number[],value:number):number{
  return sorted.filter(x=>x<=value).length/sorted.length*100;
 }
 function rankEquities(rows:Asset[]):Ranked[]{
- const valid=rows.filter(x=>n(x.close)!==null&&n(x.changePercent)!==null&&n(x.volume)!==null&&n(x.volume)!>0);
- const volumes=valid.map(x=>Math.log10(Math.max(1,n(x.volume)!)));
+ const valid=rows.filter(x=>n(x.close)!==null);
+ const volumes=valid.map(x=>n(x.volume)).filter((x):x is number=>x!==null&&x>0).map(x=>Math.log10(Math.max(1,x)));
  return valid.map(x=>{
-  const change=n(x.changePercent)!;const liquidity=percentile(volumes,Math.log10(Math.max(1,n(x.volume)!)));
-  const score=clamp(50+Math.max(-15,Math.min(15,change))*1.5+(liquidity-50)*.35);
-  return {symbol:String(x.symbol),name:String(x.name??x.symbol),price:n(x.close),currency:'BRL',score:Math.round(score),changePercent:change,volume:n(x.volume),thesis:['Liquidez relativa e variação diária observadas no mercado.','Pontuação é um filtro de acompanhamento, não valuation ou projeção.'],risks:['Não inclui balanço, dívida, valuation, governança ou guidance.','Variação diária positiva pode refletir evento pontual e reversão.'],source:'brapi.dev / Yahoo Finance (conforme resposta)',asOf:null,metrics:{'Variação diária (%)':change,'Volume negociado':n(x.volume),'Valor de mercado (R$)':n(x.marketCap)}};
- }).sort((a,b)=>b.score-a.score).slice(0,8);
+  const change=n(x.changePercent);const volume=n(x.volume);
+  const liquidity=volume&&volume>0?percentile(volumes,Math.log10(Math.max(1,volume))):null;
+  const score=change!==null&&liquidity!==null?Math.round(clamp(50+Math.max(-15,Math.min(15,change))*1.5+(liquidity-50)*.35)):null;
+  return {symbol:String(x.symbol),name:String(x.name??x.symbol),price:n(x.close),currency:'BRL',score,changePercent:change,volume,thesis:score===null?['Cotação disponível, mas faltam dados completos de variação e liquidez para pontuar.','Incluída como ativo para investigação, não como indicação de compra.']:['Liquidez relativa e variação diária observadas no mercado.','Pontuação é um filtro de acompanhamento, não valuation ou projeção.'],risks:['Não inclui balanço, dívida, valuation, governança ou guidance.','Variação diária positiva pode refletir evento pontual e reversão.'],source:'brapi.dev / Yahoo Finance (conforme resposta)',asOf:null,metrics:{'Variação diária (%)':change,'Volume negociado':volume,'Valor de mercado (R$)':n(x.marketCap)}};
+ }).sort((a,b)=>(b.score??-1)-(a.score??-1)).slice(0,8);
 }
 function rankFiis(rows:Asset[],indicators:Asset[]):Ranked[]{
  const bySymbol=new Map(indicators.map(x=>[String(x.symbol),x]));
  return rows.flatMap(x=>{
   const i=bySymbol.get(String(x.symbol))??x;const price=n(x.close)??n(i.price);const dy=n(i.dividendYield12m);const pvp=n(i.priceToNav);const volume=n(x.volume);
-  if(price===null||dy===null||pvp===null)return [];
-  const dyPct=dy<=1?dy*100:dy;
-  const dyScore=clamp(50+Math.min(dyPct,18)*2.2);
-  const pvpScore=clamp(100-Math.abs(pvp-.95)*65);
-  const liquidity=volume&&volume>0?65:30;
-  const score=Math.round(dyScore*.4+pvpScore*.4+liquidity*.2);
-  return [{symbol:String(x.symbol),name:String(x.name??x.symbol),price,currency:'BRL',score,changePercent:n(x.changePercent),volume,thesis:['Indicadores publicados pelo provedor: dividend yield de 12 meses e relação preço/valor patrimonial.','Pontuação combina DY, P/VP e disponibilidade de liquidez.'],risks:['DY passado não garante distribuição futura.','P/VP baixo pode refletir risco de crédito, vacância ou deterioração patrimonial.','Não há avaliação automática de qualidade dos imóveis, CRIs ou gestão.'],source:'brapi.dev · indicadores de FIIs',asOf:typeof i.asOfDate==='string'?i.asOfDate:null,metrics:{'DY 12 meses (%)':dyPct,'P/VP':pvp,'Cotistas':n(i.totalInvestors),'Volume negociado':volume}}];
- }).sort((a,b)=>b.score-a.score).slice(0,8);
+  if(price===null)return [];
+  const dyPct=dy===null?null:(dy<=1?dy*100:dy);
+  const dyScore=dyPct===null?null:clamp(50+Math.min(dyPct,18)*2.2);
+  const pvpScore=pvp===null?null:clamp(100-Math.abs(pvp-.95)*65);
+  const liquidity=volume&&volume>0?65:null;
+  const score=dyScore!==null&&pvpScore!==null&&liquidity!==null?Math.round(dyScore*.4+pvpScore*.4+liquidity*.2):null;
+  return [{symbol:String(x.symbol),name:String(x.name??x.symbol),price,currency:'BRL',score,changePercent:n(x.changePercent),volume,thesis:score===null?['Cotação disponível; DY e/ou P/VP não foram validados pelo provedor.','Exibido como ativo para acompanhamento, sem classificação de qualidade.']:['Indicadores publicados pelo provedor: dividend yield de 12 meses e relação preço/valor patrimonial.','Pontuação combina DY, P/VP e disponibilidade de liquidez.'],risks:['DY passado não garante distribuição futura.','P/VP baixo pode refletir risco de crédito, vacância ou deterioração patrimonial.','Não há avaliação automática de qualidade dos imóveis, CRIs ou gestão.'],source:'brapi.dev / Yahoo Finance · indicadores quando disponíveis',asOf:typeof i.asOfDate==='string'?i.asOfDate:null,metrics:{'DY 12 meses (%)':dyPct,'P/VP':pvp,'Cotistas':n(i.totalInvestors),'Volume negociado':volume}}];
+ }).sort((a,b)=>(b.score??-1)-(a.score??-1)).slice(0,8);
 }
 function rankCrypto(rows:Asset[]):Ranked[]{
- const valid=rows.filter(x=>n(x.price)!==null&&n(x.volume)!==null&&n(x.volume)!>0);
- const vols=valid.map(x=>Math.log10(Math.max(1,n(x.volume)!)));
+ const valid=rows.filter(x=>n(x.price)!==null);
+ const vols=valid.map(x=>n(x.volume)).filter((x):x is number=>x!==null&&x>0).map(x=>Math.log10(Math.max(1,x)));
  return valid.map(x=>{
-  const change=n(x.changePercent)??0;const liq=percentile(vols,Math.log10(Math.max(1,n(x.volume)!)));
-  const score=clamp(65+(liq-50)*.45-Math.min(Math.abs(change),25)*.8);
-  return {symbol:String(x.symbol),name:String(x.name??x.symbol),price:n(x.price),currency:String(x.currency??'USD'),score:Math.round(score),changePercent:change,volume:n(x.volume),thesis:['Liquidez relativa e preço observados em mercado spot.','A pontuação penaliza oscilações diárias muito intensas.'],risks:['Criptoativos podem sofrer perdas abruptas e risco de custódia, protocolo e regulação.','Preço e volume refletem a exchange/provedor informado, não todo o mercado.'],source:String(x.source??'Kraken / CoinGecko'),asOf:typeof x.asOf==='string'?x.asOf:null,metrics:{'Variação 24h (%)':change,'Volume 24h':n(x.volume)}};
- }).sort((a,b)=>b.score-a.score).slice(0,8);
+  const change=n(x.changePercent);const volume=n(x.volume);
+  const liq=volume&&volume>0?percentile(vols,Math.log10(Math.max(1,volume))):null;
+  const score=liq!==null&&change!==null?Math.round(clamp(65+(liq-50)*.45-Math.min(Math.abs(change),25)*.8)):null;
+  return {symbol:String(x.symbol),name:String(x.name??x.symbol),price:n(x.price),currency:String(x.currency??'USD'),score,changePercent:change,volume,thesis:score===null?['Preço disponível, mas faltam dados completos de volume e variação para pontuação.','Incluído para acompanhamento, não como recomendação de compra.']:['Liquidez relativa e preço observados em mercado spot.','A pontuação penaliza oscilações diárias muito intensas.'],risks:['Criptoativos podem sofrer perdas abruptas e risco de custódia, protocolo e regulação.','Preço e volume refletem a exchange/provedor informado, não todo o mercado.'],source:String(x.source??'Kraken / CoinGecko'),asOf:typeof x.asOf==='string'?x.asOf:null,metrics:{'Variação 24h (%)':change,'Volume 24h':volume}};
+ }).sort((a,b)=>(b.score??-1)-(a.score??-1)).slice(0,8);
 }
-
 export async function GET(request:NextRequest){
  const origin=request.nextUrl.origin;
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
