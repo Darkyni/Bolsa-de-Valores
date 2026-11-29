@@ -59,8 +59,8 @@ function MobileNavigation({ pathname }: { pathname: string }) {
         <summary aria-label="Mais áreas"><MoreHorizontal size={20}/><span>Mais</span></summary>
         <div className="mobile-more-panel">
           <strong>Explorar plataforma</strong>
-          {groups.slice(1).flatMap((group) => group.items).filter((item) => !primaryMobile.some((primary) => primary.href === item.href)).map(({ label, href, icon: Icon }) => (
-            <Link key={href} href={href} onClick={(event) => { const details = event.currentTarget.closest('details'); details?.removeAttribute('open'); }}>
+          {groups.flatMap((group) => group.items).filter((item) => !primaryMobile.some((primary) => primary.href === item.href)).map(({ label, href, icon: Icon }) => (
+            <Link key={href} href={href} onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); }}>
               <Icon size={17}/><span>{label}</span>
             </Link>
           ))}
@@ -90,14 +90,9 @@ function EyeComfortToggle() {
   }
 
   return (
-    <button
-      type="button"
-      className="eye-comfort-toggle"
-      onClick={toggle}
+    <button type="button" className="eye-comfort-toggle" onClick={toggle}
       aria-label={night ? 'Alternar para modo claro' : 'Alternar para modo noturno'}
-      aria-pressed={night}
-      title={night ? 'Desativar modo noturno' : 'Ativar modo noturno'}
-    >
+      aria-pressed={night} title={night ? 'Desativar modo noturno' : 'Ativar modo noturno'}>
       {night ? <Sun size={16}/> : <Moon size={16}/>}
       <span>{night ? 'Modo claro' : 'Modo noturno'}</span>
     </button>
@@ -106,8 +101,6 @@ function EyeComfortToggle() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-
-  if (pathname === '/') return <>{children}<div className="home-eye-toggle"><EyeComfortToggle/></div><MobileNavigation pathname={pathname}/></>;
 
   return (
     <>
