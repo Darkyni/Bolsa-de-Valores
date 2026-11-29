@@ -1,86 +1,87 @@
 import Link from 'next/link';
 import { EconomicIndicators } from '@/components/economic-indicators';
 import { MarketOverview } from '@/components/markets/market-overview';
-import { Activity, ArrowUpRight, BarChart3, Bitcoin, BookOpen, Bookmark, BriefcaseBusiness, CalendarDays, ChevronRight, CircleDollarSign, Database, Globe2, Landmark, LineChart, ShieldCheck } from 'lucide-react';
-
-const navigation = [
-  { label: 'Visão geral', slug: '', icon: BarChart3, active: true, group: 'Painel' },
-  { label: 'Mercados', slug: 'markets', icon: Globe2, group: 'Acompanhar' },
-  { label: 'Economia', slug: 'economy', icon: Activity, group: 'Acompanhar' },
-  { label: 'Ações', slug: 'equities', icon: LineChart, group: 'Acompanhar' },
-  { label: 'Fundos imobiliários', slug: 'fiis', icon: Landmark, group: 'Acompanhar' },
-  { label: 'Fundos', slug: 'funds', icon: BriefcaseBusiness, group: 'Acompanhar' },
-  { label: 'Renda fixa', slug: 'fixed-income', icon: CircleDollarSign, group: 'Acompanhar' },
-  { label: 'Criptoativos', slug: 'crypto', icon: Bitcoin, group: 'Acompanhar' },
-  { label: 'Laboratório', slug: 'analysis-lab', icon: Activity, group: 'Analisar' },
-  { label: 'Lista de observação', slug: 'watchlist', icon: Bookmark, group: 'Analisar' },
-  { label: 'Notícias', slug: 'news', icon: Activity, group: 'Informação' },
-  { label: 'Calendário', slug: 'calendar', icon: CalendarDays, group: 'Informação' },
-  { label: 'Fontes de dados', slug: 'data-sources', icon: Database, group: 'Informação' },
-  { label: 'Academia', slug: 'academy', icon: BookOpen, group: 'Aprender' },
-  { label: 'Glossário', slug: 'glossary', icon: BookOpen, group: 'Aprender' },
-];
+import { Activity, ArrowUpRight, BookOpen, ChevronRight } from 'lucide-react';
 
 export default function Home() {
   const today = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Recife' }).format(new Date()).toUpperCase();
+
   return (
-    <main className="shell">
-      <aside className="sidebar">
-        <a className="brand" href="#overview" aria-label="Finance Intelligence início">
-          <span className="brand-mark"><LineChart size={21} strokeWidth={1.8}/></span>
-          <span className="brand-copy"><strong>FINANCE</strong><em>INTELLIGENCE</em></span>
-        </a>
-        <div className="workspace-label">WORKSPACE</div>
-        <nav className="navigation" aria-label="Navegação principal">
-          {navigation.map(({ label, slug, icon: Icon, active, group }, index) => (
-            <div key={label}>
-              {(index === 0 || navigation[index - 1].group !== group) && <div className="nav-group-label">{group}</div>}
-              <a href={active ? '/' : `/${slug}`} className={`nav-item ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}>
-                <Icon size={17} strokeWidth={1.8}/><span>{label}</span>{active && <span className="nav-indicator"/>}
-              </a>
-            </div>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="integrity-card"><ShieldCheck size={17}/><div><strong>Integridade dos dados</strong><span>Fontes identificadas · cobertura varia por ativo</span></div></div>
-        </div>
-      </aside>
-
-      <section className="main-area" id="overview">
-        <header className="topbar">
-          <div className="breadcrumb">INTELLIGENCE <span>/</span> VISÃO GERAL</div>
-          <div className="top-actions"><span className="market-status"><i/> Dados de referência</span><span className="avatar avatar-small" aria-label="Finance Intelligence">FI</span></div>
-        </header>
-
-        <div className="content">
-          <section className="page-heading">
-            <div><div className="eyebrow">{today}</div><h1>Painel de mercado</h1><p>Acompanhe indicadores econômicos e cotações de provedores identificados, com origem e limitações transparentes.</p></div>
-          </section>
-
-          <section className="notice" role="status"><div className="notice-icon"><Activity size={18}/></div><div><strong>Dados macroeconômicos oficiais disponíveis</strong><p>A seção Economia já consulta séries públicas do Banco Central. Cotações de bolsa, fundos e ativos internacionais dependem de provedores específicos e validação de licenças.</p></div><Link className="notice-tag" href="/economy">VER ECONOMIA</Link></section>
-          <section className="quick-start" aria-labelledby="quick-start-title">
-            <div className="quick-start-heading"><div><span className="eyebrow">COMECE POR AQUI</span><h2 id="quick-start-title">O que você deseja fazer?</h2><p>Escolha uma tarefa. Cada área explica os dados e os conceitos usados.</p></div></div>
-            <div className="quick-start-grid">
-              <Link href="/economy"><span className="quick-start-number">01</span><strong>Entender a economia</strong><small>Veja Selic, CDI, inflação e câmbio com histórico oficial.</small><span className="quick-start-link">Abrir indicadores <ChevronRight size={13}/></span></Link>
-              <Link href="/funds"><span className="quick-start-number">02</span><strong>Pesquisar fundos</strong><small>Consulte dados cadastrais e informes publicados à CVM.</small><span className="quick-start-link">Pesquisar fundos <ChevronRight size={13}/></span></Link>
-              <Link href="/markets"><span className="quick-start-number">03</span><strong>Acompanhar mercados</strong><small>Explore ações, fundos imobiliários e criptoativos com dados de provedores identificados.</small><span className="quick-start-link">Explorar mercados <ChevronRight size={13}/></span></Link>
-            </div>
-          </section>
-
-          <section className="section-block">
-            <div className="section-heading"><div><span className="eyebrow">FONTE OFICIAL · BANCO CENTRAL</span><h2>Indicadores macroeconômicos</h2></div><Link className="text-button" href="/economy">Abrir economia <ChevronRight size={15}/></Link></div>
-            <EconomicIndicators />
-          </section>
-
-          <section className="section-block"><MarketOverview /></section>
-
-          <section className="section-block bottom-grid">
-            <article className="panel list-panel"><div className="panel-heading"><div><span className="eyebrow">ACOMPANHAMENTO</span><h2>Lista de observação</h2></div><Link className="text-button" href="/watchlist">Abrir lista <ChevronRight size={15}/></Link></div><div className="empty-inline">Organize os ativos que deseja estudar, sem confundir favoritos com posições investidas. <Link href="/watchlist">Abrir lista de observação <ChevronRight size={13}/></Link></div></article>
-            <article className="panel academy-panel"><div className="academy-symbol"><BookOpen size={21}/></div><span className="eyebrow">FORMAÇÃO FINANCEIRA</span><h2>Conhecimento antes do capital.</h2><p>Trilhas progressivas com teoria, exercícios, fontes públicas e acompanhamento de aprendizagem.</p><div className="academy-actions"><Link href="/academy" className="academy-link">Explorar academia <ArrowUpRight size={15}/></Link><Link href="/glossary" className="academy-link">Consultar glossário <ArrowUpRight size={15}/></Link></div></article>
-          </section>
-          <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.10.0</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
+    <main className="content home-content">
+      <section className="page-heading">
+        <div>
+          <div className="eyebrow">{today}</div>
+          <h1>Painel de mercado</h1>
+          <p>Acompanhe indicadores econômicos e cotações de provedores identificados, com origem e limitações transparentes.</p>
         </div>
       </section>
+
+      <section className="notice" role="status">
+        <div className="notice-icon"><Activity size={18}/></div>
+        <div>
+          <strong>Dados macroeconômicos oficiais disponíveis</strong>
+          <p>A seção Economia já consulta séries públicas do Banco Central. Cotações de bolsa, fundos e ativos internacionais dependem de provedores específicos e validação de licenças.</p>
+        </div>
+        <Link className="notice-tag" href="/economy">VER ECONOMIA</Link>
+      </section>
+
+      <section className="quick-start" aria-labelledby="quick-start-title">
+        <div className="quick-start-heading">
+          <div>
+            <span className="eyebrow">COMECE POR AQUI</span>
+            <h2 id="quick-start-title">O que você deseja fazer?</h2>
+            <p>Escolha uma tarefa. Cada área explica os dados e os conceitos usados.</p>
+          </div>
+        </div>
+        <div className="quick-start-grid">
+          <Link href="/economy">
+            <span className="quick-start-number">01</span><strong>Entender a economia</strong>
+            <small>Veja Selic, CDI, inflação e câmbio com histórico oficial.</small>
+            <span className="quick-start-link">Abrir indicadores <ChevronRight size={13}/></span>
+          </Link>
+          <Link href="/funds">
+            <span className="quick-start-number">02</span><strong>Pesquisar fundos</strong>
+            <small>Consulte dados cadastrais e informes publicados à CVM.</small>
+            <span className="quick-start-link">Pesquisar fundos <ChevronRight size={13}/></span>
+          </Link>
+          <Link href="/markets">
+            <span className="quick-start-number">03</span><strong>Acompanhar mercados</strong>
+            <small>Explore ações, fundos imobiliários e criptoativos com dados de provedores identificados.</small>
+            <span className="quick-start-link">Explorar mercados <ChevronRight size={13}/></span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="section-heading">
+          <div><span className="eyebrow">FONTE OFICIAL · BANCO CENTRAL</span><h2>Indicadores macroeconômicos</h2></div>
+          <Link className="text-button" href="/economy">Abrir economia <ChevronRight size={15}/></Link>
+        </div>
+        <EconomicIndicators/>
+      </section>
+
+      <section className="section-block"><MarketOverview/></section>
+
+      <section className="section-block bottom-grid">
+        <article className="panel list-panel">
+          <div className="panel-heading">
+            <div><span className="eyebrow">ACOMPANHAMENTO</span><h2>Lista de observação</h2></div>
+            <Link className="text-button" href="/watchlist">Abrir lista <ChevronRight size={15}/></Link>
+          </div>
+          <div className="empty-inline">Organize os ativos que deseja estudar, sem confundir favoritos com posições investidas. <Link href="/watchlist">Abrir lista de observação <ChevronRight size={13}/></Link></div>
+        </article>
+        <article className="panel academy-panel">
+          <div className="academy-symbol"><BookOpen size={21}/></div>
+          <span className="eyebrow">FORMAÇÃO FINANCEIRA</span>
+          <h2>Conhecimento antes do capital.</h2>
+          <p>Trilhas progressivas com teoria, exercícios, fontes públicas e acompanhamento de aprendizagem.</p>
+          <div className="academy-actions">
+            <Link href="/academy" className="academy-link">Explorar academia <ArrowUpRight size={15}/></Link>
+            <Link href="/glossary" className="academy-link">Consultar glossário <ArrowUpRight size={15}/></Link>
+          </div>
+        </article>
+      </section>
+      <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.10.0</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
     </main>
   );
 }
