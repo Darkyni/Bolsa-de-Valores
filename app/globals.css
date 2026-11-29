@@ -2154,3 +2154,18 @@ button,select,input,textarea { border-radius:9px; }
 :root[data-theme="night"] .opportunities-class-card small,:root[data-theme="night"] .opportunities-horizon-card span{color:#d4c08f}
 @media(max-width:760px){.opportunities-page .tool-page-inner{padding-left:14px;padding-right:14px}.opportunities-hero{padding-top:14px}.opportunities-hero h1{font-size:28px}.opportunities-status{padding:14px}.opportunities-class-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.opportunities-class-card{min-height:165px;padding:13px}.opportunities-horizon-grid{grid-template-columns:1fr}.opportunities-method{padding:15px}.opportunities-method-grid{grid-template-columns:1fr;gap:14px}}
 @media(max-width:360px){.opportunities-class-grid{grid-template-columns:1fr}}
+
+
+/* MOBILE NAV V2 HOTFIX — the current menu is React-controlled, not a <details> element.
+   Override the legacy selector that hid every panel outside details[open]. */
+@media screen and (max-width:760px) {
+  .mobile-more-panel:not(details[open] .mobile-more-panel) {
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+  .mobile-more-backdrop {
+    display:block!important;
+  }
+}
