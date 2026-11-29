@@ -27,32 +27,18 @@ async function fetchFeed(feed: typeof GLOBAL_FEEDS[number]): Promise<NewsArticle
   if (!response.ok) throw new Error(feed.source + " respondeu HTTP " + response.status);
   return parseGlobalFeed(await response.text(), feed.url, feed.source, feed.region, 12).map((item) => ({ ...item, kind: "current" as const }));
 }
-async function getMarketNews(): Promise<NewsArticle[]> {
-  const response = await fetch("https://capitalagora.com.br/api/noticias?tema=mercados&limite=20", { headers: { Accept: "application/json" }, next: { revalidate: 600 }, signal: AbortSignal.timeout(9000) });
-  if (!response.ok) throw new Error("Capital Agora respondeu HTTP " + response.status);
-  const payload = await response.json() as unknown;
-  const rows = Array.isArray(payload) ? payload : payload && typeof payload === "object" ? (() => { const data = payload as Record<string, unknown>; return [data.articles, data.noticias, data.results, data.data].find(Array.isArray) as unknown[] | undefined ?? []; })() : [];
-  return rows.flatMap((item): NewsArticle[] => {
-    if (!item || typeof item !== "object") return [];
-    const row = item as Record<string, unknown>; const title = row.titulo ?? row.title ?? row.manchete; const rawUrl = row.url ?? row.link;
-    if (typeof title !== "string" || typeof rawUrl !== "string") return [];
-    try { const url = new URL(rawUrl); if (!["http:", "https:"].includes(url.protocol)) return []; const date = row.published_at ?? row.data ?? row.horario; return [{ title: title.slice(0, 240), url: url.toString(), publishedAt: typeof date === "string" && Number.isFinite(Date.parse(date)) ? new Date(date).toISOString() : null, summary: typeof (row.resumo ?? row.description) === "string" ? String(row.resumo ?? row.description).slice(0, 360) : null, source: String(row.veiculo ?? row.fonte ?? "Capital Agora"), region: "Brasil", kind: "current" }]; } catch { return []; }
-  });
-}
 
 export async function GET() {
   const settled = await Promise.allSettled(GLOBAL_FEEDS.map(fetchFeed));
   const globalArticles = settled.flatMap((result) => result.status === "fulfilled" ? result.value : []);
   let brazilArticles: NewsArticle[] = [];
-  let brazilSource = "Banco Central do Brasil";
+  const brazilSource = "Banco Central do Brasil";
   try {
     const response = await fetch(BCB_URL, { headers: { Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" }, next: { revalidate: 900 }, signal: AbortSignal.timeout(9000) });
     if (!response.ok) throw new Error("BCB HTTP " + response.status);
     brazilArticles = parseBcbFeed(await response.text(), 20).map((item) => ({ ...item, source: "Banco Central do Brasil", region: "Brasil", kind: "current" }));
     if (!brazilArticles.length) throw new Error("Feed BCB sem itens reconhecíveis.");
-  } catch {
-    try { brazilArticles = await getMarketNews(); brazilSource = "Capital Agora"; } catch { /* global feeds may still be available */ }
-  }
+  } catch { /* Os feeds globais ainda podem fornecer notícias atuais. */ }
   const articles = [...brazilArticles, ...globalArticles].sort((a, b) => (Date.parse(b.publishedAt ?? "") || 0) - (Date.parse(a.publishedAt ?? "") || 0));
   const liveSources = new Set(articles.map((article) => article.source));
   return NextResponse.json({
