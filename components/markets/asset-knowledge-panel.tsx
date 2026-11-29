@@ -86,15 +86,14 @@ function profileFor(assetClass: AssetClass, symbol: string, classification?: str
     return key ? classProfiles[key] : generic.fund;
   }
   if (assetClass === 'fixed-income') return generic['fixed-income'];
-  if (segment) return generic.fii;
-  return generic[assetClass];
+  return generic.fii;
 }
 
 export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, classification, segment, administrator, manager, situation }: Props) {
   const profile = profileFor(assetClass, symbol.toUpperCase(), classification, segment);
   const title = assetClass === 'equity' ? 'Conheça a empresa' : assetClass === 'fii' ? 'Entenda este FII' : assetClass === 'crypto' ? 'Entenda este protocolo' : assetClass === 'fund' ? 'Entenda este fundo' : 'Como funciona este título';
   const primarySource = assetClass === 'fund' || assetClass === 'fii' ? 'CVM · Dados Abertos' : assetClass === 'equity' ? 'B3 · Empresas listadas' : assetClass === 'crypto' ? 'Documentação do projeto' : 'Tesouro Nacional';
-  const primaryUrl = assetClass === 'fund' || assetClass === 'fii' ? 'https://dados.cvm.gov.br/dataset/fi-cad' : assetClass === 'equity' ? 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm' : assetClass === 'crypto' ? 'https://bitcoin.org/pt_BR/ ; https://ethereum.org/pt-br/' : 'https://www.tesourotransparente.gov.br/';
+  const primaryUrl = assetClass === 'fund' || assetClass === 'fii' ? 'https://dados.cvm.gov.br/dataset/fi-cad' : assetClass === 'equity' ? 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm' : assetClass === 'crypto' ? (symbol === 'BTC' ? 'https://bitcoin.org/pt_BR/' : 'https://ethereum.org/pt-br/') : 'https://www.tesourotransparente.gov.br/';
 
   return <section className="asset-knowledge" aria-labelledby="asset-knowledge-title">
     <div className="asset-knowledge-heading"><span className="asset-knowledge-mark"><BookOpen size={17}/></span><div><span className="equities-kicker">GUIA DO ATIVO</span><h4 id="asset-knowledge-title">{title}</h4></div></div>
@@ -106,7 +105,7 @@ export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, cla
     <div className="asset-knowledge-governance">
       <div className="asset-knowledge-governance-icon"><Building2 size={16}/></div>
       <div><strong>{assetClass === 'equity' ? 'Empresa emissora' : assetClass === 'crypto' ? 'Quem administra?' : assetClass === 'fixed-income' ? 'Emissor do título' : 'Administração e gestão'}</strong>
-        <p>{assetClass === 'equity' ? name + ' (' + symbol + ') é a empresa emissora desta ação. A direção executiva e o conselho são identificados no formulário de referência e nas páginas de relações com investidores; a ação não tem um gestor como um fundo.' : assetClass === 'crypto' ? 'Não existe necessariamente uma empresa ou pessoa que controle a rede. Desenvolvimento, validação e governança podem ser distribuídos entre equipes, operadores de nós e comunidade. ' + (symbol === 'BTC' ? 'O Bitcoin não tem CEO nem administrador central.' : 'A existência de uma fundação ou empresa associada não significa que ela controle sozinha o protocolo.') : assetClass === 'fixed-income' ? 'O emissor é a entidade que recebe o dinheiro e assume a obrigação de pagamento. Confirme o emissor no título ou na oferta.' : 'Administrador: ' + (administrator || 'não confirmado nos dados carregados') + '. Gestor: ' + (manager || 'não confirmado nos dados carregados') + '. O administrador responde pelas funções legais e operacionais; o gestor decide a carteira dentro do regulamento.'}</p>
+        <p>{assetClass === 'equity' ? name + ' (' + symbol + ') é a empresa emissora desta ação. A direção executiva e o conselho são identificados no formulário de referência e nas páginas de relações com investidores; a ação não tem um gestor como um fundo.' : assetClass === 'crypto' ? 'Não existe necessariamente uma empresa ou pessoa que controle a rede. Desenvolvimento, validação e governança podem ser distribuídos entre equipes, operadores de nós e comunidade. ' + (symbol === 'BTC' ? 'O Bitcoin não tem CEO nem administrador central.' : 'A existência de uma fundação ou empresa associada não significa que ela controle sozinha o protocolo.') : assetClass === 'fixed-income' ? 'Neste painel, os títulos exibidos são do Tesouro Direto: o emissor é o Tesouro Nacional, em nome da União. Em CDBs, LCIs, LCAs e debêntures, o emissor é o banco ou a empresa indicada no título.' : 'Administrador: ' + (administrator || 'não confirmado nos dados carregados') + '. Gestor: ' + (manager || 'não confirmado nos dados carregados') + '. O administrador responde pelas funções legais e operacionais; o gestor decide a carteira dentro do regulamento.'}</p>
         {situation && <small>Situação cadastral informada: {situation}.</small>}
       </div>
     </div>
