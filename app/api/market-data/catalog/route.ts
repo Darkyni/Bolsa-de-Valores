@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchYahooMarketData } from "@/lib/market-data/yahoo-chart";
+import { fetchBrapiPublicQuote } from "@/lib/market-data/brapi-public";
 
 export const runtime = "nodejs";
 export const revalidate = 900;
@@ -70,10 +71,15 @@ export async function GET(request: NextRequest) {
   const universe = FII_UNIVERSE.filter((item) => !search || item.symbol.includes(search) || item.name.toLocaleUpperCase("pt-BR").includes(search));
   const quoted = await withConcurrency(universe, 8, async (item) => {
     try {
-      const quote = await fetchYahooMarketData(item.symbol, "5d");
+      const quote = await fetchBrapiPublicQuote(item.symbol);
       return { symbol: item.symbol, name: item.name, close: quote.price, changePercent: quote.changePercent, volume: quote.volume, totalInvestors: null, priceToNav: null, dividendYield12m: null, navPerShare: null, segmentType: null, segment: null, asOf: quote.asOf };
     } catch {
-      return { symbol: item.symbol, name: item.name, close: null, changePercent: null, volume: null, totalInvestors: null, priceToNav: null, dividendYield12m: null, navPerShare: null, segmentType: null, segment: null, asOf: null };
+      try {
+        const quote = await fetchYahooMarketData(item.symbol, "5d");
+        return { symbol: item.symbol, name: item.name, close: quote.price, changePercent: quote.changePercent, volume: quote.volume, totalInvestors: null, priceToNav: null, dividendYield12m: null, navPerShare: null, segmentType: null, segment: null, asOf: quote.asOf };
+      } catch {
+        return { symbol: item.symbol, name: item.name, close: null, changePercent: null, volume: null, totalInvestors: null, priceToNav: null, dividendYield12m: null, navPerShare: null, segmentType: null, segment: null, asOf: null };
+      }
     }
   });
   const assets = quoted.slice((page - 1) * 100, page * 100);
