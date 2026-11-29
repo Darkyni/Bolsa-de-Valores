@@ -889,3 +889,161 @@ img, svg, canvas, video { max-width: 100%; }
 .asset-knowledge-checklist ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px;padding-left:17px;margin:0}
 .asset-knowledge-checklist li{font:400 10px/1.65 var(--sans);color:#647383}
 @media(max-width:560px){.asset-knowledge-checklist ul{grid-template-columns:1fr}.asset-knowledge-checklist{padding:12px}}
+
+
+/* Eye comfort theme — warm graphite surfaces, softened contrast and persistent user choice */
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #171b20;
+  --surface: #20262d;
+  --ink: #e2e5e8;
+  --muted: #a1aab4;
+  --line: #343d47;
+  --nav: #141a20;
+  --nav2: #1b232b;
+  --gold: #c5aa78;
+  --blue: #8ba9c2;
+  --green: #78b49a;
+  --red: #d38b86;
+}
+:root[data-theme="night"] body { background:var(--bg)!important; color:var(--ink)!important; }
+:root[data-theme="night"] .app-topbar,
+:root[data-theme="night"] .panel,
+:root[data-theme="night"] .indicator-card,
+:root[data-theme="night"] .economic-section,
+:root[data-theme="night"] .history-panel,
+:root[data-theme="night"] .analysis-input-panel,
+:root[data-theme="night"] .analysis-result-panel,
+:root[data-theme="night"] .finance-tool-panel,
+:root[data-theme="night"] .tool-intro,
+:root[data-theme="night"] .notice,
+:root[data-theme="night"] .methodology-panel,
+:root[data-theme="night"] .news-history,
+:root[data-theme="night"] .news-history-card,
+:root[data-theme="night"] .asset-knowledge,
+:root[data-theme="night"] .asset-knowledge-grid article,
+:root[data-theme="night"] .asset-knowledge-checklist,
+:root[data-theme="night"] .listed-list,
+:root[data-theme="night"] .listed-detail,
+:root[data-theme="night"] .listed-row,
+:root[data-theme="night"] .listed-metrics>div,
+:root[data-theme="night"] .mobile-more-panel,
+:root[data-theme="night"] .economic-card,
+:root[data-theme="night"] .fund-empty-state,
+:root[data-theme="night"] .app-frame-content,
+:root[data-theme="night"] .equities-list-column,
+:root[data-theme="night"] .equities-selected-card,
+:root[data-theme="night"] .equities-chart-card {
+  background-color:var(--surface)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+:root[data-theme="night"] .app-frame,
+:root[data-theme="night"] .app-frame-main,
+:root[data-theme="night"] .app-frame-content,
+:root[data-theme="night"] .tool-page,
+:root[data-theme="night"] .economy-page,
+:root[data-theme="night"] .equities-page,
+:root[data-theme="night"] .content { background:var(--bg)!important; color:var(--ink)!important; }
+:root[data-theme="night"] .app-topbar,
+:root[data-theme="night"] .topbar { border-color:var(--line)!important; }
+:root[data-theme="night"] .app-nav-link,
+:root[data-theme="night"] .app-breadcrumb,
+:root[data-theme="night"] .page-heading p,
+:root[data-theme="night"] .economic-heading p,
+:root[data-theme="night"] .history-heading p,
+:root[data-theme="night"] .analysis-panel-heading p,
+:root[data-theme="night"] .listed-heading p,
+:root[data-theme="night"] .listed-detail-top p,
+:root[data-theme="night"] .listed-source,
+:root[data-theme="night"] .listed-note,
+:root[data-theme="night"] .asset-knowledge-summary,
+:root[data-theme="night"] .asset-knowledge-grid article p,
+:root[data-theme="night"] .asset-knowledge-governance p,
+:root[data-theme="night"] .asset-knowledge-risks li,
+:root[data-theme="night"] .news-history-card p,
+:root[data-theme="night"] .news-history-intro,
+:root[data-theme="night"] .economic-meta,
+:root[data-theme="night"] .economic-source,
+:root[data-theme="night"] .history-foot,
+:root[data-theme="night"] .footer,
+:root[data-theme="night"] .instrument-name,
+:root[data-theme="night"] .listed-name strong,
+:root[data-theme="night"] .listed-price,
+:root[data-theme="night"] .economic-card>strong { color:var(--ink)!important; }
+:root[data-theme="night"] .app-breadcrumb i,
+:root[data-theme="night"] .instrument-type,
+:root[data-theme="night"] .ticker-code,
+:root[data-theme="night"] .listed-name small,
+:root[data-theme="night"] .listed-value small,
+:root[data-theme="night"] .source-label,
+:root[data-theme="night"] .economic-card-top,
+:root[data-theme="night"] .economic-meta,
+:root[data-theme="night"] .history-foot,
+:root[data-theme="night"] .footer { color:#a3adb8!important; }
+:root[data-theme="night"] input,
+:root[data-theme="night"] textarea,
+:root[data-theme="night"] select,
+:root[data-theme="night"] .listed-search,
+:root[data-theme="night"] .listed-search input,
+:root[data-theme="night"] .history-controls select,
+:root[data-theme="night"] .period-controls button,
+:root[data-theme="night"] .refresh-button,
+:root[data-theme="night"] .outline-button,
+:root[data-theme="night"] .analysis-input-wrap,
+:root[data-theme="night"] .analysis-input-wrap input {
+  background-color:#252d35!important;
+  color:var(--ink)!important;
+  border-color:#414c58!important;
+}
+:root[data-theme="night"] input::placeholder,
+:root[data-theme="night"] textarea::placeholder { color:#8995a2!important; }
+:root[data-theme="night"] .listed-row:hover,
+:root[data-theme="night"] .listed-row.active,
+:root[data-theme="night"] .listed-metrics>div,
+:root[data-theme="night"] .analysis-bar,
+:root[data-theme="night"] .empty-chart,
+:root[data-theme="night"] .empty-inline,
+:root[data-theme="night"] .economic-state { background-color:#252d35!important; border-color:#3a444f!important; }
+:root[data-theme="night"] .notice-icon,
+:root[data-theme="night"] .methodology-icon,
+:root[data-theme="night"] .listed-symbol,
+:root[data-theme="night"] .listed-detail-icon,
+:root[data-theme="night"] .asset-knowledge-mark,
+:root[data-theme="night"] .asset-knowledge-governance,
+:root[data-theme="night"] .asset-knowledge-checklist,
+:root[data-theme="night"] .lesson-simple,
+:root[data-theme="night"] .analysis-disclaimer,
+:root[data-theme="night"] .fund-cost-estimator,
+:root[data-theme="night"] .listed-note { background-color:#29352f!important; border-color:#405449!important; color:#c5d5cb!important; }
+:root[data-theme="night"] .news-filter-row button,
+:root[data-theme="night"] .news-history-toggle,
+:root[data-theme="night"] .text-button,
+:root[data-theme="night"] .back-link,
+:root[data-theme="night"] .listed-heading button,
+:root[data-theme="night"] .listed-more { color:#b4c8d8!important; }
+:root[data-theme="night"] .news-filter-row button { background:#252d35!important; border-color:#414c58!important; }
+:root[data-theme="night"] .news-filter-row button.selected { background:#3a4a58!important; border-color:#526b80!important; color:#f0f3f5!important; }
+:root[data-theme="night"] .mobile-bottom-nav { background:#171e25!important; border-color:var(--line)!important; }
+:root[data-theme="night"] .mobile-bottom-link { color:#aeb9c4!important; }
+:root[data-theme="night"] .mobile-bottom-link.active { color:#d8c49b!important; }
+:root[data-theme="night"] .mobile-more-panel a { color:#d6dce2!important; }
+:root[data-theme="night"] .app-sidebar { background:#141a20!important; }
+:root[data-theme="night"] .app-topbar-status { color:#a8b2bc!important; }
+:root[data-theme="night"] .app-topbar-actions { display:flex;align-items:center;gap:18px; }
+.eye-comfort-toggle {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:34px;padding:0 11px;border:1px solid #dce2e8;border-radius:7px;
+  background:transparent;color:#596b7c;font:600 11px var(--sans);cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+.eye-comfort-toggle:hover { background:#f1f4f6;border-color:#bdc9d3; }
+.eye-comfort-toggle:focus-visible { outline:2px solid #7896ae;outline-offset:2px; }
+:root[data-theme="night"] .eye-comfort-toggle { color:#d1d9e0;border-color:#46525e; }
+:root[data-theme="night"] .eye-comfort-toggle:hover { background:#2b3540;border-color:#627386; }
+@media(max-width:650px) {
+  .app-topbar-actions { gap:9px!important; }
+  .eye-comfort-toggle { min-height:30px;padding:0 8px;font-size:10px; }
+  .app-topbar-status { display:none!important; }
+}
+@media(prefers-reduced-motion:reduce) { .eye-comfort-toggle { transition:none; } }
