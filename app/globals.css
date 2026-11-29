@@ -1881,3 +1881,131 @@ button,select,input,textarea { border-radius:9px; }
 }
 @media (max-width:480px){.academy-track-grid{grid-template-columns:minmax(0,1fr)!important}.academy-lesson-duration{font-size:0!important}.review-grade-actions{grid-template-columns:minmax(0,1fr)!important}}
 @media (min-width:1101px){.mobile-bottom-nav{display:none!important}}
+
+
+/* EQUITIES NIGHT MODE — remove hard-coded light surfaces and restore readable contrast */
+:root[data-theme="night"] .equities-list-column,
+:root[data-theme="night"] .equities-selected-card,
+:root[data-theme="night"] .equities-chart-card {
+  background:#20262d!important;
+  color:#edf2f7!important;
+  border-color:#39434e!important;
+}
+:root[data-theme="night"] .equities-list-heading,
+:root[data-theme="night"] .equities-filters,
+:root[data-theme="night"] .equities-list-foot {
+  background:#20262d!important;
+  color:#aab6c3!important;
+  border-color:#39434e!important;
+}
+:root[data-theme="night"] .equities-list-heading h3,
+:root[data-theme="night"] .equities-selected-top h3,
+:root[data-theme="night"] .equities-chart-heading h3,
+:root[data-theme="night"] .equities-selected-price {
+  color:#f2f5f8!important;
+}
+:root[data-theme="night"] .equities-list-heading p,
+:root[data-theme="night"] .equities-selected-top p,
+:root[data-theme="night"] .equities-selected-change span,
+:root[data-theme="night"] .equities-selected-metrics span,
+:root[data-theme="night"] .equities-quote-meta,
+:root[data-theme="night"] .equities-chart-note,
+:root[data-theme="night"] .equities-chart-source,
+:root[data-theme="night"] .equities-list-foot span {
+  color:#aab6c3!important;
+}
+:root[data-theme="night"] .equities-stock-row,
+:root[data-theme="night"] .equities-stock-row:visited {
+  display:grid!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  border-bottom:1px solid #343e49!important;
+  border-radius:0!important;
+  background:#252c34!important;
+  color:#e8edf2!important;
+  text-align:left!important;
+}
+:root[data-theme="night"] .equities-stock-row:hover {
+  background:#303943!important;
+}
+:root[data-theme="night"] .equities-stock-row.active {
+  background:#383044!important;
+  box-shadow:inset 3px 0 #a77bd0!important;
+}
+:root[data-theme="night"] .equities-table-head {
+  background:#171d24!important;
+  color:#aeb9c5!important;
+  border-bottom:1px solid #39434e!important;
+}
+:root[data-theme="night"] .equities-company-text strong,
+:root[data-theme="night"] .equities-row-price {
+  color:#edf2f7!important;
+}
+:root[data-theme="night"] .equities-company-text small {
+  color:#aab6c3!important;
+}
+:root[data-theme="night"] .equities-symbol {
+  background:#342a40!important;
+  border-color:#51405f!important;
+  color:#d4b8ef!important;
+}
+:root[data-theme="night"] .equities-row-change.positive,
+:root[data-theme="night"] .equities-selected-change.positive { color:#56c69a!important; }
+:root[data-theme="night"] .equities-row-change.negative,
+:root[data-theme="night"] .equities-selected-change.negative { color:#ff8585!important; }
+:root[data-theme="night"] .equities-row-change.neutral,
+:root[data-theme="night"] .equities-selected-change.neutral { color:#b8c2cc!important; }
+:root[data-theme="night"] .equities-search,
+:root[data-theme="night"] .equities-filters select {
+  background:#171d24!important;
+  border-color:#46515e!important;
+  color:#edf2f7!important;
+}
+:root[data-theme="night"] .equities-search input {
+  background:transparent!important;
+  color:#edf2f7!important;
+}
+:root[data-theme="night"] .equities-search input::placeholder { color:#8492a0!important; }
+:root[data-theme="night"] .equities-refresh {
+  background:#7040a0!important;
+  border-color:#8a5ab4!important;
+  color:#fff!important;
+}
+:root[data-theme="night"] .equities-selected-metrics {
+  border-color:#46515e!important;
+}
+:root[data-theme="night"] .equities-selected-icon {
+  background:#382b47!important;
+  color:#d7b9f1!important;
+}
+:root[data-theme="night"] .equities-chart-card .recharts-cartesian-grid line {
+  stroke:#46515e!important;
+}
+:root[data-theme="night"] .equities-chart-card .recharts-text,
+:root[data-theme="night"] .equities-chart-card .recharts-cartesian-axis-tick-value {
+  fill:#aab6c3!important;
+}
+:root[data-theme="night"] .equities-data-note {
+  background:#292b2e!important;
+  border-color:#4b5159!important;
+  color:#d0d7de!important;
+}
+:root[data-theme="night"] .equities-data-note p,
+:root[data-theme="night"] .equities-source-line { color:#aab6c3!important; }
+:root[data-theme="night"] .equities-subtle-error,
+:root[data-theme="night"] .equities-error { color:#ffaaaa!important; }
+
+@media(max-width:760px) {
+  .equities-workspace { display:flex!important;flex-direction:column!important;gap:12px!important; }
+  .equities-list-column,.equities-detail-column { width:100%!important;min-width:0!important; }
+  .equities-scroll { height:min(48svh,390px)!important;min-height:220px!important;max-height:390px!important;overflow:auto!important; }
+  .equities-row { grid-template-columns:minmax(0,1fr) minmax(72px,.55fr) minmax(55px,.45fr)!important;gap:5px!important;padding:9px 10px!important; }
+  .equities-company { min-width:0!important; }
+  .equities-company-text { min-width:0!important; }
+  .equities-company-text small { max-width:100%!important; }
+  .equities-row-price,.equities-row-change { white-space:nowrap!important;font-size:9px!important; }
+  .equities-selected-card { padding:14px!important; }
+  .equities-selected-price { font-size:27px!important;overflow-wrap:anywhere; }
+  .equities-selected-metrics { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
+}
