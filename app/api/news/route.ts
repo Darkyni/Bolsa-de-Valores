@@ -6,11 +6,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 type NewsArticle = { title: string; url: string; publishedAt: string | null; summary: string | null; source: string; region: string; kind: "current" | "historical" };
 const BCB_URL = "https://www.bcb.gov.br/api/feed/sitebcb/sitefeeds/noticias?ano=" + new Date().getFullYear();
-const GLOBAL_FEEDS = [
-  { url: "https://www.federalreserve.gov/feeds/press_all.xml", source: "Federal Reserve", region: "Estados Unidos" },
-  { url: "https://www.imf.org/en/News/RSS?language=eng", source: "Fundo Monetário Internacional", region: "Global" },
-  { url: "https://www.ecb.europa.eu/rss/press.html", source: "Banco Central Europeu", region: "Europa" },
-  { url: "https://www.worldbank.org/en/news/all?format=rss", source: "Banco Mundial", region: "Global" },
+const PORTUGUESE_FEEDS = [
+  { url: "https://agenciabrasil.ebc.com.br/rss/economia/feed.xml", source: "Agência Brasil", region: "Brasil" },
+  { url: "https://agenciabrasil.ebc.com.br/rss/internacional/feed.xml", source: "Agência Brasil", region: "Mundo" },
+  { url: "https://www.infomoney.com.br/feed/", source: "InfoMoney", region: "Brasil e mercados" },
+  { url: "https://www.cnnbrasil.com.br/feed/", source: "CNN Brasil", region: "Brasil e mundo" },
 ];
 const HISTORICAL_EVENTS = [
   { date: "1929-10-24", title: "Grande Depressão: quebra da Bolsa de Nova York", summary: "A crise iniciada em 1929 revelou fragilidades financeiras e bancárias, derrubou a atividade econômica e marcou profundamente a política econômica do século XX.", impact: "Crédito, emprego, comércio internacional e regulação financeira.", source: "Federal Reserve History", url: "https://www.federalreservehistory.org/essays/great-depression" },
@@ -22,22 +22,23 @@ const HISTORICAL_EVENTS = [
   { date: "2022-02-24", title: "Guerra na Ucrânia e choque de commodities", summary: "A guerra e as sanções alteraram fluxos de energia, alimentos e matérias-primas, ampliando incertezas e pressões sobre preços em várias regiões.", impact: "Petróleo, gás, grãos, inflação, comércio e risco geopolítico.", source: "Banco Mundial", url: "https://www.worldbank.org/en/news/press-release/2022/04/26/food-and-energy-price-shocks-from-ukraine-war" },
 ] as const;
 
-async function fetchFeed(feed: typeof GLOBAL_FEEDS[number]): Promise<NewsArticle[]> {
+async function fetchFeed(feed: typeof PORTUGUESE_FEEDS[number]): Promise<NewsArticle[]> {
   const response = await fetch(feed.url, { headers: { Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" }, next: { revalidate: 900 }, signal: AbortSignal.timeout(9000) });
   if (!response.ok) throw new Error(feed.source + " respondeu HTTP " + response.status);
   return parseGlobalFeed(await response.text(), feed.url, feed.source, feed.region, 12).map((item) => ({ ...item, kind: "current" as const }));
 }
 
 export async function GET() {
-  const settled = await Promise.allSettled(GLOBAL_FEEDS.map(fetchFeed));
+  const settled = await Promise.allSettled(PORTUGUESE_FEEDS.map(fetchFeed));
   const globalArticles = settled.flatMap((result) => result.status === "fulfilled" ? result.value : []);
   let brazilArticles: NewsArticle[] = [];
-  const brazilSource = "Banco Central do Brasil";
+  let brazilSource = "Agência Brasil";
   try {
     const response = await fetch(BCB_URL, { headers: { Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" }, next: { revalidate: 900 }, signal: AbortSignal.timeout(9000) });
     if (!response.ok) throw new Error("BCB HTTP " + response.status);
     brazilArticles = parseBcbFeed(await response.text(), 20).map((item) => ({ ...item, source: "Banco Central do Brasil", region: "Brasil", kind: "current" }));
     if (!brazilArticles.length) throw new Error("Feed BCB sem itens reconhecíveis.");
+    brazilSource = "Banco Central do Brasil";
   } catch { /* Os feeds globais ainda podem fornecer notícias atuais. */ }
   const articles = [...brazilArticles, ...globalArticles].sort((a, b) => (Date.parse(b.publishedAt ?? "") || 0) - (Date.parse(a.publishedAt ?? "") || 0));
   const liveSources = new Set(articles.map((article) => article.source));
@@ -48,7 +49,8 @@ export async function GET() {
     retrievedAt: new Date().toISOString(),
     articles: articles.slice(0, 60),
     historical: HISTORICAL_EVENTS.map((event) => ({ ...event, kind: "historical" as const })),
-    coverage: { globalFeedsConfigured: GLOBAL_FEEDS.length, globalFeedsResponded: settled.filter((item) => item.status === "fulfilled").length, brazilSource, globalSourceNames: GLOBAL_FEEDS.map((item) => item.source) },
+    coverage: { portugueseFeedsConfigured: PORTUGUESE_FEEDS.length, portugueseFeedsResponded: settled.filter((item) => item.status === "fulfilled").length, brazilSource, sources: [...new Set(PORTUGUESE_FEEDS.map((item) => item.source))], language: "pt-BR" },
+    language: "pt-BR",
     message: articles.length ? undefined : "As fontes de notícias estão temporariamente indisponíveis. Os marcos históricos continuam disponíveis.",
   }, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" } });
 }
