@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchYahooMarketData } from '@/lib/market-data/yahoo-chart';
+import { fetchBrapiPublicQuote } from '@/lib/market-data/brapi-public';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -160,9 +161,14 @@ export async function GET(request: NextRequest) {
         catch (primaryError) {
           if (assetClass === 'equity' || assetClass === 'fii') {
             try {
-              const item = await fetchYahooMarketData(symbol, '5d');
-              return { symbol: item.symbol, name: item.name, price: item.price, currency: item.currency, changeAbsolute: item.previousClose === null ? undefined : item.price - item.previousClose, changePercent: item.changePercent ?? undefined, volume: item.volume ?? undefined, asOf: item.asOf ?? undefined, source: 'Yahoo Finance · gráfico público alternativo', sourceUrl: 'https://finance.yahoo.com/', status: 'indicative' as const, notes: ['Fonte pública não oficial, sujeita a mudanças e limites.','Preço indicativo; confirme a referência e a disponibilidade antes de usar.'] };
-            } catch { throw new Error(`brapi e Yahoo Finance indisponíveis para ${symbol}; tente novamente mais tarde.`); }
+              const item = await fetchBrapiPublicQuote(symbol);
+              return { symbol: item.symbol, name: item.name, price: item.price, currency: item.currency, changeAbsolute: item.changeAbsolute ?? undefined, changePercent: item.changePercent ?? undefined, volume: item.volume ?? undefined, asOf: item.asOf ?? undefined, source: 'brapi.dev · cotação pública sem chave', sourceUrl: 'https://brapi.dev/docs/acoes/cotacao', status: 'delayed' as const, delayedMinutes: 30, notes: ['Endpoint público sem chave; cobertura e atraso variam por ativo.','Fonte agregadora independente, não feed oficial da B3.'] };
+            } catch {
+              try {
+                const item = await fetchYahooMarketData(symbol, '5d');
+                return { symbol: item.symbol, name: item.name, price: item.price, currency: item.currency, changeAbsolute: item.previousClose === null ? undefined : item.price - item.previousClose, changePercent: item.changePercent ?? undefined, volume: item.volume ?? undefined, asOf: item.asOf ?? undefined, source: 'Yahoo Finance · gráfico público alternativo', sourceUrl: 'https://finance.yahoo.com/', status: 'indicative' as const, notes: ['Fonte pública não oficial, sujeita a mudanças e limites.','Preço indicativo; confirme a referência e a disponibilidade antes de usar.'] };
+              } catch { throw new Error(`brapi e Yahoo Finance indisponíveis para ${symbol}; tente novamente mais tarde.`); }
+            }
           }
           throw primaryError;
         }
