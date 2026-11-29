@@ -1051,3 +1051,152 @@ img, svg, canvas, video { max-width: 100%; }
 .home-eye-toggle{position:fixed;right:22px;bottom:22px;z-index:80;filter:drop-shadow(0 2px 8px #17263818)}
 :root[data-theme="night"] .home-eye-toggle .eye-comfort-toggle{background:#202a33}
 @media(max-width:760px){.home-eye-toggle{right:14px;bottom:calc(82px + env(safe-area-inset-bottom))}}
+
+
+/* Night theme consistency pass: replace hard-coded light surfaces across modules */
+:root[data-theme="night"] .listed-list,
+:root[data-theme="night"] .listed-detail,
+:root[data-theme="night"] .listed-row,
+:root[data-theme="night"] .listed-metrics,
+:root[data-theme="night"] .listed-metrics>div,
+:root[data-theme="night"] .listed-search,
+:root[data-theme="night"] .listed-sort select,
+:root[data-theme="night"] .listed-chart-head select,
+:root[data-theme="night"] .listed-watch-button,
+:root[data-theme="night"] .fund-market-filters>input,
+:root[data-theme="night"] .fund-empty-state,
+:root[data-theme="night"] .asset-knowledge,
+:root[data-theme="night"] .asset-knowledge-grid article,
+:root[data-theme="night"] .asset-knowledge-checklist,
+:root[data-theme="night"] .asset-knowledge-governance,
+:root[data-theme="night"] .quick-start-card,
+:root[data-theme="night"] .quick-start-item,
+:root[data-theme="night"] .market-module-card,
+:root[data-theme="night"] .market-module-panel,
+:root[data-theme="night"] .equities-list-column,
+:root[data-theme="night"] .equities-selected-card,
+:root[data-theme="night"] .equities-chart-card,
+:root[data-theme="night"] .equities-table,
+:root[data-theme="night"] .equities-table-wrap {
+  background:var(--surface)!important;
+  background-image:none!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+:root[data-theme="night"] .listed-row {
+  background:#20262d!important;
+  color:var(--ink)!important;
+  border-color:#343d47!important;
+}
+:root[data-theme="night"] .listed-row:hover,
+:root[data-theme="night"] .listed-row.active {
+  background:#30303a!important;
+}
+:root[data-theme="night"] .listed-row.active {
+  box-shadow:inset 3px 0 #a887c9!important;
+}
+:root[data-theme="night"] .listed-price,
+:root[data-theme="night"] .listed-name strong,
+:root[data-theme="night"] .listed-value strong,
+:root[data-theme="night"] .listed-metrics strong,
+:root[data-theme="night"] .fund-empty-state strong,
+:root[data-theme="night"] .asset-knowledge-heading h4,
+:root[data-theme="night"] .asset-knowledge-asset-name,
+:root[data-theme="night"] .asset-knowledge-asset-name strong,
+:root[data-theme="night"] .asset-knowledge-checklist>strong,
+:root[data-theme="night"] .asset-knowledge-governance strong,
+:root[data-theme="night"] .asset-knowledge-risks>div strong,
+:root[data-theme="night"] .quick-start-card h3,
+:root[data-theme="night"] .quick-start-card strong,
+:root[data-theme="night"] .market-module-card h2,
+:root[data-theme="night"] .market-module-card h3 {
+  color:#e2e5e8!important;
+}
+:root[data-theme="night"] .listed-name small,
+:root[data-theme="night"] .listed-value small,
+:root[data-theme="night"] .listed-metrics small,
+:root[data-theme="night"] .asset-knowledge-grid article>span,
+:root[data-theme="night"] .asset-knowledge-governance small,
+:root[data-theme="night"] .asset-knowledge-checklist li,
+:root[data-theme="night"] .asset-knowledge-risks li,
+:root[data-theme="night"] .asset-knowledge-footer,
+:root[data-theme="night"] .fund-market-meta p {
+  color:#aab4bf!important;
+}
+:root[data-theme="night"] .listed-symbol,
+:root[data-theme="night"] .listed-detail-icon,
+:root[data-theme="night"] .asset-knowledge-mark {
+  background:#30313b!important;
+  color:#c6a9e4!important;
+  border-color:#4b4356!important;
+}
+:root[data-theme="night"] .asset-knowledge-governance,
+:root[data-theme="night"] .asset-knowledge-checklist,
+:root[data-theme="night"] .listed-note,
+:root[data-theme="night"] .analysis-disclaimer,
+:root[data-theme="night"] .fund-cost-estimator {
+  background:#252d35!important;
+  color:#c7d0d8!important;
+  border-color:#414c58!important;
+}
+:root[data-theme="night"] .asset-knowledge-summary,
+:root[data-theme="night"] .asset-knowledge-grid article p,
+:root[data-theme="night"] .asset-knowledge-governance p {
+  color:#c2cbd3!important;
+}
+:root[data-theme="night"] .listed-search input,
+:root[data-theme="night"] .fund-market-filters>input,
+:root[data-theme="night"] .listed-sort select,
+:root[data-theme="night"] .listed-chart-head select {
+  background:#252d35!important;
+  color:var(--ink)!important;
+  border-color:#414c58!important;
+}
+:root[data-theme="night"] .listed-search input::placeholder,
+:root[data-theme="night"] input::placeholder,
+:root[data-theme="night"] textarea::placeholder {
+  color:#8995a2!important;
+}
+:root[data-theme="night"] .market-quote-table,
+:root[data-theme="night"] .market-quote-table thead,
+:root[data-theme="night"] .market-quote-table tbody,
+:root[data-theme="night"] .market-quote-table tr,
+:root[data-theme="night"] .market-quote-table td,
+:root[data-theme="night"] .market-quote-table th {
+  background-color:#20262d!important;
+  color:var(--ink)!important;
+  border-color:#343d47!important;
+}
+:root[data-theme="night"] .market-quote-table tbody tr:hover,
+:root[data-theme="night"] .market-quote-table tbody tr.treasury-row-selected {
+  background:#303b43!important;
+}
+:root[data-theme="night"] .quick-start-card p,
+:root[data-theme="night"] .market-module-card p,
+:root[data-theme="night"] .market-module-card small {
+  color:#aab4bf!important;
+}
+:root[data-theme="night"] .listed-error {
+  background:#392927!important;
+  color:#efaaa2!important;
+  border-color:#67413d!important;
+}
+:root[data-theme="night"] .listed-watch-button,
+:root[data-theme="night"] .listed-heading button,
+:root[data-theme="night"] .listed-more {
+  background:#302a38!important;
+  color:#d6c0eb!important;
+  border-color:#51435f!important;
+}
+:root[data-theme="night"] .listed-overview {
+  background:linear-gradient(120deg,#211a29,#30243a)!important;
+}
+:root[data-theme="night"] .listed-overview h2,
+:root[data-theme="night"] .listed-overview p,
+:root[data-theme="night"] .listed-overview .listed-count {
+  color:#eee8f3!important;
+}
+:root[data-theme="night"] .listed-chart,
+:root[data-theme="night"] .history-chart {
+  color-scheme:dark;
+}
