@@ -2314,3 +2314,7 @@ button,select,input,textarea { border-radius:9px; }
 }
 @keyframes detailDrawerMobileIn{from{transform:translateY(18px);opacity:.8}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.detail-drawer,.detail-drawer-backdrop{animation:none!important}}
+
+/* Detail content now lives in a portal; keep the catalog column full width. */
+.equities-workspace,.listed-workspace,.fund-market-workspace{grid-template-columns:minmax(0,1fr)!important}
+.equities-list-column,.listed-list{width:100%;max-width:none}
