@@ -16,7 +16,7 @@ const brapiHeaders: HeadersInit = {
 };
 
 const providers: Provider[] = [
-  { id: "capital_agora", label: "Capital Agora — ações, FIIs e indicadores", configured: true, coverage: ["Catálogo diário de ações", "Catálogo diário de FIIs", "Fechamento e indicadores publicados"], note: "Fonte alternativa sem chave; preços de fechamento diário, não intradiários. Requer crédito e respeito ao cache." },
+  { id: "yahoo_chart_fallback", label: "Yahoo Finance — gráfico público alternativo", configured: true, coverage: ["Cotações e histórico de ativos mapeados"], note: "Endpoint público não oficial, sem chave; pode mudar, atrasar ou bloquear requisições. Usado apenas como fallback, sem fundamentos." },
   { id: "bcb_sgs", label: "Banco Central — SGS", configured: true, coverage: ["CDI", "Selic", "IPCA", "câmbio PTAX"], note: "Séries estatísticas oficiais; frequência e data de referência variam por indicador." },
   { id: "bcb_news", label: "Banco Central — notícias RSS", configured: true, coverage: ["Comunicados", "Notícias oficiais"], note: "Feed oficial integrado; o formato e a disponibilidade podem mudar." },
   { id: "bcb_copom_calendar", label: "Banco Central — calendário Copom", configured: true, coverage: ["Reuniões Copom publicadas"], note: "Calendário de reuniões; não equivale à agenda econômica completa." },
@@ -26,7 +26,7 @@ const providers: Provider[] = [
   { id: "coingecko_fallback", label: "CoinGecko — agregador cripto", configured: true, coverage: ["Preço agregado em USD", "Histórico de mercado"], note: "Fallback agregado sujeito a limites dinâmicos.", configurationHint: process.env.COINGECKO_DEMO_API_KEY ? "Chave Demo presente no servidor." : "Chave Demo opcional não configurada; limites públicos podem variar." },
   { id: "frankfurter_fx", label: "Frankfurter — câmbio de referência", configured: true, coverage: ["USD, EUR, GBP, JPY e outras moedas", "Séries diárias e históricas"], note: "Taxas de referência agregadas; não são cotações executáveis ou intradiárias." },
   { id: "cvm_open_data", label: "CVM — fundos", configured: Boolean(supabaseUrl && supabaseKey), coverage: ["Cadastro de fundos", "Informes diários"], note: "Exige Supabase, migrações SQL e ingestão CVM configurados.", configurationHint: supabaseUrl && supabaseKey ? "Variáveis públicas Supabase presentes; esquema e ingestão ainda precisam ser validados." : "Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY e aplique as migrações." },
-  { id: "b3_market_data", label: "B3 — feed oficial licenciado (opcional)", configured: Boolean(process.env.B3_DATA_API_URL && process.env.B3_DATA_API_KEY), coverage: ["Dados oficiais intradiários e eventos corporativos"], note: "Não é necessário para o acompanhamento com fechamentos diários: brapi, Capital Agora, CVM e BCB cobrem os módulos disponíveis. Feed oficial intradiário exige contrato e licença." },
+  { id: "b3_market_data", label: "B3 — feed oficial licenciado (opcional)", configured: Boolean(process.env.B3_DATA_API_URL && process.env.B3_DATA_API_KEY), coverage: ["Dados oficiais intradiários e eventos corporativos"], note: "Não é necessário para o acompanhamento com fechamentos diários: brapi, Yahoo Finance, CVM e BCB cobrem os módulos disponíveis. Feed oficial intradiário exige contrato e licença." },
   { id: "fixed_income_private", label: "Renda fixa privada", configured: false, coverage: ["CDB", "LCI/LCA", "Debêntures"], note: "Sem feed amplo e validado de ofertas por emissor; taxas não serão inventadas." },
   { id: "international_indices", label: "Índices e commodities internacionais", configured: false, coverage: ["Índices globais", "Commodities"], note: "Integração de cotações pendente; o câmbio de referência já está disponível." },
 ];
@@ -46,10 +46,10 @@ export async function GET(request: NextRequest) {
   let health: Health[] = [];
   if (shouldProbe) {
     const probes: Array<Promise<Health>> = [
-      probe("capital_agora", "https://capitalagora.com.br/api/acoes?limite=1"),
       probe("bcb_sgs", "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json"),
       probe("bcb_news", "https://www.bcb.gov.br/api/feed/sitebcb/sitefeeds/noticias?ano=" + new Date().getFullYear()),
       probe("brapi_quotes", "https://brapi.dev/api/quote/PETR4", brapiHeaders),
+      probe("yahoo_chart_fallback", "https://query1.finance.yahoo.com/v8/finance/chart/PETR4.SA?range=1d&interval=1d"),
       probe("brapi_treasury", "https://brapi.dev/api/v2/treasury/indicators?symbols=tesouro-selic-01032031", brapiHeaders),
       probe("kraken_public", "https://api.kraken.com/0/public/Ticker?pair=XBTUSD"),
       probe("coingecko_fallback", "https://api.coingecko.com/api/v3/ping", process.env.COINGECKO_DEMO_API_KEY ? { "x-cg-demo-api-key": process.env.COINGECKO_DEMO_API_KEY } : undefined),
