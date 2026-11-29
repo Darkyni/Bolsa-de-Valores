@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchCapitalQuote } from '@/lib/market-data/capital-agora';
+import { fetchYahooMarketData } from '@/lib/market-data/yahoo-chart';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,11 +49,6 @@ function normalizeBrapi(item: Record<string, unknown>, fallback: string, assetCl
     delayedMinutes: 30,
     notes: ['Fonte agregadora independente; não é feed oficial da B3.', 'Horário de referência informado pelo provedor; confirme a defasagem antes de decisões.'],
   };
-}
-
-async function getCapitalAgoraQuote(symbol: string): Promise<Quote> {
-  const item = await fetchCapitalQuote(symbol);
-  return {symbol:item.symbol,name:item.name,price:item.close as number,currency:'BRL',changeAbsolute:item.changeAbsolute??undefined,changePercent:item.changePercent??undefined,volume:item.volume??undefined,asOf:item.asOf??undefined,source:'Capital Agora · fechamento diário',sourceUrl:'https://capitalagora.com.br/api',status:'close',notes:['Preço de fechamento diário, não cotação intradiária.','Fonte alternativa consultada após indisponibilidade da brapi.']};
 }
 
 async function getBrapiQuote(symbol: string, assetClass: AssetClass): Promise<Quote | null> {
@@ -164,8 +159,10 @@ export async function GET(request: NextRequest) {
         try { return await getBrapiQuote(symbol, assetClass); }
         catch (primaryError) {
           if (assetClass === 'equity' || assetClass === 'fii') {
-            try { return await getCapitalAgoraQuote(symbol); }
-            catch { throw new Error(`brapi e Capital Agora indisponíveis para ${symbol}; tente novamente mais tarde.`); }
+            try {
+              const item = await fetchYahooMarketData(symbol, '5d');
+              return { symbol: item.symbol, name: item.name, price: item.price, currency: item.currency, changeAbsolute: item.previousClose === null ? undefined : item.price - item.previousClose, changePercent: item.changePercent ?? undefined, volume: item.volume ?? undefined, asOf: item.asOf ?? undefined, source: 'Yahoo Finance · gráfico público alternativo', sourceUrl: 'https://finance.yahoo.com/', status: 'indicative' as const, notes: ['Fonte pública não oficial, sujeita a mudanças e limites.','Preço indicativo; confirme a referência e a disponibilidade antes de usar.'] };
+            } catch { throw new Error(`brapi e Yahoo Finance indisponíveis para ${symbol}; tente novamente mais tarde.`); }
           }
           throw primaryError;
         }
@@ -195,7 +192,7 @@ export async function GET(request: NextRequest) {
       checkedAt,
       results: [],
       message,
-      setup: assetClass === 'crypto' ? 'Kraken é a fonte primária; CoinGecko é fallback agregado e pode aplicar limites públicos. Tente novamente ou configure COINGECKO_DEMO_API_KEY.' : 'A brapi permite testar alguns tickers sem chave; para cobertura maior, configure BRAPI_API_KEY.',
+      setup: assetClass === 'crypto' ? 'Kraken é a fonte primária; CoinGecko é fallback agregado e pode aplicar limites públicos. Tente novamente ou configure COINGECKO_DEMO_API_KEY.' : 'A brapi tem cobertura pública limitada; Yahoo Finance é usado como alternativa sem chave. A cobertura pode variar.',
     }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 }
