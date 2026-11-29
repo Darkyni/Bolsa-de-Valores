@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness, Moon, Sun, Sparkles,
   CircleDollarSign, Database, Globe2, GraduationCap, CalendarDays,
@@ -72,27 +73,30 @@ function MobileNavigation({ pathname }: { pathname: string }) {
 
   return (
     <>
-      {moreOpen && (
+      {moreOpen && typeof document !== 'undefined' && createPortal(
         <>
           <button className="mobile-more-backdrop" type="button" aria-label="Fechar menu de módulos" onClick={() => setMoreOpen(false)} />
-          <section className="mobile-more-panel" id="mobile-module-menu" aria-label="Todos os módulos">
+          <section className="mobile-more-panel" id="mobile-module-menu" role="dialog" aria-modal="true" aria-label="Todos os módulos">
             <div className="mobile-more-heading">
               <div><strong>Todos os módulos</strong><span>Acesse qualquer área da plataforma</span></div>
               <button type="button" onClick={() => setMoreOpen(false)} aria-label="Fechar menu"><X size={19}/></button>
             </div>
-            {groups.map((group) => (
-              <div className="mobile-more-group" key={group.label}>
+            {groups.map((group) => {
+              const visibleItems = group.items.filter((item) => extraItems.some((extra) => extra.href === item.href));
+              if (visibleItems.length === 0) return null;
+              return <div className="mobile-more-group" key={group.label}>
                 <h2>{group.label}</h2>
-                {group.items.filter((item) => extraItems.some((extra) => extra.href === item.href)).map(({ label, href, icon: Icon }) => {
+                {visibleItems.map(({ label, href, icon: Icon }) => {
                   const active = isActive(pathname, href);
-                  return <Link key={href} href={href} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined}>
+                  return <Link key={href} href={href} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} onClick={() => setMoreOpen(false)}>
                     <Icon size={18}/><span>{label}</span>
                   </Link>;
                 })}
-              </div>
-            ))}
+              </div>;
+            })}
           </section>
-        </>
+        </>,
+        document.body
       )}
       <nav className="mobile-bottom-nav" aria-label="Navegação principal">
         {primaryMobile.map(({ label, href, icon: Icon }) => {
