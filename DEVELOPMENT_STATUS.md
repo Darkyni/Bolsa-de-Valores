@@ -197,3 +197,15 @@ A feature is production-ready only after source/license review, automated tests,
 - Notícias: API revalida feeds a cada 15 minutos e o painel aberto também atualiza automaticamente a cada 15 minutos; cada matéria exibe fonte, região, horário e identificação de português brasileiro.
 - A atualização de notícias depende da publicação das fontes externas e de sua disponibilidade. A plataforma não republica o texto integral nem inventa notícias quando um feed falha.
 - Limitação mantida: as fichas de FIIs explicam estratégia e tipo de ativo, mas ainda não exibem a lista individual e percentuais atuais de imóveis/CRIs de cada carteira. A ingestão e associação do CDA da CVM por CNPJ permanece como próximo trabalho técnico; o painel não apresenta carteira típica como se fosse a carteira real.
+
+## 2026-11-29 — correção das fichas individualizadas dos ativos
+
+- [x] Corrigido o fallback de ações: tickers que já possuem modelo de receita próprio, mas ainda não tinham perfil descritivo, passam a receber uma ficha derivada do modelo específico daquele ticker em vez da explicação genérica de qualquer ação.
+- [x] Para ações sem perfil individual validado, a interface agora declara explicitamente quais informações ainda não foram confirmadas; não atribui atividade econômica presumida.
+- [x] Para criptoativos sem documentação individual cadastrada, a ficha deixa de presumir utilidades como staking, governança ou pagamentos e identifica os dados técnicos pendentes.
+- [x] Para FIIs sem ticker/segmento confirmado e fundos sem classificação CVM reconhecida, a interface deixa de sugerir uma estratégia ou carteira como se fosse conhecida.
+- [x] Fonte de empresas atualizada para o conjunto oficial de Formulários de Referência da CVM, que contém atividades, riscos, administração, estrutura de capital e dados financeiros: https://dados.cvm.gov.br/dataset/cia_aberta-doc-fre
+- [x] Fichas de fundos mantêm links para cadastro e composição CVM e distinguem claramente carteira real, estratégia declarada e informação indisponível.
+- [ ] Próxima integração de dados reais: ingestão do CDA da CVM por CNPJ/classe, com posições individualizadas, valor de mercado, percentual do PL, competência, origem e sinalização de posições sob confidencialidade. O pipeline atual ingere cadastro e informe diário, mas ainda não ingere CDA.
+- [ ] Próxima integração empresarial: extrair e normalizar dados estruturados do Formulário de Referência e demonstrações financeiras por CNPJ/emissor, associando tickers sem correspondência por nome aproximado.
+- [ ] A descrição de negócio cadastrada não substitui os números e documentos oficiais mais recentes; a UI não deve rotular conteúdo editorial como dado financeiro em tempo real.
