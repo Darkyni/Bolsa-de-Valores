@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
   Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness, Moon, Sun,
-  CircleDollarSign, Database, Globe2, GraduationCap,
-  Landmark, LineChart, Newspaper, ShieldCheck, MoreHorizontal,
+  CircleDollarSign, Database, Globe2, GraduationCap, CalendarDays,
+  Landmark, LineChart, Newspaper, ShieldCheck, MoreHorizontal, BookOpen,
 } from 'lucide-react';
 
 const groups = [
@@ -19,14 +19,17 @@ const groups = [
     { label: 'Renda fixa', href: '/fixed-income', icon: CircleDollarSign },
     { label: 'Criptoativos', href: '/crypto', icon: Bitcoin },
     { label: 'Economia', href: '/economy', icon: Activity },
+    { label: 'Laboratório', href: '/analysis-lab', icon: Activity },
   ]},
   { label: 'Explorar', items: [
     { label: 'Lista de observação', href: '/watchlist', icon: Bookmark },
     { label: 'Notícias', href: '/news', icon: Newspaper },
     { label: 'Fontes de dados', href: '/data-sources', icon: Database },
+    { label: 'Calendário', href: '/calendar', icon: CalendarDays },
   ]},
   { label: 'Aprender', items: [
     { label: 'Academia', href: '/academy', icon: GraduationCap },
+    { label: 'Glossário', href: '/glossary', icon: BookOpen },
   ]},
 ];
 
@@ -36,7 +39,7 @@ const labels = groups.flatMap((group) => group.items).reduce<Record<string, stri
 }, {});
 
 const primaryMobile = [
-  { label: 'Início', href: '/', icon: BarChart3 },
+  { label: 'Visão geral', href: '/', icon: BarChart3 },
   { label: 'Mercados', href: '/markets', icon: Globe2 },
   { label: 'Ações', href: '/equities', icon: LineChart },
   { label: 'Observação', href: '/watchlist', icon: Bookmark },
