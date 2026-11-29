@@ -850,3 +850,31 @@ img, svg, canvas, video { max-width: 100%; }
 .fund-cost-total strong{font:600 22px var(--mono);letter-spacing:-.6px;color:#26384b}
 .fund-cost-estimator p{grid-column:1/-1;font-size:10px;color:#8994a0;line-height:1.55;margin:0}
 @media(max-width:650px){.news-history-grid{grid-template-columns:1fr}.news-history{padding:14px}.fund-cost-estimator{grid-template-columns:1fr}.fund-cost-total strong{font-size:20px}}
+
+
+/* Asset knowledge profiles: clear explanations, governance and risk context */
+.asset-knowledge{margin:18px 0 4px;padding:16px;border:1px solid #e5e9ed;border-radius:10px;background:linear-gradient(180deg,#fbfcfd 0%,#fff 100%);min-width:0}
+.asset-knowledge-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.asset-knowledge-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#edf3f0;color:#3f7962;flex:0 0 auto}
+.asset-knowledge-heading h4{font:750 16px var(--display);color:#26384b;margin:3px 0 0}
+.asset-knowledge-summary{font:600 13px var(--sans);line-height:1.7;color:#35475a;margin:0 0 13px}
+.asset-knowledge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.asset-knowledge-grid article{padding:12px;border:1px solid #edf0f2;border-radius:8px;background:#fff;min-width:0}
+.asset-knowledge-grid article>span{display:block;font:700 10px var(--sans);letter-spacing:.03em;text-transform:uppercase;color:#728091;margin-bottom:7px}
+.asset-knowledge-grid article p{font:400 11px/1.7 var(--sans);color:#536274;margin:0}
+.asset-knowledge-governance{display:flex;gap:10px;padding:12px;margin-top:10px;background:#f4f7f6;border-radius:8px;min-width:0}
+.asset-knowledge-governance-icon{color:#4c8069;flex:0 0 auto;margin-top:2px}
+.asset-knowledge-governance strong{font:700 11px var(--sans);color:#314b3e}
+.asset-knowledge-governance p{font:400 11px/1.7 var(--sans);color:#53675d;margin:5px 0 0;overflow-wrap:anywhere}
+.asset-knowledge-governance small{display:block;font-size:10px;color:#75857c;margin-top:5px}
+.asset-knowledge-risks{margin-top:12px}
+.asset-knowledge-risks>div{display:flex;align-items:center;gap:7px;color:#8a6c3d}
+.asset-knowledge-risks>div strong{font:700 11px var(--sans);color:#66573f}
+.asset-knowledge-risks ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;padding-left:17px;margin:9px 0 0}
+.asset-knowledge-risks li{font:400 10px/1.6 var(--sans);color:#687585}
+.asset-knowledge-footer{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:start;gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid #edf0f2;color:#8b96a2}
+.asset-knowledge-footer p{font:400 10px/1.6 var(--sans);margin:0}
+.asset-knowledge-footer a{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#5b7891;text-decoration:none;font:650 10px var(--sans)}
+.asset-knowledge-footer a:hover{text-decoration:underline}
+.market-quote-table tbody tr.treasury-row-selected{background:#f0f5f2;box-shadow:inset 3px 0 #4f826a}
+@media(max-width:560px){.asset-knowledge{padding:13px}.asset-knowledge-grid{grid-template-columns:1fr}.asset-knowledge-risks ul{grid-template-columns:1fr}.asset-knowledge-footer{grid-template-columns:16px minmax(0,1fr)}.asset-knowledge-footer a{grid-column:2}.asset-knowledge-summary{font-size:12px}}
