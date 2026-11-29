@@ -104,7 +104,7 @@ function EyeComfortToggle() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
-  if (pathname === '/') return <>{children}<MobileNavigation pathname={pathname}/></>;
+  if (pathname === '/') return <>{children}<div className="home-eye-toggle"><EyeComfortToggle/></div><MobileNavigation pathname={pathname}/></>;
 
   return (
     <>
