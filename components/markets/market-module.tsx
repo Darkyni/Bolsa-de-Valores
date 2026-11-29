@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Activity, ArrowUpRight, BookOpen, Database, Info, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { AssetKnowledgePanel } from '@/components/markets/asset-knowledge-panel';
 
 type AssetClass = 'equity' | 'fii' | 'crypto';
 type Quote = { symbol: string; name: string; price: number; currency: string; changeAbsolute?: number; changePercent?: number; volume?: number; asOf?: string; delayedMinutes?: number; source: string; sourceUrl: string; status: 'close' | 'delayed' | 'indicative'; notes: string[] };
@@ -31,6 +32,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
   const [checkedAt, setCheckedAt] = useState('');
   const [treasury, setTreasury] = useState<TreasuryPayload | null>(null);
   const [treasuryLoading, setTreasuryLoading] = useState(false);
+  const [selectedTreasury, setSelectedTreasury] = useState('');
   const [history, setHistory] = useState<HistoryPayload | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState('');
@@ -72,7 +74,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
     fetch('/api/market-data/treasury', { cache: 'no-store' }).then(async (response) => {
       const payload = await response.json() as TreasuryPayload;
       if (!response.ok) throw new Error(payload.message || 'Consulta indisponível');
-      if (active) setTreasury(payload);
+      if (active) { setTreasury(payload); setSelectedTreasury((current) => current || payload.results?.[0]?.symbol || ''); }
     }).catch((cause) => { if (active) setTreasury({ status: 'provider_unavailable', source: 'Tesouro Transparente', sourceUrl: 'https://www.tesourotransparente.gov.br/temas/divida-publica-federal/tesouro-direto', requestedAt: new Date().toISOString(), results: [], message: cause instanceof Error ? cause.message : 'Falha ao consultar títulos.' }); })
       .finally(() => { if (active) setTreasuryLoading(false); });
     return () => { active = false; };
@@ -103,7 +105,8 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
       <div className="tool-title"><Activity size={18}/><div><span className="eyebrow">TESOURO DIRETO · DADOS PÚBLICOS</span><h2>Taxas e preços indicativos</h2></div></div>
       <p>Consulta diária das taxas e preços oficiais publicados pelo Tesouro Nacional. Os valores são da manhã e não representam cotações intradiárias.</p>
       {treasuryLoading && <p className="market-quote-message">Consultando títulos públicos…</p>}
-      {!treasuryLoading && treasury?.results?.length ? <div className="market-quote-table-wrap"><table className="market-quote-table"><thead><tr><th>Título</th><th>Vencimento</th><th>Taxa compra</th><th>Taxa venda</th><th>Preço compra</th><th>Data-base</th><th>Interpretação</th></tr></thead><tbody>{treasury.results.map((item) => <tr key={item.symbol}><td><strong>{item.bondType}</strong><small>{item.indexer}</small></td><td>{new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(item.maturityDate + 'T00:00:00Z'))}</td><td>{item.buyRate === null ? '—' : item.buyRate.toFixed(2) + '% a.a.'}</td><td>{item.sellRate === null ? '—' : item.sellRate.toFixed(2) + '% a.a.'}</td><td>{item.buyPrice === null ? '—' : money(item.buyPrice, 'BRL')}</td><td className={item.isStale ? 'negative' : ''}>{item.baseDate ? new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(item.baseDate + 'T00:00:00Z')) : '—'}<small>{item.isStale ? 'Desatualizada' : 'Recente'}</small></td><td><small>{item.rateDescription || 'Consulte o indexador do título.'}</small></td></tr>)}</tbody></table></div> : !treasuryLoading && <p className="market-quote-error">{treasury?.message || 'A fonte não retornou títulos para esta consulta.'}</p>}
+      {!treasuryLoading && treasury?.results?.length ? <div className="market-quote-table-wrap"><table className="market-quote-table"><thead><tr><th>Título</th><th>Vencimento</th><th>Taxa compra</th><th>Taxa venda</th><th>Preço compra</th><th>Data-base</th><th>Interpretação</th></tr></thead><tbody>{treasury.results.map((item) => <tr key={item.symbol} className={selectedTreasury === item.symbol ? 'treasury-row-selected' : ''} onClick={() => setSelectedTreasury(item.symbol)} aria-pressed={selectedTreasury === item.symbol} style={{ cursor: 'pointer' }}><td><strong>{item.bondType}</strong><small>{item.indexer}</small></td><td>{new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(item.maturityDate + 'T00:00:00Z'))}</td><td>{item.buyRate === null ? '—' : item.buyRate.toFixed(2) + '% a.a.'}</td><td>{item.sellRate === null ? '—' : item.sellRate.toFixed(2) + '% a.a.'}</td><td>{item.buyPrice === null ? '—' : money(item.buyPrice, 'BRL')}</td><td className={item.isStale ? 'negative' : ''}>{item.baseDate ? new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(item.baseDate + 'T00:00:00Z')) : '—'}<small>{item.isStale ? 'Desatualizada' : 'Recente'}</small></td><td><small>{item.rateDescription || 'Consulte o indexador do título.'}</small></td></tr>)}</tbody></table></div> : !treasuryLoading && <p className="market-quote-error">{treasury?.message || 'A fonte não retornou títulos para esta consulta.'}</p>}
+      {treasury?.results?.length && selectedTreasury && <AssetKnowledgePanel assetClass="fixed-income" symbol={selectedTreasury} name={treasury.results.find((item) => item.symbol === selectedTreasury)?.bondType ?? selectedTreasury} classification={treasury.results.find((item) => item.symbol === selectedTreasury)?.indexer ?? null}/>}
       {treasury?.note && <p className="market-quote-meta">{treasury.note}</p>}
       {treasury && <p className="market-quote-source">Fonte: <a href={treasury.sourceUrl || 'https://brapi.dev/docs/tesouro-direto'} target="_blank" rel="noreferrer">{treasury.source}</a> · referência do provedor: {dateTime(treasury.requestedAt)}</p>}
     </section>}
