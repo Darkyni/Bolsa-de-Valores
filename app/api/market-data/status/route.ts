@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { fetchTreasuryTransparency } from "@/lib/market-data/tesouro-transparente";
 
 export const dynamic = "force-dynamic";
 
@@ -6,7 +7,7 @@ type Provider = {
   id: string; label: string; configured: boolean; coverage: string[]; note: string;
   configurationHint?: string;
 };
-type Health = { id: string; availability: "reachable" | "provider_error" | "unreachable"; httpStatus: number | null; latencyMs: number };
+type Health = { id: string; availability: "reachable" | "provider_error" | "unreachable"; httpStatus: number | null; latencyMs: number; details?: { rows: number; baseDate: string | null; validation: string } };
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -37,6 +38,29 @@ async function probe(id: string, url: string, headers?: HeadersInit): Promise<He
   }
 }
 
+
+async function probeTreasuryData(): Promise<Health> {
+  const started = Date.now();
+  try {
+    const data = await fetchTreasuryTransparency();
+    return {
+      id: "fixed_income",
+      availability: data.results.length > 0 ? "reachable" : "provider_error",
+      httpStatus: 200,
+      latencyMs: Date.now() - started,
+      details: { rows: data.results.length, baseDate: data.baseDate, validation: "CSV oficial baixado e linhas de títulos interpretadas com sucesso." },
+    };
+  } catch (error) {
+    return {
+      id: "fixed_income",
+      availability: "provider_error",
+      httpStatus: null,
+      latencyMs: Date.now() - started,
+      details: { rows: 0, baseDate: null, validation: error instanceof Error ? error.message : "Falha ao validar o CSV oficial." },
+    };
+  }
+}
+
 export async function GET(request: NextRequest) {
   const shouldProbe = request.nextUrl.searchParams.get("probe") === "1";
   let health: Health[] = [];
@@ -47,7 +71,7 @@ export async function GET(request: NextRequest) {
       probe("brapi_quotes", "https://brapi.dev/api/quote/PETR4"),
       probe("yahoo_chart_fallback", "https://query1.finance.yahoo.com/v8/finance/chart/PETR4.SA?range=1d&interval=1d"),
       probe("tesouro_transparente", "https://www.tesourotransparente.gov.br/ckan/api/3/action/package_show?id=taxas-dos-titulos-ofertados-pelo-tesouro-direto"),
-      probe("fixed_income", "https://www.tesourotransparente.gov.br/ckan/api/3/action/package_show?id=taxas-dos-titulos-ofertados-pelo-tesouro-direto"),
+      probeTreasuryData(),
       probe("kraken_public", "https://api.kraken.com/0/public/Ticker?pair=XBTUSD"),
       probe("coingecko_fallback", "https://api.coingecko.com/api/v3/ping", process.env.COINGECKO_DEMO_API_KEY ? { "x-cg-demo-api-key": process.env.COINGECKO_DEMO_API_KEY } : undefined),
       probe("frankfurter_fx", "https://api.frankfurter.dev/v2/rates?base=USD&quotes=BRL"),
@@ -65,7 +89,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     generatedAt: new Date().toISOString(),
     probePerformed: shouldProbe,
-    policy: "Integração implementada não significa feed em tempo real, qualidade validada ou licença de redistribuição. O teste verifica apenas a resposta HTTP do endpoint; não valida todos os símbolos, dados ou permissões.",
+    policy: "Integração implementada não significa feed em tempo real ou licença de redistribuição. Para o Tesouro Direto, a verificação baixa o CSV oficial e valida se há títulos interpretáveis; outros provedores são verificados apenas por resposta HTTP.",
     providers: result,
     summary: {
       total: result.length,
