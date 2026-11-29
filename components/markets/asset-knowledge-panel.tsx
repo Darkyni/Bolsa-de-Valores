@@ -115,6 +115,12 @@ const generic: Record<AssetClass, Profile> = {
   'fixed-income': { summary: 'Renda fixa é um empréstimo feito a um governo, banco ou empresa em troca de remuneração prevista em contrato.', function: 'O investidor recebe juros e/ou atualização por um indexador, conforme as condições do título.', exposure: 'O dinheiro financia o emissor: Governo Federal, instituição financeira ou empresa, dependendo do produto.', risks: ['Risco de crédito do emissor', 'Oscilação de preço antes do vencimento', 'Liquidez e carência', 'Inflação e reinvestimento'] },
 };
 
+const cryptoDocs: Record<string, string> = {
+  BTC: 'https://bitcoin.org/pt_BR/', ETH: 'https://ethereum.org/pt-br/', SOL: 'https://solana.com/',
+  XRP: 'https://xrpl.org/', ADA: 'https://cardano.org/', DOGE: 'https://dogecoin.com/',
+  LINK: 'https://chain.link/', AVAX: 'https://www.avax.network/', DOT: 'https://polkadot.com/', LTC: 'https://litecoin.org/',
+};
+
 function profileFor(assetClass: AssetClass, symbol: string, classification?: string | null, segment?: string | null): Profile {
   if (assetClass === 'equity') return equityProfiles[symbol] ?? generic.equity;
   if (assetClass === 'crypto') return cryptoProfiles[symbol] ?? generic.crypto;
@@ -123,7 +129,7 @@ function profileFor(assetClass: AssetClass, symbol: string, classification?: str
     const key = Object.keys(classProfiles).find((item) => (classification ?? '').toLocaleLowerCase('pt-BR').includes(item.toLocaleLowerCase('pt-BR')));
     return key ? classProfiles[key] : generic.fund;
   }
-  if (assetClass === 'fixed-income') return generic['fixed-income'];
+  if (assetClass === 'fixed-income') return { ...generic['fixed-income'], exposure: generic['fixed-income'].exposure + (classification ? ' Neste título, o indexador informado é ' + classification + '.' : '') };
   return generic.fii;
 }
 
@@ -131,7 +137,7 @@ export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, cla
   const profile = profileFor(assetClass, symbol.toUpperCase(), classification, segment);
   const title = assetClass === 'equity' ? 'Conheça a empresa' : assetClass === 'fii' ? 'Entenda este FII' : assetClass === 'crypto' ? 'Entenda este protocolo' : assetClass === 'fund' ? 'Entenda este fundo' : 'Como funciona este título';
   const primarySource = assetClass === 'fund' || assetClass === 'fii' ? 'CVM · Dados Abertos' : assetClass === 'equity' ? 'B3 · Empresas listadas' : assetClass === 'crypto' ? 'Documentação do protocolo' : 'Tesouro Nacional';
-  const primaryUrl = assetClass === 'fii' ? 'https://dados.cvm.gov.br/dataset/fi-doc-cda' : assetClass === 'fund' ? 'https://dados.cvm.gov.br/dataset/fi-cad' : assetClass === 'equity' ? 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm' : assetClass === 'crypto' ? ({ BTC: 'https://bitcoin.org/pt_BR/', ETH: 'https://ethereum.org/pt-br/', SOL: 'https://solana.com/', XRP: 'https://xrpl.org/', ADA: 'https://cardano.org/', DOGE: 'https://dogecoin.com/', LINK: 'https://chain.link/', AVAX: 'https://www.avax.network/', DOT: 'https://polkadot.com/', LTC: 'https://litecoin.org/' }[symbol] ?? 'https://ethereum.org/pt-br/') : 'https://www.tesourotransparente.gov.br/';
+  const primaryUrl = assetClass === 'fii' ? 'https://dados.cvm.gov.br/dataset/fi-doc-cda' : assetClass === 'fund' ? 'https://dados.cvm.gov.br/dataset/fi-cad' : assetClass === 'equity' ? 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm' : assetClass === 'crypto' ? (cryptoDocs[symbol] ?? 'https://ethereum.org/pt-br/') : 'https://www.tesourotransparente.gov.br/';
 
   return <section className="asset-knowledge" aria-labelledby="asset-knowledge-title">
     <div className="asset-knowledge-heading"><span className="asset-knowledge-mark"><BookOpen size={17}/></span><div><span className="equities-kicker">GUIA DO ATIVO</span><h4 id="asset-knowledge-title">{title}</h4></div></div>
@@ -148,6 +154,6 @@ export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, cla
       </div>
     </div>
     <div className="asset-knowledge-risks"><div><ShieldAlert size={15}/><strong>Principais riscos para observar</strong></div><ul>{profile.risks.map((risk) => <li key={risk}>{risk}</li>)}</ul></div>
-    <div className="asset-knowledge-footer"><CircleHelp size={14}/><p>Esta é uma explicação educativa. A carteira efetiva pode mudar. Para saber exatamente em quais ativos o fundo investe hoje, consulte o relatório mais recente e os documentos oficiais; campos não disponíveis não são estimados.</p><a href={primaryUrl.split(' ; ')[0]} target="_blank" rel="noreferrer">Fonte oficial <ExternalLink size={12}/></a></div>
+    <div className="asset-knowledge-footer"><CircleHelp size={14}/><p>Fonte contextual: {primarySource}. Esta é uma explicação educativa. A carteira efetiva pode mudar. Para saber exatamente em quais ativos o fundo investe hoje, consulte o relatório mais recente e os documentos oficiais; campos não disponíveis não são estimados.</p><a href={primaryUrl.split(' ; ')[0]} target="_blank" rel="noreferrer">Fonte oficial <ExternalLink size={12}/></a></div>
   </section>;
 }
