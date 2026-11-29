@@ -6,6 +6,8 @@ export const dynamic = 'force-dynamic';
 type Asset = Record<string, unknown>;
 type Ranked = { symbol:string; name:string; price:number|null; currency:string; score:number; changePercent:number|null; volume:number|null; thesis:string[]; risks:string[]; source:string; asOf:string|null; metrics:Record<string,string|number|null> };
 
+// The route aggregates provider payloads whose schemas are validated by the consuming adapters.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function getJson(url:string):Promise<any>{
   const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(18000)});
   if(!response.ok)throw new Error('Fonte respondeu HTTP '+response.status);
@@ -51,8 +53,10 @@ function rankCrypto(rows:Asset[]):Ranked[]{
 
 export async function GET(request:NextRequest){
  const origin=request.nextUrl.origin;
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const results:any[]=[];
  const errors:string[]=[];
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const run=async(name:string,path:string,build:(data:any)=>any)=>{
   try{const data=await getJson(new URL(path,origin).toString());results.push(build(data));}
   catch(e){errors.push(name+': '+(e instanceof Error?e.message:'fonte indisponível'));results.push({id:name,status:'unavailable',items:[],message:'Dados indisponíveis nesta atualização.'});}
