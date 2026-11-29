@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, Clock3, RefreshCw, Search, TrendingDown, TrendingUp, BookmarkPlus } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { addFinanceWatchItem } from '@/lib/watchlist/client';
+import { AssetKnowledgePanel } from '@/components/markets/asset-knowledge-panel';
 
 type Equity = {
   symbol: string;
@@ -311,6 +312,7 @@ export function EquitiesExperience() {
             {historyMethodology && <p className="equities-chart-note">{historyMethodology}</p>}
             {historySource && <p className="equities-chart-source">Fonte do histórico: {historySource}. Série diária; o fechamento ajustado é usado quando fornecido.</p>}
           </section>
+          {selected && <AssetKnowledgePanel assetClass="equity" symbol={selected.symbol} name={selected.name} sector={selected.sector} classification={selected.subsector}/>}
           <div className="equities-data-note"><Activity size={15}/><p>Dados para acompanhamento, não para execução de ordens. A lista mostra o último fechamento publicado; a consulta individual pode ter atraso do provedor. Confirme fonte e horário antes de tomar decisões.</p></div>
         </div>
       </section>
