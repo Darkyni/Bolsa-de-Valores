@@ -44,12 +44,19 @@ export async function GET(request: NextRequest) {
     }
   } catch { /* Fallback público abaixo. */ }
 
-  const results = await Promise.all(symbols.map(async (symbol) => {
-    try {
-      const quote = await fetchYahooMarketData(symbol, '5d');
-      return { symbol, name: quote.name || symbol, price: quote.price, navPerShare: null, priceToNav: null, dividendYield12m: null, dividendYield1m: null, monthlyReturn: quote.changePercent === null ? null : quote.changePercent / 100, totalInvestors: null, equity: null, totalAssets: null, segmentType: null, segment: null, asOfDate: quote.asOf };
-    } catch { return null; }
-  }));
+  const results: Array<{ symbol: string; name: string; price: number; navPerShare: null; priceToNav: null; dividendYield12m: null; dividendYield1m: null; monthlyReturn: number | null; totalInvestors: null; equity: null; totalAssets: null; segmentType: null; segment: null; asOfDate: string | null } | null> = new Array(symbols.length);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(6, symbols.length) }, async () => {
+    while (cursor < symbols.length) {
+      const index = cursor++;
+      const symbol = symbols[index];
+      try {
+        const quote = await fetchYahooMarketData(symbol, '5d');
+        results[index] = { symbol, name: quote.name || symbol, price: quote.price, navPerShare: null, priceToNav: null, dividendYield12m: null, dividendYield1m: null, monthlyReturn: quote.changePercent === null ? null : quote.changePercent / 100, totalInvestors: null, equity: null, totalAssets: null, segmentType: null, segment: null, asOfDate: quote.asOf };
+      } catch { results[index] = null; }
+    }
+  });
+  await Promise.all(workers);
   const available = results.filter((item): item is NonNullable<typeof item> => item !== null);
   return NextResponse.json({
     status: available.length ? 'ok' : 'provider_unavailable',
