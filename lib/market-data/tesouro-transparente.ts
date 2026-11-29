@@ -72,11 +72,78 @@ export function parseTreasuryCsv(csv: string, now = Date.now()): TreasuryRow[] {
   return parsed.filter((row) => row.baseDate === latestBase).sort((a, b) => a.bondType.localeCompare(b.bondType, 'pt-BR') || a.maturityDate.localeCompare(b.maturityDate));
 }
 
+const CKAN_PACKAGE_API = 'https://www.tesourotransparente.gov.br/ckan/api/3/action/package_show?id=taxas-dos-titulos-ofertados-pelo-tesouro-direto';
+const KNOWN_CSV_URL = 'https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv';
+
+type CkanPackage = {
+  success?: boolean;
+  result?: { resources?: Array<{ id?: string; format?: string; name?: string; url?: string; state?: string }> };
+};
+
+/** Resolve the current CSV resource from Tesouro's CKAN catalog instead of pinning a resource ID forever. */
+export function resolveTreasuryCsvUrl(payload: CkanPackage): string | null {
+  if (!payload.success || !Array.isArray(payload.result?.resources)) return null;
+  const resource = payload.result.resources.find((item) =>
+    item.state === 'active' &&
+    (item.format ?? '').toLocaleLowerCase('pt-BR') === 'csv' &&
+    /taxas dos títulos ofertados pelo tesouro direto/i.test(item.name ?? ''),
+  ) ?? payload.result.resources.find((item) =>
+    item.state === 'active' && (item.format ?? '').toLocaleLowerCase('pt-BR') === 'csv',
+  );
+  if (!resource?.url) return null;
+  try {
+    const url = new URL(resource.url);
+    return url.protocol === 'https:' && url.hostname === 'www.tesourotransparente.gov.br' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchText(url: string, accept: string): Promise<Response> {
+  return fetch(url, {
+    headers: { Accept: accept, 'User-Agent': 'FinanceIntelligencePlatform/1.0 (public Tesouro Nacional open data)' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(20000),
+  });
+}
+
 export async function fetchTreasuryTransparency(): Promise<{ results: TreasuryRow[]; baseDate: string | null }> {
-  const url = 'https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a38-a1eb-6410f23d90de/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv';
-  const response = await fetch(url, { headers: { Accept: 'text/csv' }, next: { revalidate: 3600 }, signal: AbortSignal.timeout(20000) });
-  if (!response.ok) throw new Error(`Tesouro Transparente respondeu HTTP ${response.status}`);
-  const results = parseTreasuryCsv(await response.text());
-  if (!results.length) throw new Error('O arquivo oficial do Tesouro não trouxe linhas válidas ou mudou de formato.');
-  return { results, baseDate: results[0]?.baseDate ?? null };
+  let csvUrl: string | null = null;
+  let catalogError = '';
+  try {
+    const catalog = await fetchText(CKAN_PACKAGE_API, 'application/json');
+    if (!catalog.ok) throw new Error(`catálogo CKAN HTTP ${catalog.status}`);
+    const metadata = await catalog.json() as CkanPackage;
+    csvUrl = resolveTreasuryCsvUrl(metadata);
+    if (!csvUrl) throw new Error('o catálogo não informou um recurso CSV ativo para as taxas');
+  } catch (error) {
+    catalogError = error instanceof Error ? error.message : 'falha ao consultar o catálogo CKAN';
+  }
+
+  // The second URL is a last-known official resource fallback, not a fabricated market-data source.
+  const candidates = [...new Set([csvUrl, KNOWN_CSV_URL].filter((value): value is string => Boolean(value)))];
+  let lastDownloadError = '';
+  for (const url of candidates) {
+    try {
+      const response = await fetchText(url, 'text/csv, application/octet-stream;q=0.9, */*;q=0.8');
+      if (!response.ok) {
+        lastDownloadError = `arquivo CSV respondeu HTTP ${response.status}`;
+        continue;
+      }
+      if (/text\/html/i.test(response.headers.get('content-type') ?? '')) {
+        lastDownloadError = 'o endereço do CSV retornou HTML em vez do arquivo';
+        continue;
+      }
+      const results = parseTreasuryCsv(await response.text());
+      if (!results.length) {
+        lastDownloadError = 'o CSV foi baixado, mas não contém linhas válidas ou mudou de formato';
+        continue;
+      }
+      return { results, baseDate: results[0]?.baseDate ?? null };
+    } catch (error) {
+      lastDownloadError = error instanceof Error ? error.message : 'falha ao baixar o CSV';
+    }
+  }
+
+  throw new Error(`Não foi possível obter as taxas do Tesouro Direto. Catálogo: ${catalogError || 'consultado'}. Download: ${lastDownloadError || 'não tentado'}.`);
 }
