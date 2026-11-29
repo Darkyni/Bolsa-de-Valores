@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
       const assets = (payload.fiis ?? payload.results ?? []).flatMap((item) => {
         const symbol = String(item.symbol ?? "").trim().toUpperCase();
         if (!/^[A-Z0-9]{5,6}$/.test(symbol)) return [];
-        return [{ symbol, name: String(item.name ?? symbol), close: typeof item.price === "number" ? item.price : null, changePercent: typeof item.changePercent === "number" ? item.changePercent : null, volume: typeof item.volume === "number" ? item.volume : null, totalInvestors: typeof item.totalInvestors === "number" ? item.totalInvestors : null, priceToNav: typeof item.priceToNav === "number" ? item.priceToNav : null, dividendYield12m: typeof item.dividendYield12m === "number" ? item.dividendYield12m : null, navPerShare: typeof item.navPerShare === "number" ? item.navPerShare : null, segmentType: item.segmentType ?? null, segment: item.segmentoAtuacao ?? null }];
+        return [{ symbol, name: String(item.name ?? symbol), close: typeof item.price === "number" ? item.price : null, changePercent: typeof item.changePercent === "number" ? item.changePercent : null, volume: typeof item.volume === "number" ? item.volume : null, totalInvestors: typeof item.totalInvestors === "number" ? item.totalInvestors : null, priceToNav: typeof item.priceToNav === "number" ? item.priceToNav : null, dividendYield12m: typeof item.dividendYield12m === "number" ? item.dividendYield12m : null, navPerShare: typeof item.navPerShare === "number" ? item.navPerShare : null, segmentType: item.segmentType ?? null, segment: item.segmentoAtuacao ?? null, administrator: typeof item.administrator === 'string' ? item.administrator : null, manager: typeof item.manager === 'string' ? item.manager : null }];
       });
       if (assets.length) return NextResponse.json({ status: "ok", assetClass, assets, totalCount: payload.totalCount ?? assets.length, currentPage: payload.currentPage ?? page, totalPages: payload.totalPages ?? 1, requestedAt: payload.requestedAt ?? new Date().toISOString(), source: "brapi.dev", sourceUrl: "https://brapi.dev/docs/fiis/listagem", methodology: "Catálogo e indicadores conforme cobertura e plano do provedor." }, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=1800" } });
     }
@@ -72,13 +72,13 @@ export async function GET(request: NextRequest) {
   const quoted = await withConcurrency(universe, 8, async (item) => {
     try {
       const quote = await fetchBrapiPublicQuote(item.symbol);
-      return { symbol: item.symbol, name: item.name, close: quote.price, changePercent: quote.changePercent, volume: quote.volume, totalInvestors: null, priceToNav: null, dividendYield12m: null, navPerShare: null, segmentType: null, segment: null, asOf: quote.asOf };
+      return { symbol: item.symbol, name: item.name, close: quote.price, changePercent: quote.changePercent, volume: quote.volume, totalInvestors: null, priceToNav: null, dividendYield12m: null, navPerShare: null, segmentType: null, segment: null, administrator: null, manager: null, asOf: quote.asOf };
     } catch {
       try {
         const quote = await fetchYahooMarketData(item.symbol, "5d");
         return { symbol: item.symbol, name: item.name, close: quote.price, changePercent: quote.changePercent, volume: quote.volume, totalInvestors: null, priceToNav: null, dividendYield12m: null, navPerShare: null, segmentType: null, segment: null, asOf: quote.asOf };
       } catch {
-        return { symbol: item.symbol, name: item.name, close: null, changePercent: null, volume: null, totalInvestors: null, priceToNav: null, dividendYield12m: null, navPerShare: null, segmentType: null, segment: null, asOf: null };
+        return { symbol: item.symbol, name: item.name, close: null, changePercent: null, volume: null, totalInvestors: null, priceToNav: null, dividendYield12m: null, navPerShare: null, segmentType: null, segment: null, administrator: null, manager: null, asOf: null };
       }
     }
   });
