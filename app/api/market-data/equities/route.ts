@@ -19,15 +19,22 @@ const EQUITY_UNIVERSE = [
 ].map(([symbol, name]) => ({ symbol, name }));
 
 async function fallbackCatalog(search: string, limit: number) {
-  const filtered = EQUITY_UNIVERSE.filter((item) => !search || item.symbol.includes(search) || item.name.toLocaleUpperCase('pt-BR').includes(search));
-  const output = await Promise.all(filtered.slice(0, Math.min(limit, 100)).map(async (item) => {
-    try {
-      const quote = await fetchYahooMarketData(item.symbol, '5d');
-      return { symbol: item.symbol, name: item.name, close: quote.price, changePercent: quote.changePercent, changeAbsolute: quote.previousClose === null ? null : quote.price - quote.previousClose, volume: quote.volume, marketCap: null, sector: null, subsector: null, subType: null, logo: null };
-    } catch {
-      return { symbol: item.symbol, name: item.name, close: null, changePercent: null, changeAbsolute: null, volume: null, marketCap: null, sector: null, subsector: null, subType: null, logo: null };
+  const filtered = EQUITY_UNIVERSE.filter((item) => !search || item.symbol.includes(search) || item.name.toLocaleUpperCase('pt-BR').includes(search)).slice(0, Math.min(limit, 100));
+  const output: Array<{ symbol: string; name: string; close: number | null; changePercent: number | null; changeAbsolute: number | null; volume: number | null; marketCap: number | null; sector: string | null; subsector: string | null; subType: string | null; logo: string | null }> = new Array(filtered.length);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(8, filtered.length) }, async () => {
+    while (cursor < filtered.length) {
+      const index = cursor++;
+      const item = filtered[index];
+      try {
+        const quote = await fetchYahooMarketData(item.symbol, '5d');
+        output[index] = { symbol: item.symbol, name: item.name, close: quote.price, changePercent: quote.changePercent, changeAbsolute: quote.previousClose === null ? null : quote.price - quote.previousClose, volume: quote.volume, marketCap: null, sector: null, subsector: null, subType: null, logo: null };
+      } catch {
+        output[index] = { symbol: item.symbol, name: item.name, close: null, changePercent: null, changeAbsolute: null, volume: null, marketCap: null, sector: null, subsector: null, subType: null, logo: null };
+      }
     }
-  }));
+  });
+  await Promise.all(workers);
   return output;
 }
 
