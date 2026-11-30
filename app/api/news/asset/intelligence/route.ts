@@ -4,7 +4,7 @@ import { parseGlobalFeed } from "@/lib/news/global-rss";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type Article = { title: string; url: string; publishedAt: string | null; summary: string | null; source: string; region: string };
+type Article = { title: string; url: string; sourceUrl?: string; publishedAt: string | null; summary: string | null; source: string; region: string };
 const FEED = "https://news.google.com/rss/search";
 
 async function search(query: string): Promise<Article[]> {
@@ -25,7 +25,7 @@ function unique(items: Article[]) {
 }
 function isOfficial(article: Article) {
   try {
-    const host = new URL(article.url).hostname.toLowerCase().replace(/^www\./, "");
+    const host = new URL(article.sourceUrl || article.url).hostname.toLowerCase().replace(/^www\./, "");
     return host === "gov.br" || host.endsWith(".gov.br") || host === "b3.com.br" || host.endsWith(".b3.com.br") || host === "cvm.gov.br" || host.endsWith(".cvm.gov.br");
   } catch { return false; }
 }
