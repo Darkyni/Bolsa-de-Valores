@@ -3,7 +3,7 @@ import { fetchYahooMarketData } from "@/lib/market-data/yahoo-chart";
 import { fetchBrapiPublicQuote } from "@/lib/market-data/brapi-public";
 
 export const runtime = "nodejs";
-export const revalidate = 900;
+export const revalidate = 60;
 
 const CRYPTO_ASSETS = [
   { symbol: "BTC", name: "Bitcoin" }, { symbol: "ETH", name: "Ethereum" }, { symbol: "SOL", name: "Solana" },
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
   url.searchParams.set("sortOrder", "desc");
 
   try {
-    const upstream = await fetch(url, { headers, next: { revalidate: 900 }, signal: AbortSignal.timeout(10000) });
+    const upstream = await fetch(url, { headers, next: { revalidate: 60 }, signal: AbortSignal.timeout(10000) });
     if (upstream.ok) {
       const payload = await upstream.json() as { fiis?: Array<Record<string, unknown>>; results?: Array<Record<string, unknown>>; totalCount?: number; totalPages?: number; currentPage?: number; requestedAt?: string };
       const assets = (payload.fiis ?? payload.results ?? []).flatMap((item) => {
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
         if (!/^[A-Z0-9]{5,6}$/.test(symbol)) return [];
         return [{ symbol, name: String(item.name ?? symbol), close: typeof item.price === "number" ? item.price : null, changePercent: typeof item.changePercent === "number" ? item.changePercent : null, volume: typeof item.volume === "number" ? item.volume : null, totalInvestors: typeof item.totalInvestors === "number" ? item.totalInvestors : null, priceToNav: typeof item.priceToNav === "number" ? item.priceToNav : null, dividendYield12m: typeof item.dividendYield12m === "number" ? item.dividendYield12m : null, navPerShare: typeof item.navPerShare === "number" ? item.navPerShare : null, segmentType: item.segmentType ?? null, segment: item.segmentoAtuacao ?? null, administrator: typeof item.administrator === 'string' ? item.administrator : null, manager: typeof item.manager === 'string' ? item.manager : null }];
       });
-      if (assets.length) return NextResponse.json({ status: "ok", assetClass, assets, totalCount: payload.totalCount ?? assets.length, currentPage: payload.currentPage ?? page, totalPages: payload.totalPages ?? 1, requestedAt: payload.requestedAt ?? new Date().toISOString(), source: "brapi.dev", sourceUrl: "https://brapi.dev/docs/fiis/listagem", methodology: "Catálogo e indicadores conforme cobertura e plano do provedor." }, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=1800" } });
+      if (assets.length) return NextResponse.json({ status: "ok", assetClass, assets, totalCount: payload.totalCount ?? assets.length, currentPage: payload.currentPage ?? page, totalPages: payload.totalPages ?? 1, requestedAt: payload.requestedAt ?? new Date().toISOString(), source: "brapi.dev", sourceUrl: "https://brapi.dev/docs/fiis/listagem", methodology: "Catálogo e indicadores conforme cobertura e plano do provedor." }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" } });
     }
   } catch { /* The no-key fallback below keeps the catalog usable. */ }
 
@@ -89,5 +89,5 @@ export async function GET(request: NextRequest) {
     requestedAt: new Date().toISOString(), source: hasPrices ? "Yahoo Finance · gráfico público (fallback)" : "Catálogo local de acompanhamento",
     sourceUrl: "https://finance.yahoo.com/", methodology: "Fallback sem chave com uma seleção de FIIs conhecidos. Preços consultados no endpoint público não oficial de gráficos do Yahoo Finance; pode haver atraso, bloqueio ou mudança. P/VP, DY, cotistas e patrimônio ficam vazios quando não há fonte validada. Esta seleção não é um catálogo completo da B3.",
     coverage: "Lista alternativa de acompanhamento; os indicadores não publicados permanecem indisponíveis, nunca são estimados.",
-  }, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=1800" } });
+  }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" } });
 }
