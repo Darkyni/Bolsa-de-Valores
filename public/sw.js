@@ -40,13 +40,17 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (!isPublicDataRequest(request, url)) return;
 
+  // Register background work synchronously while the fetch event is active.
+  const refresh = caches.open(DATA_CACHE)
+    .then((cache) => updateCache(request, cache))
+    .catch(() => null);
+  event.waitUntil(refresh);
+
   event.respondWith((async () => {
     const cache = await caches.open(DATA_CACHE);
     const cached = await cache.match(request);
-    const refresh = updateCache(request, cache).catch(() => null);
 
     if (cached) {
-      event.waitUntil(refresh);
       const headers = new Headers(cached.headers);
       headers.set('X-Finance-Cache', 'stale-while-revalidate');
       return new Response(cached.body, {
