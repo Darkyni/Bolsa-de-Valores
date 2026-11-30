@@ -18,15 +18,19 @@ export function EconomicIndicators() {
   const [data, setData] = useState<ApiResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  async function load() {
-    setLoading(true); setError(false);
+  async function load(silent = false) {
+    if (!silent) setLoading(true); setError(false);
     try {
       const response = await fetch('/api/economic-indicators', { cache: 'no-store' });
       const payload = await response.json() as ApiResponse;
       setData(payload); setError(!response.ok && payload.indicators.length === 0);
     } catch { setError(true); } finally { setLoading(false); }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(true); }, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   return <section className="economic-section" aria-labelledby="economic-title">
     <div className="economic-heading"><div><span className="eyebrow">FONTE OFICIAL · BANCO CENTRAL</span><h2 id="economic-title">Indicadores econômicos brasileiros</h2><p>Dados públicos do SGS. A data de referência é exibida separadamente da hora de consulta.</p></div>
       <button className="refresh-button" onClick={() => void load()} disabled={loading}><RefreshCw size={14} className={loading ? 'spin' : ''}/> Atualizar consulta</button>
