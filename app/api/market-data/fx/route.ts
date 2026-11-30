@@ -23,11 +23,11 @@ export async function GET(request:NextRequest){
  if(from)url.searchParams.set("from",from);
  if(to)url.searchParams.set("to",to);
  try{
-  const response=await fetch(url,{next:{revalidate:from?3600:1800},signal:AbortSignal.timeout(10000),headers:{Accept:"application/json"}});
+  const response=await fetch(url,{next:{revalidate:from?3600:60},signal:AbortSignal.timeout(10000),headers:{Accept:"application/json"}});
   if(!response.ok)return NextResponse.json({status:"provider_unavailable",message:"Frankfurter respondeu HTTP "+response.status,results:[]},{status:503});
   const payload=await response.json() as Array<{date:string;base:string;quote:string;rate:number}>;
   const results=payload.filter(row=>Number.isFinite(row.rate)&&row.rate>0).map(row=>({date:row.date,base:row.base,quote:row.quote,rate:row.rate}));
-  return NextResponse.json({status:results.length?"ok":"no_data",source:"Frankfurter · taxas de referência agregadas de bancos centrais",sourceUrl:"https://frankfurter.dev/",methodology:"Taxas médias de referência publicadas por bancos centrais e outras fontes institucionais. Não são cotações de compra/venda executáveis nem dados intradiários.",retrievedAt:new Date().toISOString(),base,results},{headers:{"Cache-Control":"public, s-maxage=1800, stale-while-revalidate=3600"}});
+  return NextResponse.json({status:results.length?"ok":"no_data",source:"Frankfurter · taxas de referência agregadas de bancos centrais",sourceUrl:"https://frankfurter.dev/",methodology:"Taxas médias de referência publicadas por bancos centrais e outras fontes institucionais. Não são cotações de compra/venda executáveis nem dados intradiários.",retrievedAt:new Date().toISOString(),refreshIntervalSeconds:60,base,results},{headers:{"Cache-Control":"public, s-maxage=60, stale-while-revalidate=300"}});
  }catch{
   return NextResponse.json({status:"provider_unavailable",message:"Não foi possível consultar as taxas de referência agora.",results:[]},{status:503});
  }
