@@ -1,4 +1,4 @@
-export type GlobalFeedArticle = { title: string; url: string; publishedAt: string | null; summary: string | null; source: string; region: string };
+export type GlobalFeedArticle = { title: string; url: string; publishedAt: string | null; summary: string | null; source: string; region: string; sourceUrl?: string };
 
 function decode(value: string): string {
   return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)));
@@ -34,11 +34,14 @@ export function parseGlobalFeed(xml: string, base: string, source: string, regio
   const seen = new Set<string>();
   return blocks.flatMap((match) => {
     const block = match[2]; const title = tag(block, ["title"]); const url = link(block, base);
+    const publisherUrl = block.match(/<source\b[^>]*url=["']([^"']+)["'][^>]*>/i)?.[1];
+    let sourceUrl: string | undefined;
+    try { if (publisherUrl) sourceUrl = new URL(decode(publisherUrl), base).toString(); } catch { sourceUrl = undefined; }
     if (!title || !url || seen.has(url)) return [];
     seen.add(url);
     const date = tag(block, ["pubDate", "published", "updated", "dc:date"]);
     const timestamp = date ? Date.parse(date) : NaN;
     const summary = cleanSummary(tag(block, ["description", "summary", "content"]));
-    return [{ title: title.slice(0, 240), url, publishedAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null, summary: summary?.slice(0, 360) ?? null, source, region }];
+    return [{ title: title.slice(0, 240), url, sourceUrl, publishedAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null, summary: summary?.slice(0, 360) ?? null, source, region }];
   }).sort((a, b) => (Date.parse(b.publishedAt ?? "") || 0) - (Date.parse(a.publishedAt ?? "") || 0)).slice(0, limit);
 }
