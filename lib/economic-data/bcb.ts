@@ -49,7 +49,7 @@ export async function fetchBcbSeries(definition: SeriesDefinition): Promise<Econ
   endpoint.searchParams.set('dataInicial', formatBcbDate(start));
   endpoint.searchParams.set('dataFinal', formatBcbDate(today));
   const response = await fetch(endpoint, {
-    headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10_000), cache: 'force-cache',
+    headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10_000), next: { revalidate: 60 },
   });
   if (!response.ok) throw new Error(`BCB SGS respondeu HTTP ${response.status} para ${definition.id}`);
   const payload = BcbObservationSchema.array().parse(await response.json());
