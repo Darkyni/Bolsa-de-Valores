@@ -12,8 +12,8 @@ export function MarketOverview(){
  const [data,setData]=useState<Record<AssetClass,Result>>({equity:{quotes:[],error:'',checkedAt:''},fii:{quotes:[],error:'',checkedAt:''},crypto:{quotes:[],error:'',checkedAt:''}});
  const [loading,setLoading]=useState(false);
  const [lastRefresh,setLastRefresh]=useState('');
- const refresh=useCallback(async()=>{
-  setLoading(true);
+ const refresh=useCallback(async(silent=false)=>{
+  if(!silent)setLoading(true);
   const entries=await Promise.all(groups.map(async group=>{
    try{
     const response=await fetch('/api/market-data/quotes?class='+group.id+'&symbols='+encodeURIComponent(group.symbols),{cache:'no-store'});
@@ -23,9 +23,9 @@ export function MarketOverview(){
    }catch(error){return [group.id,{quotes:[],error:error instanceof Error?error.message:'Falha na consulta',checkedAt:''}] as const;}
   }));
   setData(previous=>({...previous,...Object.fromEntries(entries)}));
-  setLastRefresh(new Date().toISOString());setLoading(false);
+  setLastRefresh(new Date().toISOString());if(!silent)setLoading(false);
  },[]);
- useEffect(()=>{void refresh()},[refresh]);
+ useEffect(()=>{void refresh();const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void refresh(true)},60_000);return()=>window.clearInterval(timer)},[refresh]);
  const current=data[active];
  const selected=groups.find(group=>group.id===active)!;
  return <section className="market-overview panel">
