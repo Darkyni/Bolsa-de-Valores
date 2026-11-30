@@ -22,18 +22,18 @@ export function EconomicHistoryChart() {
   const [error, setError] = useState(false);
   const selected = indicators.find((item) => item.id === indicator) ?? indicators[0];
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(false);
     try {
       const response = await fetch(`/api/economic-history?indicator=${indicator}&period=${period}`, { cache: 'no-store' });
       const payload = await response.json() as ResponseData;
       if (!response.ok) throw new Error(payload.error ?? 'Falha na consulta');
       setData(payload);
-    } catch { setError(true); } finally { setLoading(false); }
+    } catch { setError(true); } finally { if (!silent) setLoading(false); }
   }, [indicator, period]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(true); }, 60_000); return () => window.clearInterval(timer); }, [load]);
   const formatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: indicator === 'usd' ? 4 : 3 });
 
   return <section className="history-panel" aria-labelledby="history-title">
