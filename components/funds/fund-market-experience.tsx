@@ -3,6 +3,7 @@ import { FormEvent,useMemo,useState } from 'react';
 import { Activity,AlertCircle,Database,RefreshCw,Search,Building2,Users,Wallet,CalendarDays } from 'lucide-react';
 import { FundHistory } from '@/components/funds/fund-history';
 import { AssetKnowledgePanel } from '@/components/markets/asset-knowledge-panel';
+import { AssetNewsPanel } from '@/components/markets/asset-news-panel';
 import { DetailDrawer } from '@/components/ui/detail-drawer';
 type Latest={competence_date:string;net_asset_value:number|null;quota_value:number|null;subscriptions:number|null;redemptions:number|null;investor_count:number|null}|null;
 type Fund={cnpj_classe:string;cnpj_fundo:string|null;codigo_cvm:string|null;denomination:string;fund_type:string|null;class_type:string|null;classification:string|null;situation:string|null;administrator:string|null;manager:string|null;source_updated_at:string|null;latest:Latest};
