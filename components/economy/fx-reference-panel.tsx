@@ -18,7 +18,7 @@ export function FxReferencePanel(){
    const payload=await response.json() as Payload;
    if(!response.ok)throw new Error(payload.message||"Fonte indisponível");
    setData(payload);
-  }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao consultar câmbio");setData(null)}
+  }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao consultar câmbio")}
   finally{if(!silent)setLoading(false)}
  },[base]);
  useEffect(()=>{void refresh();const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void refresh(true)},60_000);return()=>window.clearInterval(timer)},[refresh]);
@@ -28,7 +28,7 @@ export function FxReferencePanel(){
   {loading?<p className="fx-state">Consultando taxas de referência…</p>:null}
   {error?<p className="fx-error" role="status">{error}</p>:null}
   {data?.results?.length?<div className="fx-rate-grid">{data.results.map(row=><article className="fx-rate-card" key={row.quote}><div><strong>{row.quote}</strong><small>1 {row.base} equivale a</small></div><b>{format(row.rate)}</b><small>Data-base {new Date(row.date+"T12:00:00Z").toLocaleDateString("pt-BR")}</small></article>)}</div>:null}
-  <div className="fx-reference-foot"><span>{data?.source??"Fonte: Frankfurter"}</span><span>Referência diária · não é cotação negociável</span></div>
+  <div className="fx-reference-foot"><span>{data?.source??"Fonte: Frankfurter"}{data?.retrievedAt?" · Consulta "+new Date(data.retrievedAt).toLocaleTimeString("pt-BR"):""}</span><span>Atualização automática a cada minuto · referência diária, não é cotação negociável</span></div>
   <p className="fx-methodology"><ArrowLeftRight size={13}/>{data?.methodology??"Taxas de referência não substituem preços de compra e venda."}</p>
  </section>;
 }
