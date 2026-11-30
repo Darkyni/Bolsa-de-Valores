@@ -91,8 +91,8 @@ export function EquitiesExperience() {
   const [lastDetailUpdate, setLastDetailUpdate] = useState('');
   const [watchMessage, setWatchMessage] = useState('');
 
-  const loadCatalog = useCallback(async () => {
-    setLoadingCatalog(true);
+  const loadCatalog = useCallback(async (silent = false) => {
+    if (!silent) setLoadingCatalog(true);
     setCatalogError('');
     try {
       const response = await fetch('/api/market-data/equities?limit=2000&sortBy=volume&sortOrder=desc', { cache: 'no-store' });
@@ -118,7 +118,7 @@ export function EquitiesExperience() {
   // Revalida a lista enquanto a tela estiver aberta; a API e o provedor usam cache de 60s.
   useEffect(() => {
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void loadCatalog();
+      if (document.visibilityState === 'visible') void loadCatalog(true);
     }, 60_000);
     return () => window.clearInterval(timer);
   }, [loadCatalog]);
