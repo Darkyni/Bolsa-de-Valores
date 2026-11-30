@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchEconomicHistory, type HistoryPeriod } from '@/lib/economic-data/history';
 import { BCB_SERIES } from '@/lib/economic-data/bcb';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 const PERIODS: HistoryPeriod[] = ['1m', '3m', '6m', '1y', '5y'];
 
 export async function GET(request: NextRequest) {
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   try {
     const points = await fetchEconomicHistory(indicator, requestedPeriod as HistoryPeriod);
     return NextResponse.json({ indicator, period: requestedPeriod, points, retrievedAt: new Date().toISOString(), source: 'Banco Central do Brasil — SGS' }, {
-      headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=300' },
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' },
     });
   } catch {
     return NextResponse.json({ error: 'Não foi possível obter a série histórica na fonte oficial.' }, { status: 502 });
