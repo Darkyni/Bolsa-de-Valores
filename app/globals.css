@@ -2353,3 +2353,12 @@ button,select,input,textarea { border-radius:9px; }
 .asset-news-foot{margin:12px 0 0;color:var(--muted-foreground,#87919a);font-size:10px;line-height:1.5}
 .asset-news-foot.warning{color:#a16b32}
 @media(max-width:640px){.asset-news-panel{padding:14px;margin-top:14px;border-radius:13px}.asset-news-item>a{font-size:12px}.asset-news-meta{font-size:9px}}
+
+
+.asset-news-tabs-expanded{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.asset-news-tabs-expanded button{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;font-size:11px;text-transform:none;white-space:nowrap}
+.asset-news-tabs-expanded button svg{flex:0 0 auto}
+.asset-news-tabs-expanded button small{font-size:9px;opacity:.7}
+.asset-news-context{padding:9px 10px;margin-top:9px!important;border-left:2px solid var(--primary,#6b8da5);border-radius:0 8px 8px 0;background:var(--muted,#f3f5f6);font-size:11px!important}
+.asset-news-context strong{font-weight:700}
+@media(max-width:520px){.asset-news-tabs-expanded{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-news-tabs-expanded button{justify-content:flex-start;padding:10px 9px}}
