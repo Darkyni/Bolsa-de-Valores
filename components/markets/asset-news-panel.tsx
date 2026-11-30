@@ -30,7 +30,7 @@ export function AssetNewsPanel({ assetName, institutionName, assetSymbol, assetT
     setLoading(true);
     setError("");
     try {
-      const params = new URLSearchParams({ asset: assetName });
+      const params = new URLSearchParams({ asset: assetSymbol?.trim() || assetName });
       if (institutionName?.trim()) params.set("institution", institutionName.trim());
       const response = await fetch("/api/news/asset?" + params.toString(), { cache: "no-store" });
       const result = await response.json() as Payload;
