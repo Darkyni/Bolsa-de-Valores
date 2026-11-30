@@ -70,6 +70,14 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
 
   useEffect(() => { void refreshStatus(); }, [refreshStatus]);
   useEffect(() => { if (assetClass) void loadQuotes(defaults[assetClass]); }, [assetClass, loadQuotes]);
+  // Atualização automática das cotações enquanto o módulo estiver visível.
+  useEffect(() => {
+    if (!assetClass) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void loadQuotes(symbols);
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [assetClass, loadQuotes, symbols]);
   useEffect(() => {
     if (providerId !== 'fixed_income') return;
     let active = true;
