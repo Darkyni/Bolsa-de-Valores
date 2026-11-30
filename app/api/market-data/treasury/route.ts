@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { fetchTreasuryTransparency } from '@/lib/market-data/tesouro-transparente';
 
 export const runtime = 'nodejs';
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export async function GET() {
   try {
@@ -14,7 +14,7 @@ export async function GET() {
       requestedAt: new Date().toISOString(),
       results: data.results,
       note: `Taxas e preços oficiais da manhã, com data-base ${data.baseDate ?? 'não informada'}. Não são cotações intradiárias. Dados abertos do Tesouro Nacional sob licença ODbL; cite a fonte.`,
-    }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
+    }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=3600' } });
   } catch (error) {
     return NextResponse.json({
       status: 'provider_unavailable',
