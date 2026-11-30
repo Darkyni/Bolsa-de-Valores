@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, RefreshCw, X, ChevronRight } from 'lucide-react';
+import { AssetNewsPanel } from '@/components/markets/asset-news-panel';
 
 type Opportunity = {symbol:string;name:string;price:number|null;currency:string;score:number|null;changePercent:number|null;volume:number|null;thesis:string[];risks:string[];source:string;asOf:string|null;metrics:Record<string,string|number|null>};
 type Category = {id:string;name:string;status:string;items:Opportunity[];source?:string;sourceUrl?:string;asOf?:string;method?:string;message?:string};
@@ -40,7 +41,7 @@ export function OpportunitiesDashboard(){
      <section><h3>Por que entrou no radar</h3>{(active.item.thesis?.length?active.item.thesis:['A fonte não forneceu justificativa detalhada para este ativo.']).map((line,i)=><p key={i}>{line}</p>)}</section>
      <section><h3>Riscos e pontos de atenção</h3>{(active.item.risks?.length?active.item.risks:['Riscos específicos ainda não foram detalhados pela fonte.']).map((line,i)=><p className="opportunity-risk-line" key={i}><AlertTriangle size={14}/>{line}</p>)}</section>
      <section><h3>Indicadores disponíveis</h3><dl className="opportunity-metrics">{Object.entries(active.item.metrics??{}).filter(([,v])=>v!==null&&v!==undefined&&v!=='').map(([key,value])=><div key={key}><dt>{key}</dt><dd>{typeof value==='number'?new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(value):String(value)}</dd></div>)}</dl>{Object.keys(active.item.metrics??{}).length===0&&<p>Não há indicadores adicionais disponíveis.</p>}</section>
-     <section className="opportunity-origin"><h3>Origem e atualização</h3><p><strong>Fonte:</strong> {active.item.source||active.category.source||'Não informada'}</p><p><strong>Referência:</strong> {date(active.item.asOf??active.category.asOf)}</p>{active.category.method&&<p><strong>Critério:</strong> {active.category.method}</p>}<p>Os detalhes permanecem nesta tela; a fonte é identificada para conferência, sem redirecionamento automático.</p></section>
+     <AssetNewsPanel assetName={active.item.name} assetSymbol={active.item.symbol} assetType={active.category.name} institutionName={active.category.id==='fixedIncome'?'Tesouro Nacional':active.category.id==='equities'?active.item.name:null}/><section className="opportunity-origin"><h3>Origem e atualização</h3><p><strong>Fonte:</strong> {active.item.source||active.category.source||'Não informada'}</p><p><strong>Referência:</strong> {date(active.item.asOf??active.category.asOf)}</p>{active.category.method&&<p><strong>Critério:</strong> {active.category.method}</p>}<p>Os detalhes permanecem nesta tela; a fonte é identificada para conferência, sem redirecionamento automático.</p></section>
      <p className="opportunity-detail-disclaimer">Este destaque é um filtro quantitativo limitado aos dados disponíveis. Não representa recomendação personalizada nem previsão de rentabilidade.</p>
     </div>
     <footer className="opportunity-detail-footer"><button type="button" onClick={()=>setActive(null)}>Fechar análise</button></footer>
