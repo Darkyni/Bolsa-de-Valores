@@ -146,6 +146,20 @@ function EyeComfortToggle() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    let cancelled = false;
+    void navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+      .then((registration) => {
+        if (cancelled) return;
+        void registration.update();
+      })
+      .catch(() => {
+        // A plataforma continua funcionando normalmente sem cache offline.
+      });
+    return () => { cancelled = true; };
+  }, []);
+
   return (
     <>
       <div className="app-frame">
