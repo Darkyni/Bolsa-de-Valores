@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   const [assetResult, institutionResult] = await Promise.allSettled([
     searchNews(asset),
     institution.length >= 2 && institution.toLowerCase() !== asset.toLowerCase()
-      ? searchNews('"' + institution + '"')
+      ? searchNews(institution)
       : Promise.resolve([] as Article[]),
   ]);
   const assetArticles = assetResult.status === "fulfilled" ? assetResult.value : [];
