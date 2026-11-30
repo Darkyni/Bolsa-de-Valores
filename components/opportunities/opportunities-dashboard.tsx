@@ -24,7 +24,7 @@ export function OpportunitiesDashboard(){
   catch(e){setError(e instanceof Error?e.message:'Falha ao carregar oportunidades.');}
   finally{setLoading(false);}
  },[]);
- useEffect(()=>{void load();const id=window.setInterval(()=>void load(),15*60*1000);return()=>window.clearInterval(id);},[load]);
+ useEffect(()=>{void load();const id=window.setInterval(()=>{if(document.visibilityState==='visible')void load()},60_000);return()=>window.clearInterval(id);},[load]);
  useEffect(()=>{if(!active)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setActive(null);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[active]);
  const categories=useMemo(()=>data?.categories.filter(x=>selected==='all'||x.id===selected)??[],[data,selected]);
  const detailPanel=active&&typeof document!=='undefined'?createPortal(
@@ -48,7 +48,7 @@ export function OpportunitiesDashboard(){
    </aside>
   </div>,document.body):null;
  return <div className="opportunities-dashboard">
-  <div className="opportunities-toolbar"><div><span className="opportunities-live-dot"/><span>Radar de mercado</span><small>Atualização automática a cada 15 minutos</small></div><button type="button" onClick={()=>void load()} disabled={loading}><RefreshCw size={15} className={loading?'opportunities-spin':''}/>{loading?'Atualizando':'Atualizar agora'}</button></div>
+  <div className="opportunities-toolbar"><div><span className="opportunities-live-dot"/><span>Radar de mercado</span><small>Atualização automática a cada minuto</small></div><button type="button" onClick={()=>void load()} disabled={loading}><RefreshCw size={15} className={loading?'opportunities-spin':''}/>{loading?'Atualizando':'Atualizar agora'}</button></div>
   <div className="opportunities-filters">{categoryLabels.map(([id,label])=><button key={id} type="button" className={selected===id?'active':''} onClick={()=>setSelected(id)}>{label}</button>)}</div>
   {error&&<div className="opportunities-error"><AlertTriangle size={17}/>{error}</div>}
   {loading&&!data?<div className="opportunities-loading"><RefreshCw size={20} className="opportunities-spin"/>Consultando fontes de mercado…</div>:null}
