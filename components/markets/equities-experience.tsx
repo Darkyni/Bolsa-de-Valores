@@ -115,6 +115,30 @@ export function EquitiesExperience() {
 
   useEffect(() => { void loadCatalog(); }, [loadCatalog]);
 
+  // Revalida a lista enquanto a tela estiver aberta; a API e o provedor usam cache de 60s.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void loadCatalog();
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [loadCatalog]);
+
+  // Atualiza a cotação selecionada sem recarregar o histórico a cada minuto.
+  useEffect(() => {
+    if (!selectedSymbol) return;
+    const refreshQuote = async () => {
+      try {
+        const response = await fetch('/api/market-data/quotes?class=equity&symbols=' + encodeURIComponent(selectedSymbol), { cache: 'no-store' });
+        const payload = await response.json() as QuotePayload;
+        if (response.ok && payload.results?.[0]) setSelectedQuote(payload.results[0]);
+      } catch { /* Mantém o último valor válido e a referência já exibida. */ }
+    };
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refreshQuote();
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [selectedSymbol]);
+
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-BR');
     const rows = catalog.filter((item) => {
