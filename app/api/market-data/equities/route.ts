@@ -79,5 +79,5 @@ export async function GET(request: NextRequest) {
     sourceUrl: 'https://finance.yahoo.com/',
     methodology: 'Fallback sem chave com seleção de ações brasileiras acompanhadas. Preços via endpoint público não oficial do Yahoo Finance, sujeito a mudanças e limites. Esta seleção não representa todas as ações listadas na B3; fundamentos e setores ficam vazios quando não há fonte validada.',
     coverage: 'Seleção alternativa de ações; filtros e ordenação funcionam sobre os ativos retornados. Campos indisponíveis permanecem vazios.',
-  }, { headers: { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800' } });
+  }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } });
 }
