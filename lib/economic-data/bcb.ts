@@ -30,13 +30,26 @@ function formatBcbDate(date: Date): string {
 }
 
 function classifyFreshness(referenceDate: string, frequency: 'daily' | 'monthly'): EconomicIndicator['freshness'] {
-  const reference = new Date(`${referenceDate}T12:00:00.000Z`);
+  const [year, month, day] = referenceDate.split('-').map(Number);
+  if (!year || !month || !day) return 'historical';
+
+  // SGS dates monthly observations on the first day of the competence month.
+  // Comparing that date with a daily age threshold incorrectly marks a valid
+  // IPCA release as delayed near the end of the following month.
+  if (frequency === 'monthly') {
+    const now = new Date();
+    const monthDistance = (now.getFullYear() - year) * 12 + (now.getMonth() + 1 - month);
+    if (monthDistance < 0) return 'historical';
+    if (monthDistance <= 1) return 'recent';
+    if (monthDistance <= 2) return 'delayed';
+    return 'historical';
+  }
+
+  const reference = new Date(Date.UTC(year, month - 1, day, 12));
   const ageDays = Math.floor((Date.now() - reference.getTime()) / 86_400_000);
   if (ageDays < 0) return 'historical';
-  if (frequency === 'daily' && ageDays <= 4) return 'recent';
-  if (frequency === 'monthly' && ageDays <= 45) return 'recent';
-  if (frequency === 'daily' && ageDays <= 10) return 'delayed';
-  if (frequency === 'monthly' && ageDays <= 75) return 'delayed';
+  if (ageDays <= 4) return 'recent';
+  if (ageDays <= 10) return 'delayed';
   return 'historical';
 }
 
