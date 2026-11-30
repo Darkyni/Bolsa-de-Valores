@@ -10,8 +10,8 @@ export function FxReferencePanel(){
  const [data,setData]=useState<Payload|null>(null);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
- const refresh=useCallback(async()=>{
-  setLoading(true);setError("");
+ const refresh=useCallback(async(silent=false)=>{
+  if(!silent)setLoading(true);setError("");
   try{
    const quotes=currencies.filter(code=>code!==base).join(",");
    const response=await fetch("/api/market-data/fx?base="+base+"&quotes="+quotes,{cache:"no-store"});
@@ -19,9 +19,9 @@ export function FxReferencePanel(){
    if(!response.ok)throw new Error(payload.message||"Fonte indisponível");
    setData(payload);
   }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao consultar câmbio");setData(null)}
-  finally{setLoading(false)}
+  finally{if(!silent)setLoading(false)}
  },[base]);
- useEffect(()=>{void refresh()},[refresh]);
+ useEffect(()=>{void refresh();const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void refresh(true)},60_000);return()=>window.clearInterval(timer)},[refresh]);
  return <section className="fx-reference-panel">
   <div className="fx-reference-heading"><div><span className="eyebrow">MERCADO GLOBAL · CÂMBIO</span><h2>Taxas de referência internacionais</h2><p>Conversões diárias institucionais, sem chave de API.</p></div><button type="button" onClick={()=>void refresh()} disabled={loading} aria-label="Atualizar taxas"><RefreshCw size={15}/></button></div>
   <label className="fx-base-select">Moeda-base <select value={base} onChange={event=>setBase(event.target.value)}>{currencies.map(code=><option key={code} value={code}>{code}</option>)}<option value="USD">USD</option></select></label>
