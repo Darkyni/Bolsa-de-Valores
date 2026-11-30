@@ -3,7 +3,7 @@ import { fetchYahooMarketData } from '@/lib/market-data/yahoo-chart';
 import { fetchBrapiPublicQuote } from '@/lib/market-data/brapi-public';
 
 export const runtime = 'nodejs';
-export const revalidate = 900;
+export const revalidate = 60;
 
 const SORT_FIELDS = new Set(['name', 'close', 'change', 'change_abs', 'volume', 'market_cap_basic']);
 const EQUITY_UNIVERSE = [
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
   try {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (process.env.BRAPI_API_KEY) headers.Authorization = 'Bearer ' + process.env.BRAPI_API_KEY;
-    const response = await fetch(url, { headers, next: { revalidate: 900 }, signal: AbortSignal.timeout(10000) });
+    const response = await fetch(url, { headers, next: { revalidate: 60 }, signal: AbortSignal.timeout(10000) });
     if (response.ok) {
       const payload = await response.json() as { stocks?: Array<Record<string, unknown>>; results?: Array<Record<string, unknown>>; availableSectors?: string[]; requestedAt?: string; totalCount?: number };
       const assets = (payload.stocks ?? payload.results ?? []).flatMap((item) => {
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
         const number = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? value : null;
         return [{ symbol, name: String(item.name ?? symbol), close: number(item.close), changePercent: number(item.change), changeAbsolute: number(item.change_abs), volume: number(item.volume), marketCap: number(item.market_cap ?? item.market_cap_basic), sector: typeof item.sector === 'string' ? item.sector : null, subsector: typeof item.subSector === 'string' ? item.subSector : typeof item.subsector === 'string' ? item.subsector : null, subType: typeof item.subType === 'string' ? item.subType : null, logo: typeof item.logo === 'string' ? item.logo : null }];
       });
-      if (assets.length) return NextResponse.json({ status: 'ok', assets, count: assets.length, totalCount: payload.totalCount ?? assets.length, availableSectors: payload.availableSectors ?? [], requestedAt: payload.requestedAt ?? new Date().toISOString(), source: 'brapi.dev', sourceUrl: 'https://brapi.dev/docs/acoes/list', methodology: 'Lista e último fechamento conforme cobertura do provedor.' }, { headers: { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800' } });
+      if (assets.length) return NextResponse.json({ status: 'ok', assets, count: assets.length, totalCount: payload.totalCount ?? assets.length, availableSectors: payload.availableSectors ?? [], requestedAt: payload.requestedAt ?? new Date().toISOString(), source: 'brapi.dev', sourceUrl: 'https://brapi.dev/docs/acoes/list', methodology: 'Lista e último fechamento conforme cobertura do provedor.' }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } });
     }
   } catch { /* fallback sem chave abaixo */ }
 
