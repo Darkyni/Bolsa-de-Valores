@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   if (asset.length < 2) return NextResponse.json({ status: "invalid_query", message: "Informe o nome ou ticker do ativo." }, { status: 400 });
 
   const [assetResult, institutionResult] = await Promise.allSettled([
-    searchNews('"' + asset + '"'),
+    searchNews(asset),
     institution.length >= 2 && institution.toLowerCase() !== asset.toLowerCase()
       ? searchNews('"' + institution + '"')
       : Promise.resolve([] as Article[]),
