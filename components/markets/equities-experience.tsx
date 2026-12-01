@@ -125,19 +125,23 @@ export function EquitiesExperience() {
 
   // Atualiza a cotação selecionada sem recarregar o histórico a cada minuto.
   useEffect(() => {
-    if (!selectedSymbol) return;
+    if (!selectedSymbol || !detailOpen) return;
+    let active = true;
     const refreshQuote = async () => {
       try {
         const response = await fetch('/api/market-data/quotes?class=equity&symbols=' + encodeURIComponent(selectedSymbol), { cache: 'no-store' });
         const payload = await response.json() as QuotePayload;
-        if (response.ok && payload.results?.[0]) setSelectedQuote(payload.results[0]);
-      } catch { /* Mantém o último valor válido e a referência já exibida. */ }
+        if (active && response.ok && payload.results?.[0]) {
+          setSelectedQuote(payload.results[0]);
+          setLastDetailUpdate(payload.checkedAt ?? new Date().toISOString());
+        }
+      } catch { /* Preserva o último valor válido sem apagar a cotação exibida. */ }
     };
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void refreshQuote();
-    }, 60_000);
-    return () => window.clearInterval(timer);
-  }, [selectedSymbol]);
+    }, 15_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [selectedSymbol, detailOpen]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-BR');
@@ -308,7 +312,7 @@ export function EquitiesExperience() {
               </div>
               {quoteError && <p className="equities-subtle-error">{quoteError}</p>}
               <div className="equities-quote-meta">
-                {selectedQuote ? `Consulta individual · ${selectedQuote.source} · ${selectedQuote.status === 'delayed' ? 'atrasada' : 'referência'}` : 'Preço de fechamento da listagem pública'}
+                {selectedQuote ? `Consulta individual · ${selectedQuote.source} · ${selectedQuote.status === 'delayed' ? 'atrasada' : 'referência'}` : 'Último preço individual consultado ou último fechamento disponível'}
                 {lastDetailUpdate ? ' · Atualizado ' + dateTime(lastDetailUpdate) : ''}
               </div>
             </>}
