@@ -3,7 +3,7 @@ import { fetchYahooMarketData } from '@/lib/market-data/yahoo-chart';
 import { fetchBrapiPublicQuote } from '@/lib/market-data/brapi-public';
 
 export const runtime = 'nodejs';
-export const revalidate = 1800;
+export const revalidate = 300;
 const SYMBOL = /^[A-Z0-9]{5,6}$/;
 
 export async function GET(request: NextRequest) {
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   url.searchParams.set('symbols', symbols.join(','));
 
   try {
-    const response = await fetch(url, { headers, next: { revalidate: 1800 }, signal: AbortSignal.timeout(10000) });
+    const response = await fetch(url, { headers, next: { revalidate: 300 }, signal: AbortSignal.timeout(10000) });
     if (response.ok) {
       const payload = await response.json() as { fiis?: Array<Record<string, unknown>>; requestedAt?: string };
       const results = (payload.fiis ?? []).map((item) => ({
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
         requestedAt: payload.requestedAt ?? new Date().toISOString(), results,
         missingSymbols: symbols.filter((symbol) => !results.some((item) => item.symbol === symbol)),
         methodology: 'P/VP compara preço com valor patrimonial por cota. DY é fração: 0,10 equivale a 10% em 12 meses. A data do informe patrimonial é exibida separadamente.',
-      }, { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600' } });
+      }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } });
     }
   } catch { /* Fallback público abaixo. */ }
 
@@ -71,5 +71,5 @@ export async function GET(request: NextRequest) {
     missingSymbols: symbols.filter((symbol) => !available.some((item) => item.symbol === symbol)),
     methodology: 'Fallback via endpoint público não oficial de gráficos do Yahoo Finance. Informa somente preço e variação. P/VP, dividend yield, patrimônio e cotistas ficam vazios quando não há fonte gratuita validada.',
     message: available.length ? undefined : 'Não foi possível consultar cotações dos FIIs agora. Tente novamente mais tarde; nenhum indicador foi inventado.',
-  }, { status: available.length ? 200 : 503, headers: { 'Cache-Control': available.length ? 'public, s-maxage=900, stale-while-revalidate=1800' : 'no-store' } });
+  }, { status: available.length ? 200 : 503, headers: { 'Cache-Control': available.length ? 'public, s-maxage=300, stale-while-revalidate=900' : 'no-store' } });
 }
