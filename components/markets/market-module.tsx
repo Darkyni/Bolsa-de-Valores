@@ -78,7 +78,6 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
     }, 60_000);
     return () => window.clearInterval(timer);
   }, [assetClass, loadQuotes, symbols]);
-  // Mantém taxas e preços públicos do Tesouro revalidados; a data-base oficial continua diária.\n  useEffect(() => {\n    if (providerId !== 'fixed_income') return;\n    let active = true;\n    const refresh = async () => { try { const response = await fetch('/api/market-data/treasury', { cache: 'no-store' }); const payload = await response.json() as TreasuryPayload; if (active && response.ok) setTreasury(payload); } catch { /* Preserva a última resposta válida. */ } };\n    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 60_000);\n    return () => { active = false; window.clearInterval(timer); };\n  }, [providerId]);\n\n  useEffect(() => {
     if (providerId !== 'fixed_income') return;
     let active = true;
     setTreasuryLoading(true);
@@ -89,6 +88,23 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
     }).catch((cause) => { if (active) setTreasury({ status: 'provider_unavailable', source: 'Tesouro Transparente', sourceUrl: 'https://www.tesourotransparente.gov.br/temas/divida-publica-federal/tesouro-direto', requestedAt: new Date().toISOString(), results: [], message: cause instanceof Error ? cause.message : 'Falha ao consultar títulos.' }); })
       .finally(() => { if (active) setTreasuryLoading(false); });
     return () => { active = false; };
+  }, [providerId]);
+
+  // Revalida silenciosamente as taxas do Tesouro enquanto o módulo está visível.
+  useEffect(() => {
+    if (providerId !== 'fixed_income') return;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const response = await fetch('/api/market-data/treasury', { cache: 'no-store' });
+        const payload = await response.json() as TreasuryPayload;
+        if (active && response.ok) setTreasury(payload);
+      } catch { /* Preserva a última resposta válida. */ }
+    };
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh();
+    }, 60_000);
+    return () => { active = false; window.clearInterval(timer); };
   }, [providerId]);
 
   const loadHistory = async () => {
