@@ -267,15 +267,17 @@ export function EquitiesExperience() {
               </div>
               {filtered.map((item) => {
                 const active = selectedSymbol === item.symbol;
-                const positive = item.changePercent === null ? null : item.changePercent >= 0;
+                const rowPrice = active && selectedQuote ? selectedQuote.price : item.close;
+                const rowChange = active && selectedQuote?.changePercent !== undefined ? selectedQuote.changePercent : item.changePercent;
+                const positive = rowChange === null ? null : rowChange >= 0;
                 return (
                   <button type="button" role="listitem" key={item.symbol} className={'equities-row equities-stock-row' + (active ? ' active' : '')} onClick={() => { setSelectedSymbol(item.symbol); setDetailOpen(true); }} aria-pressed={active}>
                     <span className="equities-company">
                       <span className="equities-symbol">{item.symbol.slice(0, 4)}</span>
                       <span className="equities-company-text"><strong>{item.symbol}</strong><small>{item.name}</small></span>
                     </span>
-                    <strong className="equities-row-price">{currency(item.close)}</strong>
-                    <span className={'equities-row-change ' + (positive === null ? 'neutral' : positive ? 'positive' : 'negative')}>{percent(item.changePercent)}</span>
+                    <strong className="equities-row-price">{currency(rowPrice)}</strong>
+                    <span className={'equities-row-change ' + (positive === null ? 'neutral' : positive ? 'positive' : 'negative')}>{percent(rowChange)}</span>
                   </button>
                 );
               })}
