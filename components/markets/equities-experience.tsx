@@ -314,7 +314,7 @@ export function EquitiesExperience() {
               </div>
               {quoteError && <p className="equities-subtle-error">{quoteError}</p>}
               <div className="equities-quote-meta">
-                {selectedQuote ? `Consulta individual · ${selectedQuote.source} · ${selectedQuote.status === 'delayed' ? 'atrasada' : 'referência'}` : 'Último preço individual consultado ou último fechamento disponível'}
+                {selectedQuote ? `Consulta individual · ${selectedQuote.source} · ${selectedQuote.status === 'delayed' ? 'atrasada' : 'referência'} · referência do provedor ${dateTime(selectedQuote.asOf)}` : 'Último preço individual consultado ou último fechamento disponível'}
                 {lastDetailUpdate ? ' · Atualizado ' + dateTime(lastDetailUpdate) : ''}
               </div>
             </>}
