@@ -78,6 +78,8 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
     }, 15_000);
     return () => window.clearInterval(timer);
   }, [assetClass, loadQuotes, symbols]);
+
+  useEffect(() => {
     if (providerId !== 'fixed_income') return;
     let active = true;
     setTreasuryLoading(true);
