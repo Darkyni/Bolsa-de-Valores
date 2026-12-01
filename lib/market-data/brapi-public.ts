@@ -11,7 +11,7 @@ export type BrapiPublicQuote = {
 
 export async function fetchBrapiPublicQuote(symbol: string): Promise<BrapiPublicQuote> {
   const url = `https://brapi.dev/api/quote/${encodeURIComponent(symbol.toUpperCase())}`;
-  const response = await fetch(url, { headers: { Accept: 'application/json' }, next: { revalidate: 120 }, signal: AbortSignal.timeout(6000) });
+  const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(6000) });
   if (!response.ok) throw new Error(`brapi pública respondeu HTTP ${response.status}`);
   const payload = await response.json() as { results?: Array<Record<string, unknown>> };
   const row = payload.results?.[0];
