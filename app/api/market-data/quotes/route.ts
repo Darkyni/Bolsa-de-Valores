@@ -58,7 +58,7 @@ async function getBrapiQuote(symbol: string, assetClass: AssetClass): Promise<Qu
   const url = assetClass === 'fii'
     ? `${BRAPI}/quote/${encodeURIComponent(symbol)}`
     : `${BRAPI}/v2/stocks/quote?symbols=${encodeURIComponent(symbol)}`;
-  const response = await fetch(url, { headers, next: { revalidate: 60 }, signal: AbortSignal.timeout(10000) });
+  const response = await fetch(url, { headers, cache: 'no-store', signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error(`brapi respondeu HTTP ${response.status}`);
   const payload = await response.json() as Record<string, unknown>;
   const results = Array.isArray(payload.results) ? payload.results as Record<string, unknown>[] : [];
@@ -83,7 +83,7 @@ async function getCryptoQuotes(symbols: string[]): Promise<Quote[]> {
   if (!pairs.length) return [];
   const url = new URL('https://api.kraken.com/0/public/Ticker');
   url.searchParams.set('pair', pairs.join(','));
-  const response = await fetch(url, { next: { revalidate: 15 }, signal: AbortSignal.timeout(10000) });
+  const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error(`Kraken respondeu HTTP ${response.status}`);
   const payload = await response.json() as { error?: string[]; result?: Record<string, Record<string, unknown>> };
   if (payload.error?.length) throw new Error(payload.error.join('; '));
@@ -121,7 +121,7 @@ async function getCoinGeckoQuotes(symbols:string[]):Promise<Quote[]>{
  const url=new URL('https://api.coingecko.com/api/v3/coins/markets');
  url.searchParams.set('vs_currency','usd');url.searchParams.set('ids',ids.join(','));
  url.searchParams.set('price_change_percentage','24h');
- const response=await fetch(url,{headers,next:{revalidate:30},signal:AbortSignal.timeout(10000)});
+ const response=await fetch(url,{headers,cache:'no-store',signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw new Error('CoinGecko respondeu HTTP '+response.status);
  const rows=await response.json() as Array<{id:string;symbol:string;name:string;current_price:number|null;price_change_percentage_24h:number|null;total_volume:number|null;last_updated:string|null}>;
  return rows.flatMap(row=>{
@@ -189,7 +189,7 @@ export async function GET(request: NextRequest) {
       results,
       missingSymbols: symbols.filter((symbol) => !results.some((item) => item.symbol === symbol)),
       partial: results.length > 0 && results.length < symbols.length,
-    }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } });
+    }, { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate', 'CDN-Cache-Control': 'no-store', 'Vercel-CDN-Cache-Control': 'no-store' } });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Falha ao consultar o provedor.';
     return NextResponse.json({
