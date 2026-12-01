@@ -61,7 +61,7 @@ export function normalizeYahooChart(payload: YahooPayload, requestedSymbol: stri
   };
 }
 
-export async function fetchYahooMarketData(symbol: string, range: '1d' | '5d' | '1mo' | '3mo' = '5d'): Promise<YahooMarketData> {
+export async function fetchYahooMarketData(symbol: string, range: '1d' | '5d' | '1mo' | '3mo' = '5d', options: { noStore?: boolean } = {}): Promise<YahooMarketData> {
   const yahooSymbol = symbol.toUpperCase().endsWith('.SA') ? symbol.toUpperCase() : `${symbol.toUpperCase()}.SA`;
   let lastError: unknown;
   for (const host of ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']) {
@@ -69,7 +69,7 @@ export async function fetchYahooMarketData(symbol: string, range: '1d' | '5d' | 
       const url = new URL(`https://${host}/v8/finance/chart/${encodeURIComponent(yahooSymbol)}`);
       url.searchParams.set('range', range);
       url.searchParams.set('interval', '1d');
-      const response = await fetch(url, { headers: { Accept: 'application/json' }, next: { revalidate: range === '1d' ? 60 : 900 }, signal: AbortSignal.timeout(8000) });
+      const response = await fetch(url, { headers: { Accept: 'application/json' }, ...(options.noStore ? { cache: 'no-store' as const } : { next: { revalidate: range === '1d' ? 60 : 900 } }), signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error(`Yahoo Finance respondeu HTTP ${response.status}`);
       const payload = await response.json() as YahooPayload;
       if (payload.chart?.error) throw new Error(payload.chart.error.description ?? 'Yahoo Finance não encontrou o ativo.');
