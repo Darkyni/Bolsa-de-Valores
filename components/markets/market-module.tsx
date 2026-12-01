@@ -75,7 +75,7 @@ export function MarketModule({ providerId, title, eyebrow, description, coverage
     if (!assetClass) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void loadQuotes(symbols, true);
-    }, 60_000);
+    }, 15_000);
     return () => window.clearInterval(timer);
   }, [assetClass, loadQuotes, symbols]);
     if (providerId !== 'fixed_income') return;
