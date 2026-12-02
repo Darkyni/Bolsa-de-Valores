@@ -32,7 +32,7 @@ const date = (...values: unknown[]) => {
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString().slice(0, 10);
 };
 function findRows(payload: Raw): Raw[] {
-  const candidates = [payload.proventos, payload.rendimentos, payload.dividendos, payload.events, payload.items, payload.historico];
+  const candidates = [payload.proventos, payload.proventos_recentes, payload.rendimentos, payload.dividendos, payload.events, payload.items, payload.historico];
   for (const candidate of candidates) if (Array.isArray(candidate)) return candidate.filter((row): row is Raw => !!row && typeof row === 'object');
   for (const value of Object.values(payload)) {
     if (value && typeof value === 'object' && !Array.isArray(value)) {
@@ -43,12 +43,12 @@ function findRows(payload: Raw): Raw[] {
   return [];
 }
 function normalize(row: Raw, assetClass: string): DividendEvent | null {
-  const value = numeric(row.valor, row.value, row.valueCash, row.valor_por_acao, row.valor_por_cota, row.amount, row.cashValue);
+  const value = numeric(row.valor, row.value, row.valueCash, row.valor_por_acao, row.valor_por_cota, row.amount, row.cashValue, row.rawRate, row.rate);
   if (value === null || value <= 0) return null;
   const type = text(row.tipo, row.type, row.corporateAction, row.acao_corporativa, row.eventType) ?? (assetClass === 'fii' ? 'Rendimento' : 'Provento');
   const paymentDate = date(row.data_pagamento, row.paymentDate, row.datePayment, row.payment_date, row.dataPagamento);
-  const exDate = date(row.data_ex, row.data_com, row.lastDatePriorEx, row.exDate, row.ex_date, row.dataCom);
-  const approvalDate = date(row.data_aprovacao, row.dateApproval, row.approvalDate);
+  const exDate = date(row.data_ex, row.data_com, row.lastDatePriorEx, row.exDate, row.ex_date, row.dataCom, row.lastDatePrior);
+  const approvalDate = date(row.data_aprovacao, row.dateApproval, row.approvalDate, row.approvedOn);
   const recordDate = date(row.data_base, row.recordDate, row.record_date, row.dataRegistro);
   const now = new Date().toISOString().slice(0, 10);
   const status = paymentDate ? (paymentDate < now ? 'paid' : 'scheduled') : exDate && exDate >= now ? 'announced' : 'unknown';
@@ -84,11 +84,11 @@ export async function GET(request: NextRequest) {
       if (year) annualTotals[year] = (annualTotals[year] ?? 0) + event.value;
     }
     const summary = payload.dividend_yield_12m && typeof payload.dividend_yield_12m === 'object'
-      ? payload.dividend_yield_12m as Raw : {};
+      ? payload.dividend_yield_12m as Raw : payload.dy_12m && typeof payload.dy_12m === 'object' ? payload.dy_12m as Raw : {};
     return NextResponse.json({
       status: events.length ? 'ok' : 'no_data', symbol, assetClass, events,
-      annualTotals, dividendYield12m: numeric(summary.valor, payload.dividendYield12m),
-      total12mPerUnit: numeric(summary.proventos_12m, payload.total12mPerUnit),
+      annualTotals, dividendYield12m: numeric(summary.valor, summary.dy_12m, payload.dividendYield12m),
+      total12mPerUnit: numeric(summary.proventos_12m, summary.rendimento_12m, payload.total12mPerUnit),
       lastPayment: events[0] ?? null, checkedAt: new Date().toISOString(),
       source: 'Dados B3 · B3/CVM', sourceUrl: endpoint,
       methodology: 'Histórico de proventos em dinheiro. Valores por ação/cota; JCP é apresentado bruto quando a fonte assim o informa. Datas e classificações seguem os campos disponíveis na fonte.',
