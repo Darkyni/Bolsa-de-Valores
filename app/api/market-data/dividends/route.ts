@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
     }
     const payload = await response.json() as Raw;
     const rows = findRows(payload);
-    const events = rows.map((row) => normalize(row, assetClass)).filter((event): event is DividendEvent => event !== null)
+    const expectedShareClass = symbol.endsWith('11') ? 'UNT' : symbol.endsWith('4') ? 'PN' : symbol.endsWith('3') ? 'ON' : null;\n    const events = rows.filter((row) => { const shareClass = text(row.tipo_acao, row.typeStock); return !expectedShareClass || !shareClass || shareClass.toUpperCase() === expectedShareClass; }).map((row) => normalize(row, assetClass)).filter((event): event is DividendEvent => event !== null)
       .sort((a, b) => (b.paymentDate ?? b.exDate ?? '').localeCompare(a.paymentDate ?? a.exDate ?? ''));
     const annualTotals: Record<string, number> = {};
     for (const event of events) {
