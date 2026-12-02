@@ -1,0 +1,101 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+type Raw = Record<string, unknown>;
+type DividendEvent = {
+  type: string;
+  value: number;
+  currency: string;
+  approvalDate: string | null;
+  exDate: string | null;
+  paymentDate: string | null;
+  recordDate: string | null;
+  status: 'paid' | 'scheduled' | 'announced' | 'unknown';
+  source: string;
+};
+
+const text = (...values: unknown[]) => {
+  const value = values.find((item) => typeof item === 'string' && item.trim());
+  return typeof value === 'string' ? value : null;
+};
+const numeric = (...values: unknown[]) => {
+  const value = values.find((item) => typeof item === 'number' || (typeof item === 'string' && item.trim() !== '' && Number.isFinite(Number(item))));
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  return typeof value === 'string' && Number.isFinite(Number(value)) ? Number(value) : null;
+};
+const date = (...values: unknown[]) => {
+  const value = text(...values);
+  if (!value) return null;
+  const parsed = new Date(value.length === 10 ? value + 'T12:00:00Z' : value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString().slice(0, 10);
+};
+function findRows(payload: Raw): Raw[] {
+  const candidates = [payload.proventos, payload.rendimentos, payload.dividendos, payload.events, payload.items, payload.historico];
+  for (const candidate of candidates) if (Array.isArray(candidate)) return candidate.filter((row): row is Raw => !!row && typeof row === 'object');
+  for (const value of Object.values(payload)) {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const nested = findRows(value as Raw);
+      if (nested.length) return nested;
+    }
+  }
+  return [];
+}
+function normalize(row: Raw, assetClass: string): DividendEvent | null {
+  const value = numeric(row.valor, row.value, row.valueCash, row.valor_por_acao, row.valor_por_cota, row.amount, row.cashValue);
+  if (value === null || value <= 0) return null;
+  const type = text(row.tipo, row.type, row.corporateAction, row.acao_corporativa, row.eventType) ?? (assetClass === 'fii' ? 'Rendimento' : 'Provento');
+  const paymentDate = date(row.data_pagamento, row.paymentDate, row.datePayment, row.payment_date, row.dataPagamento);
+  const exDate = date(row.data_ex, row.data_com, row.lastDatePriorEx, row.exDate, row.ex_date, row.dataCom);
+  const approvalDate = date(row.data_aprovacao, row.dateApproval, row.approvalDate);
+  const recordDate = date(row.data_base, row.recordDate, row.record_date, row.dataRegistro);
+  const now = new Date().toISOString().slice(0, 10);
+  const status = paymentDate ? (paymentDate < now ? 'paid' : 'scheduled') : exDate && exDate >= now ? 'announced' : 'unknown';
+  return { type, value, currency: text(row.moeda, row.currency) ?? 'BRL', approvalDate, exDate, paymentDate, recordDate, status, source: text(row.fonte, row.source) ?? 'Dados B3 · B3/CVM' };
+}
+
+export async function GET(request: NextRequest) {
+  const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
+  const assetClass = request.nextUrl.searchParams.get('class') ?? 'equity';
+  if (!/^[A-Z0-9]{4,12}$/.test(symbol) || !['equity', 'fii'].includes(assetClass)) {
+    return NextResponse.json({ status: 'invalid_request', message: 'Informe um ticker válido de ação ou FII.', events: [] }, { status: 400 });
+  }
+  const endpoint = assetClass === 'fii'
+    ? 'https://dadosb3.com/fiis/' + encodeURIComponent(symbol)
+    : 'https://dadosb3.com/empresas/' + encodeURIComponent(symbol) + '/dividendos';
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (process.env.DADOS_B3_API_KEY) headers['X-API-Key'] = process.env.DADOS_B3_API_KEY;
+  try {
+    const response = await fetch(endpoint, { headers, cache: 'no-store', signal: AbortSignal.timeout(12000) });
+    if (!response.ok) {
+      const message = response.status === 401 || response.status === 403
+        ? 'A fonte exige uma chave gratuita de API. Configure DADOS_B3_API_KEY nas variáveis de ambiente da Vercel para ampliar a cobertura.'
+        : 'A fonte de proventos está temporariamente indisponível (HTTP ' + response.status + ').';
+      return NextResponse.json({ status: 'provider_unavailable', symbol, assetClass, events: [], message, source: 'Dados B3', sourceUrl: 'https://dadosb3.com/api', checkedAt: new Date().toISOString() }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+    }
+    const payload = await response.json() as Raw;
+    const rows = findRows(payload);
+    const events = rows.map((row) => normalize(row, assetClass)).filter((event): event is DividendEvent => event !== null)
+      .sort((a, b) => (b.paymentDate ?? b.exDate ?? '').localeCompare(a.paymentDate ?? a.exDate ?? ''));
+    const annualTotals: Record<string, number> = {};
+    for (const event of events) {
+      const year = (event.paymentDate ?? event.exDate ?? '').slice(0, 4);
+      if (year) annualTotals[year] = (annualTotals[year] ?? 0) + event.value;
+    }
+    const summary = payload.dividend_yield_12m && typeof payload.dividend_yield_12m === 'object'
+      ? payload.dividend_yield_12m as Raw : {};
+    return NextResponse.json({
+      status: events.length ? 'ok' : 'no_data', symbol, assetClass, events,
+      annualTotals, dividendYield12m: numeric(summary.valor, payload.dividendYield12m),
+      total12mPerUnit: numeric(summary.proventos_12m, payload.total12mPerUnit),
+      lastPayment: events[0] ?? null, checkedAt: new Date().toISOString(),
+      source: 'Dados B3 · B3/CVM', sourceUrl: endpoint,
+      methodology: 'Histórico de proventos em dinheiro. Valores por ação/cota; JCP é apresentado bruto quando a fonte assim o informa. Datas e classificações seguem os campos disponíveis na fonte.',
+      message: events.length ? undefined : 'A fonte respondeu, mas não retornou eventos reconhecíveis para este ativo. Não há estimativas preenchidas como fatos.',
+    }, { headers: { 'Cache-Control': assetClass === 'fii' ? 'public, s-maxage=300, stale-while-revalidate=600' : 'public, s-maxage=900, stale-while-revalidate=1800' } });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Falha ao consultar os proventos.';
+    return NextResponse.json({ status: 'provider_unavailable', symbol, assetClass, events: [], message, source: 'Dados B3', sourceUrl: 'https://dadosb3.com/api', checkedAt: new Date().toISOString() }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
+}
