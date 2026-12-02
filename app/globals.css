@@ -2409,3 +2409,60 @@ button,select,input,textarea { border-radius:9px; }
 .dividend-year-totals span{font-size:9px;color:#84909c}
 .dividend-year-totals strong{font:500 12px var(--mono);color:#33485d}
 @media(max-width:560px){.dividend-year-totals{grid-template-columns:1fr}}
+
+
+/* Dividend panel refinements: light/dark themes and separated tabs */
+.dividend-panel{background:var(--panel,#fff);color:var(--ink,#243447);border-color:var(--line,#e5e9ed)}
+.dividend-heading>button{background:var(--panel,#fff);color:var(--ink,#60758a);border-color:var(--line,#dce3e9)}
+.dividend-stats>div,.dividend-results>div{background:var(--panel,#fff);border-color:var(--line,#e9edf0)}
+.dividend-stats span,.dividend-results span,.dividend-event-date small,.dividend-event-main small,.dividend-simulator label,.dividend-simulator>p,.dividend-source{color:var(--muted,#84909c)}
+.dividend-stats strong,.dividend-results strong,.dividend-event-date strong,.dividend-event-main strong,.dividend-calendar-heading>span{color:var(--ink,#25384b)}
+.dividend-simulator{background:var(--surface,#fafbfc);border-color:var(--line,#e5e9ed)}
+.dividend-simulator input{background:var(--input-bg,#fff);color:var(--ink,#23374a);border-color:var(--line,#dce3e9)}
+.dividend-mode button{background:var(--panel,#fff);color:var(--muted,#718091);border-color:var(--line,#dce3e9)}
+.dividend-mode button.active{background:#20364b;color:#fff;border-color:#20364b}
+.dividend-event{border-color:var(--line,#edf0f2)}
+.dividend-year-totals>div{background:var(--surface,#f7f8f9)}
+.dividend-year-totals span,.dividend-projection>small{color:var(--muted,#84909c)}
+.dividend-year-totals strong{color:var(--ink,#33485d)}
+.dividend-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line,#e5e9ed);margin:14px 0 4px;padding-bottom:8px}
+.dividend-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 12px;border:1px solid var(--line,#dce3e9);background:var(--panel,#fff);color:var(--muted,#718091);font:600 11px var(--sans);cursor:pointer}
+.dividend-tabs button.active{background:#20364b;border-color:#20364b;color:#fff}
+.dividend-calendar{margin-top:15px}
+:root[data-theme="night"] .dividend-panel{background:#1d252d!important;color:#edf2f6!important;border-color:#3c4854!important}
+:root[data-theme="night"] .dividend-heading h3,
+:root[data-theme="night"] .dividend-heading p,
+:root[data-theme="night"] .dividend-calendar-heading>span,
+:root[data-theme="night"] .dividend-simulator-title,
+:root[data-theme="night"] .dividend-stats strong,
+:root[data-theme="night"] .dividend-results strong,
+:root[data-theme="night"] .dividend-event-date strong,
+:root[data-theme="night"] .dividend-event-main strong,
+:root[data-theme="night"] .dividend-year-totals strong{color:#edf2f6!important}
+:root[data-theme="night"] .dividend-heading p,
+:root[data-theme="night"] .dividend-stats span,
+:root[data-theme="night"] .dividend-results span,
+:root[data-theme="night"] .dividend-calendar-heading small,
+:root[data-theme="night"] .dividend-event-date small,
+:root[data-theme="night"] .dividend-event-main small,
+:root[data-theme="night"] .dividend-simulator label,
+:root[data-theme="night"] .dividend-simulator>p,
+:root[data-theme="night"] .dividend-source,
+:root[data-theme="night"] .dividend-year-totals span,
+:root[data-theme="night"] .dividend-projection>small{color:#aebbc7!important}
+:root[data-theme="night"] .dividend-stats>div,
+:root[data-theme="night"] .dividend-results>div,
+:root[data-theme="night"] .dividend-year-totals>div{background:#252f38!important;border-color:#414e5a!important}
+:root[data-theme="night"] .dividend-simulator{background:#222c35!important;border-color:#414e5a!important}
+:root[data-theme="night"] .dividend-simulator input{background:#171f26!important;color:#f0f3f6!important;border-color:#465360!important}
+:root[data-theme="night"] .dividend-mode button,
+:root[data-theme="night"] .dividend-heading>button,
+:root[data-theme="night"] .dividend-tabs button{background:#252f38!important;color:#d5dee6!important;border-color:#465360!important}
+:root[data-theme="night"] .dividend-mode button.active,
+:root[data-theme="night"] .dividend-tabs button.active{background:#42596d!important;color:#fff!important;border-color:#627b91!important}
+:root[data-theme="night"] .dividend-event{border-color:#3a4651!important}
+:root[data-theme="night"] .dividend-event-value{color:#72cba7!important}
+:root[data-theme="night"] .dividend-event-value small{color:#aebbc7!important}
+:root[data-theme="night"] .dividend-source a{color:#a9c9e4!important}
+:root[data-theme="night"] .dividend-state{color:#b6c1cb!important}
+@media(max-width:560px){.dividend-tabs button{flex:1;padding:7px 8px;font-size:10px}}
