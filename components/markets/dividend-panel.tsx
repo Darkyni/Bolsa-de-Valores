@@ -23,6 +23,7 @@ export function DividendPanel({symbol,assetClass,price}:{symbol:string;assetClas
     finally{setLoading(false);}
   },[symbol,assetClass]);
   useEffect(()=>{void load();},[load]);
+  useEffect(()=>{const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void load();},300000);return()=>window.clearInterval(timer);},[load]);
   const events=data?.events??[];
   const incomeEvents=events.filter(e=>/DIVIDENDO|JCP|JRS CAP|RENDIMENTO/i.test(e.type));
   const currentYear=new Date().getFullYear();
