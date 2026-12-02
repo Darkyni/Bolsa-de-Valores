@@ -28,7 +28,7 @@ const numeric = (...values: unknown[]) => {
 const date = (...values: unknown[]) => {
   const value = text(...values);
   if (!value) return null;
-  const parsed = new Date(value.length === 10 ? value + 'T12:00:00Z' : value);
+  if (/^\\d{4}-\\d{2}-\\d{2}/.test(value)) return value.slice(0, 10);\n  const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString().slice(0, 10);
 };
 function findRows(payload: Raw): Raw[] {
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
     }
     const payload = await response.json() as Raw;
     const rows = findRows(payload);
-    const expectedShareClass = symbol.endsWith('11') ? 'UNT' : symbol.endsWith('4') ? 'PN' : symbol.endsWith('3') ? 'ON' : null;
+    const suffix = symbol.slice(-1);\n    const expectedShareClass = symbol.endsWith('11') ? 'UNT' : suffix === '3' ? 'ON' : ['4','5','6','7','8'].includes(suffix) ? 'PN' : null;
     const events = rows.filter((row) => { const shareClass = text(row.tipo_acao, row.typeStock); return !expectedShareClass || !shareClass || (expectedShareClass === 'PN' ? shareClass.toUpperCase().startsWith('PN') : shareClass.toUpperCase().startsWith(expectedShareClass)); }).map((row) => normalize(row, assetClass)).filter((event): event is DividendEvent => event !== null)
       .sort((a, b) => (b.paymentDate ?? b.exDate ?? '').localeCompare(a.paymentDate ?? a.exDate ?? ''));
     const annualTotals: Record<string, number> = {};
