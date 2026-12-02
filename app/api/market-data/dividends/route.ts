@@ -94,7 +94,7 @@ export async function GET(request: NextRequest) {
       total12mPerUnit: numeric(summary.proventos_12m, summary.rendimento_12m, payload.total12mPerUnit),
       lastPayment: events[0] ?? null, checkedAt: new Date().toISOString(),
       source: 'Dados B3 · B3/CVM', sourceUrl: endpoint,
-      methodology: 'Histórico de proventos em dinheiro. Valores por ação/cota; JCP é apresentado bruto quando a fonte assim o informa. Datas e classificações seguem os campos disponíveis na fonte.',
+      methodology: assetClass === 'fii' ? 'Histórico de rendimentos em dinheiro da B3. A cobertura pública dos FIIs costuma abranger aproximadamente os últimos 12 meses; portanto, 2025 pode aparecer parcialmente. Amortizações não entram na simulação.' : 'Histórico de dividendos e JCP por classe de ação, com eventos B3 e avisos divulgados. Valores de JCP são apresentados brutos quando assim informados pela fonte.',
       message: events.length ? undefined : 'A fonte respondeu, mas não retornou eventos reconhecíveis para este ativo. Não há estimativas preenchidas como fatos.',
     }, { headers: { 'Cache-Control': assetClass === 'fii' ? 'public, s-maxage=300, stale-while-revalidate=600' : 'public, s-maxage=300, stale-while-revalidate=600' } });
   } catch (error) {
