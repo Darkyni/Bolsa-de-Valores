@@ -2362,3 +2362,38 @@ button,select,input,textarea { border-radius:9px; }
 .asset-news-context{padding:9px 10px;margin-top:9px!important;border-left:2px solid var(--primary,#6b8da5);border-radius:0 8px 8px 0;background:var(--muted,#f3f5f6);font-size:11px!important}
 .asset-news-context strong{font-weight:700}
 @media(max-width:520px){.asset-news-tabs-expanded{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-news-tabs-expanded button{justify-content:flex-start;padding:10px 9px}}
+
+
+/* Asset dividend history and income simulator */
+.dividend-panel{background:#fff;border:1px solid var(--line);padding:19px;margin:18px 0;color:var(--ink)}
+.dividend-heading,.dividend-calendar-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.dividend-heading h3{font:700 17px var(--display);margin:5px 0}.dividend-heading p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+.dividend-heading>button{width:34px;height:34px;border:1px solid var(--line);background:#fff;color:#60758a;display:grid;place-items:center;cursor:pointer}
+.dividend-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0}
+.dividend-stats>div,.dividend-results>div{border:1px solid #e9edf0;padding:12px;min-width:0}
+.dividend-stats span,.dividend-results span{display:block;color:#84909c;font-size:10px;line-height:1.4}
+.dividend-stats strong,.dividend-results strong{display:block;margin-top:7px;font:500 17px var(--mono);color:#25384b;overflow-wrap:anywhere}
+.dividend-simulator{border:1px solid #e5e9ed;background:#fafbfc;padding:15px;margin-top:14px}
+.dividend-simulator-title,.dividend-calendar-heading>span{display:flex;align-items:center;gap:8px;font:700 12px var(--display);color:#33485d}
+.dividend-simulator-title small,.dividend-calendar-heading small{font:10px var(--sans);font-weight:400;color:#8b96a2}
+.dividend-mode{display:flex;gap:5px;margin:13px 0}
+.dividend-mode button{border:1px solid #dce3e9;background:#fff;padding:7px 10px;font:600 10px var(--sans);color:#718091;cursor:pointer}
+.dividend-mode button.active{background:#20364b;color:#fff;border-color:#20364b}
+.dividend-simulator label{display:flex;flex-direction:column;gap:6px;font-size:10px;color:#778493;max-width:360px}
+.dividend-simulator input{height:37px;border:1px solid #dce3e9;background:#fff;padding:0 10px;font:12px var(--mono);color:#23374a;outline:none}
+.dividend-simulator input:focus{border-color:#6687a2}
+.dividend-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+.dividend-results strong{font-size:15px}
+.dividend-simulator>p,.dividend-source{font-size:10px;color:#8994a0;line-height:1.6;margin:10px 0 0}
+.dividend-calendar{margin-top:18px}
+.dividend-calendar-heading{align-items:center;margin-bottom:9px}
+.dividend-event{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #edf0f2}
+.dividend-event-date,.dividend-event-main{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dividend-event-date strong,.dividend-event-main strong{font-size:11px;color:#35495d}
+.dividend-event-date small,.dividend-event-main small{font-size:9px;color:#929ca7;line-height:1.45}
+.dividend-event-value{font:500 12px var(--mono);color:#2d8065;white-space:nowrap}
+.dividend-event-value small{font:9px var(--sans);color:#929ca7}
+.dividend-state{padding:17px 10px;text-align:center;color:#8b96a2;font-size:11px;line-height:1.6}
+.dividend-upcoming{display:flex;align-items:center;gap:6px;color:#477b67;font-size:10px;margin:12px 0 0}
+.dividend-source a{color:#607d97}
+@media(max-width:560px){.dividend-panel{padding:14px}.dividend-stats{grid-template-columns:1fr}.dividend-stats>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.dividend-stats strong{margin:0;font-size:14px}.dividend-results{grid-template-columns:1fr}.dividend-results>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.dividend-results strong{margin:0}.dividend-event{grid-template-columns:76px minmax(0,1fr);gap:8px}.dividend-event-value{grid-column:2;justify-self:start}.dividend-simulator-title{flex-wrap:wrap}.dividend-simulator-title small{width:100%}}
