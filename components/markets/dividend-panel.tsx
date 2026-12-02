@@ -23,16 +23,16 @@ export function DividendPanel({symbol,assetClass,price}:{symbol:string;assetClas
     finally{setLoading(false);}
   };
   useEffect(()=>{void load();},[symbol,assetClass]);
-  const events=data?.events??[];
+  const events=data?.events??[];\n  const incomeEvents=events.filter(e=>/DIVIDENDO|JCP|JRS CAP|RENDIMENTO/i.test(e.type));
   const currentYear=new Date().getFullYear();
-  const paid12m=useMemo(()=>events.filter(e=>e.paymentDate&&e.paymentDate>=new Date(Date.now()-365*86400000).toISOString().slice(0,10)&&e.paymentDate<=new Date().toISOString().slice(0,10)).reduce((sum,e)=>sum+e.value,0),[events]);
+  const paid12m=useMemo(()=>incomeEvents.filter(e=>e.paymentDate&&e.paymentDate>=new Date(Date.now()-365*86400000).toISOString().slice(0,10)&&e.paymentDate<=new Date().toISOString().slice(0,10)).reduce((sum,e)=>sum+e.value,0),[incomeEvents]);
   const perUnit12m=data?.total12mPerUnit??paid12m;
   const units=mode==='quantity'?Math.max(0,Number(quantity)||0):(price&&price>0?Math.max(0,Number(amount)||0)/price:0);
   const estimate=units*perUnit12m;
   const monthly=estimate/12;
-  const future=events.filter(e=>e.paymentDate&&e.paymentDate>=new Date().toISOString().slice(0,10));
-  const yearEvents=events.filter(e=>(e.paymentDate??e.exDate??'').startsWith(String(currentYear))||(e.paymentDate??e.exDate??'').startsWith(String(currentYear-1)));
-  const yearly=(year:number)=>events.filter(e=>(e.paymentDate??e.exDate??'').startsWith(String(year))).reduce((sum,e)=>sum+e.value,0);
+  const future=incomeEvents.filter(e=>e.paymentDate&&e.paymentDate>=new Date().toISOString().slice(0,10));
+  const yearEvents=incomeEvents.filter(e=>(e.paymentDate??e.exDate??'').startsWith(String(currentYear))||(e.paymentDate??e.exDate??'').startsWith(String(currentYear-1)));
+  const yearly=(year:number)=>incomeEvents.filter(e=>(e.paymentDate??e.exDate??'').startsWith(String(year))).reduce((sum,e)=>sum+e.value,0);
   return <section className="dividend-panel">
     <div className="dividend-heading"><div><span className="equities-kicker">PROVENTOS DO ATIVO</span><h3>Dividendos e pagamentos</h3><p>Histórico, calendário anunciado e simulação por ação/cota.</p></div><button type="button" onClick={()=>void load()} disabled={loading} aria-label="Atualizar proventos"><RefreshCw size={15} className={loading?'equities-spin':''}/></button></div>
     {loading?<div className="dividend-state"><RefreshCw size={16} className="equities-spin"/> Consultando histórico de proventos…</div>:error?<div className="dividend-state">{error}</div>:<>
@@ -50,7 +50,7 @@ export function DividendPanel({symbol,assetClass,price}:{symbol:string;assetClas
           <div><span>Por ano (histórico 12m)</span><strong>{money(estimate)}</strong></div>
           <div><span>Média mensal equivalente</span><strong>{money(monthly)}</strong></div>
         </div>
-        <p>{price&&price>0?'Preço usado para estimar a quantidade: '+money(price)+'.':'Preço atual indisponível; informe a quantidade para simular.'} A média mensal é uma divisão matemática do histórico anual, não significa que o ativo pague todo mês.</p>
+        <p>{price&&price>0?'Preço usado para estimar a quantidade: '+money(price)+'.':'Preço atual indisponível; informe a quantidade para simular.'} A média mensal é uma divisão matemática do histórico anual, não significa que o ativo pague todo mês. JCP é exibido pelo valor bruto informado pela fonte.</p>
       </div>
       <div className="dividend-calendar">
         <div className="dividend-calendar-heading"><span><CalendarDays size={16}/> Calendário e histórico</span><small>2025 e {currentYear}</small></div>
