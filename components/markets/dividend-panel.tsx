@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Calculator, RefreshCw, TrendingUp } from 'lucide-react';
 
 type Event = { type: string; value: number; currency: string; approvalDate: string|null; exDate: string|null; paymentDate: string|null; recordDate: string|null; status: 'paid'|'scheduled'|'announced'|'unknown'; source: string };
@@ -16,13 +16,13 @@ export function DividendPanel({symbol,assetClass,price}:{symbol:string;assetClas
   const [quantity,setQuantity]=useState('');
   const [mode,setMode]=useState<'amount'|'quantity'>('amount');
   const [error,setError]=useState('');
-  const load=async()=>{
+  const load=useCallback(async()=>{
     setLoading(true);setError('');
     try{const response=await fetch('/api/market-data/dividends?symbol='+encodeURIComponent(symbol)+'&class='+assetClass,{cache:'no-store'});const payload=await response.json() as Payload;if(!response.ok)throw new Error(payload.message||'Proventos indisponíveis.');setData(payload);if(payload.message)setError(payload.message);}
     catch(cause){setError(cause instanceof Error?cause.message:'Não foi possível consultar os proventos.');setData(null);}
     finally{setLoading(false);}
-  };
-  useEffect(()=>{void load();},[symbol,assetClass]);
+  },[symbol,assetClass]);
+  useEffect(()=>{void load();},[load]);
   const events=data?.events??[];
   const incomeEvents=events.filter(e=>/DIVIDENDO|JCP|JRS CAP|RENDIMENTO/i.test(e.type));
   const currentYear=new Date().getFullYear();
@@ -33,6 +33,7 @@ export function DividendPanel({symbol,assetClass,price}:{symbol:string;assetClas
   const monthly=estimate/12;
   const future=incomeEvents.filter(e=>e.paymentDate&&e.paymentDate>=new Date().toISOString().slice(0,10));
   const yearEvents=incomeEvents.filter(e=>(e.paymentDate??e.exDate??'').startsWith(String(currentYear))||(e.paymentDate??e.exDate??'').startsWith(String(currentYear-1)));
+  const annualTotal=(year:number)=>yearEvents.filter(e=>(e.paymentDate??e.exDate??'').startsWith(String(year))).reduce((sum,e)=>sum+e.value,0);
   return <section className="dividend-panel">
     <div className="dividend-heading"><div><span className="equities-kicker">PROVENTOS DO ATIVO</span><h3>Dividendos e pagamentos</h3><p>Histórico, calendário anunciado e simulação por ação/cota.</p></div><button type="button" onClick={()=>void load()} disabled={loading} aria-label="Atualizar proventos"><RefreshCw size={15} className={loading?'equities-spin':''}/></button></div>
     {loading?<div className="dividend-state"><RefreshCw size={16} className="equities-spin"/> Consultando histórico de proventos…</div>:error?<div className="dividend-state">{error}</div>:<>
@@ -51,9 +52,11 @@ export function DividendPanel({symbol,assetClass,price}:{symbol:string;assetClas
           <div><span>Média mensal equivalente</span><strong>{money(monthly)}</strong></div>
         </div>
         <p>{price&&price>0?'Preço usado para estimar a quantidade: '+money(price)+'.':'Preço atual indisponível; informe a quantidade para simular.'} A média mensal é uma divisão matemática do histórico anual, não significa que o ativo pague todo mês. JCP é exibido pelo valor bruto informado pela fonte.</p>
+        <div className="dividend-projection"><strong>Pagamentos futuros anunciados</strong>{future.length?future.map((event,index)=><div key={'future-'+index}><span>{date(event.paymentDate)} · {event.type}</span><strong>{money(event.value*units)}</strong></div>):<small>Nenhum pagamento futuro confirmado pela fonte neste momento.</small>}</div>
       </div>
       <div className="dividend-calendar">
         <div className="dividend-calendar-heading"><span><CalendarDays size={16}/> Calendário e histórico</span><small>2025 e {currentYear}</small></div>
+        <div className="dividend-year-totals"><div><span>Total por unidade em 2025</span><strong>{money(annualTotal(currentYear-1))}</strong></div><div><span>Total por unidade em {currentYear}</span><strong>{money(annualTotal(currentYear))}</strong></div></div>
         {yearEvents.length?yearEvents.map((event,index)=><div className="dividend-event" key={event.paymentDate+'-'+event.exDate+'-'+index}>
           <div className="dividend-event-date"><strong>{date(event.paymentDate)}</strong><small>{event.status==='paid'?'Pago':event.status==='scheduled'?'Agendado':event.status==='announced'?'Anunciado':'Data pendente'}</small></div>
           <div className="dividend-event-main"><strong>{event.type}</strong><small>Data-com/ex: {date(event.exDate)}{event.approvalDate?' · aprovado em '+date(event.approvalDate):''}</small></div>
