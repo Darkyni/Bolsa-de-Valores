@@ -2466,3 +2466,129 @@ button,select,input,textarea { border-radius:9px; }
 :root[data-theme="night"] .dividend-source a{color:#a9c9e4!important}
 :root[data-theme="night"] .dividend-state{color:#b6c1cb!important}
 @media(max-width:560px){.dividend-tabs button{flex:1;padding:7px 8px;font-size:10px}}
+
+
+/* Central de inteligência: contraste consistente no tema noturno */
+:root[data-theme="night"] .asset-news-panel {
+  --surface: #202831;
+  --foreground: #edf2f7;
+  --border: #414d59;
+  --muted: #2b3540;
+  --muted-foreground: #b4c0cb;
+  --primary: #a8c7e0;
+  background: #202831 !important;
+  color: #edf2f7 !important;
+  border-color: #414d59 !important;
+}
+:root[data-theme="night"] .asset-news-heading,
+:root[data-theme="night"] .asset-news-heading h3,
+:root[data-theme="night"] .asset-news-heading .equities-kicker {
+  color: #edf2f7 !important;
+}
+:root[data-theme="night"] .asset-news-refresh {
+  background: #2b3540 !important;
+  color: #e7edf3 !important;
+  border-color: #526171 !important;
+  opacity: 1 !important;
+}
+:root[data-theme="night"] .asset-news-refresh:hover,
+:root[data-theme="night"] .asset-news-refresh:focus-visible {
+  background: #394858 !important;
+  color: #fff !important;
+  border-color: #8298ad !important;
+}
+:root[data-theme="night"] .asset-news-tabs {
+  background: #171f27 !important;
+  border: 1px solid #394653 !important;
+}
+:root[data-theme="night"] .asset-news-tabs button {
+  background: transparent !important;
+  color: #c0cbd5 !important;
+  border: 1px solid transparent !important;
+  opacity: 1 !important;
+}
+:root[data-theme="night"] .asset-news-tabs button.active {
+  background: #405568 !important;
+  color: #fff !important;
+  border-color: #70869a !important;
+}
+:root[data-theme="night"] .asset-news-tabs button:disabled {
+  color: #8493a1 !important;
+  opacity: .7 !important;
+}
+:root[data-theme="night"] .asset-news-tabs button:hover:not(:disabled) {
+  background: #303d49 !important;
+  color: #fff !important;
+}
+:root[data-theme="night"] .asset-news-item {
+  border-color: #3b4753 !important;
+}
+:root[data-theme="night"] .asset-news-meta,
+:root[data-theme="night"] .asset-news-meta time,
+:root[data-theme="night"] .asset-news-item p,
+:root[data-theme="night"] .asset-news-foot,
+:root[data-theme="night"] .asset-news-state {
+  color: #b4c0cb !important;
+}
+:root[data-theme="night"] .asset-news-item > a {
+  color: #edf4fa !important;
+}
+:root[data-theme="night"] .asset-news-item > a:hover {
+  color: #b8d7ef !important;
+}
+:root[data-theme="night"] .asset-news-context {
+  background: #2b3540 !important;
+  border-left-color: #8baac4 !important;
+  color: #dce5ed !important;
+}
+:root[data-theme="night"] .asset-news-context strong {
+  color: #f2f5f8 !important;
+}
+:root[data-theme="night"] .asset-news-state.error {
+  color: #ffaaa5 !important;
+}
+:root[data-theme="night"] .asset-news-state button {
+  color: #c5def2 !important;
+  background: #2b3540 !important;
+  border: 1px solid #526171 !important;
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+:root[data-theme="night"] .asset-news-foot.warning {
+  color: #e4bd83 !important;
+}
+:root[data-theme="night"] .opportunity-detail-head > button {
+  background: #2b3540 !important;
+  color: #f1f4f7 !important;
+  border: 1px solid #526171 !important;
+  border-radius: 8px;
+  opacity: 1 !important;
+}
+:root[data-theme="night"] .opportunity-detail-head > button:hover,
+:root[data-theme="night"] .opportunity-detail-head > button:focus-visible {
+  background: #405060 !important;
+  color: #fff !important;
+}
+:root[data-theme="night"] .opportunity-detail-head small,
+:root[data-theme="night"] .opportunity-detail-content p,
+:root[data-theme="night"] .opportunity-origin p {
+  color: #b7c2cc !important;
+}
+:root[data-theme="night"] .opportunity-detail-footer button {
+  background: #526d83 !important;
+  color: #fff !important;
+  border: 1px solid #718ba0 !important;
+}
+:root[data-theme="night"] .asset-news-panel button:focus-visible,
+:root[data-theme="night"] .opportunity-detail-panel button:focus-visible,
+:root[data-theme="night"] .asset-news-panel a:focus-visible {
+  outline: 2px solid #b7d5ee !important;
+  outline-offset: 3px !important;
+}
+@media (max-width: 520px) {
+  :root[data-theme="night"] .asset-news-tabs-expanded button {
+    min-height: 42px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
