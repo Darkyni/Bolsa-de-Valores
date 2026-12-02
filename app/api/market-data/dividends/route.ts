@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
       source: 'Dados B3 · B3/CVM', sourceUrl: endpoint,
       methodology: 'Histórico de proventos em dinheiro. Valores por ação/cota; JCP é apresentado bruto quando a fonte assim o informa. Datas e classificações seguem os campos disponíveis na fonte.',
       message: events.length ? undefined : 'A fonte respondeu, mas não retornou eventos reconhecíveis para este ativo. Não há estimativas preenchidas como fatos.',
-    }, { headers: { 'Cache-Control': assetClass === 'fii' ? 'public, s-maxage=300, stale-while-revalidate=600' : 'public, s-maxage=900, stale-while-revalidate=1800' } });
+    }, { headers: { 'Cache-Control': assetClass === 'fii' ? 'public, s-maxage=300, stale-while-revalidate=600' : 'public, s-maxage=300, stale-while-revalidate=600' } });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Falha ao consultar os proventos.';
     return NextResponse.json({ status: 'provider_unavailable', symbol, assetClass, events: [], message, source: 'Dados B3', sourceUrl: 'https://dadosb3.com/api', checkedAt: new Date().toISOString() }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
