@@ -2592,3 +2592,113 @@ button,select,input,textarea { border-radius:9px; }
     line-height: 1.25;
   }
 }
+
+
+/* Central de inteligência — abas legíveis nos dois temas */
+.asset-news-panel .asset-news-tabs-expanded {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  padding: 5px !important;
+  overflow: visible !important;
+  border: 1px solid #d7dee5 !important;
+  border-radius: 12px !important;
+  background: #edf1f5 !important;
+}
+.asset-news-panel .asset-news-tabs-expanded button,
+.asset-news-panel .asset-news-tabs-expanded button span,
+.asset-news-panel .asset-news-tabs-expanded button small {
+  color: #354454 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-shadow: none !important;
+}
+.asset-news-panel .asset-news-tabs-expanded button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+  min-height: 42px !important;
+  padding: 9px 8px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  cursor: pointer;
+}
+.asset-news-panel .asset-news-tabs-expanded button span {
+  display: inline !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+}
+.asset-news-panel .asset-news-tabs-expanded button.active {
+  background: #fff !important;
+  color: #172b3c !important;
+  border-color: #c5d0da !important;
+  box-shadow: 0 1px 4px #17212b20 !important;
+}
+.asset-news-panel .asset-news-tabs-expanded button.active span,
+.asset-news-panel .asset-news-tabs-expanded button.active small {
+  color: #172b3c !important;
+}
+.asset-news-panel .asset-news-tabs-expanded button:disabled {
+  color: #596979 !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+  background: #e4e9ee !important;
+}
+.asset-news-panel .asset-news-tabs-expanded button:disabled span,
+.asset-news-panel .asset-news-tabs-expanded button:disabled svg {
+  color: #596979 !important;
+  opacity: 1 !important;
+}
+.asset-news-panel .asset-news-tabs-expanded button:hover:not(:disabled):not(.active) {
+  background: #dfe6ed !important;
+  color: #172b3c !important;
+}
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded {
+  border-color: #465463 !important;
+  background: #151d25 !important;
+}
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button,
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button span,
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button small {
+  color: #d5dee7 !important;
+}
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button.active {
+  background: #405568 !important;
+  border-color: #8298ad !important;
+  color: #fff !important;
+}
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button.active span,
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button.active small,
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button.active svg {
+  color: #fff !important;
+}
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button:disabled {
+  background: #29343f !important;
+  color: #aebbc7 !important;
+}
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button:disabled span,
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button:disabled svg {
+  color: #aebbc7 !important;
+}
+:root[data-theme="night"] .asset-news-panel .asset-news-tabs-expanded button:hover:not(:disabled):not(.active) {
+  background: #303f4d !important;
+  color: #fff !important;
+}
+@media (max-width: 640px) {
+  .asset-news-panel .asset-news-tabs-expanded {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .asset-news-panel .asset-news-tabs-expanded button {
+    justify-content: flex-start !important;
+    min-height: 44px !important;
+    font-size: 12px !important;
+  }
+}
