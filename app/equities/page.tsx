@@ -3,7 +3,7 @@ import { ArrowLeft, TrendingUp } from 'lucide-react';
 import { EquitiesExperience } from '@/components/markets/equities-experience';
 
 export const metadata = {
-  title: 'Ações brasileiras | Finance Intelligence',
+  title: 'Ações brasileiras | Krypton',
   description: 'Acompanhe ações listadas na B3, cotações de referência, variações e histórico em uma única tela.',
 };
 
