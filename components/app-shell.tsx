@@ -166,7 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="app-frame">
         <aside className="app-sidebar">
           <Link href="/" className="app-brand" aria-label="Finance Intelligence — início">
-            <span className="app-brand-mark"><Image src="/brand-mark.svg" alt="" width={48} height={48} priority /></span>
+            <span className="app-brand-mark"><Image src="/brand-mark.svg" alt="Símbolo da plataforma" width={60} height={60} priority /></span>
           </Link>
           <div className="app-workspace-label">ESPAÇO DE TRABALHO</div>
           <nav className="app-navigation" aria-label="Navegação principal">
