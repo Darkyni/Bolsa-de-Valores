@@ -4218,3 +4218,247 @@ table,thead,tbody,tr,th,td) {
     color:#afc2ce!important;
   }
 }
+
+
+/* KRYPTON THEME SYSTEM — unifica abas, filtros, cartões e módulos */
+:root[data-theme="light"] {
+  --kt-bg:#f2f7fa;
+  --kt-surface:#ffffff;
+  --kt-surface-2:#f3f8fb;
+  --kt-surface-3:#eaf2f7;
+  --kt-text:#193247;
+  --kt-muted:#637d90;
+  --kt-border:#d7e3eb;
+  --kt-accent:#347fa2;
+  --kt-accent-soft:#e5f1f7;
+  --kt-accent-border:#b8d2e1;
+  --kt-shadow:0 8px 24px rgba(28,62,82,.045);
+}
+:root[data-theme="night"] {
+  --kt-bg:#0b1a29;
+  --kt-surface:#10283b;
+  --kt-surface-2:#142f44;
+  --kt-surface-3:#193a51;
+  --kt-text:#e7f1f6;
+  --kt-muted:#a9bfcc;
+  --kt-border:rgba(132,177,201,.25);
+  --kt-accent:#8bd5ef;
+  --kt-accent-soft:rgba(91,177,211,.14);
+  --kt-accent-border:rgba(123,195,222,.38);
+  --kt-shadow:0 8px 24px rgba(0,0,0,.14);
+}
+
+/* Superfícies dos módulos — elimina cartões brancos/pretos herdados */
+.app-frame-content :where(
+.equities-list-column,.equities-selected-card,.equities-chart-card,
+.equities-overview,.equities-data-note,.equities-filters,
+.listed-overview,.listed-list,.listed-detail,.listed-row,
+.listed-chart-head,.listed-metrics>div,.listed-note,
+.fund-market-overview,.fund-market-list,.fund-market-detail,
+.fund-market-card,.fund-market-filters,.fund-market-summary,
+.official-news-list,.official-news-item,.news-history-card,
+.news-history,.news-history-toggle,.news-history-intro,
+.news-history-grid,.glossary-search-panel,.glossary-term,
+.glossary-term-detail,.glossary-example,.glossary-empty,
+.glossary-categories button,.watchlist-panel,.watchlist-item,
+.watchlist-form,.portfolio-panel,.portfolio-card,
+.analysis-input-panel,.analysis-result-panel,.analysis-disclaimer,
+.economic-section,.economic-card,.history-panel,.history-controls,
+.market-live-panel,.market-quote-card,.market-history-panel,
+.market-module-card,.market-module-status,.market-module-notice,
+.fund-search-panel,.fund-result,.fund-guide,.fund-history-panel,
+.dividend-redesign,.dividend-explainer,.dividend-payment-card,
+.dividend-summary-strip>div,.dividend-pending-note,.dividend-footnote,
+.opportunities-toolbar,.opportunities-filters,.opportunities-table-wrap,
+.academy-library-card,.academy-track,.academy-lesson-card
+) {
+  border-color:var(--kt-border);
+}
+:root[data-theme="light"] .app-frame-content :where(
+.equities-list-column,.equities-selected-card,.equities-chart-card,
+.listed-overview,.listed-list,.listed-detail,.fund-market-overview,
+.fund-market-list,.fund-market-detail,.official-news-list,
+.official-news-item,.news-history-card,.glossary-search-panel,
+.glossary-term,.watchlist-panel,.portfolio-panel,.portfolio-card,
+.analysis-input-panel,.analysis-result-panel,.economic-section,
+.economic-card,.history-panel,.market-live-panel,.market-quote-card,
+.market-history-panel,.market-module-card,.fund-search-panel,
+.fund-result,.fund-history-panel,.dividend-redesign,.opportunities-table-wrap
+) { background:var(--kt-surface);color:var(--kt-text); }
+:root[data-theme="night"] .app-frame-content :where(
+.equities-list-column,.equities-selected-card,.equities-chart-card,
+.equities-overview,.equities-filters,.listed-overview,.listed-list,
+.listed-detail,.listed-row,.listed-chart-head,.listed-metrics>div,
+.fund-market-overview,.fund-market-list,.fund-market-detail,
+.fund-market-card,.fund-market-filters,.fund-market-summary,
+.official-news-list,.official-news-item,.news-history-card,
+.news-history,.news-history-toggle,.glossary-search-panel,
+.glossary-term,.glossary-term-detail,.glossary-example,.glossary-empty,
+.watchlist-panel,.watchlist-item,.watchlist-form,.portfolio-panel,
+.portfolio-card,.analysis-input-panel,.analysis-result-panel,
+.analysis-disclaimer,.economic-section,.economic-card,.history-panel,
+.history-controls,.market-live-panel,.market-quote-card,
+.market-history-panel,.market-module-card,.market-module-status,
+.market-module-notice,.fund-search-panel,.fund-result,.fund-guide,
+.fund-history-panel,.dividend-redesign,.dividend-explainer,
+.dividend-payment-card,.dividend-summary-strip>div,
+.dividend-pending-note,.dividend-footnote,.opportunities-toolbar,
+.opportunities-filters,.opportunities-table-wrap,
+.academy-library-card,.academy-track,.academy-lesson-card
+) {
+  background:var(--kt-surface)!important;
+  color:var(--kt-text)!important;
+  border-color:var(--kt-border)!important;
+  box-shadow:var(--kt-shadow);
+}
+:root[data-theme="night"] .app-frame-content :where(
+.equities-filters,.listed-chart-head,.listed-metrics>div,
+.fund-market-filters,.news-history-toggle,.glossary-term-detail,
+.glossary-example,.analysis-disclaimer,.fund-guide,
+.dividend-explainer,.dividend-pending-note,.dividend-footnote
+) { background:var(--kt-surface-2)!important; }
+:root[data-theme="light"] .app-frame-content :where(
+.equities-filters,.listed-chart-head,.listed-metrics>div,
+.fund-market-filters,.news-history-toggle,.glossary-term-detail,
+.glossary-example,.analysis-disclaimer,.fund-guide,
+.dividend-explainer,.dividend-pending-note,.dividend-footnote
+) { background:var(--kt-surface-2); }
+
+/* Tipografia de conteúdo e metadados */
+:root[data-theme="night"] .app-frame-content :where(
+.equities-list-heading h3,.equities-selected-top h3,
+.equities-selected-price,.listed-name strong,.listed-value strong,
+.listed-detail-top h3,.official-news-item h3,
+.news-history-card h3,.glossary-term-trigger,
+.glossary-term-copy strong,.glossary-example strong,
+.watchlist-item-main strong,.fund-result-main h3,
+.fund-result-metrics strong,.economic-card>strong,
+.analysis-panel-heading h2,.history-heading h2,
+.market-module-card strong,.portfolio-card strong,
+.dividend-section-title strong,.dividend-payment-copy strong
+) { color:var(--kt-text)!important; }
+:root[data-theme="night"] .app-frame-content :where(
+.equities-list-heading p,.equities-selected-top p,
+.equities-selected-metrics span,.equities-filters label>span,
+.listed-name small,.listed-value small,.listed-source,
+.listed-note,.official-news-date,.official-news-item p,
+.news-source-name,.news-history-intro,.news-history-card p,
+.glossary-term-copy small,.glossary-term-detail,
+.glossary-result-count,.glossary-disclaimer,
+.watchlist-item-main small,.fund-result-main p,
+.fund-result-metrics small,.fund-result-meta,
+.economic-heading p,.economic-meta,.economic-source,
+.analysis-panel-heading p,.analysis-hint,.history-heading p,
+.market-module-card p,.market-module-card small,
+.dividend-payment-copy span,.dividend-payment-copy small,
+.dividend-summary-strip span,.dividend-summary-strip small
+) { color:var(--kt-muted)!important; }
+
+/* Abas e filtros ativos: Krypton usa ciano, nunca roxo */
+:root .app-frame-content :where(
+.equities-stock-row.active,.listed-row.active,
+.news-filter-row button.selected,.glossary-categories button.selected,
+.opportunities-filters button.active,.market-overview-tabs button.selected,
+.equities-periods button.active,.dividend-tabs button[aria-pressed="true"],
+.dividend-tabs button.active,.mover-tabs .selected
+) {
+  color:#286f91!important;
+  background:#e7f2f7!important;
+  border-color:#b8d4e2!important;
+  box-shadow:inset 0 -2px #4b9cbd!important;
+}
+:root[data-theme="night"] .app-frame-content :where(
+.equities-stock-row.active,.listed-row.active,
+.news-filter-row button.selected,.glossary-categories button.selected,
+.opportunities-filters button.active,.market-overview-tabs button.selected,
+.equities-periods button.active,.dividend-tabs button[aria-pressed="true"],
+.dividend-tabs button.active,.mover-tabs .selected
+) {
+  color:#dff5fc!important;
+  background:rgba(65,151,187,.19)!important;
+  border-color:rgba(118,199,226,.42)!important;
+  box-shadow:inset 0 -2px #70c5e4!important;
+}
+:root .app-frame-content :where(
+.equities-periods button,.news-filter-row button,
+.glossary-categories button,.opportunities-filters button,
+.market-overview-tabs button,.dividend-tabs button,
+.fund-market-filters>button
+) { transition:background .16s ease,border-color .16s ease,color .16s ease; }
+:root .app-frame-content .fund-market-filters>button {
+  background:#347fa2!important;
+  color:#fff!important;
+  border:1px solid #347fa2!important;
+}
+:root[data-theme="night"] .app-frame-content .fund-market-filters>button {
+  background:#246987!important;
+  color:#f0fbff!important;
+  border-color:#4b9fc0!important;
+}
+:root[data-theme="night"] .app-frame-content :where(
+.equities-stock-row,.listed-row,.news-filter-row button,
+.glossary-categories button,.opportunities-filters button,
+.market-overview-tabs button,.equities-periods button,
+.dividend-tabs button
+) {
+  background:var(--kt-surface-2);
+  color:#c4d6e0;
+  border-color:var(--kt-border);
+}
+:root[data-theme="light"] .app-frame-content :where(
+.equities-stock-row,.listed-row,.news-filter-row button,
+.glossary-categories button,.opportunities-filters button,
+.market-overview-tabs button,.equities-periods button,
+.dividend-tabs button
+) { color:#4d687b;border-color:var(--kt-border); }
+
+/* Campos, tabelas e estados de foco */
+:root[data-theme="night"] .app-frame-content :where(
+input,select,textarea,.market-quote-search input,
+.fund-market-filters input,.equities-filter-row select,
+.fund-history-selects select,.history-controls select,
+.analysis-input-wrap,.glossary-search-control,
+.watchlist-form input,.watchlist-form select,.watchlist-form textarea
+) {
+  background:#0c2234!important;
+  color:#e7f1f6!important;
+  border-color:#36576d!important;
+}
+:root[data-theme="night"] .app-frame-content :where(input,textarea)::placeholder { color:#8fa9b9!important; }
+:root[data-theme="night"] .app-frame-content :where(th,.equities-table-head,.market-quote-table th) {
+  background:#17394f!important;color:#cce7f2!important;
+}
+:root[data-theme="night"] .app-frame-content :where(td,.market-quote-table td) {
+  color:#dce9f0!important;border-color:rgba(132,177,201,.19)!important;
+}
+:root[data-theme="night"] .app-frame-content :where(
+.recharts-cartesian-grid line) { stroke:rgba(148,187,207,.20)!important; }
+:root[data-theme="night"] .app-frame-content :where(
+.recharts-cartesian-axis-tick-value) { fill:#a9bfcc!important; }
+:root[data-theme="night"] .app-frame-content :where(.recharts-default-tooltip) {
+  background:#102b40!important;border:1px solid #42647a!important;
+  color:#e8f2f7!important;box-shadow:0 10px 28px rgba(0,0,0,.24)!important;
+}
+:root[data-theme="night"] .app-frame-content :where(
+.recharts-tooltip-label,.recharts-tooltip-item,
+.recharts-tooltip-item-name,.recharts-tooltip-item-value) { color:#e8f2f7!important; }
+
+/* Paleta clara sem tons lavanda nos componentes de ações/FIIs/cripto */
+:root .app-frame-content :where(
+.equities-stock-row.active,.listed-row.active,
+.equities-selected-icon,.listed-detail-icon,.fund-search-icon,
+.fund-result-mark,.glossary-term-icon,.watchlist-symbol
+) {
+  background:#eaf3f7!important;
+  color:#3b7897!important;
+  border-color:#c9dce6!important;
+}
+:root[data-theme="night"] .app-frame-content :where(
+.equities-stock-row.active,.listed-row.active,
+.equities-selected-icon,.listed-detail-icon,.fund-search-icon,
+.fund-result-mark,.glossary-term-icon,.watchlist-symbol
+) {
+  background:#173a50!important;
+  color:#9bdcf0!important;
+  border-color:#3b647c!important;
+}
