@@ -5086,3 +5086,141 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
 :root[data-theme="night"] .app-frame-content :is(input,textarea,select)::placeholder {
   color:#c8b9d2!important;opacity:1;
 }
+
+
+/* Krypton mobile QA pass — compact controls, safe panels and consistent icon contrast */
+:root[data-theme="light"] {
+  --icon-default:#51445d;
+  --icon-muted:#756982;
+  --icon-accent:#7510b6;
+  --icon-positive:#187653;
+  --icon-negative:#b43e4b;
+}
+:root[data-theme="night"] {
+  --icon-default:#eee5f5;
+  --icon-muted:#c5b6d0;
+  --icon-accent:#d6a1f6;
+  --icon-positive:#75d6a8;
+  --icon-negative:#ff929b;
+}
+.app-frame-content :is(button,a,[role="button"],.icon-button) > svg,
+.app-frame-content :is(button,a,[role="button"],.icon-button) svg,
+.tool-page :is(button,a,[role="button"]) > svg,
+.tool-page :is(button,a,[role="button"]) svg {
+  color:currentColor;
+  stroke:currentColor;
+  opacity:1;
+}
+.app-frame-content :is(.positive,.up,.gain,.text-positive) svg,
+.tool-page :is(.positive,.up,.gain,.text-positive) svg { color:var(--icon-positive); }
+.app-frame-content :is(.negative,.down,.loss,.text-negative) svg,
+.tool-page :is(.negative,.down,.loss,.text-negative) svg { color:var(--icon-negative); }
+.app-frame-content :is(button,a,[role="button"]):focus-visible,
+.tool-page :is(button,a,[role="button"]):focus-visible {
+  outline:2px solid var(--brand);
+  outline-offset:3px;
+}
+@media (max-width:760px) {
+  html,body { max-width:100%; overflow-x:clip; }
+  .app-frame,.app-frame-main,.app-frame-content,.app-frame-content > main,
+  .tool-page,.tool-page-inner,.economy-page,.economy-page-inner,
+  .equities-page,.equities-page-inner,.market-module,.section-block,
+  .finance-tool-grid,.finance-tool-panel,.market-live-panel,
+  .official-news,.listed-experience,.fund-market-experience,
+  .opportunities-dashboard,.opportunities-category,.watchlist-workspace {
+    box-sizing:border-box;
+    min-width:0;
+    max-width:100%;
+  }
+  .app-frame-content :is(.section-heading,.panel-heading,.market-overview-head,
+    .equities-chart-heading,.listed-heading,.fund-results-top,.history-heading,
+    .analysis-panel-heading,.opportunities-category-head) {
+    flex-wrap:wrap;
+    min-width:0;
+  }
+  .app-frame-content :is(.section-heading,.panel-heading,.market-overview-head,
+    .equities-chart-heading,.listed-heading,.fund-results-top,.history-heading,
+    .analysis-panel-heading,.opportunities-category-head) > * {
+    min-width:0;
+    max-width:100%;
+  }
+  /* Filter chips remain fully visible instead of being clipped at the viewport edge. */
+  .opportunities-filters,.news-filter-row {
+    display:flex;
+    flex-wrap:wrap;
+    overflow:visible;
+    max-width:100%;
+    gap:7px;
+    padding:9px 0 12px;
+  }
+  .opportunities-filters button,.news-filter-row button {
+    flex:0 1 auto;
+    max-width:100%;
+    white-space:normal;
+    min-height:34px;
+  }
+  .market-quote-table-wrap,.opportunities-table-wrap,.equities-scroll,
+  .listed-list,.fund-results,.news-history-grid {
+    max-width:100%;
+    min-width:0;
+  }
+  .market-quote-table-wrap {
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    scrollbar-width:thin;
+  }
+  .market-quote-table { min-width:620px; }
+  .app-frame-content :is(.market-overview-grid,.indicator-grid,.economic-grid,
+    .equities-selected-metrics,.listed-metrics,.fund-result-metrics,
+    .scenario-results,.portfolio-summary,.news-history-grid) {
+    min-width:0;
+  }
+  .app-frame-content :is(.market-overview-grid,.indicator-grid,.economic-grid,
+    .equities-selected-metrics,.listed-metrics,.fund-result-metrics) > * {
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  .app-frame-content :is(input,select,textarea) {
+    min-width:0;
+    max-width:100%;
+    font-size:16px;
+  }
+  .app-frame-content :is(.equities-search,.listed-search,.fund-search-control,
+    .market-quote-search,.glossary-search-control) {
+    min-width:0;
+    max-width:100%;
+  }
+  .app-frame-content :is(.equities-search input,.listed-search input,
+    .fund-search-control input,.market-quote-search input,
+    .glossary-search-control input) {
+    min-width:0;
+    width:100%;
+  }
+  .app-frame-content :is(.equities-detail-column,.listed-detail,.detail-drawer,
+    .detail-drawer-content,.drawer-content) {
+    min-width:0;
+    max-width:100%;
+  }
+  .app-frame-content :is(.equities-chart,.listed-chart,.fund-history-chart,
+    .market-history-chart,.history-chart) {
+    width:100%;
+    min-width:0;
+    overflow:hidden;
+  }
+  .mobile-bottom-nav { max-width:100vw; }
+}
+@media (max-width:420px) {
+  .tool-page,.economy-page,.equities-page { padding-left:12px; padding-right:12px; }
+  .tool-page-inner,.economy-page-inner,.equities-page-inner { width:100%; }
+  .app-frame-content :is(.finance-tool-panel,.panel,.economic-section,
+    .history-panel,.analysis-input-panel,.analysis-result-panel,
+    .news-history,.fund-search-panel,.fund-empty-state) {
+    padding:13px;
+  }
+  .app-frame-content :is(h1,h2,h3) { overflow-wrap:anywhere; }
+  .app-frame-content :is(.equities-periods,.period-controls,.fund-history-selects) {
+    max-width:100%;
+    flex-wrap:wrap;
+  }
+}
