@@ -19,17 +19,17 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
   const { module } = await params;
   const item = modules[module];
   if (!item) notFound();
-  return <main style={{ minHeight: '100vh', background: '#f3f5f7', padding: 'clamp(24px,5vw,64px)', color: '#182433', fontFamily: 'DM Sans, sans-serif' }}>
-    <div style={{ maxWidth: 820, margin: '0 auto' }}>
-      <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#55718b', textDecoration: 'none', fontSize: 13, marginBottom: 42 }}><ArrowLeft size={16}/> Voltar ao painel</Link>
-      <div style={{ fontSize: 10, letterSpacing: 1.5, color: '#9a855f', fontFamily: 'DM Mono, monospace' }}>FINANCE INTELLIGENCE / MÓDULO</div>
-      <h1 style={{ fontSize: 'clamp(30px,5vw,44px)', letterSpacing: -1.5, margin: '12px 0', fontWeight: 700 }}>{item.title}</h1>
-      <p style={{ color: '#748091', lineHeight: 1.7, maxWidth: 650 }}>{item.description}</p>
-      <section style={{ background: '#fff', border: '1px solid #e4e8ed', borderLeft: '3px solid #b89a61', padding: 22, marginTop: 34 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#987c49', fontSize: 12, fontWeight: 700 }}><Construction size={17}/> Módulo planejado — implementação pendente</div>
-        <p style={{ color: '#748091', fontSize: 12, lineHeight: 1.7, marginBottom: 0 }}>Este módulo ainda não está operacional. Nenhuma cotação, classificação, notícia ou métrica será simulada para aparentar funcionamento. A implementação será liberada após integração, validação de dados e testes.</p>
+  return <main className="module-placeholder-page">
+    <div className="module-placeholder-inner">
+      <Link href="/" className="module-placeholder-back"><ArrowLeft size={16}/> Voltar ao painel</Link>
+      <div className="module-placeholder-eyebrow">FINANCE INTELLIGENCE / MÓDULO</div>
+      <h1>{item.title}</h1>
+      <p className="module-placeholder-description">{item.description}</p>
+      <section className="module-placeholder-notice">
+        <div className="module-placeholder-notice-title"><Construction size={17}/> Módulo planejado — implementação pendente</div>
+        <p className="module-placeholder-notice-copy">Este módulo ainda não está operacional. Nenhuma cotação, classificação, notícia ou métrica será simulada para aparentar funcionamento. A implementação será liberada após integração, validação de dados e testes.</p>
       </section>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#8793a0', fontSize: 11, marginTop: 20 }}><ShieldCheck size={15}/> Integridade de dados: sem fonte conectada, sem valores publicados.</div>
+      <div className="module-placeholder-integrity"><ShieldCheck size={15}/> Integridade de dados: sem fonte conectada, sem valores publicados.</div>
     </div>
   </main>;
 }
