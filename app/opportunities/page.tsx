@@ -3,7 +3,7 @@ import { ArrowLeft, Sparkles, ShieldCheck, CalendarClock } from 'lucide-react';
 import { OpportunitiesDashboard } from '@/components/opportunities/opportunities-dashboard';
 
 export const metadata = {
- title: 'Melhores oportunidades | Finance Intelligence',
+ title: 'Melhores oportunidades | Krypton',
  description: 'Radar comparativo de investimentos com dados de mercado, critérios e fontes verificáveis.',
 };
 
