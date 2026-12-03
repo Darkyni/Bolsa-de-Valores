@@ -4651,3 +4651,130 @@ input,select,textarea,.market-quote-search input,
 .market-overview-tabs button.selected,.glossary-categories button.selected,
 .opportunities-filters button.active,.equities-stock-row.active,.listed-row.active
 ) {box-shadow:inset 0 -2px #70c5e4!important}
+
+
+/* KRYPTON HOTFIX — asset lists, fund market and opportunity details.
+   These rules are deliberately global: some detail views are rendered in portals
+   outside .app-frame-content. They override legacy hard-coded dark/purple styles. */
+:root[data-theme="light"] :where(
+  .listed-list,.listed-detail,.fund-market-overview,.fund-market-list,
+  .fund-market-detail,.fund-market-card,.fund-market-filters,
+  .fund-market-summary,.equities-list-column,.equities-selected-card,
+  .equities-chart-card,.opportunities-toolbar,.opportunities-results,
+  .opportunity-card,.opportunity-detail-panel,.opportunity-detail-content,
+  .opportunity-detail-summary,.opportunity-metrics,.opportunity-origin,
+  .opportunity-detail-disclaimer,.opportunity-detail-footer
+) {
+  background:#fff!important;color:#193247!important;
+  border-color:#d7e3eb!important;
+}
+:root[data-theme="night"] :where(
+  .listed-list,.listed-detail,.fund-market-overview,.fund-market-list,
+  .fund-market-detail,.fund-market-card,.fund-market-filters,
+  .fund-market-summary,.equities-list-column,.equities-selected-card,
+  .equities-chart-card,.opportunities-toolbar,.opportunities-results,
+  .opportunity-card,.opportunity-detail-panel,.opportunity-detail-content,
+  .opportunity-detail-summary,.opportunity-metrics,.opportunity-origin,
+  .opportunity-detail-disclaimer,.opportunity-detail-footer
+) {
+  background:#10283b!important;color:#e7f1f6!important;
+  border-color:rgba(132,177,201,.28)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.16)!important;
+}
+:root[data-theme="night"] :where(
+  .listed-row,.fund-market-row,.fund-market-item,.equities-row,
+  .equities-stock-row,.listed-metrics>div,.fund-market-summary>div,
+  .opportunity-card-rank,.opportunity-risk-line,.opportunities-category-head
+) {
+  background:#142f44!important;color:#dce9f0!important;
+  border-color:rgba(132,177,201,.22)!important;
+}
+:root[data-theme="light"] :where(
+  .listed-row,.fund-market-row,.fund-market-item,.equities-row,
+  .equities-stock-row
+) {background:#fff!important;color:#29465b!important;border-color:#e0e9ef!important}
+:root[data-theme="night"] :where(
+  .listed-name strong,.listed-value strong,.listed-detail-top h3,
+  .fund-market-overview h2,.fund-market-detail h2,.fund-market-card strong,
+  .equities-company-text strong,.equities-row-price,.equities-selected-top h3,
+  .opportunity-detail-head h2,.opportunity-detail-content h3,
+  .opportunity-card-main strong,.opportunity-card-value strong
+) {color:#e7f1f6!important}
+:root[data-theme="night"] :where(
+  .listed-name small,.listed-value small,.listed-source,.listed-note,
+  .listed-detail-top p,.fund-market-meta,.fund-market-card small,
+  .equities-company-text small,.equities-list-foot,.equities-chart-note,
+  .opportunity-card-main span,.opportunity-detail-content p,
+  .opportunity-origin,.opportunity-detail-disclaimer
+) {color:#a9bfcc!important}
+
+/* Purple legacy asset marks and action buttons -> Krypton cyan */
+:root[data-theme="light"] :where(
+  .listed-detail-icon,.equities-selected-icon,.fund-search-icon,
+  .fund-result-mark,.fund-market-icon,.listed-symbol,.equities-symbol
+) {
+  background:#e7f2f7!important;color:#347fa2!important;border-color:#c5dce8!important;
+}
+:root[data-theme="night"] :where(
+  .listed-detail-icon,.equities-selected-icon,.fund-search-icon,
+  .fund-result-mark,.fund-market-icon,.listed-symbol,.equities-symbol
+) {
+  background:#173a50!important;color:#9bdcf0!important;border-color:#47748c!important;
+}
+:root[data-theme="night"] :where(
+  .listed-watch-button,.opportunity-detail-trigger,
+  .opportunity-detail-head button,.fund-market-filters>button,
+  .equities-refresh,.equities-periods button,.listed-periods button,
+  .opportunities-filters button
+) {
+  background:#173a50!important;color:#c9edf8!important;
+  border-color:#47748c!important;
+}
+:root[data-theme="night"] :where(
+  .listed-row.active,.equities-stock-row.active,
+  .opportunities-filters button.active
+) {
+  background:rgba(65,151,187,.22)!important;color:#e3f6fc!important;
+  border-color:#70b9d4!important;box-shadow:inset 0 -2px #70c5e4!important;
+}
+:root[data-theme="light"] :where(
+  .listed-row.active,.equities-stock-row.active,
+  .opportunities-filters button.active
+) {
+  background:#e7f2f7!important;color:#286f91!important;
+  border-color:#b8d4e2!important;box-shadow:inset 0 -2px #4b9cbd!important;
+}
+
+/* Opportunity drawer is a separate fixed overlay, not a DetailDrawer portal. */
+:root[data-theme="light"] .opportunity-detail-layer {background:rgba(15,29,42,.38)!important}
+:root[data-theme="night"] .opportunity-detail-layer {background:rgba(0,0,0,.68)!important}
+:root[data-theme="light"] .opportunity-detail-panel {
+  background:#fff!important;color:#193247!important;border-color:#d7e3eb!important;
+}
+:root[data-theme="night"] .opportunity-detail-panel {
+  background:#0e2436!important;color:#e7f1f6!important;border-color:#36576d!important;
+}
+:root[data-theme="night"] .opportunity-detail-head {
+  background:#10283b!important;color:#e7f1f6!important;border-color:#36576d!important;
+}
+:root[data-theme="night"] .opportunity-detail-head :where(h2,p,span,button) {color:#e7f1f6!important}
+:root[data-theme="night"] .opportunity-detail-panel :where(button,select,input) {
+  background:#173a50!important;color:#e7f1f6!important;border-color:#47748c!important;
+}
+:root[data-theme="light"] .opportunity-detail-panel :where(button,select,input) {
+  background:#f3f8fb!important;color:#29465b!important;border-color:#d7e3eb!important;
+}
+
+/* DetailDrawer portal: enforce both themes for all nested asset content. */
+:root[data-theme="night"] .detail-drawer :where(
+  .listed-detail,.listed-metrics>div,.listed-note,.asset-knowledge,
+  .asset-news-panel,.asset-news-context,.dividend-redesign,
+  .fund-history-panel,.fund-guide,.fund-result,.fund-detail-panel
+) {background:#10283b!important;color:#e7f1f6!important;border-color:#36576d!important}
+:root[data-theme="night"] .detail-drawer :where(
+  .listed-detail-icon,.equities-selected-icon,.fund-search-icon,
+  .fund-result-mark,.asset-knowledge-mark
+) {background:#173a50!important;color:#9bdcf0!important;border-color:#47748c!important}
+:root[data-theme="night"] .detail-drawer :where(button,select,input,textarea) {
+  background:#0c2234!important;color:#e7f1f6!important;border-color:#36576d!important;
+}
