@@ -3902,3 +3902,98 @@ table,thead,tbody,tr,th,td) {
     opacity:.045 !important;
   }
 }
+
+
+/* KRYPTON MOBILE — correção definitiva do canvas noturno (sem faixas laterais) */
+@media screen and (max-width:760px) {
+  html:root[data-theme="night"],
+  html:root[data-theme="night"] body {
+    background-color:#0b1a29 !important;
+    background-image:none !important;
+  }
+  html:root[data-theme="night"] body,
+  html:root[data-theme="night"] body > *,
+  html:root[data-theme="night"] .app-frame,
+  html:root[data-theme="night"] .app-frame-main,
+  html:root[data-theme="night"] .app-frame-content,
+  html:root[data-theme="night"] .app-frame-content > main,
+  html:root[data-theme="night"] .app-frame-content > main.content,
+  html:root[data-theme="night"] .app-frame-content > main.home-content {
+    background-color:#0b1a29 !important;
+    background-image:none !important;
+    color:#e5eff5 !important;
+  }
+  html:root[data-theme="night"] .app-frame-main {
+    width:100% !important;
+    max-width:100% !important;
+    margin:0 !important;
+    padding-left:0 !important;
+    padding-right:0 !important;
+    border:0 !important;
+    box-shadow:none !important;
+  }
+  html:root[data-theme="night"] .app-frame-content {
+    width:100% !important;
+    max-width:100% !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow-x:clip !important;
+    border:0 !important;
+    box-shadow:none !important;
+  }
+  html:root[data-theme="night"] .app-frame-content > main.content.home-content {
+    width:100% !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:6px 16px 28px !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+  }
+  html:root[data-theme="night"] .app-frame-main::before,
+  html:root[data-theme="night"] .app-frame-content::before,
+  html:root[data-theme="night"] .app-frame-content::after {
+    content:none !important;
+    display:none !important;
+    background:none !important;
+  }
+  html:root[data-theme="night"] .app-frame-content .quick-start-grid > a {
+    background:#142a3d !important;
+    background-image:none !important;
+    border:1px solid #29465d !important;
+    color:#e5eff5 !important;
+    box-shadow:0 5px 16px rgba(0,0,0,.12) !important;
+  }
+  html:root[data-theme="night"] .app-frame-content .quick-start-grid > a strong {
+    color:#eaf3f8 !important;
+  }
+  html:root[data-theme="night"] .app-frame-content .quick-start-grid > a small {
+    color:#b4c6d2 !important;
+  }
+  html:root[data-theme="night"] .app-frame-content .quick-start-grid > a .quick-start-link {
+    color:#91d8f1 !important;
+  }
+  html:root[data-theme="night"] .app-frame-content .notice {
+    background:#142a3d !important;
+    border-color:#29465d !important;
+    color:#e5eff5 !important;
+  }
+  html:root[data-theme="night"] .mobile-bottom-nav {
+    background:rgba(13,27,41,.98) !important;
+    border-top:1px solid #294256 !important;
+    box-shadow:0 -7px 22px rgba(0,0,0,.24) !important;
+    -webkit-backdrop-filter:blur(18px) saturate(125%) !important;
+    backdrop-filter:blur(18px) saturate(125%) !important;
+  }
+  html:root[data-theme="night"] .mobile-bottom-link {
+    color:#aebfcb !important;
+    background:transparent !important;
+  }
+  html:root[data-theme="night"] .mobile-bottom-link.active {
+    color:#eaf7fc !important;
+    background:#18364b !important;
+  }
+  html:root[data-theme="night"] .mobile-bottom-link.active svg {
+    color:#8edcf3 !important;
+  }
+}
