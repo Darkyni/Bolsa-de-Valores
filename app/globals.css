@@ -443,11 +443,9 @@ a { text-underline-offset: 3px; }
 /* Consistent application frame on every module */
 .app-frame { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0,1fr); background: var(--bg); }
 .app-sidebar { background: #21172b; color: #eee8f2; min-height: 100vh; height: 100vh; position: sticky; top: 0; display: flex; flex-direction: column; padding: 24px 15px 16px; overflow-y: auto; }
-.app-brand { display:flex; align-items:center; gap:11px; padding: 2px 10px 28px; color:#fff; text-decoration:none; }
-.app-brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:11px; background:#7040a0; color:white; }
-.app-brand-name { display:flex; flex-direction:column; line-height:1; letter-spacing:-.5px; }
-.app-brand-name strong { font:800 17px var(--display); }
-.app-brand-name small { font:600 9px var(--sans); letter-spacing:1.6px; text-transform:uppercase; color:#c6afd8; margin-top:5px; }
+.app-brand { display:flex; align-items:center; justify-content:flex-start; padding: 2px 10px 28px; color:#fff; text-decoration:none; }
+.app-brand-mark { width:48px; height:48px; display:grid; place-items:center; overflow:hidden; border-radius:13px; background:#050b17; border:1px solid #31577a; box-shadow:0 4px 18px #0005; }
+.app-brand-mark img { display:block; width:100%; height:100%; object-fit:cover; }
 .app-workspace-label { padding:0 11px 13px; color:#9f8ba9; font:500 9px var(--mono); letter-spacing:1.1px; }
 .app-navigation { display:flex; flex-direction:column; gap:17px; }
 .app-nav-group h2 { margin:0 0 6px; padding:0 11px; color:#9f8ba9; font:500 9px var(--mono); letter-spacing:1.15px; text-transform:uppercase; }
