@@ -10,7 +10,7 @@ const modules = [
   { href: '/economy', title: 'Macroeconomia', description: 'CDI, Selic, IPCA, PTAX e taxas internacionais de referência.', icon: Globe2, state: 'BCB SGS + Frankfurter' },
 ];
 
-export const metadata = { title: 'Mercados | Finance Intelligence' };
+export const metadata = { title: 'Mercados | Krypton' };
 
 export default function MarketsPage() {
   return <main className="tool-page"><div className="tool-page-inner">
