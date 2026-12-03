@@ -190,7 +190,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
         <div className="app-frame-main">
           <header className="app-topbar">
-            <div className="app-breadcrumb"><span>FORTALEZA DA SOLIDÃO</span><i>/</i>{labels[pathname] ?? 'MÓDULO'}</div>
+            <div className="app-breadcrumb"><span>KRYPTON</span><i>·</i>{labels[pathname] ?? 'MÓDULO'}</div>
             <div className="app-topbar-actions"><EyeComfortToggle/><div className="app-topbar-status"><i/> Dados de referência</div></div>
           </header>
           <div className="app-frame-content">{children}</div>
