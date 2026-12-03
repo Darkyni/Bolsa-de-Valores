@@ -3873,3 +3873,32 @@ table,thead,tbody,tr,th,td) {
   .app-frame-content .tool-page-inner > .page-heading { padding:18px 16px;margin:12px 0 18px; }
   .app-frame-content .tool-page-inner > .page-heading::after { opacity:.07; }
 }
+
+
+/* MOBILE NIGHT THEME — unify the page canvas and remove blue side gutters */
+@media (max-width:760px) {
+  :root[data-theme="night"] body {
+    background:#0b1a29 !important;
+  }
+  :root[data-theme="night"] .app-frame,
+  :root[data-theme="night"] .app-frame-main,
+  :root[data-theme="night"] .app-frame-content {
+    background:#0b1a29 !important;
+  }
+  :root[data-theme="night"] .app-frame-main {
+    padding-left:0 !important;
+    padding-right:0 !important;
+  }
+  :root[data-theme="night"] .app-frame-content > main,
+  :root[data-theme="night"] .app-frame-content > main.content,
+  :root[data-theme="night"] .app-frame-content > main.tool-page,
+  :root[data-theme="night"] .app-frame-content > main.economy-page,
+  :root[data-theme="night"] .app-frame-content > main.equities-page,
+  :root[data-theme="night"] .app-frame-content > main.content.home-content {
+    background:transparent !important;
+    color:#e4eff6 !important;
+  }
+  :root[data-theme="night"] .app-frame-main::before {
+    opacity:.045 !important;
+  }
+}
