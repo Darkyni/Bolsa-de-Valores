@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft, Bookmark } from 'lucide-react';
 import { Watchlist } from '@/components/watchlist/watchlist';
 
-export const metadata = { title: 'Lista de observação | Finance Intelligence' };
+export const metadata = { title: 'Lista de observação | Krypton' };
 
 export default function WatchlistPage() {
   return <main className="tool-page"><div className="tool-page-inner">
