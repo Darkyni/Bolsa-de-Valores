@@ -3,8 +3,8 @@ import './globals.css';
 import { AppShell } from '@/components/app-shell';
 
 export const metadata: Metadata = {
-  title: 'Finance Intelligence | Inteligência financeira',
-  description: 'Plataforma independente de inteligência financeira, análise de mercados e educação.',
+  title: 'Fortaleza da Solidão | Krypton',
+  description: 'Krypton — Fortaleza da Solidão. Central de inteligência financeira, análise de mercados e educação.',
   icons: { icon: '/brand-mark.webp', shortcut: '/brand-mark.webp', apple: '/brand-mark.webp' },
 };
 
