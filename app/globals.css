@@ -4105,3 +4105,116 @@ table,thead,tbody,tr,th,td) {
     background:rgba(255,255,255,.34)!important;
   }
 }
+
+
+/* KRYPTON DESKTOP NIGHT CANVAS — unify shell, page and content backgrounds */
+@media screen and (min-width:761px) {
+  :root[data-theme="night"] {
+    --bg:#0b1a29;
+    --surface:#12283a;
+    --ink:#e6f0f5;
+    --muted:#a9bfcc;
+    --line:rgba(132,174,196,.22);
+    --nav:#091827;
+    --nav2:#10263a;
+    --blue:#8bd4ed;
+  }
+  :root[data-theme="night"] html,
+  :root[data-theme="night"] body {
+    background:#0b1a29!important;
+    color:#e6f0f5!important;
+  }
+  :root[data-theme="night"] .app-frame,
+  :root[data-theme="night"] .app-frame-main,
+  :root[data-theme="night"] .app-frame-content,
+  :root[data-theme="night"] .app-frame-content > main,
+  :root[data-theme="night"] .app-frame-content > main.content,
+  :root[data-theme="night"] .app-frame-content > main.tool-page,
+  :root[data-theme="night"] .app-frame-content > main.economy-page,
+  :root[data-theme="night"] .app-frame-content > main.equities-page,
+  :root[data-theme="night"] .app-frame-content > main.home-content,
+  :root[data-theme="night"] .app-frame-content > main[class] {
+    background-color:#0b1a29!important;
+    background-image:none!important;
+    color:#e6f0f5!important;
+  }
+  :root[data-theme="night"] .app-frame {
+    min-height:100vh;
+    box-shadow:none!important;
+  }
+  :root[data-theme="night"] .app-sidebar {
+    background:
+      radial-gradient(ellipse at 12% 0%,rgba(74,151,190,.13),transparent 42%),
+      linear-gradient(165deg,rgba(8,25,41,.98),rgba(9,29,47,.96) 55%,rgba(7,20,34,.99))!important;
+    border-right:1px solid rgba(116,183,211,.22)!important;
+    box-shadow:10px 0 34px rgba(0,0,0,.14)!important;
+    color:#e3f0f6!important;
+  }
+  :root[data-theme="night"] .app-sidebar .app-nav-group h2,
+  :root[data-theme="night"] .app-workspace-label {
+    color:#91afc1!important;
+  }
+  :root[data-theme="night"] .app-nav-link {
+    color:#b8cbd6!important;
+  }
+  :root[data-theme="night"] .app-nav-link:hover {
+    color:#f0f8fb!important;
+    background:rgba(111,187,218,.09)!important;
+  }
+  :root[data-theme="night"] .app-nav-link.active {
+    color:#f0f9fc!important;
+    background:linear-gradient(100deg,rgba(75,159,195,.22),rgba(75,159,195,.07))!important;
+    box-shadow:inset 2px 0 #79c8e5!important;
+  }
+  :root[data-theme="night"] .app-nav-link.active svg {
+    color:#8bdcf2!important;
+  }
+  :root[data-theme="night"] .app-sidebar-foot {
+    border-color:rgba(137,185,207,.18)!important;
+    color:#c4d7e1!important;
+  }
+  :root[data-theme="night"] .app-sidebar-foot strong {
+    color:#e4f1f6!important;
+  }
+  :root[data-theme="night"] .app-sidebar-foot small {
+    color:#9eb7c5!important;
+  }
+  :root[data-theme="night"] .app-topbar {
+    background:rgba(13,34,51,.88)!important;
+    border-bottom:1px solid rgba(132,180,203,.20)!important;
+    box-shadow:0 5px 22px rgba(0,0,0,.10)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(135%)!important;
+    backdrop-filter:blur(18px) saturate(135%)!important;
+  }
+  :root[data-theme="night"] .app-breadcrumb {
+    color:#c0d3dd!important;
+  }
+  :root[data-theme="night"] .app-breadcrumb span {
+    color:#8bd4ed!important;
+  }
+  :root[data-theme="night"] .app-breadcrumb i {
+    color:#7896a8!important;
+  }
+  :root[data-theme="night"] .app-topbar-status {
+    color:#a9bfcc!important;
+  }
+  :root[data-theme="night"] .eye-comfort-toggle {
+    color:#d9edf5!important;
+    border-color:rgba(137,192,216,.34)!important;
+    background:rgba(117,183,210,.08)!important;
+  }
+  :root[data-theme="night"] .eye-comfort-toggle:hover {
+    background:rgba(117,183,210,.16)!important;
+    border-color:rgba(137,192,216,.55)!important;
+  }
+  :root[data-theme="night"] .app-frame-content .page-heading h1,
+  :root[data-theme="night"] .app-frame-content .section-heading h2,
+  :root[data-theme="night"] .app-frame-content .panel-heading h2 {
+    color:#e7f2f7!important;
+  }
+  :root[data-theme="night"] .app-frame-content .page-heading p,
+  :root[data-theme="night"] .app-frame-content .section-heading p,
+  :root[data-theme="night"] .app-frame-content .panel-heading p {
+    color:#afc2ce!important;
+  }
+}
