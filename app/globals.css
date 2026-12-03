@@ -442,10 +442,10 @@ a { text-underline-offset: 3px; }
 
 /* Consistent application frame on every module */
 .app-frame { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0,1fr); background: var(--bg); }
-.app-sidebar { background:linear-gradient(155deg,rgba(7,22,42,.91),rgba(8,31,55,.84) 52%,rgba(5,16,32,.92)); color:#eaf5ff; min-height:100vh; height:100vh; position:sticky; top:0; display:flex; flex-direction:column; padding:24px 15px 16px; overflow-y:auto; border-right:1px solid rgba(107,190,235,.18); box-shadow:12px 0 38px rgba(4,18,35,.08); backdrop-filter:blur(22px) saturate(145%); -webkit-backdrop-filter:blur(22px) saturate(145%); }
+.app-sidebar { background:linear-gradient(155deg,rgba(7,22,42,.76),rgba(8,31,55,.68) 52%,rgba(5,16,32,.78)); color:#eaf5ff; min-height:100vh; height:100vh; position:sticky; top:0; display:flex; flex-direction:column; padding:24px 15px 16px; overflow-y:auto; border-right:1px solid rgba(107,190,235,.24); box-shadow:12px 0 38px rgba(4,18,35,.12); backdrop-filter:blur(26px) saturate(155%); -webkit-backdrop-filter:blur(26px) saturate(155%); }
 .app-brand { display:flex; align-items:center; justify-content:flex-start; padding: 2px 10px 28px; color:#fff; text-decoration:none; }
-.app-brand-mark { width:48px; height:48px; display:grid; place-items:center; overflow:hidden; border-radius:13px; background:#050b17; border:1px solid #31577a; box-shadow:0 4px 18px #0005; }
-.app-brand-mark img { display:block; width:100%; height:100%; object-fit:cover; }
+.app-brand-mark { width:72px; height:72px; display:grid; place-items:center; overflow:visible; border-radius:0; background:transparent; border:0; box-shadow:none; }
+.app-brand-mark img { display:block; width:72px; height:72px; object-fit:contain; filter:drop-shadow(0 5px 12px rgba(0,0,0,.24)); }
 .app-workspace-label { padding:0 11px 13px; color:#80a8c7; font:500 9px var(--mono); letter-spacing:1.1px; }
 .app-navigation { display:flex; flex-direction:column; gap:17px; }
 .app-nav-group h2 { margin:0 0 6px; padding:0 11px; color:#80a8c7; font:500 9px var(--mono); letter-spacing:1.15px; text-transform:uppercase; }
