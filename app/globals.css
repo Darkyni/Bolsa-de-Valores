@@ -4472,3 +4472,48 @@ body {
 :root[data-theme="night"] .app-sidebar .app-nav-link.active svg { color:var(--brand) !important; }
 :root:not([data-theme="night"]) .app-sidebar .app-brand-copy strong,
 :root[data-theme="night"] .app-sidebar .app-brand-copy strong { color:var(--ink) !important; }
+
+/* Krypton sidebar refinement — aligned with the Nubank-inspired palette */
+:root:not([data-theme="night"]) .app-sidebar{background:linear-gradient(180deg,#fbf8fe 0%,#f4edf9 100%)!important;color:#382344!important;border-right:1px solid #e8dced!important;box-shadow:8px 0 28px rgba(76,34,96,.035)!important}
+:root:not([data-theme="night"]) .app-sidebar .app-brand-copy strong{color:#321d40!important}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-brand-copy span,.app-workspace-label,.app-nav-group h2,.app-sidebar-foot small){color:#806b8c!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link{color:#65516f!important;border:1px solid transparent!important;border-radius:12px!important;transition:background .16s ease,color .16s ease,border-color .16s ease}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link svg{color:#8d739b!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link:hover{background:#eee2f6!important;color:#54236f!important;border-color:#e5d3f0!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link:hover svg{color:#820ad1!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link.active{background:linear-gradient(100deg,#ead8f7,#f3e9fa)!important;color:#641b91!important;border-color:#dfc6ef!important;box-shadow:inset 3px 0 #820ad1,0 2px 8px rgba(94,28,130,.055)!important;font-weight:700!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link.active svg{color:#820ad1!important}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer){border-color:#e5d8eb!important}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer) :is(strong,b){color:#422b50!important}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer) :is(button,a){color:#725780!important}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer) :is(button,a):hover{color:#820ad1!important}
+:root[data-theme="night"] .app-sidebar{background:linear-gradient(180deg,#1d1525 0%,#18121f 100%)!important;color:#f6effb!important;border-right:1px solid #3d2b4a!important;box-shadow:8px 0 30px rgba(0,0,0,.16)!important}
+:root[data-theme="night"] .app-sidebar .app-brand-copy strong{color:#fbf5ff!important}
+:root[data-theme="night"] .app-sidebar :is(.app-brand-copy span,.app-workspace-label,.app-nav-group h2,.app-sidebar-foot small){color:#bca9c9!important}
+:root[data-theme="night"] .app-sidebar .app-nav-link{color:#c8b9d2!important;border:1px solid transparent!important;border-radius:12px!important;transition:background .16s ease,color .16s ease,border-color .16s ease}
+:root[data-theme="night"] .app-sidebar .app-nav-link svg{color:#aa91ba!important}
+:root[data-theme="night"] .app-sidebar .app-nav-link:hover{background:#30223b!important;color:#fff!important;border-color:#493456!important}
+:root[data-theme="night"] .app-sidebar .app-nav-link:hover svg{color:#d09af7!important}
+:root[data-theme="night"] .app-sidebar .app-nav-link.active{background:linear-gradient(100deg,#432654,#352140)!important;color:#f5e6ff!important;border-color:#68447d!important;box-shadow:inset 3px 0 #bd75f0,0 2px 10px rgba(0,0,0,.16)!important;font-weight:700!important}
+:root[data-theme="night"] .app-sidebar .app-nav-link.active svg{color:#d09af7!important}
+:root[data-theme="night"] .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer){border-color:#3d2b4a!important}
+:root[data-theme="night"] .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer) :is(strong,b){color:#f6effb!important}
+:root[data-theme="night"] .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer) :is(button,a){color:#c8b9d2!important}
+:root[data-theme="night"] .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer) :is(button,a):hover{color:#d09af7!important}
+:root:not([data-theme="night"]) .sidebar{background:linear-gradient(180deg,#fbf8fe 0%,#f4edf9 100%)!important;color:#382344!important;border-right:1px solid #e8dced!important}
+:root:not([data-theme="night"]) .sidebar .brand,:root:not([data-theme="night"]) .sidebar .brand-copy strong{color:#321d40!important}
+:root:not([data-theme="night"]) .sidebar .brand-copy em{color:#820ad1!important}
+:root:not([data-theme="night"]) .sidebar .workspace-label{color:#806b8c!important}
+:root:not([data-theme="night"]) .sidebar .nav-item{color:#65516f!important;border-radius:12px!important}
+:root:not([data-theme="night"]) .sidebar .nav-item:hover{background:#eee2f6!important;color:#54236f!important}
+:root:not([data-theme="night"]) .sidebar .nav-item.active{background:#ead8f7!important;color:#641b91!important;box-shadow:inset 3px 0 #820ad1!important}
+:root:not([data-theme="night"]) .sidebar .nav-item.active svg{color:#820ad1!important}
+:root[data-theme="night"] .sidebar{background:linear-gradient(180deg,#1d1525 0%,#18121f 100%)!important;color:#f6effb!important;border-right:1px solid #3d2b4a!important}
+:root[data-theme="night"] .sidebar .brand,:root[data-theme="night"] .sidebar .brand-copy strong{color:#fbf5ff!important}
+:root[data-theme="night"] .sidebar .brand-copy em{color:#d09af7!important}
+:root[data-theme="night"] .sidebar .workspace-label{color:#bca9c9!important}
+:root[data-theme="night"] .sidebar .nav-item{color:#c8b9d2!important;border-radius:12px!important}
+:root[data-theme="night"] .sidebar .nav-item:hover{background:#30223b!important;color:#fff!important}
+:root[data-theme="night"] .sidebar .nav-item.active{background:#432654!important;color:#f5e6ff!important;box-shadow:inset 3px 0 #bd75f0!important}
+:root[data-theme="night"] .sidebar .nav-item.active svg{color:#d09af7!important}
+@media(max-width:900px){:root:not([data-theme="night"]) .app-sidebar{background:linear-gradient(180deg,#fbf8fe 0%,#f4edf9 100%)!important;border-bottom:1px solid #e8dced!important}:root[data-theme="night"] .app-sidebar{background:linear-gradient(180deg,#1d1525 0%,#18121f 100%)!important;border-bottom:1px solid #3d2b4a!important}}
