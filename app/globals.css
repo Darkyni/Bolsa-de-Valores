@@ -4056,3 +4056,392 @@ button,select,input,textarea { border-radius:9px; }
   color: #d0dbe4 !important;
   border-color: #617282 !important;
 }
+
+
+/* ==========================================================================
+   KRYPTON · NU-INSPIRED DESIGN SYSTEM
+   Clean investment-app language, with a consistent light and dark palette.
+   Original brand implementation; no third-party logos or copied assets.
+   ========================================================================== */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f5fa;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-soft: #f1edf6;
+  --ink: #24152f;
+  --muted: #665b70;
+  --line: #e6deed;
+  --nav: #ffffff;
+  --nav2: #faf8fc;
+  --brand: #820ad1;
+  --brand-strong: #6f00b8;
+  --brand-soft: #f1e4fb;
+  --brand-ink: #5e1592;
+  --positive: #16845b;
+  --negative: #c04455;
+  --warning: #95610a;
+  --shadow-card: 0 2px 10px rgba(42, 17, 59, .045), 0 12px 30px rgba(42, 17, 59, .035);
+  --shadow-pop: 0 18px 50px rgba(34, 15, 48, .16);
+  --focus-ring: #a84be5;
+}
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #130f18;
+  --surface: #1d1724;
+  --surface-raised: #251d2e;
+  --surface-soft: #2c2236;
+  --ink: #f6effb;
+  --muted: #c8b9d2;
+  --line: #493854;
+  --nav: #191321;
+  --nav2: #21182b;
+  --brand: #bd75f0;
+  --brand-strong: #d09af7;
+  --brand-soft: #382448;
+  --brand-ink: #e2c1fb;
+  --positive: #66d6a5;
+  --negative: #ff929c;
+  --warning: #f2c66f;
+  --shadow-card: 0 2px 12px rgba(0,0,0,.18), 0 14px 34px rgba(0,0,0,.14);
+  --shadow-pop: 0 20px 60px rgba(0,0,0,.48);
+  --focus-ring: #d69bff;
+}
+
+html, body { min-height:100%; background:var(--bg); color:var(--ink); }
+body {
+  background:var(--bg) !important;
+  color:var(--ink) !important;
+  font-family:var(--sans, "DM Sans", sans-serif);
+  font-size:14px;
+  -webkit-font-smoothing:antialiased;
+}
+::selection { background:var(--brand-soft); color:var(--ink); }
+
+/* Application frame and navigation: white/soft lavender in light mode. */
+.app-frame { background:var(--bg) !important; color:var(--ink) !important; }
+.app-sidebar {
+  background:var(--nav) !important;
+  color:var(--ink) !important;
+  border-right:1px solid var(--line) !important;
+  box-shadow:2px 0 18px rgba(38,15,53,.025);
+}
+.app-brand { color:var(--ink) !important; }
+.app-brand-copy strong { color:var(--ink) !important; letter-spacing:1.5px; }
+.app-brand-copy small { color:var(--brand) !important; letter-spacing:1.15px; }
+.app-brand-mark {
+  background:var(--brand-soft) !important;
+  border:1px solid color-mix(in srgb,var(--brand) 22%,transparent) !important;
+  color:var(--brand) !important;
+  border-radius:13px !important;
+}
+.app-brand-mark img { border-radius:10px; }
+.app-workspace-label,
+.app-nav-group h2 {
+  color:var(--muted) !important;
+  font-size:10px !important;
+  font-weight:700 !important;
+  letter-spacing:1.15px !important;
+}
+.app-nav-link {
+  color:var(--muted) !important;
+  border-radius:11px !important;
+  font-size:13px !important;
+  font-weight:550 !important;
+  min-height:42px;
+  transition:background .16s ease,color .16s ease,transform .16s ease;
+}
+.app-nav-link svg { color:var(--muted) !important; }
+.app-nav-link:hover {
+  background:var(--surface-soft) !important;
+  color:var(--brand-ink) !important;
+}
+.app-nav-link.active {
+  background:var(--brand-soft) !important;
+  color:var(--brand-ink) !important;
+  font-weight:700 !important;
+}
+.app-nav-link.active svg { color:var(--brand) !important; }
+.app-sidebar-foot {
+  border:1px solid var(--line) !important;
+  border-radius:13px !important;
+  background:var(--surface-soft) !important;
+  color:var(--muted) !important;
+}
+.app-sidebar-foot svg { color:var(--brand) !important; }
+.app-sidebar-foot strong { color:var(--ink) !important; }
+.app-sidebar-foot small { color:var(--muted) !important; }
+
+.app-frame-main { background:var(--bg) !important; min-width:0; }
+.app-topbar {
+  min-height:62px;
+  background:color-mix(in srgb,var(--surface) 92%,transparent) !important;
+  border-bottom:1px solid var(--line) !important;
+  color:var(--ink) !important;
+  backdrop-filter:blur(16px);
+}
+.app-breadcrumb { color:var(--muted) !important; font-size:10px !important; letter-spacing:.7px; }
+.app-breadcrumb span { color:var(--muted) !important; }
+.app-breadcrumb i { color:var(--line) !important; }
+.app-topbar-status { color:var(--muted) !important; }
+.app-topbar-status i { background:var(--positive) !important; box-shadow:0 0 0 3px color-mix(in srgb,var(--positive) 14%,transparent); }
+.eye-comfort-toggle {
+  min-height:36px !important;
+  padding:0 12px !important;
+  gap:8px !important;
+  border:1px solid var(--line) !important;
+  border-radius:999px !important;
+  background:var(--surface) !important;
+  color:var(--brand-ink) !important;
+  font-weight:650 !important;
+  box-shadow:0 1px 3px rgba(35,15,48,.04);
+}
+.eye-comfort-toggle:hover { background:var(--brand-soft) !important; border-color:var(--brand) !important; }
+.eye-comfort-toggle svg { color:var(--brand) !important; }
+
+.app-frame-content { background:var(--bg) !important; color:var(--ink) !important; }
+.app-frame-content > main,
+.content, .home-content { background:transparent !important; color:var(--ink) !important; }
+.content { max-width:1440px; padding:30px clamp(18px,3vw,42px) 48px; }
+.page-heading { margin-bottom:25px; }
+.page-heading h1 {
+  color:var(--ink) !important;
+  font:750 clamp(25px,3vw,34px)/1.12 var(--display,sans-serif) !important;
+  letter-spacing:-1.05px;
+}
+.page-heading p { color:var(--muted) !important; font-size:14px !important; line-height:1.6; max-width:68ch; }
+.eyebrow { color:var(--brand) !important; font-weight:700 !important; letter-spacing:1.15px !important; }
+.section-heading h2, .panel-heading h2, .quick-start-heading h2 {
+  color:var(--ink) !important;
+  font:700 18px/1.3 var(--display,sans-serif) !important;
+  letter-spacing:-.35px;
+}
+.section-heading p, .panel-heading p, .quick-start-heading p { color:var(--muted) !important; }
+
+/* Cards, modules and data surfaces share one radius and elevation language. */
+.app-frame-content :is(
+  .panel,.notice,.indicator-card,.economic-section,.history-panel,
+  .analysis-input-panel,.analysis-result-panel,.finance-tool-panel,.tool-intro,
+  .methodology-panel,.news-history,.news-history-card,.official-news-list,
+  .official-news-item,.official-calendar-list,.official-calendar-item,
+  .asset-knowledge,.asset-news-panel,.listed-list,.listed-detail,.listed-row,
+  .listed-metrics,.economic-card,.equities-list-column,.equities-selected-card,
+  .equities-chart-card,.equities-table,.equities-table-wrap,.quick-start-grid>a,
+  .market-module-status,.market-module-card,.market-module-panel,
+  .fx-reference-panel,.fx-rate-card,.academy-progress,.academy-track,
+  .academy-lesson,.academy-search,.academy-no-results,.portfolio-summary article,
+  .scenario-card,.holding-row,.watchlist-card,.watchlist-item,.glossary-card,
+  .glossary-item,.data-source-card,.source-card,.opportunities-status,
+  .opportunities-class-card,.opportunities-horizon-card,.opportunities-method,
+  .opportunities-toolbar,.opportunities-category,.opportunity-card,
+  .fund-search-panel,.fund-result,.fund-guide,.fund-history-panel,
+  .glossary-search-panel,.glossary-categories,.glossary-term,.glossary-example,
+  .watchlist-form,.finance-fields,.portfolio-form,.fund-filter-grid,
+  .fund-history-selects,.review-grade-actions
+) {
+  background:var(--surface) !important;
+  color:var(--ink) !important;
+  border-color:var(--line) !important;
+  border-radius:16px;
+  box-shadow:var(--shadow-card);
+}
+.app-frame-content :is(.panel,.indicator-card,.economic-card,.equities-selected-card,.equities-chart-card) {
+  padding:20px;
+}
+.app-frame-content :is(.panel, .indicator-card, .quick-start-grid>a):hover {
+  border-color:color-mix(in srgb,var(--brand) 28%,var(--line)) !important;
+}
+.app-frame-content :is(p,small,label,dt,dd,figcaption,caption,.muted,[class*="meta"],[class*="description"],[class*="subtitle"],[class*="source"],[class*="hint"],[class*="helper"],[class*="note"]) {
+  color:var(--muted);
+}
+.app-frame-content :is(h1,h2,h3,h4,h5,h6,strong,b,th) { color:var(--ink); }
+.app-frame-content a { color:var(--brand-ink); }
+.app-frame-content a:hover { color:var(--brand); }
+.app-frame-content hr,
+.app-frame-content :is(.divider,.separator) { border-color:var(--line) !important; }
+
+/* Buttons, tabs, filters and form controls. */
+.app-frame-content button,
+.app-frame-content :is(.text-button,.market-overview-refresh,.notice-tag) {
+  transition:background .15s ease,border-color .15s ease,color .15s ease,transform .15s ease;
+}
+.app-frame-content :is(button,.text-button,.market-overview-refresh,.notice-tag):not([class*="positive"]):not([class*="negative"]):not([class*="danger"]) {
+  border-radius:10px;
+}
+.app-frame-content :is(input,textarea,select),
+.detail-drawer :is(input,textarea,select),
+.mobile-more-panel :is(input,textarea,select) {
+  background:var(--surface) !important;
+  color:var(--ink) !important;
+  border:1px solid var(--line) !important;
+  border-radius:11px !important;
+  min-height:40px;
+}
+.app-frame-content :is(input,textarea,select)::placeholder,
+.detail-drawer :is(input,textarea,select)::placeholder { color:var(--muted) !important; opacity:1; }
+.app-frame-content :is(button.primary,button[type="submit"],.primary-action,.button-primary,.notice-tag) {
+  background:var(--brand) !important;
+  color:#fff !important;
+  border-color:var(--brand) !important;
+}
+.app-frame-content :is(button.primary,button[type="submit"],.primary-action,.button-primary,.notice-tag):hover {
+  background:var(--brand-strong) !important;
+  color:#fff !important;
+}
+.app-frame-content :is(.market-overview-tabs button,.mover-tabs button,.news-filter-row button,.period-controls button,.history-controls button,.equities-periods button,.opportunities-filters button,.academy-tabs button,.glossary-tabs button,.watchlist-tabs button) {
+  background:var(--surface-soft) !important;
+  color:var(--muted) !important;
+  border:1px solid var(--line) !important;
+  border-radius:999px !important;
+}
+.app-frame-content :is(.market-overview-tabs button.selected,.mover-tabs .selected,.news-filter-row button.selected,.period-controls button.active,.equities-periods button.active,.opportunities-filters button.active,.academy-tabs button.active,.glossary-tabs button.active,.watchlist-tabs button.active) {
+  background:var(--brand-soft) !important;
+  color:var(--brand-ink) !important;
+  border-color:color-mix(in srgb,var(--brand) 40%,var(--line)) !important;
+  font-weight:700 !important;
+}
+.app-frame-content :is(button,a,input,select,textarea,[tabindex]):focus-visible,
+.detail-drawer :is(button,a,input,select,textarea,[tabindex]):focus-visible {
+  outline:2px solid var(--focus-ring) !important;
+  outline-offset:3px !important;
+}
+
+/* Primary investment figures and financial status. */
+.app-frame-content :is(.instrument-value,.equities-price,.listed-price,.fund-price,.market-value,.metric-value,.portfolio-total,.opportunity-value) {
+  color:var(--ink) !important;
+  font-variant-numeric:tabular-nums;
+}
+.app-frame-content :is(.positive,.success,.gain,[class*="positive"],[class*="success"],[class*="gain"]) { color:var(--positive) !important; }
+.app-frame-content :is(.negative,.danger,.loss,[class*="negative"],[class*="danger"],[class*="loss"]) { color:var(--negative) !important; }
+.app-frame-content :is(.warning,[class*="warning"],.data-unavailable,.economic-partial) { color:var(--warning) !important; }
+
+/* Data visualization: subtle grid and a recognizable purple brand accent. */
+.app-frame-content :is(.recharts-cartesian-axis-tick-value,.recharts-label,.recharts-legend-item-text,.chart-legend,.source-label) {
+  fill:var(--muted) !important;
+  color:var(--muted) !important;
+}
+.app-frame-content :is(.recharts-cartesian-grid line) { stroke:var(--line) !important; }
+.app-frame-content :is(.recharts-tooltip-wrapper .recharts-default-tooltip) {
+  background:var(--surface) !important;
+  border:1px solid var(--line) !important;
+  border-radius:12px !important;
+  box-shadow:var(--shadow-pop);
+}
+.app-frame-content :is(.recharts-tooltip-label,.recharts-tooltip-item) { color:var(--ink) !important; }
+
+/* Drawers, overlays and mobile navigation are included in both themes. */
+.detail-drawer,.detail-drawer-header,.detail-drawer-body,
+.opportunity-detail-panel,.opportunity-detail-head,.mobile-more-panel {
+  background:var(--surface) !important;
+  color:var(--ink) !important;
+  border-color:var(--line) !important;
+}
+.detail-drawer :is(h1,h2,h3,h4,strong,b) { color:var(--ink) !important; }
+.detail-drawer :is(p,small,label,dt,dd) { color:var(--muted) !important; }
+.detail-drawer a { color:var(--brand-ink) !important; }
+.mobile-bottom-nav {
+  background:color-mix(in srgb,var(--surface) 96%,transparent) !important;
+  border-top:1px solid var(--line) !important;
+  box-shadow:0 -8px 28px rgba(30,10,45,.09) !important;
+  backdrop-filter:blur(18px);
+}
+.mobile-bottom-link,.mobile-more-trigger { color:var(--muted) !important; }
+.mobile-bottom-link.active,.mobile-more-trigger.active {
+  color:var(--brand) !important;
+  background:var(--brand-soft) !important;
+  border-radius:12px !important;
+}
+.mobile-more-heading strong,.mobile-more-group h2 { color:var(--ink) !important; }
+.mobile-more-heading span,.mobile-more-group a { color:var(--muted) !important; }
+.mobile-more-group a.active { background:var(--brand-soft) !important; color:var(--brand-ink) !important; }
+
+/* Explicit night surfaces: no legacy navy, black, or light cards leaking through. */
+:root[data-theme="night"] body,
+:root[data-theme="night"] .app-frame,
+:root[data-theme="night"] .app-frame-main,
+:root[data-theme="night"] .app-frame-content,
+:root[data-theme="night"] .app-frame-content>main,
+:root[data-theme="night"] .content,
+:root[data-theme="night"] .home-content { background:var(--bg) !important; color:var(--ink) !important; }
+:root[data-theme="night"] .app-sidebar { background:var(--nav) !important; border-color:var(--line) !important; }
+:root[data-theme="night"] .app-topbar { background:color-mix(in srgb,var(--surface) 94%,transparent) !important; border-color:var(--line) !important; }
+:root[data-theme="night"] .app-brand-copy strong,
+:root[data-theme="night"] .page-heading h1,
+:root[data-theme="night"] .section-heading h2,
+:root[data-theme="night"] .panel-heading h2,
+:root[data-theme="night"] .quick-start-heading h2 { color:var(--ink) !important; }
+:root[data-theme="night"] .app-nav-link { color:var(--muted) !important; }
+:root[data-theme="night"] .app-nav-link:hover { background:var(--surface-soft) !important; color:var(--ink) !important; }
+:root[data-theme="night"] .app-nav-link.active { background:var(--brand-soft) !important; color:var(--brand-ink) !important; }
+:root[data-theme="night"] .app-nav-link.active svg { color:var(--brand) !important; }
+:root[data-theme="night"] .app-frame-content :is(
+  .panel,.notice,.indicator-card,.economic-section,.history-panel,
+  .analysis-input-panel,.analysis-result-panel,.finance-tool-panel,.tool-intro,
+  .methodology-panel,.news-history,.news-history-card,.official-news-list,
+  .official-news-item,.official-calendar-list,.official-calendar-item,
+  .asset-knowledge,.asset-news-panel,.listed-list,.listed-detail,.listed-row,
+  .listed-metrics,.economic-card,.equities-list-column,.equities-selected-card,
+  .equities-chart-card,.equities-table,.equities-table-wrap,.quick-start-grid>a,
+  .market-module-status,.market-module-card,.market-module-panel,
+  .fx-reference-panel,.fx-rate-card,.academy-progress,.academy-track,
+  .academy-lesson,.academy-search,.academy-no-results,.portfolio-summary article,
+  .scenario-card,.holding-row,.watchlist-card,.watchlist-item,.glossary-card,
+  .glossary-item,.data-source-card,.source-card,.opportunities-status,
+  .opportunities-class-card,.opportunities-horizon-card,.opportunities-method,
+  .opportunities-toolbar,.opportunities-category,.opportunity-card,
+  .fund-search-panel,.fund-result,.fund-guide,.fund-history-panel,
+  .glossary-search-panel,.glossary-categories,.glossary-term,.glossary-example,
+  .watchlist-form,.finance-fields,.portfolio-form,.fund-filter-grid,
+  .fund-history-selects,.review-grade-actions
+) { background:var(--surface) !important; color:var(--ink) !important; border-color:var(--line) !important; }
+:root[data-theme="night"] .app-frame-content :is(p,small,label,dt,dd,figcaption,caption,.muted,[class*="meta"],[class*="description"],[class*="subtitle"],[class*="source"],[class*="hint"],[class*="helper"],[class*="note"]) { color:var(--muted) !important; }
+:root[data-theme="night"] .app-frame-content :is(h1,h2,h3,h4,h5,h6,strong,b,th) { color:var(--ink) !important; }
+:root[data-theme="night"] .app-frame-content :is(input,textarea,select),
+:root[data-theme="night"] .detail-drawer :is(input,textarea,select) { background:var(--surface-raised) !important; color:var(--ink) !important; border-color:var(--line) !important; }
+:root[data-theme="night"] .app-frame-content :is(input,textarea,select)::placeholder { color:var(--muted) !important; }
+:root[data-theme="night"] .app-frame-content :is(.market-overview-tabs button,.mover-tabs button,.news-filter-row button,.period-controls button,.history-controls button,.equities-periods button,.opportunities-filters button,.academy-tabs button,.glossary-tabs button,.watchlist-tabs button) { background:var(--surface-soft) !important; color:var(--muted) !important; border-color:var(--line) !important; }
+:root[data-theme="night"] .app-frame-content :is(.market-overview-tabs button.selected,.mover-tabs .selected,.news-filter-row button.selected,.period-controls button.active,.equities-periods button.active,.opportunities-filters button.active,.academy-tabs button.active,.glossary-tabs button.active,.watchlist-tabs button.active) { background:var(--brand-soft) !important; color:var(--brand-ink) !important; border-color:var(--brand) !important; }
+:root[data-theme="night"] .app-frame-content :is(.positive,.success,.gain,[class*="positive"],[class*="success"],[class*="gain"]) { color:var(--positive) !important; }
+:root[data-theme="night"] .app-frame-content :is(.negative,.danger,.loss,[class*="negative"],[class*="danger"],[class*="loss"]) { color:var(--negative) !important; }
+:root[data-theme="night"] .app-frame-content :is(.warning,[class*="warning"],.data-unavailable,.economic-partial) { color:var(--warning) !important; }
+:root[data-theme="night"] .mobile-bottom-nav { background:color-mix(in srgb,var(--surface) 96%,transparent) !important; border-color:var(--line) !important; }
+:root[data-theme="night"] .mobile-bottom-link.active,:root[data-theme="night"] .mobile-more-trigger.active { color:var(--brand-ink) !important; background:var(--brand-soft) !important; }
+:root[data-theme="night"] .mobile-more-panel,:root[data-theme="night"] .detail-drawer,:root[data-theme="night"] .detail-drawer-header,:root[data-theme="night"] .detail-drawer-body,:root[data-theme="night"] .opportunity-detail-panel,:root[data-theme="night"] .opportunity-detail-head { background:var(--surface) !important; color:var(--ink) !important; border-color:var(--line) !important; }
+:root[data-theme="night"] .mobile-more-heading strong,:root[data-theme="night"] .mobile-more-group h2 { color:var(--ink) !important; }
+:root[data-theme="night"] .mobile-more-heading span,:root[data-theme="night"] .mobile-more-group a { color:var(--muted) !important; }
+:root[data-theme="night"] .mobile-more-group a.active { color:var(--brand-ink) !important; background:var(--brand-soft) !important; }
+
+/* Legacy page shells and portals inherit the same two-theme design tokens. */
+:root:not([data-theme="night"]) .shell,:root:not([data-theme="night"]) .main,
+:root:not([data-theme="night"]) .main-content { background:var(--bg) !important; color:var(--ink) !important; }
+:root:not([data-theme="night"]) .sidebar { background:var(--nav) !important; color:var(--ink) !important; border-color:var(--line) !important; }
+:root:not([data-theme="night"]) .nav-item { color:var(--muted) !important; }
+:root:not([data-theme="night"]) .nav-item.active { color:var(--brand-ink) !important; background:var(--brand-soft) !important; }
+:root[data-theme="night"] .shell,:root[data-theme="night"] .main,
+:root[data-theme="night"] .main-content { background:var(--bg) !important; color:var(--ink) !important; }
+:root[data-theme="night"] .sidebar { background:var(--nav) !important; color:var(--ink) !important; border-color:var(--line) !important; }
+:root[data-theme="night"] .nav-item { color:var(--muted) !important; }
+:root[data-theme="night"] .nav-item.active { color:var(--brand-ink) !important; background:var(--brand-soft) !important; }
+:root[data-theme="night"] .app-frame-content :is(.academy-panel,.opportunities-hero,.market-hero,.insight-hero,.equities-overview,.listed-overview) {
+  background:linear-gradient(135deg,#4b1769,#251431) !important;
+  color:#fff !important;
+  border-color:#67348a !important;
+}
+:root:not([data-theme="night"]) .app-frame-content :is(.academy-panel,.opportunities-hero,.market-hero,.insight-hero,.equities-overview,.listed-overview) {
+  background:linear-gradient(135deg,#f1e4fb,#fff) !important;
+  color:var(--ink) !important;
+  border-color:#e3c9f4 !important;
+}
+:root:not([data-theme="night"]) .app-frame-content :is(.academy-panel,.opportunities-hero,.market-hero,.insight-hero,.equities-overview,.listed-overview) :is(h1,h2,h3,p,small,label,strong) { color:var(--ink) !important; }
+:root[data-theme="night"] .app-frame-content :is(.academy-panel,.opportunities-hero,.market-hero,.insight-hero,.equities-overview,.listed-overview) :is(h1,h2,h3,p,small,label,strong) { color:#fff !important; }
+
+@media (max-width:900px) {
+  .app-frame { background:var(--bg) !important; }
+  .app-sidebar { background:var(--surface) !important; border-bottom:1px solid var(--line) !important; }
+  .app-topbar { box-shadow:0 3px 14px rgba(30,10,45,.035); }
+  .content { padding:22px 16px calc(92px + env(safe-area-inset-bottom)) !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
