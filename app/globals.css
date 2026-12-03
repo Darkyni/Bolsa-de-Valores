@@ -4485,3 +4485,169 @@ input,select,textarea,.market-quote-search input,
 :root[data-theme="night"] .mobile-more-group a.active {
   background:rgba(65,151,187,.19)!important;color:#e3f6fc!important;
 }
+
+
+/* KRYPTON QUALITY PASS — shared components must resolve BOTH themes.
+   DetailDrawer is portaled to body, so it intentionally has global selectors. */
+:root[data-theme="light"] {
+  --kt-bg:#f2f7fa; --kt-surface:#ffffff; --kt-surface-2:#f3f8fb;
+  --kt-surface-3:#eaf2f7; --kt-text:#193247; --kt-muted:#637d90;
+  --kt-border:#d7e3eb; --kt-accent:#347fa2; --kt-accent-soft:#e5f1f7;
+  --kt-accent-border:#b8d2e1; --kt-shadow:0 8px 24px rgba(28,62,82,.045);
+  color-scheme:light;
+}
+:root[data-theme="night"] {
+  --kt-bg:#0b1a29; --kt-surface:#10283b; --kt-surface-2:#142f44;
+  --kt-surface-3:#193a51; --kt-text:#e7f1f6; --kt-muted:#a9bfcc;
+  --kt-border:rgba(132,177,201,.25); --kt-accent:#8bd5ef;
+  --kt-accent-soft:rgba(91,177,211,.14); --kt-accent-border:rgba(123,195,222,.38);
+  --kt-shadow:0 8px 24px rgba(0,0,0,.14);
+  color-scheme:dark;
+}
+
+/* All module detail overlays, drawers and nested tabs */
+:root[data-theme="light"] .detail-drawer {
+  background:var(--kt-surface)!important;color:var(--kt-text)!important;border-color:var(--kt-border)!important;
+}
+:root[data-theme="night"] .detail-drawer {
+  background:linear-gradient(160deg,#10283b,#0d2234)!important;
+  color:var(--kt-text)!important;border-color:var(--kt-border)!important;
+}
+:root[data-theme="light"] .detail-drawer-header {
+  background:var(--kt-surface)!important;border-color:var(--kt-border)!important;
+}
+:root[data-theme="night"] .detail-drawer-header {
+  background:#10283b!important;border-color:var(--kt-border)!important;
+}
+:root .detail-drawer-header h2 {color:var(--kt-text)!important}
+:root .detail-drawer-header p,:root .detail-drawer-header span {color:var(--kt-muted)!important}
+:root .detail-drawer-header>button {
+  background:var(--kt-surface-2)!important;color:var(--kt-text)!important;border-color:var(--kt-border)!important;
+}
+:root[data-theme="light"] .detail-drawer-body {background:#f7fafc!important;color:var(--kt-text)!important}
+:root[data-theme="night"] .detail-drawer-body {background:#0b1a29!important;color:var(--kt-text)!important}
+
+/* Shared nested detail panels: equity, FII, crypto, funds and news */
+:root[data-theme="light"] :where(.detail-drawer,.app-frame-content) :where(
+.asset-knowledge,.asset-news-panel,.equities-selected-card,.equities-chart-card,
+.listed-detail,.listed-metrics>div,.listed-note,.dividend-redesign,
+.fund-history-panel,.fund-guide,.fund-result,.fund-detail-panel,
+.news-history-card,.analysis-card,.analysis-panel,.portfolio-card
+) {background:var(--kt-surface)!important;color:var(--kt-text)!important;border-color:var(--kt-border)!important}
+:root[data-theme="night"] :where(.detail-drawer,.app-frame-content) :where(
+.asset-knowledge,.asset-news-panel,.equities-selected-card,.equities-chart-card,
+.listed-detail,.listed-metrics>div,.listed-note,.dividend-redesign,
+.fund-history-panel,.fund-guide,.fund-result,.fund-detail-panel,
+.news-history-card,.analysis-card,.analysis-panel,.portfolio-card
+) {background:var(--kt-surface)!important;color:var(--kt-text)!important;border-color:var(--kt-border)!important;box-shadow:var(--kt-shadow)!important}
+:root[data-theme="light"] :where(.detail-drawer,.app-frame-content) :where(
+.asset-knowledge-grid article,.asset-knowledge-checklist,.asset-knowledge-governance,
+.asset-news-tabs,.asset-news-context,.dividend-explainer,.dividend-pending-note,
+.dividend-footnote,.fund-history-controls,.listed-chart-head
+) {background:var(--kt-surface-2)!important;color:var(--kt-text)!important;border-color:var(--kt-border)!important}
+:root[data-theme="night"] :where(.detail-drawer,.app-frame-content) :where(
+.asset-knowledge-grid article,.asset-knowledge-checklist,.asset-knowledge-governance,
+.asset-news-tabs,.asset-news-context,.dividend-explainer,.dividend-pending-note,
+.dividend-footnote,.fund-history-controls,.listed-chart-head
+) {background:var(--kt-surface-2)!important;color:var(--kt-text)!important;border-color:var(--kt-border)!important}
+
+/* Typography inside opened detail views */
+:root :where(.detail-drawer,.app-frame-content) :where(
+.asset-knowledge-heading h4,.asset-knowledge-summary,.asset-knowledge-grid article p,
+.asset-knowledge-grid article>span,.asset-knowledge-governance strong,
+.asset-knowledge-governance p,.asset-knowledge-risks li,.asset-knowledge-risks>div strong,
+.asset-knowledge-checklist>strong,.asset-knowledge-checklist li,
+.asset-knowledge-asset-name,.asset-news-heading h3,.asset-news-item>a,
+.equities-selected-top h3,.equities-company-text strong,.listed-detail-top h3,
+.listed-name strong,.listed-value strong,.dividend-section-title strong,
+.dividend-payment-copy strong,.fund-history-summary strong
+) {color:var(--kt-text)!important}
+:root :where(.detail-drawer,.app-frame-content) :where(
+.asset-knowledge-grid article>span,.asset-knowledge-grid article p,
+.asset-knowledge-governance p,.asset-knowledge-governance small,
+.asset-knowledge-risks li,.asset-knowledge-footer,.asset-knowledge-footer p,
+.asset-news-meta,.asset-news-item p,.asset-news-foot,
+.equities-selected-top p,.equities-chart-note,.equities-chart-source,
+.listed-source,.listed-note,.dividend-payment-copy span,
+.dividend-payment-copy small,.fund-history-note,.fund-history-foot
+) {color:var(--kt-muted)!important}
+
+/* Controls, tabs, period selectors and filters in every module */
+:root :where(.detail-drawer,.app-frame-content) :where(
+.asset-news-tabs button,.equities-periods button,.listed-periods button,
+.period-controls button,.dividend-tabs button,.fund-history-selects select,
+.listed-chart-head select,.equities-filter-row select,.equities-search,
+.market-quote-search input,.watchlist-form input,.watchlist-form select,
+.watchlist-form textarea,.fund-filter-grid input,.analysis-fields input,
+.analysis-fields select,.history-controls select,.fx-base-select select
+) {border-color:var(--kt-border)!important}
+:root[data-theme="light"] :where(.detail-drawer,.app-frame-content) :where(
+.asset-news-tabs button,.equities-periods button,.listed-periods button,
+.period-controls button,.dividend-tabs button
+) {background:transparent!important;color:#557186!important}
+:root[data-theme="night"] :where(.detail-drawer,.app-frame-content) :where(
+.asset-news-tabs button,.equities-periods button,.listed-periods button,
+.period-controls button,.dividend-tabs button
+) {background:transparent!important;color:#b8ccd8!important}
+:root[data-theme="light"] :where(.detail-drawer,.app-frame-content) :where(
+.asset-news-tabs button.active,.equities-periods button.active,
+.listed-periods button.active,.period-controls button.selected,
+.dividend-tabs button.active,.dividend-tabs button[aria-pressed="true"]
+) {background:#e7f2f7!important;color:#286f91!important;border-color:#b8d4e2!important}
+:root[data-theme="night"] :where(.detail-drawer,.app-frame-content) :where(
+.asset-news-tabs button.active,.equities-periods button.active,
+.listed-periods button.active,.period-controls button.selected,
+.dividend-tabs button.active,.dividend-tabs button[aria-pressed="true"]
+) {background:rgba(65,151,187,.22)!important;color:#e3f6fc!important;border-color:#477d98!important}
+:root[data-theme="light"] :where(.detail-drawer,.app-frame-content) :where(
+.fund-history-selects select,.listed-chart-head select,.equities-filter-row select,
+.market-quote-search input,.watchlist-form input,.watchlist-form select,
+.watchlist-form textarea,.fund-filter-grid input,.analysis-fields input,
+.analysis-fields select,.history-controls select,.fx-base-select select
+) {background:#fff!important;color:#193247!important}
+:root[data-theme="night"] :where(.detail-drawer,.app-frame-content) :where(
+.fund-history-selects select,.listed-chart-head select,.equities-filter-row select,
+.market-quote-search input,.watchlist-form input,.watchlist-form select,
+.watchlist-form textarea,.fund-filter-grid input,.analysis-fields input,
+.analysis-fields select,.history-controls select,.fx-base-select select
+) {background:#0c2234!important;color:#e7f1f6!important}
+:root :where(.detail-drawer,.app-frame-content) :where(input,select,textarea,button):focus-visible {
+  outline:2px solid var(--kt-accent)!important;outline-offset:2px!important;
+}
+
+/* Charts: SVG props in Recharts were fixed to light-theme colors in TSX.
+   Theme-aware CSS overrides the rendered SVG in both modes. */
+:root[data-theme="light"] :where(.detail-drawer,.app-frame-content) :where(
+.equities-chart,.listed-chart,.fund-history-chart,.history-chart,.market-history-chart
+) .recharts-cartesian-grid line {stroke:#dce7ee!important}
+:root[data-theme="night"] :where(.detail-drawer,.app-frame-content) :where(
+.equities-chart,.listed-chart,.fund-history-chart,.history-chart,.market-history-chart
+) .recharts-cartesian-grid line {stroke:rgba(151,190,210,.22)!important}
+:root[data-theme="light"] :where(.detail-drawer,.app-frame-content) :where(
+.equities-chart,.listed-chart,.fund-history-chart,.history-chart,.market-history-chart
+) .recharts-cartesian-axis-tick-value {fill:#71879a!important}
+:root[data-theme="night"] :where(.detail-drawer,.app-frame-content) :where(
+.equities-chart,.listed-chart,.fund-history-chart,.history-chart,.market-history-chart
+) .recharts-cartesian-axis-tick-value {fill:#b3c7d3!important}
+:root[data-theme="light"] :where(.detail-drawer,.app-frame-content) .recharts-default-tooltip {
+  background:#fff!important;border:1px solid #d7e3eb!important;color:#193247!important;
+}
+:root[data-theme="night"] :where(.detail-drawer,.app-frame-content) .recharts-default-tooltip {
+  background:#10283b!important;border:1px solid #42647a!important;color:#e7f1f6!important;
+}
+:root[data-theme="night"] :where(.detail-drawer,.app-frame-content) :where(
+.recharts-tooltip-label,.recharts-tooltip-item,.recharts-tooltip-item-name,.recharts-tooltip-item-value
+) {color:#e7f1f6!important}
+
+/* Remove legacy purple and gold selection treatment from active controls.
+   Positive/negative market colors remain semantic green/red. */
+:root[data-theme="light"] :where(.detail-drawer,.app-frame-content) :where(
+.asset-news-tabs button.active,.period-controls button.selected,
+.market-overview-tabs button.selected,.glossary-categories button.selected,
+.opportunities-filters button.active,.equities-stock-row.active,.listed-row.active
+) {box-shadow:inset 0 -2px #4b9cbd!important}
+:root[data-theme="night"] :where(.detail-drawer,.app-frame-content) :where(
+.asset-news-tabs button.active,.period-controls button.selected,
+.market-overview-tabs button.selected,.glossary-categories button.selected,
+.opportunities-filters button.active,.equities-stock-row.active,.listed-row.active
+) {box-shadow:inset 0 -2px #70c5e4!important}
