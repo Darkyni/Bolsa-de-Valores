@@ -3997,3 +3997,111 @@ table,thead,tbody,tr,th,td) {
     color:#8edcf3 !important;
   }
 }
+
+
+/* KRYPTON — acabamento da fachada mobile: vidro glacial translúcido */
+@media screen and (max-width:760px) {
+  .app-topbar {
+    position:sticky!important;
+    top:0!important;
+    z-index:50!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:10px!important;
+    height:54px!important;
+    width:calc(100% + 28px)!important;
+    margin:0 -14px 14px!important;
+    padding:0 15px!important;
+    overflow:hidden!important;
+    background:
+      radial-gradient(ellipse at 8% 0%,rgba(107,190,221,.10),transparent 48%),
+      linear-gradient(105deg,rgba(13,35,51,.82),rgba(20,48,66,.76))!important;
+    border:0!important;
+    border-bottom:1px solid rgba(148,204,224,.20)!important;
+    border-radius:0 0 13px 13px!important;
+    box-shadow:0 7px 24px rgba(4,18,29,.10),inset 0 1px rgba(218,244,252,.08)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+    backdrop-filter:blur(22px) saturate(145%)!important;
+  }
+  .app-topbar::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    opacity:.18;
+    background:
+      linear-gradient(115deg,transparent 0 62%,rgba(139,213,238,.12) 62.2%,transparent 62.7%),
+      radial-gradient(circle at 92% 50%,rgba(112,196,224,.16),transparent 24%);
+  }
+  .app-breadcrumb {
+    position:relative;
+    z-index:1;
+    display:flex!important;
+    align-items:center!important;
+    gap:8px!important;
+    min-width:0!important;
+    color:#e5f2f7!important;
+    font:600 9px/1 var(--mono)!important;
+    letter-spacing:1.15px!important;
+    text-transform:uppercase!important;
+    white-space:nowrap!important;
+  }
+  .app-breadcrumb span {
+    color:#91d5e9!important;
+    font-weight:700!important;
+    letter-spacing:1.7px!important;
+  }
+  .app-breadcrumb i {
+    color:rgba(207,231,241,.48)!important;
+    font-style:normal!important;
+  }
+  .app-topbar-actions {
+    position:relative;
+    z-index:1;
+    display:flex!important;
+    align-items:center!important;
+    flex:none!important;
+    gap:7px!important;
+  }
+  .app-topbar-status { display:none!important; }
+  .app-topbar .eye-comfort-toggle {
+    display:grid!important;
+    place-items:center!important;
+    width:35px!important;
+    height:35px!important;
+    min-width:35px!important;
+    padding:0!important;
+    border:1px solid rgba(158,211,230,.35)!important;
+    border-radius:11px!important;
+    background:rgba(159,214,234,.09)!important;
+    color:#d8f1f8!important;
+    box-shadow:inset 0 1px rgba(255,255,255,.09)!important;
+    -webkit-backdrop-filter:blur(12px)!important;
+    backdrop-filter:blur(12px)!important;
+  }
+  .app-topbar .eye-comfort-toggle svg { width:17px!important;height:17px!important; }
+  .app-topbar .eye-comfort-toggle span { display:none!important; }
+}
+:root[data-theme="night"] .app-topbar {
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(107,190,221,.10),transparent 48%),
+    linear-gradient(105deg,rgba(13,35,51,.82),rgba(20,48,66,.76))!important;
+  border-bottom-color:rgba(148,204,224,.20)!important;
+}
+:root[data-theme="light"] .app-topbar {
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(107,190,221,.12),transparent 48%),
+    linear-gradient(105deg,rgba(235,245,249,.90),rgba(222,238,245,.82))!important;
+  border-bottom-color:rgba(95,148,174,.22)!important;
+}
+@media screen and (max-width:760px) {
+  :root[data-theme="light"] .app-breadcrumb { color:#27485e!important; }
+  :root[data-theme="light"] .app-breadcrumb span { color:#397f9b!important; }
+  :root[data-theme="light"] .app-breadcrumb i { color:rgba(47,88,111,.45)!important; }
+  :root[data-theme="light"] .app-topbar .eye-comfort-toggle {
+    color:#315c73!important;
+    border-color:rgba(91,147,172,.34)!important;
+    background:rgba(255,255,255,.34)!important;
+  }
+}
