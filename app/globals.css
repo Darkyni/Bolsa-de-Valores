@@ -4462,3 +4462,26 @@ input,select,textarea,.market-quote-search input,
   color:#9bdcf0!important;
   border-color:#3b647c!important;
 }
+
+
+/* Navegação dos módulos e abas globais — identidade ciano Krypton */
+:root .app-sidebar .app-nav-link.active {
+  color:#eaf8fc!important;
+  background:linear-gradient(100deg,rgba(65,151,187,.22),rgba(65,151,187,.07))!important;
+  box-shadow:inset 3px 0 #70c5e4!important;
+  border-color:rgba(118,199,226,.22)!important;
+}
+:root .app-sidebar .app-nav-link.active svg { color:#83d7ef!important; }
+:root .mobile-bottom-nav :where(.mobile-bottom-link.active,.mobile-more-trigger.active) {
+  color:#286f91!important;background:#e7f2f7!important;
+}
+:root .mobile-bottom-nav :where(.mobile-bottom-link.active svg,.mobile-more-trigger.active svg) { color:#347fa2!important; }
+:root[data-theme="night"] .mobile-bottom-nav :where(.mobile-bottom-link.active,.mobile-more-trigger.active) {
+  color:#e3f6fc!important;background:rgba(65,151,187,.20)!important;
+}
+:root[data-theme="night"] .mobile-bottom-nav :where(.mobile-bottom-link.active svg,.mobile-more-trigger.active svg) { color:#8bd5ef!important; }
+:root .mobile-more-panel { background:var(--kt-surface)!important;color:var(--kt-text)!important;border-color:var(--kt-border)!important; }
+:root[data-theme="night"] .mobile-more-panel { background:#10283b!important;color:#e7f1f6!important;border-color:rgba(132,177,201,.28)!important; }
+:root[data-theme="night"] .mobile-more-group a.active {
+  background:rgba(65,151,187,.19)!important;color:#e3f6fc!important;
+}
