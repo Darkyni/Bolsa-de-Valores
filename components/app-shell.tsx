@@ -165,10 +165,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <>
       <div className="app-frame">
         <aside className="app-sidebar">
-          <Link href="/" className="app-brand" aria-label="Finance Intelligence — início">
-            <span className="app-brand-mark"><Image src="/brand-mark.webp" alt="Finance Intelligence" width={180} height={120} priority unoptimized /></span>
+          <Link href="/" className="app-brand" aria-label="Krypton — Fortaleza da Solidão — início">
+            <span className="app-brand-mark"><Image src="/brand-mark.webp" alt="Símbolo de Krypton" width={180} height={120} priority unoptimized /></span>
+            <span className="app-brand-copy"><strong>KRYPTON</strong><small>FORTALEZA DA SOLIDÃO</small></span>
           </Link>
-          <div className="app-workspace-label">ESPAÇO DE TRABALHO</div>
+          <div className="app-workspace-label">CENTRAL DE COMANDO</div>
           <nav className="app-navigation" aria-label="Navegação principal">
             {groups.map((group) => (
               <section className="app-nav-group" key={group.label}>
@@ -189,7 +190,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
         <div className="app-frame-main">
           <header className="app-topbar">
-            <div className="app-breadcrumb"><span>FINANCE INTELLIGENCE</span><i>/</i>{labels[pathname] ?? 'MÓDULO'}</div>
+            <div className="app-breadcrumb"><span>FORTALEZA DA SOLIDÃO</span><i>/</i>{labels[pathname] ?? 'MÓDULO'}</div>
             <div className="app-topbar-actions"><EyeComfortToggle/><div className="app-topbar-status"><i/> Dados de referência</div></div>
           </header>
           <div className="app-frame-content">{children}</div>
