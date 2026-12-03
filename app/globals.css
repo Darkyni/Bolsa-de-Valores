@@ -3911,3 +3911,32 @@ button,select,input,textarea { border-radius:9px; }
   background: var(--night-surface) !important;
   color: var(--night-text) !important;
 }
+
+
+/* Final foreground guard: prevent old component-level dark hex values from
+   leaking through in night mode while retaining semantic gain/loss colors. */
+:root[data-theme="night"] .app-frame-content :is(h1,h2,h3,h4,h5,h6,strong,b,th,span,em,i,code,output,legend,summary),
+:root[data-theme="night"] .detail-drawer :is(h1,h2,h3,h4,h5,h6,strong,b,th,span,em,i,code,output,legend,summary),
+:root[data-theme="night"] .opportunity-detail-panel :is(h1,h2,h3,h4,h5,h6,strong,b,th,span,em,i,code,output,legend,summary) {
+  color: var(--night-text) !important;
+}
+:root[data-theme="night"] .app-frame-content :is(.positive,.success,.gain,[class*="positive"],[class*="success"],[class*="gain"]),
+:root[data-theme="night"] .detail-drawer :is(.positive,.success,.gain,[class*="positive"],[class*="success"],[class*="gain"]),
+:root[data-theme="night"] .opportunity-detail-panel :is(.positive,.success,.gain,[class*="positive"],[class*="success"],[class*="gain"]) {
+  color: #79c7a2 !important;
+}
+:root[data-theme="night"] .app-frame-content :is(.negative,.danger,.loss,[class*="negative"],[class*="danger"],[class*="loss"]),
+:root[data-theme="night"] .detail-drawer :is(.negative,.danger,.loss,[class*="negative"],[class*="danger"],[class*="loss"]),
+:root[data-theme="night"] .opportunity-detail-panel :is(.negative,.danger,.loss,[class*="negative"],[class*="danger"],[class*="loss"]) {
+  color: #f09a96 !important;
+}
+:root[data-theme="night"] .app-frame-content :is(.warning,[class*="warning"],.data-unavailable,.economic-partial),
+:root[data-theme="night"] .detail-drawer :is(.warning,[class*="warning"],.data-unavailable,.economic-partial),
+:root[data-theme="night"] .opportunity-detail-panel :is(.warning,[class*="warning"],.data-unavailable,.economic-partial) {
+  color: #e5c27d !important;
+}
+:root[data-theme="night"] .app-frame-content :is(.market-overview-error,.fx-error,.listed-error,.equities-error,.opportunities-error,[role="alert"]),
+:root[data-theme="night"] .detail-drawer :is(.market-overview-error,.fx-error,.listed-error,.equities-error,[role="alert"]),
+:root[data-theme="night"] .opportunity-detail-panel [role="alert"] {
+  color: #f0a39d !important;
+}
