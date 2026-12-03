@@ -1,4 +1,4 @@
-# Finance Intelligence Platform
+# Krypton — Fortaleza da Solidão
 
 Plataforma informativa e educacional de inteligência financeira. Não executa ordens, não movimenta recursos e não realiza custódia.
 
