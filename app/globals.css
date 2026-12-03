@@ -4038,3 +4038,21 @@ button,select,input,textarea { border-radius:9px; }
 :root[data-theme="night"] .detail-drawer-header {
   border-color: #6f8293 !important;
 }
+
+
+/* Compact semantic badges retain their meaning without pale low-contrast fills. */
+:root[data-theme="night"] .app-frame-content :is(.freshness.recent,.recent,.opportunities-score,.lesson-complete.done) {
+  background: #254336 !important;
+  color: #a5e0c0 !important;
+  border-color: #47745e !important;
+}
+:root[data-theme="night"] .app-frame-content :is(.freshness.delayed,.delayed) {
+  background: #473b25 !important;
+  color: #f0d18d !important;
+  border-color: #806b3d !important;
+}
+:root[data-theme="night"] .app-frame-content :is(.freshness.historical,.historical) {
+  background: #303b45 !important;
+  color: #d0dbe4 !important;
+  border-color: #617282 !important;
+}
