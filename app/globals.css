@@ -3035,3 +3035,80 @@ button,select,input,textarea { border-radius:9px; }
   .app-brand-copy strong { font-size:14px; }
   .app-brand-copy small { font-size:7px; }
 }
+
+
+/* KRYPTON / FORTALEZA DA SOLIDÃO — linguagem cristalina */
+.app-frame {
+  background:
+    radial-gradient(ellipse at 78% 4%, rgba(105,190,224,.10), transparent 34%),
+    radial-gradient(ellipse at 18% 92%, rgba(75,142,184,.07), transparent 38%),
+    #eef3f7;
+}
+.app-frame-main {
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 86% 0%, rgba(116,194,225,.12), transparent 32%),
+    linear-gradient(145deg, rgba(242,248,252,.96), rgba(235,242,248,.98));
+}
+.app-frame-main::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  inset:0;
+  opacity:.12;
+  background-image:url("/krypton-crystal-pattern.svg");
+  background-repeat:no-repeat;
+  background-position:right 8% top 12%;
+  background-size:min(62vw,760px) auto;
+  mask-image:linear-gradient(130deg, transparent 5%, #000 38%, #000 78%, transparent 100%);
+  -webkit-mask-image:linear-gradient(130deg, transparent 5%, #000 38%, #000 78%, transparent 100%);
+}
+.app-frame > .app-sidebar {
+  background:
+    radial-gradient(ellipse at 14% 5%, rgba(83,184,224,.24), transparent 35%),
+    linear-gradient(155deg, rgba(8,28,48,.96), rgba(9,43,68,.94) 52%, rgba(5,19,35,.98)) !important;
+  border-right:1px solid rgba(135,211,239,.32) !important;
+}
+.app-frame > .app-sidebar::after {
+  background-image:url("/krypton-crystal-pattern.svg") !important;
+  background-position:center !important;
+  background-size:cover !important;
+  right:-145px !important;
+  bottom:8px !important;
+  width:430px !important;
+  height:570px !important;
+  opacity:.19 !important;
+  mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 78%,transparent 100%) !important;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 78%,transparent 100%) !important;
+}
+.app-frame > .app-sidebar .app-nav-link.active {
+  background:linear-gradient(110deg,rgba(82,177,220,.24),rgba(26,94,137,.24)) !important;
+  border-color:rgba(136,218,245,.24) !important;
+  box-shadow:inset 3px 0 #8be3f5,0 7px 22px rgba(1,12,25,.20) !important;
+}
+.app-topbar {
+  background:rgba(250,253,255,.86) !important;
+  backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  border-bottom-color:rgba(120,163,190,.22) !important;
+}
+.app-frame-content > main {
+  position:relative;
+}
+:root[data-theme="night"] .app-frame-main {
+  background:linear-gradient(145deg,#0b1725,#102438 55%,#0a1928) !important;
+}
+:root[data-theme="night"] .app-frame-main::before { opacity:.09; }
+:root[data-theme="night"] .app-topbar {
+  background:rgba(9,25,41,.88) !important;
+  border-bottom-color:rgba(113,177,208,.20) !important;
+}
+@media(max-width:1100px) {
+ .app-frame-main::before { background-size:100% auto;background-position:center top;opacity:.08; }
+ .app-frame > .app-sidebar::after { opacity:.12 !important; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .app-frame * { scroll-behavior:auto !important; transition:none !important; }
+}
