@@ -4517,3 +4517,37 @@ body {
 :root[data-theme="night"] .sidebar .nav-item.active{background:#432654!important;color:#f5e6ff!important;box-shadow:inset 3px 0 #bd75f0!important}
 :root[data-theme="night"] .sidebar .nav-item.active svg{color:#d09af7!important}
 @media(max-width:900px){:root:not([data-theme="night"]) .app-sidebar{background:linear-gradient(180deg,#fbf8fe 0%,#f4edf9 100%)!important;border-bottom:1px solid #e8dced!important}:root[data-theme="night"] .app-sidebar{background:linear-gradient(180deg,#1d1525 0%,#18121f 100%)!important;border-bottom:1px solid #3d2b4a!important}}
+
+/* Sidebar readability correction: stronger contrast in light theme */
+:root:not([data-theme="night"]) .app-sidebar{
+  background:linear-gradient(180deg,#35213f 0%,#291a33 100%)!important;
+  color:#fff!important;
+  border-right:1px solid #4b3158!important;
+  box-shadow:8px 0 28px rgba(35,15,45,.12)!important;
+}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-brand-copy strong,.app-sidebar-foot strong,.app-sidebar-footer strong){color:#fff!important}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-brand-copy span,.app-workspace-label,.app-nav-group h2,.app-sidebar-foot small,.app-sidebar-footer small){color:#d4c4df!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link{color:#e8deee!important;background:transparent!important;border-color:transparent!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link svg{color:#c8afd5!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link:hover{background:#493054!important;color:#fff!important;border-color:#62416e!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link:hover svg{color:#fff!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link.active{background:linear-gradient(100deg,#820ad1 0%,#6d13a5 100%)!important;color:#fff!important;border-color:#a64cdb!important;box-shadow:inset 3px 0 #e4b9ff,0 4px 12px rgba(0,0,0,.16)!important;font-weight:700!important}
+:root:not([data-theme="night"]) .app-sidebar .app-nav-link.active svg{color:#fff!important}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer){border-color:#594064!important}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer) :is(button,a){color:#e5d8eb!important}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-sidebar-foot,.app-sidebar-footer) :is(button,a):hover{color:#fff!important}
+:root:not([data-theme="night"]) .app-sidebar :is(.app-avatar,.app-sidebar-avatar){background:#563866!important;color:#fff!important;border:1px solid #805b91!important}
+:root:not([data-theme="night"]) .sidebar{background:linear-gradient(180deg,#35213f 0%,#291a33 100%)!important;color:#fff!important;border-right:1px solid #4b3158!important}
+:root:not([data-theme="night"]) .sidebar .brand,:root:not([data-theme="night"]) .sidebar .brand-copy strong{color:#fff!important}
+:root:not([data-theme="night"]) .sidebar .brand-copy em{color:#d7a9f4!important}
+:root:not([data-theme="night"]) .sidebar .workspace-label{color:#d4c4df!important}
+:root:not([data-theme="night"]) .sidebar .nav-item{color:#e8deee!important}
+:root:not([data-theme="night"]) .sidebar .nav-item svg{color:#c8afd5!important}
+:root:not([data-theme="night"]) .sidebar .nav-item:hover{background:#493054!important;color:#fff!important}
+:root:not([data-theme="night"]) .sidebar .nav-item.active{background:linear-gradient(100deg,#820ad1,#6d13a5)!important;color:#fff!important;box-shadow:inset 3px 0 #e4b9ff!important}
+:root:not([data-theme="night"]) .sidebar .nav-item.active svg{color:#fff!important}
+:root:not([data-theme="night"]) .sidebar .integrity-card{background:#40294b!important;border-color:#62476e!important;color:#eee4f3!important}
+:root:not([data-theme="night"]) .sidebar .integrity-card strong,:root:not([data-theme="night"]) .sidebar .profile-link strong{color:#fff!important}
+:root:not([data-theme="night"]) .sidebar .integrity-card span,:root:not([data-theme="night"]) .sidebar .profile-link small{color:#d4c4df!important}
+:root:not([data-theme="night"]) .sidebar .profile-link{border-color:#594064!important;color:#fff!important}
+@media(max-width:900px){:root:not([data-theme="night"]) .app-sidebar{background:linear-gradient(180deg,#35213f 0%,#291a33 100%)!important;border-bottom:1px solid #4b3158!important}}
