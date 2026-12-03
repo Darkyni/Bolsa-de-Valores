@@ -4577,3 +4577,20 @@ body {
 :root:not([data-theme="night"]) .app-frame-content :is(.muted,.text-muted,.helper-text,.field-hint,.empty-state){color:var(--muted)}
 :root[data-theme="night"] .app-frame-content :is(.panel,.card,.surface-card,.table-card,.filter-panel,.detail-panel){background:var(--surface);color:var(--ink);border-color:var(--line)}
 :root:not([data-theme="night"]) .app-frame-content :is(.panel,.card,.surface-card,.table-card,.filter-panel,.detail-panel){background:var(--surface);color:var(--ink);border-color:var(--line)}
+
+
+/* Light-theme contrast repair for secondary labels inside investment overview panels.
+   The panels use a pale lavender surface, so inherited light-on-dark label colors
+   must not leak into this theme. */
+:root:not([data-theme="night"]) .app-frame-content :is(.equities-overview,.listed-overview) :is(.equities-kicker,.listed-count span,.equities-overview-stat span) {
+  color:#5d466b !important;
+  opacity:1 !important;
+}
+:root:not([data-theme="night"]) .app-frame-content :is(.equities-overview,.listed-overview) :is(p,small,label) {
+  color:#55465f !important;
+  opacity:1 !important;
+}
+:root[data-theme="night"] .app-frame-content :is(.equities-overview,.listed-overview) :is(.equities-kicker,.listed-count span,.equities-overview-stat span) {
+  color:#ddcce8 !important;
+  opacity:1 !important;
+}
