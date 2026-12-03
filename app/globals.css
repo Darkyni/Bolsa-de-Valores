@@ -3815,3 +3815,61 @@ table,thead,tbody,tr,th,td) {
     font-size:clamp(24px,6vw,32px);
   }
 }
+
+
+/* Acabamento uniforme dos módulos de mercado */
+.app-frame-content .tool-page-inner > .page-heading {
+  position:relative;
+  isolation:isolate;
+  padding:22px 24px;
+  margin:16px 0 22px;
+  overflow:hidden;
+  border:1px solid rgba(130,177,201,.25);
+  border-radius:14px;
+  background:
+    radial-gradient(ellipse at 96% 8%,rgba(101,184,216,.12),transparent 38%),
+    linear-gradient(115deg,rgba(249,253,255,.94),rgba(237,246,250,.92));
+  box-shadow:0 8px 26px rgba(24,60,83,.045),inset 0 1px rgba(255,255,255,.9);
+}
+.app-frame-content .tool-page-inner > .page-heading::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  top:-65px;right:-25px;width:230px;height:230px;
+  background:url("/krypton-crystal-pattern.svg") center/cover no-repeat;
+  opacity:.12;
+  mask-image:linear-gradient(135deg,transparent 0%,#000 55%,transparent 100%);
+  -webkit-mask-image:linear-gradient(135deg,transparent 0%,#000 55%,transparent 100%);
+}
+.app-frame-content .tool-page-inner > .page-heading h1 {
+  display:flex;align-items:center;gap:10px;
+  color:#19384e;
+  letter-spacing:-.035em;
+}
+.app-frame-content .tool-page-inner > .page-heading h1 svg {
+  flex:0 0 auto;color:#478eae;
+}
+.app-frame-content .tool-page-inner > .page-heading .eyebrow {
+  color:#63869a !important;
+}
+:root[data-theme="night"] .app-frame-content .tool-page-inner > .page-heading {
+  background:
+    radial-gradient(ellipse at 96% 8%,rgba(76,160,197,.14),transparent 38%),
+    linear-gradient(115deg,rgba(13,35,52,.96),rgba(15,43,62,.94));
+  border-color:rgba(126,177,202,.25);
+  box-shadow:0 8px 26px rgba(0,0,0,.12),inset 0 1px rgba(208,239,250,.035);
+}
+:root[data-theme="night"] .app-frame-content .tool-page-inner > .page-heading h1 {
+  color:#e7f2f7 !important;
+}
+:root[data-theme="night"] .app-frame-content .tool-page-inner > .page-heading h1 svg {
+  color:#8bd4ed !important;
+}
+:root[data-theme="night"] .app-frame-content .tool-page-inner > .page-heading .eyebrow {
+  color:#9bc4d5 !important;
+}
+@media(max-width:600px) {
+  .app-frame-content .tool-page-inner > .page-heading { padding:18px 16px;margin:12px 0 18px; }
+  .app-frame-content .tool-page-inner > .page-heading::after { opacity:.07; }
+}
