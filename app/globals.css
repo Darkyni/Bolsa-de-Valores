@@ -3434,3 +3434,105 @@ button,select,input,textarea { border-radius:9px; }
     overflow-wrap: anywhere;
   }
 }
+
+
+/* CONTRASTE GLOBAL DE LEITURA — aplicado a todos os módulos e abas */
+:root {
+  --muted: #536273;
+  --ink: #1d2936;
+}
+:root[data-theme="night"] {
+  --muted: #bdc8d2;
+  --ink: #e7edf2;
+}
+
+/* Tema claro: reforça textos auxiliares em áreas de conteúdo, sem alterar a paleta da marca */
+:root:not([data-theme="night"]) .app-frame-content :is(
+  p, small, label, dt, dd, figcaption, caption,
+  .muted, [class*="meta"], [class*="note"], [class*="source"],
+  [class*="hint"], [class*="description"], [class*="subtitle"],
+  [class*="caption"], [class*="foot"], [class*="legend"], [class*="helper"]
+):not([class*="positive"]):not([class*="negative"]):not([class*="success"]):not([class*="error"]):not([class*="warning"]):not([class*="danger"]):not([class*="gain"]):not([class*="loss"]) {
+  color: #536273;
+}
+:root:not([data-theme="night"]) .detail-drawer :is(
+  p, small, label, dt, dd, figcaption, caption,
+  .muted, [class*="meta"], [class*="note"], [class*="source"],
+  [class*="hint"], [class*="description"], [class*="subtitle"],
+  [class*="caption"], [class*="foot"], [class*="legend"], [class*="helper"]
+):not([class*="positive"]):not([class*="negative"]):not([class*="success"]):not([class*="error"]):not([class*="warning"]):not([class*="danger"]):not([class*="gain"]):not([class*="loss"]) {
+  color: #536273;
+}
+/* Textos pequenos não devem desaparecer em rodapés, metadados e legendas */
+:root:not([data-theme="night"]) .app-frame-content :is(small, [class*="meta"], [class*="source"], [class*="foot"], [class*="hint"], [class*="legend"]),
+:root:not([data-theme="night"]) .detail-drawer :is(small, [class*="meta"], [class*="source"], [class*="foot"], [class*="hint"], [class*="legend"]) {
+  font-weight: 450;
+}
+
+/* Tema noturno: texto secundário mais claro, preservando fundos grafite e acentos semânticos */
+:root[data-theme="night"] .app-frame-content :is(
+  p, small, label, dt, dd, figcaption, caption,
+  .muted, [class*="meta"], [class*="note"], [class*="source"],
+  [class*="hint"], [class*="description"], [class*="subtitle"],
+  [class*="caption"], [class*="foot"], [class*="legend"], [class*="helper"]
+):not([class*="positive"]):not([class*="negative"]):not([class*="success"]):not([class*="error"]):not([class*="warning"]):not([class*="danger"]):not([class*="gain"]):not([class*="loss"]),
+:root[data-theme="night"] .detail-drawer :is(
+  p, small, label, dt, dd, figcaption, caption,
+  .muted, [class*="meta"], [class*="note"], [class*="source"],
+  [class*="hint"], [class*="description"], [class*="subtitle"],
+  [class*="caption"], [class*="foot"], [class*="legend"], [class*="helper"]
+):not([class*="positive"]):not([class*="negative"]):not([class*="success"]):not([class*="error"]):not([class*="warning"]):not([class*="danger"]):not([class*="gain"]):not([class*="loss"]) {
+  color: #bdc8d2;
+}
+
+/* Exceções intencionais: superfícies de destaque escuras mantêm texto claro */
+:root:not([data-theme="night"]) .app-frame-content .academy-panel :is(p, small, label),
+:root:not([data-theme="night"]) .app-frame-content .opportunities-hero :is(p, small, label),
+:root:not([data-theme="night"]) .app-frame-content .market-hero :is(p, small, label),
+:root:not([data-theme="night"]) .app-frame-content .insight-hero :is(p, small, label) {
+  color: #e5eaf0;
+}
+:root[data-theme="night"] .app-frame-content .academy-panel :is(p, small, label),
+:root[data-theme="night"] .app-frame-content .opportunities-hero :is(p, small, label),
+:root[data-theme="night"] .app-frame-content .market-hero :is(p, small, label),
+:root[data-theme="night"] .app-frame-content .insight-hero :is(p, small, label) {
+  color: #e5eaf0;
+}
+
+/* Navegação e barra superior também precisam de rótulos nítidos */
+:root:not([data-theme="night"]) .app-sidebar :is(.workspace-label, .app-nav-link, .app-breadcrumb, small, .profile-link small) {
+  color: #c1ccd6;
+}
+:root[data-theme="night"] .app-sidebar :is(.workspace-label, .app-nav-link, .app-breadcrumb, small, .profile-link small) {
+  color: #c1ccd6;
+}
+:root:not([data-theme="night"]) .app-topbar :is(p, small, .app-breadcrumb, [class*="status"], [class*="meta"]) {
+  color: #536273;
+}
+:root[data-theme="night"] .app-topbar :is(p, small, .app-breadcrumb, [class*="status"], [class*="meta"]) {
+  color: #bdc8d2;
+}
+
+/* Placeholder: legível o suficiente para orientar, sem competir com o conteúdo digitado */
+:root:not([data-theme="night"]) .app-frame-content :is(input, textarea, select)::placeholder,
+:root:not([data-theme="night"]) .detail-drawer :is(input, textarea, select)::placeholder {
+  color: #687789;
+  opacity: 1;
+}
+:root[data-theme="night"] .app-frame-content :is(input, textarea, select)::placeholder,
+:root[data-theme="night"] .detail-drawer :is(input, textarea, select)::placeholder {
+  color: #aebbc7;
+  opacity: 1;
+}
+
+/* Textos corridos: ritmo de leitura consistente em todas as áreas */
+.app-frame-content :is(p, li, dd),
+.detail-drawer :is(p, li, dd) {
+  line-height: 1.55;
+}
+@media (max-width: 760px) {
+  .app-frame-content :is(p, small, label, dt, dd, figcaption, caption),
+  .detail-drawer :is(p, small, label, dt, dd, figcaption, caption) {
+    line-height: 1.55;
+  }
+}
