@@ -4015,3 +4015,26 @@ button,select,input,textarea { border-radius:9px; }
   color: var(--night-text) !important;
   border-color: var(--night-border) !important;
 }
+
+
+/* Interactive boundaries: maintain 3:1 contrast against adjacent dark surfaces. */
+:root[data-theme="night"] {
+  --line: #6f8293;
+  --app-line: #6f8293;
+  --night-border: #6f8293;
+}
+:root[data-theme="night"] .app-frame-content :is(input,textarea,select,button,table th,table td),
+:root[data-theme="night"] .detail-drawer :is(input,textarea,select,button,table th,table td),
+:root[data-theme="night"] .opportunity-detail-panel :is(button,input,select) {
+  border-color: #6f8293 !important;
+}
+:root[data-theme="night"] .app-frame-content :is(input,textarea,select),
+:root[data-theme="night"] .detail-drawer :is(input,textarea,select),
+:root[data-theme="night"] .opportunity-detail-panel :is(input,select) {
+  border-color: #75899a !important;
+}
+:root[data-theme="night"] .mobile-more-panel,
+:root[data-theme="night"] .detail-drawer,
+:root[data-theme="night"] .detail-drawer-header {
+  border-color: #6f8293 !important;
+}
