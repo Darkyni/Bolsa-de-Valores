@@ -8,11 +8,17 @@ export default function Home() {
 
   return (
     <main className="content home-content">
-      <section className="page-heading">
-        <div>
-          <div className="eyebrow">{today}</div>
-          <h1>Painel de mercado</h1>
-          <p>Acompanhe indicadores econômicos e cotações de provedores identificados, com origem e limitações transparentes.</p>
+      <section className="krypton-home-hero" aria-labelledby="home-title">
+        <div className="krypton-home-hero-copy">
+          <span className="krypton-home-kicker"><i/> KRYPTON <b>·</b> FORTALEZA DA SOLIDÃO</span>
+          <span className="eyebrow">{today}</span>
+          <h1 id="home-title">Painel de mercado</h1>
+          <p>A central de inteligência para acompanhar mercados, compreender a economia e analisar seus investimentos com contexto.</p>
+          <div className="krypton-home-meta"><span><Activity size={14}/> Dados com fonte identificada</span><span>Ambiente de análise</span></div>
+        </div>
+        <div className="krypton-home-hero-emblem" aria-hidden="true">
+          <span className="crystal crystal-one"/><span className="crystal crystal-two"/><span className="crystal crystal-three"/>
+          <span className="crystal-core"><Activity size={30}/></span>
         </div>
       </section>
 
