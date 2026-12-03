@@ -3940,3 +3940,72 @@ button,select,input,textarea { border-radius:9px; }
 :root[data-theme="night"] .opportunity-detail-panel [role="alert"] {
   color: #f0a39d !important;
 }
+
+
+/* Additional route-specific surfaces found in the full component audit. */
+:root[data-theme="night"] .app-frame-content :is(
+  .fund-search-panel, .fund-result, .fund-guide, .fund-history-panel,
+  .glossary-search-panel, .glossary-categories, .glossary-term,
+  .glossary-example, .market-module-notice, .watchlist-form,
+  .finance-fields, .portfolio-form, .fund-filter-grid,
+  .fund-history-selects, .review-grade-actions
+) {
+  background-color: var(--night-surface) !important;
+  color: var(--night-text) !important;
+  border-color: var(--night-border) !important;
+}
+:root[data-theme="night"] .app-frame-content :is(
+  .equities-filter-row select, .fund-history-selects select,
+  .market-overview-refresh, .market-quote-search input,
+  .market-quote-search button, .review-grade-actions button,
+  .watchlist-form input, .watchlist-form select, .watchlist-form textarea,
+  .finance-fields input, .portfolio-form input, .holding-price input,
+  .fund-filter-grid input
+) {
+  background-color: var(--night-inset) !important;
+  color: var(--night-text) !important;
+  border-color: #526171 !important;
+}
+:root[data-theme="night"] .app-frame-content :is(
+  .equities-periods, .fund-result-tags span, .glossary-term-icon,
+  .fund-result-mark, .fund-search-icon, .watchlist-symbol
+) {
+  background: var(--night-raised) !important;
+  color: #d5e0e8 !important;
+  border-color: var(--night-border) !important;
+}
+:root[data-theme="night"] .app-frame-content :is(
+  .finance-fields label, .portfolio-form label, .holding-price,
+  .fund-filter-grid label, .equities-filter-row label > span,
+  .market-quote-search label, .watchlist-form label,
+  .fund-search-form > label
+) {
+  color: var(--night-muted) !important;
+}
+:root[data-theme="night"] .app-frame-content .equities-periods button.active {
+  background: #3b4a57 !important;
+  color: #f0d49b !important;
+}
+:root[data-theme="night"] .app-frame-content .watchlist-remove {
+  background: #392d31 !important;
+  color: #f0aaa4 !important;
+  border-color: #68464a !important;
+}
+:root[data-theme="night"] .app-frame-content .fund-search-message {
+  background: #383329 !important;
+  color: #e6cc91 !important;
+  border-color: #62543a !important;
+}
+:root[data-theme="night"] .app-frame-content .market-quote-error {
+  background: #392927 !important;
+  color: #f0aaa4 !important;
+  border-color: #67413d !important;
+}
+:root[data-theme="night"] .app-frame-content .fund-history-state.error {
+  color: #f0aaa4 !important;
+}
+:root[data-theme="night"] .app-frame-content .market-quote-search button:hover,
+:root[data-theme="night"] .app-frame-content .review-grade-actions button:hover {
+  background: #344351 !important;
+  border-color: #71889b !important;
+}
