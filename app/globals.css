@@ -2751,3 +2751,135 @@ button,select,input,textarea { border-radius:9px; }
     min-width: 68px !important;
   }
 }
+
+/* Sidebar FinTech: vidro escuro, contraste e detalhes de mercado */
+.app-frame > .app-sidebar {
+  position: sticky !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  color: #eaf4fc !important;
+  background:
+    radial-gradient(ellipse at 12% 4%, rgba(25,105,158,.34), transparent 38%),
+    radial-gradient(ellipse at 95% 88%, rgba(16,185,150,.14), transparent 36%),
+    linear-gradient(155deg, #0b1b2d 0%, #102a42 48%, #091827 100%) !important;
+  border-right: 1px solid rgba(93,177,220,.28) !important;
+  box-shadow: 12px 0 40px rgba(3,13,25,.24) !important;
+  backdrop-filter: blur(18px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+}
+/* Malha técnica discreta, como painel de dados */
+.app-frame > .app-sidebar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background-image:
+    linear-gradient(rgba(112,177,216,.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(112,177,216,.10) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,.75), transparent 88%);
+}
+/* Brilho orbital e barras de mercado no rodapé */
+.app-frame > .app-sidebar::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -54px;
+  bottom: 54px;
+  width: 230px;
+  height: 250px;
+  pointer-events: none;
+  opacity: .34;
+  background:
+    radial-gradient(ellipse at 62% 48%, transparent 0 35%, rgba(56,160,207,.42) 35.5% 36%, transparent 36.5%),
+    linear-gradient(180deg, transparent 0 55%, rgba(35,135,190,.20) 55% 100%);
+  clip-path: polygon(0 100%,0 72%,12% 72%,12% 48%,24% 48%,24% 60%,36% 60%,36% 32%,48% 32%,48% 44%,60% 44%,60% 12%,72% 12%,72% 100%);
+  filter: drop-shadow(0 0 14px rgba(48,169,220,.28));
+}
+.app-frame > .app-sidebar .app-brand,
+.app-frame > .app-sidebar .app-workspace-label,
+.app-frame > .app-sidebar .app-navigation,
+.app-frame > .app-sidebar .app-sidebar-foot {
+  position: relative;
+  z-index: 1;
+}
+.app-frame > .app-sidebar .app-brand {
+  min-height: 88px !important;
+  padding: 3px 10px 24px !important;
+}
+.app-frame > .app-sidebar .app-brand-mark,
+.app-frame > .app-sidebar .app-brand-mark img {
+  width: 76px !important;
+  height: 76px !important;
+  min-width: 76px !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.app-frame > .app-sidebar .app-workspace-label,
+.app-frame > .app-sidebar .app-nav-group h2 {
+  color: #82b8d7 !important;
+  letter-spacing: 1.35px !important;
+}
+.app-frame > .app-sidebar .app-nav-link {
+  color: #c7d9e7 !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  transition: background .18s ease, border-color .18s ease, color .18s ease !important;
+}
+.app-frame > .app-sidebar .app-nav-link svg {
+  color: #83a9c2 !important;
+}
+.app-frame > .app-sidebar .app-nav-link:hover {
+  color: #fff !important;
+  background: rgba(80,153,194,.15) !important;
+  border-color: rgba(112,190,226,.18) !important;
+}
+.app-frame > .app-sidebar .app-nav-link.active {
+  color: #fff !important;
+  background: linear-gradient(100deg, rgba(28,111,160,.48), rgba(22,75,111,.32)) !important;
+  border-color: rgba(94,190,231,.28) !important;
+  box-shadow: inset 3px 0 #57c5e8, 0 5px 18px rgba(2,12,23,.16) !important;
+}
+.app-frame > .app-sidebar .app-nav-link.active svg {
+  color: #8bdcf1 !important;
+}
+.app-frame > .app-sidebar .app-navigation {
+  scrollbar-color: rgba(76,160,198,.65) transparent !important;
+}
+.app-frame > .app-sidebar .app-navigation::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg,#398bb8,#3caeaa) !important;
+  border-radius: 8px !important;
+}
+.app-frame > .app-sidebar .app-sidebar-foot {
+  border-color: rgba(117,178,210,.20) !important;
+  color: #d7e6f0 !important;
+}
+.app-frame > .app-sidebar .app-sidebar-foot small {
+  color: #8eafc4 !important;
+}
+:root[data-theme="night"] .app-frame > .app-sidebar {
+  background:
+    radial-gradient(ellipse at 12% 4%, rgba(25,105,158,.34), transparent 38%),
+    radial-gradient(ellipse at 95% 88%, rgba(16,185,150,.14), transparent 36%),
+    linear-gradient(155deg, #0b1b2d 0%, #102a42 48%, #091827 100%) !important;
+}
+@media (max-width: 1100px) {
+  .app-frame > .app-sidebar {
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  .app-frame > .app-sidebar .app-brand {
+    min-height: 78px !important;
+  }
+  .app-frame > .app-sidebar .app-brand-mark,
+  .app-frame > .app-sidebar .app-brand-mark img {
+    width: 68px !important;
+    height: 68px !important;
+    min-width: 68px !important;
+  }
+}
