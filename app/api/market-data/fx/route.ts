@@ -11,7 +11,7 @@ export async function GET(request:NextRequest){
  const quotes=[...new Set(quotesRaw.split(",").map(v=>v.trim()))];
  const from=request.nextUrl.searchParams.get("from");
  const to=request.nextUrl.searchParams.get("to");
- if(!ALLOWED.includes(base as Currency)||!quotes.length||quotes.length>8||quotes.some(v=>!ALLOWED.includes(v as Currency))||quotes.includes(base)){
+ if(!ALLOWED.includes(base as Currency)||!quotes.length||quotes.length>11||quotes.some(v=>!ALLOWED.includes(v as Currency))||quotes.includes(base)){
   return NextResponse.json({status:"invalid_request",message:"Moedas não suportadas ou parâmetros inválidos.",results:[]},{status:400});
  }
  const datePattern=/^\d{4}-\d{2}-\d{2}$/;
