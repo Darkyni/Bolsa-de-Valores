@@ -1,0 +1,66 @@
+.dividend-redesign{border-radius:16px;box-shadow:0 8px 24px rgba(22,38,52,.045);padding:20px}
+.dividend-redesign .dividend-heading{align-items:center}
+.dividend-redesign .dividend-heading h3{font-size:19px;letter-spacing:-.02em}
+.dividend-redesign .dividend-heading p{font-size:12px}
+.dividend-redesign .dividend-explainer{display:grid;gap:4px;margin:16px 0 12px;padding:12px 14px;border:1px solid #d9e5ed;border-left:3px solid #688ba5;border-radius:10px;background:#f3f7fa;color:#42566a;font-size:11px;line-height:1.55}
+.dividend-redesign .dividend-explainer strong{font-size:12px;color:#24384b}
+.dividend-redesign .dividend-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border:0;margin:12px 0 15px;padding:0}
+.dividend-redesign .dividend-tabs button{min-width:0;min-height:42px;border-radius:9px;padding:8px 10px;font-size:11px;white-space:normal}
+.dividend-redesign .dividend-summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 19px}
+.dividend-redesign .dividend-summary-strip>div{display:flex;flex-direction:column;gap:6px;min-width:0;padding:12px;border:1px solid var(--line,#e5e9ed);border-radius:10px;background:var(--surface,#f8fafb)}
+.dividend-redesign .dividend-summary-strip span{font-size:10px;line-height:1.4;color:var(--muted,#778493)}
+.dividend-redesign .dividend-summary-strip strong{font:600 16px var(--mono);color:var(--ink,#25384b);overflow-wrap:anywhere}
+.dividend-redesign .dividend-summary-strip small{font-size:9px;color:var(--muted,#778493)}
+.dividend-redesign .dividend-section-title{display:flex;align-items:center;justify-content:space-between;margin:4px 0 9px}
+.dividend-redesign .dividend-section-title>div{display:grid;gap:3px}
+.dividend-redesign .dividend-section-title strong{font:700 13px var(--display);color:var(--ink,#25384b)}
+.dividend-redesign .dividend-section-title small{font-size:10px;color:var(--muted,#778493)}
+.dividend-redesign .dividend-payment-card{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:11px;padding:13px 10px;border:1px solid var(--line,#e5e9ed);border-radius:11px;margin:8px 0;background:var(--panel,#fff)}
+.dividend-redesign .dividend-payment-card.upcoming{border-color:#cddfe9;background:#f8fbfd}
+.dividend-redesign .dividend-payment-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf3f7;color:#56758e}
+.dividend-redesign .dividend-payment-icon.paid{background:#eaf5ef;color:#368061}
+.dividend-redesign .dividend-payment-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dividend-redesign .dividend-payment-copy strong{font-size:12px;color:var(--ink,#26394c)}
+.dividend-redesign .dividend-payment-copy span{font-size:10px;color:var(--muted,#748091)}
+.dividend-redesign .dividend-payment-copy span em{font-style:normal;color:#368061;font-weight:700}
+.dividend-redesign .dividend-payment-copy small{font-size:9px;color:var(--muted,#87919c);line-height:1.4}
+.dividend-redesign .dividend-payment-amount{text-align:right;white-space:nowrap}
+.dividend-redesign .dividend-payment-amount strong{display:block;font:600 14px var(--mono);color:#2f8063}
+.dividend-redesign .dividend-payment-amount small{font-size:9px;color:var(--muted,#87919c)}
+.dividend-redesign .dividend-empty{display:flex;align-items:center;gap:11px;padding:15px;border:1px dashed var(--line,#dce3e9);border-radius:10px;color:var(--muted,#748091);font-size:11px}
+.dividend-redesign .dividend-empty div{display:grid;gap:3px}
+.dividend-redesign .dividend-empty strong{color:var(--ink,#34485b);font-size:11px}
+.dividend-redesign .dividend-empty span{font-size:10px;line-height:1.5}
+.dividend-redesign .dividend-pending-note{margin-top:13px;padding:12px;border-radius:10px;background:var(--surface,#f6f8fa);font-size:10px;color:var(--muted,#778493)}
+.dividend-redesign .dividend-pending-note strong{color:var(--ink,#34485b)}
+.dividend-redesign .dividend-pending-note p{margin:7px 0 0;line-height:1.5}
+.dividend-redesign .dividend-footnote{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--surface,#f7f8fa);font-size:10px;line-height:1.6;color:var(--muted,#788594)}
+.dividend-redesign .dividend-simulator{border-radius:12px}
+.dividend-redesign .dividend-mode button{border-radius:8px;min-height:36px}
+.dividend-redesign .dividend-results>div{border-radius:9px}
+.dividend-redesign .dividend-projection{margin-top:15px}
+:root[data-theme="night"] .dividend-redesign .dividend-explainer{background:#263541;border-color:#405565;color:#d0dbe4}
+:root[data-theme="night"] .dividend-redesign .dividend-explainer strong{color:#f1f5f8}
+:root[data-theme="night"] .dividend-redesign .dividend-summary-strip>div{background:#252f38;border-color:#414e5a}
+:root[data-theme="night"] .dividend-redesign .dividend-summary-strip strong,
+:root[data-theme="night"] .dividend-redesign .dividend-section-title strong,
+:root[data-theme="night"] .dividend-redesign .dividend-payment-copy strong,
+:root[data-theme="night"] .dividend-redesign .dividend-empty strong,
+:root[data-theme="night"] .dividend-redesign .dividend-pending-note strong{color:#edf2f6}
+:root[data-theme="night"] .dividend-redesign .dividend-payment-card{background:#222c35;border-color:#414e5a}
+:root[data-theme="night"] .dividend-redesign .dividend-payment-card.upcoming{background:#263642;border-color:#506779}
+:root[data-theme="night"] .dividend-redesign .dividend-payment-icon{background:#344451;color:#c4d8e7}
+:root[data-theme="night"] .dividend-redesign .dividend-payment-icon.paid{background:#244238;color:#8bd4b3}
+:root[data-theme="night"] .dividend-redesign .dividend-payment-copy span,
+:root[data-theme="night"] .dividend-redesign .dividend-payment-copy small,
+:root[data-theme="night"] .dividend-redesign .dividend-summary-strip span,
+:root[data-theme="night"] .dividend-redesign .dividend-summary-strip small,
+:root[data-theme="night"] .dividend-redesign .dividend-section-title small,
+:root[data-theme="night"] .dividend-redesign .dividend-empty,
+:root[data-theme="night"] .dividend-redesign .dividend-empty span,
+:root[data-theme="night"] .dividend-redesign .dividend-pending-note,
+:root[data-theme="night"] .dividend-redesign .dividend-footnote{color:#b5c1cc}
+:root[data-theme="night"] .dividend-redesign .dividend-payment-amount strong{color:#82d3af}
+:root[data-theme="night"] .dividend-redesign .dividend-footnote,
+:root[data-theme="night"] .dividend-redesign .dividend-pending-note{background:#252f38}
+@media(max-width:560px){.dividend-redesign{padding:14px}.dividend-redesign .dividend-tabs{grid-template-columns:1fr;gap:6px}.dividend-redesign .dividend-tabs button{justify-content:flex-start}.dividend-redesign .dividend-summary-strip{grid-template-columns:1fr}.dividend-redesign .dividend-summary-strip>div{display:flex;flex-direction:row;align-items:center;justify-content:space-between}.dividend-redesign .dividend-summary-strip strong{font-size:14px}.dividend-redesign .dividend-payment-card{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:11px 8px}.dividend-redesign .dividend-payment-icon{width:31px;height:31px}.dividend-redesign .dividend-payment-copy strong{font-size:11px}.dividend-redesign .dividend-payment-amount strong{font-size:12px}}
