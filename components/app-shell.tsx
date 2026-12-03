@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -165,8 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="app-frame">
         <aside className="app-sidebar">
           <Link href="/" className="app-brand" aria-label="Finance Intelligence — início">
-            <span className="app-brand-mark"><LineChart size={20} strokeWidth={2}/></span>
-            <span className="app-brand-name"><strong>finance</strong><small>intelligence</small></span>
+            <span className="app-brand-mark"><Image src="/brand-mark.svg" alt="" width={48} height={48} priority /></span>
           </Link>
           <div className="app-workspace-label">ESPAÇO DE TRABALHO</div>
           <nav className="app-navigation" aria-label="Navegação principal">
