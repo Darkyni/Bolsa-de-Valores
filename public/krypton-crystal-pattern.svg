@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="900" viewBox="0 0 720 900" fill="none">
+<defs>
+ <linearGradient id="ice" x1="80" y1="60" x2="620" y2="840" gradientUnits="userSpaceOnUse"><stop stop-color="#8FE8FF"/><stop offset=".52" stop-color="#4CA9D8"/><stop offset="1" stop-color="#C3DDF5"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E9D29A"/><stop offset="1" stop-color="#9D7944"/></linearGradient>
+</defs>
+<g stroke="url(#ice)" stroke-width="1.2" opacity=".42">
+ <path d="M360 28 520 170 470 365 360 438 235 350 185 164 360 28Z"/>
+ <path d="m360 28 0 410m160-268L235 350m-50-186 285 201M185 164l335 6M235 350l235 15"/>
+ <path d="m90 515 145-165 125 88 110-73 160 166-180 185-220-20L90 515Z" opacity=".65"/>
+ <path d="m235 350 125 528 110-513m-250 150 340 16m-250-88 70 435"/>
+ <path d="M70 740 235 350m285 15 120 375M90 515l540 16"/>
+ <path d="m360 438 0 440m-125-528 285 30"/>
+</g>
+<g stroke="url(#gold)" stroke-width="1.5" opacity=".32">
+ <path d="M360 88 445 164 420 270 360 315 292 263 275 160 360 88Z"/>
+ <path d="M445 164 520 170M275 160l-90 4M420 270l50 95M292 263l-57 87"/>
+</g>
+<g fill="#9BE9FF" opacity=".5">
+ <circle cx="360" cy="28" r="3"/><circle cx="520" cy="170" r="3"/><circle cx="185" cy="164" r="3"/><circle cx="470" cy="365" r="3"/><circle cx="235" cy="350" r="3"/><circle cx="360" cy="438" r="3"/><circle cx="630" cy="531" r="3"/><circle cx="90" cy="515" r="3"/>
+</g>
+</svg>
