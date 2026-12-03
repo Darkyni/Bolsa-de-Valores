@@ -4936,3 +4936,153 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important;
     animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* KRYPTON · contrast and icon correction across every market module */
+:root[data-theme="light"] {
+  --icon-default:#51445d;
+  --icon-muted:#756982;
+  --icon-accent:#7510b6;
+  --icon-positive:#16845b;
+  --icon-negative:#bd3d50;
+}
+:root[data-theme="night"] {
+  --icon-default:#eee5f5;
+  --icon-muted:#c5b6d0;
+  --icon-accent:#d6a1f6;
+  --icon-positive:#73ddb0;
+  --icon-negative:#ff9aa4;
+}
+
+/* Lucide and inline interface icons must follow their semantic parent color.
+   Excludes chart SVGs, whose data-series colors are controlled by the chart. */
+.app-frame-content :is(button,a,[role="button"],.eyebrow,.section-heading,.panel-heading) > svg,
+.app-frame-content :is(button,a,[role="button"]) svg,
+.app-sidebar svg,
+.app-topbar svg,
+.mobile-bottom-nav svg,
+.mobile-more-panel svg {
+  color:currentColor!important;
+  stroke:currentColor!important;
+  opacity:1!important;
+}
+.app-frame-content svg:not(.recharts-surface):not(.recharts-layer):not(.recharts-cartesian-axis-line):not(.recharts-cartesian-grid-horizontal):not(.recharts-cartesian-grid-vertical) {
+  color:inherit;
+}
+.app-frame-content :is(.icon-muted,.muted-icon,.source-icon,.listed-detail-icon,.notice-icon) svg {
+  color:var(--icon-muted)!important;
+  stroke:currentColor!important;
+}
+.app-frame-content :is(.positive,.success,.gain,.trend-up,.price-up) svg,
+.app-frame-content [class*="positive"] svg,
+.app-frame-content [class*="gain"] svg { color:var(--icon-positive)!important; stroke:currentColor!important; }
+.app-frame-content :is(.negative,.danger,.loss,.trend-down,.price-down) svg,
+.app-frame-content [class*="negative"] svg,
+.app-frame-content [class*="loss"] svg { color:var(--icon-negative)!important; stroke:currentColor!important; }
+
+/* Normalize the modules whose inner elements carried independent legacy colors. */
+.app-frame-content :is(
+  .market-overview,.market-overview-head,.market-overview-grid,.market-overview-quote,
+  .market-overview-symbol,.market-overview-value,.market-overview-meta,.market-overview-foot,
+  .official-news,.official-news-list,.official-news-item,.official-news-date,.news-source-name,
+  .news-history,.news-history-intro,.news-history-grid,.news-history-card,.fund-attribution,
+  .listed-experience,.listed-overview,.listed-workspace,.listed-list,.listed-heading,
+  .listed-detail,.listed-detail-top,.listed-metrics,.listed-chart-head,.listed-chart,
+  .listed-note,.listed-source,.listed-symbol,.listed-name,.listed-value,.listed-price,
+  .fund-market-experience,.fund-market-workspace,.fund-market-filters,.fund-cost-estimator,
+  .fund-cost-total,.fund-market-meta,.fund-search-message,.fund-empty-state,
+  .equities-list-column,.equities-selected-card,.equities-chart-card,.equities-table-wrap,
+  .equities-table,.equities-filter-row,.equities-data-note,.equities-source-line,
+  .opportunities-toolbar,.opportunities-category,.opportunities-class-card,
+  .opportunities-horizon-card,.opportunities-method,.opportunity-card,
+  .asset-knowledge,.asset-news-panel,.asset-knowledge-checklist,.asset-knowledge-governance
+) {
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+.app-frame-content :is(.market-overview,.market-overview-quote,.official-news-item,
+  .news-history-card,.listed-list,.listed-detail,.listed-metrics,.fund-market-filters,
+  .fund-cost-estimator,.equities-list-column,.equities-selected-card,.equities-chart-card,
+  .equities-table-wrap,.opportunity-card,.opportunities-toolbar,.asset-knowledge,
+  .asset-news-panel) {
+  background:var(--surface)!important;
+}
+.app-frame-content :is(.market-overview-state,.market-overview-error,.listed-error,
+  .equities-list-state,.fund-empty-state,.fund-search-message,.listed-note,
+  .market-overview-foot,.news-history-intro,.fund-attribution,.equities-data-note,
+  .equities-chart-note,.equities-chart-source,.equities-source-line,.listed-source,
+  .listed-count,.listed-more,.market-overview-meta,.market-overview-symbol,
+  .official-news-date,.news-source-name,.fund-market-meta) {
+  color:var(--muted)!important;
+}
+.app-frame-content :is(.market-overview-value,.listed-value,.listed-price,
+  .listed-symbol,.listed-name,.listed-detail-top,.listed-metrics strong,
+  .fund-cost-total,.market-overview-quote strong,.official-news-item strong,
+  .news-history-card strong,.equities-selected-price) {
+  color:var(--ink)!important;
+}
+.app-frame-content :is(.market-overview-tabs button,.news-filter-row button,
+  .outline-button,.market-overview-refresh,.listed-watch-button,.refresh-button) {
+  background:var(--surface-soft)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+.app-frame-content :is(.market-overview-tabs button.active,.market-overview-tabs button[aria-pressed="true"],
+  .news-filter-row button.active,.news-filter-row button[aria-pressed="true"]) {
+  background:var(--brand-soft)!important;
+  color:var(--brand-ink)!important;
+  border-color:var(--brand)!important;
+}
+
+/* Text hierarchy: remove inherited dark/white fixed values from the affected modules. */
+:root[data-theme="light"] .app-frame-content :is(
+  .market-overview,.market-overview-quote,.official-news,.official-news-item,.news-history,
+  .news-history-card,.listed-experience,.listed-list,.listed-detail,.listed-metrics,
+  .fund-market-experience,.fund-market-workspace,.fund-market-filters,
+  .equities-list-column,.equities-selected-card,.equities-chart-card,.equities-table-wrap
+) :is(h1,h2,h3,h4,p,span,label,strong,b,small,li,dt,dd,th,td) {
+  color:var(--ink);
+}
+:root[data-theme="night"] .app-frame-content :is(
+  .market-overview,.market-overview-quote,.official-news,.official-news-item,.news-history,
+  .news-history-card,.listed-experience,.listed-list,.listed-detail,.listed-metrics,
+  .fund-market-experience,.fund-market-workspace,.fund-market-filters,
+  .equities-list-column,.equities-selected-card,.equities-chart-card,.equities-table-wrap
+) :is(h1,h2,h3,h4,p,span,label,strong,b,small,li,dt,dd,th,td) {
+  color:var(--ink)!important;
+}
+.app-frame-content :is(.market-overview,.official-news,.news-history,.listed-experience,
+  .fund-market-experience,.equities-list-column,.equities-selected-card,.equities-chart-card,
+  .equities-table-wrap) :is(.eyebrow,.muted,.text-muted,.helper-text,.field-hint,
+  .market-overview-meta,.market-overview-symbol,.listed-source,.listed-count,.listed-more,
+  .listed-note,.fund-attribution,.fund-market-meta,.official-news-date,.news-source-name,
+  .news-history-intro,.equities-chart-note,.equities-chart-source,.equities-source-line) {
+  color:var(--muted)!important;
+}
+.app-frame-content :is(.market-overview,.official-news,.news-history,.listed-experience,
+  .fund-market-experience,.equities-list-column,.equities-selected-card,.equities-chart-card,
+  .equities-table-wrap) :is(a,.text-button,.back-link) { color:var(--brand-ink)!important; }
+:root[data-theme="night"] .app-frame-content :is(.market-overview,.official-news,.news-history,
+  .listed-experience,.fund-market-experience,.equities-list-column,.equities-selected-card,
+  .equities-chart-card,.equities-table-wrap) :is(a,.text-button,.back-link) {
+  color:var(--brand-ink)!important;
+}
+
+/* Recharts retains series fills; axes, grid, tooltip and labels use theme contrast. */
+:root[data-theme="light"] .recharts-cartesian-axis-tick-value,
+:root[data-theme="light"] .recharts-legend-item-text { fill:#665b70!important; color:#665b70!important; }
+:root[data-theme="night"] .recharts-cartesian-axis-tick-value,
+:root[data-theme="night"] .recharts-legend-item-text { fill:#c8b9d2!important; color:#c8b9d2!important; }
+:root[data-theme="night"] .recharts-cartesian-grid line { stroke:#493854!important; }
+:root[data-theme="night"] .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background:#251d2e!important; border:1px solid #493854!important; color:#f6effb!important;
+}
+:root[data-theme="night"] .recharts-tooltip-wrapper .recharts-tooltip-label,
+:root[data-theme="night"] .recharts-tooltip-wrapper .recharts-tooltip-item { color:#f6effb!important; }
+
+:root[data-theme="night"] .app-frame-content :is(input,textarea,select) {
+  background:#251d2e!important;color:#f6effb!important;border-color:#493854!important;
+}
+:root[data-theme="night"] .app-frame-content :is(input,textarea,select)::placeholder {
+  color:#c8b9d2!important;opacity:1;
+}
