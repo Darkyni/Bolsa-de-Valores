@@ -81,7 +81,7 @@ export default function Home() {
           </div>
         </article>
       </section>
-      <footer className="footer"><span>FINANCE INTELLIGENCE PLATFORM <b>·</b> BUILD 0.10.0</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
+      <footer className="footer"><span>KRYPTON <b>·</b> FORTALEZA DA SOLIDÃO <b>·</b> BUILD 0.10.0</span><span>Informação educacional. Não constitui recomendação de investimento.</span></footer>
     </main>
   );
 }
