@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, Clock3, RefreshCw, Search, TrendingDown, TrendingUp, BookmarkPlus } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { addFinanceWatchItem } from '@/lib/watchlist/client';
@@ -115,6 +115,20 @@ export function EquitiesExperience() {
   }, []);
 
   useEffect(() => { void loadCatalog(); }, [loadCatalog]);
+
+  // Permite abrir diretamente a ação escolhida no painel geral.
+  const openedFromDashboard = useRef(false);
+  useEffect(() => {
+    if (openedFromDashboard.current || !catalog.length || typeof window === 'undefined') return;
+    const requestedSymbol = new URLSearchParams(window.location.search).get('symbol')?.trim().toUpperCase();
+    if (!requestedSymbol) return;
+    const exists = catalog.some((item) => item.symbol === requestedSymbol);
+    if (exists) {
+      openedFromDashboard.current = true;
+      setSelectedSymbol(requestedSymbol);
+      setDetailOpen(true);
+    }
+  }, [catalog]);
 
   // Revalida a lista enquanto a tela estiver aberta; a API e o provedor usam cache de 60s.
   useEffect(() => {
