@@ -2883,3 +2883,46 @@ button,select,input,textarea { border-radius:9px; }
     min-width: 68px !important;
   }
 }
+
+
+/* Ilustração de mercado limpa: gráfico de candles e tendência, sem malha decorativa */
+.app-frame > .app-sidebar::before {
+  content: none !important;
+  display: none !important;
+}
+.app-frame > .app-sidebar::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  right: -92px !important;
+  bottom: 76px !important;
+  width: 330px !important;
+  height: 430px !important;
+  opacity: .20 !important;
+  background-image: url("/market-sidebar-pattern.svg") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  clip-path: none !important;
+  filter: none !important;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%) !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%) !important;
+}
+.app-frame > .app-sidebar .app-brand,
+.app-frame > .app-sidebar .app-workspace-label,
+.app-frame > .app-sidebar .app-navigation,
+.app-frame > .app-sidebar .app-sidebar-foot {
+  position: relative !important;
+  z-index: 1 !important;
+}
+@media (max-width: 1100px) {
+  .app-frame > .app-sidebar::after {
+    right: -105px !important;
+    bottom: 10px !important;
+    width: 260px !important;
+    height: 300px !important;
+    opacity: .14 !important;
+  }
+}
