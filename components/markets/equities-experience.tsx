@@ -336,15 +336,15 @@ export function EquitiesExperience() {
                 <AreaChart data={history} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
                   <defs><linearGradient id="equitiesChartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#688ba5" stopOpacity={0.24}/><stop offset="95%" stopColor="#688ba5" stopOpacity={0.02}/></linearGradient></defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3"/>
-                  <XAxis dataKey="date" tick={{ fontSize: 9, fill: '#8a96a3' }} minTickGap={28}/>
-                  <YAxis domain={['auto','auto']} tick={{ fontSize: 9, fill: '#8a96a3' }} width={55}/>
-                  <Tooltip formatter={(value) => [currency(Number(value)), 'Fechamento ajustado']} labelFormatter={(label) => 'Data: ' + label}/>
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#7d8996' }} tickFormatter={(value) => new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short'}).format(new Date(String(value)+'T12:00:00'))} minTickGap={24} interval="preserveStartEnd" axisLine={{stroke:'#cbd3db'}} tickLine={{stroke:'#cbd3db'}} height={34}/>
+                  <YAxis domain={['auto','auto']} tick={{ fontSize: 10, fill: '#7d8996' }} width={62} tickFormatter={(value)=>currency(Number(value))} axisLine={false} tickLine={false}/>
+                  <Tooltip formatter={(value) => [currency(Number(value)), 'Preço de fechamento']} labelFormatter={(label) => 'Pregão: ' + new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'long',year:'numeric'}).format(new Date(String(label)+'T12:00:00')) + ' · Série diária (a fonte não fornece horário intradiário)'}/>
                   <Area type="monotone" dataKey="close" stroke="#5d7f9b" strokeWidth={2} fill="url(#equitiesChartFill)" dot={false} activeDot={{ r: 3 }}/>
                 </AreaChart>
               </ResponsiveContainer>
             </div>}
             {historyMethodology && <p className="equities-chart-note">{historyMethodology}</p>}
-            {historySource && <p className="equities-chart-source">Fonte do histórico: {historySource}. Série diária; o fechamento ajustado é usado quando fornecido.</p>}
+            {historySource && <p className="equities-chart-source">Fonte do histórico: {historySource}. Série diária: cada ponto representa o fechamento do pregão, não uma cotação minuto a minuto.</p>}
           </section>
           {selected && <><DividendPanel symbol={selected.symbol} assetClass="equity" price={displayedPrice}/><AssetKnowledgePanel assetClass="equity" symbol={selected.symbol} name={selected.name} sector={selected.sector} classification={selected.subsector}/>
           <AssetNewsPanel assetName={selected.symbol + " " + selected.name} assetSymbol={selected.symbol} assetType="Ação" institutionName={selected.name}/></>}
