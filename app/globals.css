@@ -3536,3 +3536,378 @@ button,select,input,textarea { border-radius:9px; }
     line-height: 1.55;
   }
 }
+
+
+/* ==========================================================================
+   KRYPTON · NIGHT THEME SYSTEM
+   Final consistency layer for page surfaces, modules, controls and portals.
+   Keep semantic market colors and branded hero treatments intact.
+   ========================================================================== */
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #151b22;
+  --surface: #202831;
+  --ink: #edf2f6;
+  --muted: #bdc8d2;
+  --line: #3a4652;
+  --app-bg: #151b22;
+  --app-surface: #202831;
+  --app-ink: #edf2f6;
+  --app-muted: #bdc8d2;
+  --app-line: #3a4652;
+  --night-text: #edf2f6;
+  --night-muted: #bdc8d2;
+  --night-subtle: #aebbc7;
+  --night-surface: #202831;
+  --night-raised: #27323d;
+  --night-inset: #18212a;
+  --night-border: #3a4652;
+  --night-accent: #8dbbd6;
+}
+
+:root[data-theme="night"] body,
+:root[data-theme="night"] .app-frame,
+:root[data-theme="night"] .app-frame-main,
+:root[data-theme="night"] .app-frame-content,
+:root[data-theme="night"] .content,
+:root[data-theme="night"] .home-content,
+:root[data-theme="night"] .tool-page,
+:root[data-theme="night"] .tool-page-inner,
+:root[data-theme="night"] .economy-page,
+:root[data-theme="night"] .economy-page-inner,
+:root[data-theme="night"] .equities-page,
+:root[data-theme="night"] .equities-page-inner {
+  background: var(--night-bg, #151b22) !important;
+  color: var(--night-text) !important;
+}
+
+/* Standard card and panel surfaces across every route. */
+:root[data-theme="night"] .panel,
+:root[data-theme="night"] .indicator-card,
+:root[data-theme="night"] .notice,
+:root[data-theme="night"] .economic-section,
+:root[data-theme="night"] .history-panel,
+:root[data-theme="night"] .analysis-input-panel,
+:root[data-theme="night"] .analysis-result-panel,
+:root[data-theme="night"] .finance-tool-panel,
+:root[data-theme="night"] .tool-intro,
+:root[data-theme="night"] .methodology-panel,
+:root[data-theme="night"] .news-history,
+:root[data-theme="night"] .news-history-card,
+:root[data-theme="night"] .official-news-list,
+:root[data-theme="night"] .official-news-item,
+:root[data-theme="night"] .official-calendar-list,
+:root[data-theme="night"] .official-calendar-item,
+:root[data-theme="night"] .asset-knowledge,
+:root[data-theme="night"] .asset-news-panel,
+:root[data-theme="night"] .asset-knowledge-grid article,
+:root[data-theme="night"] .asset-knowledge-checklist,
+:root[data-theme="night"] .asset-knowledge-governance,
+:root[data-theme="night"] .listed-list,
+:root[data-theme="night"] .listed-detail,
+:root[data-theme="night"] .listed-row,
+:root[data-theme="night"] .listed-metrics,
+:root[data-theme="night"] .listed-metrics > div,
+:root[data-theme="night"] .economic-card,
+:root[data-theme="night"] .equities-list-column,
+:root[data-theme="night"] .equities-selected-card,
+:root[data-theme="night"] .equities-chart-card,
+:root[data-theme="night"] .equities-table,
+:root[data-theme="night"] .equities-table-wrap,
+:root[data-theme="night"] .quick-start-grid > a,
+:root[data-theme="night"] .market-module-status,
+:root[data-theme="night"] .market-module-card,
+:root[data-theme="night"] .market-module-panel,
+:root[data-theme="night"] .fx-reference-panel,
+:root[data-theme="night"] .fx-rate-card,
+:root[data-theme="night"] .academy-progress,
+:root[data-theme="night"] .academy-track,
+:root[data-theme="night"] .academy-lesson,
+:root[data-theme="night"] .academy-search,
+:root[data-theme="night"] .academy-no-results,
+:root[data-theme="night"] .portfolio-summary article,
+:root[data-theme="night"] .portfolio-grid .panel,
+:root[data-theme="night"] .scenario-card,
+:root[data-theme="night"] .holding-row,
+:root[data-theme="night"] .watchlist-card,
+:root[data-theme="night"] .watchlist-item,
+:root[data-theme="night"] .glossary-card,
+:root[data-theme="night"] .glossary-item,
+:root[data-theme="night"] .data-source-card,
+:root[data-theme="night"] .source-card,
+:root[data-theme="night"] .opportunities-status,
+:root[data-theme="night"] .opportunities-class-card,
+:root[data-theme="night"] .opportunities-horizon-card,
+:root[data-theme="night"] .opportunities-method,
+:root[data-theme="night"] .opportunities-toolbar,
+:root[data-theme="night"] .opportunities-category,
+:root[data-theme="night"] .opportunities-horizons-live article,
+:root[data-theme="night"] .opportunity-card,
+:root[data-theme="night"] .detail-drawer,
+:root[data-theme="night"] .detail-drawer-header {
+  background-color: var(--night-surface) !important;
+  color: var(--night-text) !important;
+  border-color: var(--night-border) !important;
+}
+
+/* Recessed areas, secondary cards and empty states. */
+:root[data-theme="night"] .economic-state,
+:root[data-theme="night"] .market-overview-state,
+:root[data-theme="night"] .market-overview-error,
+:root[data-theme="night"] .fx-state,
+:root[data-theme="night"] .fx-error,
+:root[data-theme="night"] .tool-empty,
+:root[data-theme="night"] .empty-chart,
+:root[data-theme="night"] .empty-inline,
+:root[data-theme="night"] .analysis-bar,
+:root[data-theme="night"] .lesson-objectives,
+:root[data-theme="night"] .lesson-exercise,
+:root[data-theme="night"] .lesson-theory,
+:root[data-theme="night"] .comparison-delta,
+:root[data-theme="night"] .opportunities-insights article,
+:root[data-theme="night"] .opportunities-empty,
+:root[data-theme="night"] .opportunities-error,
+:root[data-theme="night"] .opportunities-compact-note,
+:root[data-theme="night"] .opportunity-card-rank,
+:root[data-theme="night"] .opportunity-detail-trigger,
+:root[data-theme="night"] .opportunity-detail-summary > div,
+:root[data-theme="night"] .opportunity-detail-disclaimer {
+  background: var(--night-raised) !important;
+  color: var(--night-muted) !important;
+  border-color: var(--night-border) !important;
+}
+
+/* Form fields and editable controls. */
+:root[data-theme="night"] .app-frame-content input,
+:root[data-theme="night"] .app-frame-content textarea,
+:root[data-theme="night"] .app-frame-content select,
+:root[data-theme="night"] .detail-drawer input,
+:root[data-theme="night"] .detail-drawer textarea,
+:root[data-theme="night"] .detail-drawer select,
+:root[data-theme="night"] .mobile-more-panel input,
+:root[data-theme="night"] .mobile-more-panel select,
+:root[data-theme="night"] .opportunity-detail-panel input,
+:root[data-theme="night"] .opportunity-detail-panel select {
+  background-color: var(--night-inset) !important;
+  color: var(--night-text) !important;
+  border-color: #526171 !important;
+  caret-color: var(--night-text);
+}
+:root[data-theme="night"] .app-frame-content input::placeholder,
+:root[data-theme="night"] .app-frame-content textarea::placeholder,
+:root[data-theme="night"] .detail-drawer input::placeholder,
+:root[data-theme="night"] .detail-drawer textarea::placeholder {
+  color: var(--night-subtle) !important;
+  opacity: 1 !important;
+}
+:root[data-theme="night"] .app-frame-content option,
+:root[data-theme="night"] .detail-drawer option {
+  background: var(--night-surface);
+  color: var(--night-text);
+}
+
+/* Readable secondary copy, metadata, helper text and labels in every module. */
+:root[data-theme="night"] .app-frame-content :is(
+  p, small, label, dt, dd, figcaption, caption,
+  .muted, [class*="meta"], [class*="note"], [class*="source"],
+  [class*="hint"], [class*="description"], [class*="subtitle"],
+  [class*="caption"], [class*="foot"], [class*="legend"],
+  [class*="helper"], [class*="state"], [class*="empty"],
+  [class*="count"], [class*="date"], [class*="time"],
+  [class*="kicker"], [class*="eyebrow"], [class*="label"]
+):not([class*="positive"]):not([class*="negative"]):not([class*="success"]):not([class*="error"]):not([class*="warning"]):not([class*="danger"]):not([class*="gain"]):not([class*="loss"]),
+:root[data-theme="night"] .detail-drawer :is(
+  p, small, label, dt, dd, figcaption, caption,
+  .muted, [class*="meta"], [class*="note"], [class*="source"],
+  [class*="hint"], [class*="description"], [class*="subtitle"],
+  [class*="caption"], [class*="foot"], [class*="legend"],
+  [class*="helper"], [class*="state"], [class*="empty"],
+  [class*="count"], [class*="date"], [class*="time"],
+  [class*="kicker"], [class*="eyebrow"], [class*="label"]
+):not([class*="positive"]):not([class*="negative"]):not([class*="success"]):not([class*="error"]):not([class*="warning"]):not([class*="danger"]):not([class*="gain"]):not([class*="loss"]),
+:root[data-theme="night"] .opportunity-detail-panel :is(
+  p, small, label, dt, dd, [class*="meta"], [class*="note"],
+  [class*="source"], [class*="hint"], [class*="description"],
+  [class*="subtitle"], [class*="caption"], [class*="foot"],
+  [class*="legend"], [class*="helper"], [class*="eyebrow"]
+):not([class*="positive"]):not([class*="negative"]):not([class*="success"]):not([class*="error"]):not([class*="warning"]):not([class*="danger"]) {
+  color: var(--night-muted) !important;
+}
+
+:root[data-theme="night"] .app-frame-content :is(h1,h2,h3,h4,h5,h6,strong,b,th),
+:root[data-theme="night"] .detail-drawer :is(h1,h2,h3,h4,h5,h6,strong,b,th),
+:root[data-theme="night"] .opportunity-detail-panel :is(h1,h2,h3,h4,h5,h6,strong,b,th) {
+  color: var(--night-text);
+}
+:root[data-theme="night"] .app-frame-content a:not([class*="positive"]):not([class*="negative"]):not([class*="success"]):not([class*="danger"]),
+:root[data-theme="night"] .detail-drawer a:not([class*="positive"]):not([class*="negative"]):not([class*="success"]):not([class*="danger"]) {
+  color: var(--night-accent);
+}
+:root[data-theme="night"] .app-frame-content :is(.positive,.success,.gain),
+:root[data-theme="night"] .detail-drawer :is(.positive,.success,.gain) { color: #79c7a2 !important; }
+:root[data-theme="night"] .app-frame-content :is(.negative,.danger,.loss),
+:root[data-theme="night"] .detail-drawer :is(.negative,.danger,.loss) { color: #f09a96 !important; }
+:root[data-theme="night"] .app-frame-content :is(.warning,.data-unavailable,.economic-partial),
+:root[data-theme="night"] .detail-drawer :is(.warning,.data-unavailable,.economic-partial) { color: #e5c27d !important; }
+
+/* Navigation chrome and mobile module menu. */
+:root[data-theme="night"] .app-topbar {
+  background: rgba(24, 32, 41, .96) !important;
+  color: var(--night-text) !important;
+  border-color: var(--night-border) !important;
+}
+:root[data-theme="night"] .app-topbar :is(.app-breadcrumb,p,small,[class*="status"],[class*="meta"]) {
+  color: var(--night-muted) !important;
+}
+:root[data-theme="night"] .mobile-bottom-nav {
+  background: rgba(21, 28, 36, .98) !important;
+  border-color: var(--night-border) !important;
+}
+:root[data-theme="night"] .mobile-bottom-link,
+:root[data-theme="night"] .mobile-more-trigger {
+  color: #c4d0da !important;
+}
+:root[data-theme="night"] .mobile-bottom-link.active,
+:root[data-theme="night"] .mobile-more-trigger.active {
+  color: #e8d19b !important;
+  background: #303b46 !important;
+}
+:root[data-theme="night"] .mobile-more-panel {
+  background: #202831 !important;
+  color: var(--night-text) !important;
+  border-color: #485563 !important;
+}
+:root[data-theme="night"] .mobile-more-heading :is(strong,span),
+:root[data-theme="night"] .mobile-more-group h2,
+:root[data-theme="night"] .mobile-more-group a {
+  color: var(--night-text) !important;
+}
+:root[data-theme="night"] .mobile-more-group a.active {
+  background: #34414d !important;
+  color: #e8d19b !important;
+}
+
+/* Menus, tabs, period selectors and secondary action buttons. */
+:root[data-theme="night"] .app-frame-content :is(
+  .market-overview-tabs button, .mover-tabs button, .mover-tabs span,
+  .news-filter-row button, .period-controls button, .history-controls button,
+  .equities-periods button, .opportunities-toolbar button,
+  .opportunities-filters button, .academy-tabs button,
+  .glossary-tabs button, .watchlist-tabs button
+),
+:root[data-theme="night"] .detail-drawer :is(
+  .market-overview-tabs button, .mover-tabs button, .news-filter-row button,
+  .period-controls button, .history-controls button, .equities-periods button
+) {
+  color: #d2dce5 !important;
+  border-color: #4a5866 !important;
+}
+:root[data-theme="night"] .app-frame-content :is(
+  .market-overview-tabs button.selected, .mover-tabs .selected,
+  .news-filter-row button.selected, .period-controls button.active,
+  .equities-periods button.active, .opportunities-filters button.active,
+  .academy-tabs button.active, .glossary-tabs button.active,
+  .watchlist-tabs button.active
+),
+:root[data-theme="night"] .detail-drawer :is(
+  .market-overview-tabs button.selected, .mover-tabs .selected,
+  .news-filter-row button.selected, .period-controls button.active
+) {
+  color: #f0d49b !important;
+  background: #35414c !important;
+  border-color: #73899b !important;
+}
+:root[data-theme="night"] .app-frame-content button:focus-visible,
+:root[data-theme="night"] .app-frame-content a:focus-visible,
+:root[data-theme="night"] .app-frame-content input:focus-visible,
+:root[data-theme="night"] .app-frame-content select:focus-visible,
+:root[data-theme="night"] .app-frame-content textarea:focus-visible,
+:root[data-theme="night"] .detail-drawer button:focus-visible,
+:root[data-theme="night"] .detail-drawer a:focus-visible,
+:root[data-theme="night"] .detail-drawer input:focus-visible,
+:root[data-theme="night"] .detail-drawer select:focus-visible {
+  outline: 2px solid #8fc9e8 !important;
+  outline-offset: 2px !important;
+}
+
+/* Tables, chart labels and separators. */
+:root[data-theme="night"] .app-frame-content table,
+:root[data-theme="night"] .app-frame-content thead,
+:root[data-theme="night"] .app-frame-content tbody,
+:root[data-theme="night"] .app-frame-content tr,
+:root[data-theme="night"] .app-frame-content th,
+:root[data-theme="night"] .app-frame-content td,
+:root[data-theme="night"] .detail-drawer table,
+:root[data-theme="night"] .detail-drawer thead,
+:root[data-theme="night"] .detail-drawer tbody,
+:root[data-theme="night"] .detail-drawer tr,
+:root[data-theme="night"] .detail-drawer th,
+:root[data-theme="night"] .detail-drawer td {
+  border-color: var(--night-border) !important;
+}
+:root[data-theme="night"] .app-frame-content :is(
+  .recharts-cartesian-axis-tick-value, .recharts-label,
+  .recharts-legend-item-text, .chart-legend, .source-label
+),
+:root[data-theme="night"] .detail-drawer :is(
+  .recharts-cartesian-axis-tick-value, .recharts-label,
+  .recharts-legend-item-text, .chart-legend, .source-label
+) {
+  fill: var(--night-muted) !important;
+  color: var(--night-muted) !important;
+}
+:root[data-theme="night"] .app-frame-content :is(hr,.divider,.separator),
+:root[data-theme="night"] .detail-drawer :is(hr,.divider,.separator) {
+  border-color: var(--night-border) !important;
+}
+
+/* Keep deliberate high-emphasis dark hero surfaces readable in either theme. */
+:root[data-theme="night"] .app-frame-content :is(
+  .academy-panel, .opportunities-hero, .market-hero, .insight-hero,
+  .equities-overview, .listed-overview
+) {
+  color: #edf3f7 !important;
+}
+:root[data-theme="night"] .app-frame-content :is(
+  .academy-panel, .opportunities-hero, .market-hero, .insight-hero,
+  .equities-overview, .listed-overview
+) :is(p,small,label,.eyebrow,.equities-kicker,.listed-count span) {
+  color: #d5e0e8 !important;
+}
+:root[data-theme="night"] .app-frame-content :is(
+  .academy-panel, .opportunities-hero, .market-hero, .insight-hero,
+  .equities-overview, .listed-overview
+) :is(h1,h2,h3,strong) {
+  color: #f4f7fa !important;
+}
+
+/* Portaled detail surfaces render under body, outside .app-frame-content. */
+:root[data-theme="night"] .detail-drawer-root,
+:root[data-theme="night"] .opportunity-detail-root,
+:root[data-theme="night"] .opportunity-detail-overlay {
+  color: var(--night-text) !important;
+}
+:root[data-theme="night"] .opportunity-detail-panel {
+  background: var(--night-surface) !important;
+  color: var(--night-text) !important;
+  border-color: var(--night-border) !important;
+}
+:root[data-theme="night"] .opportunity-detail-head {
+  background: var(--night-surface) !important;
+  border-color: var(--night-border) !important;
+}
+:root[data-theme="night"] .opportunity-detail-head h2,
+:root[data-theme="night"] .opportunity-detail-head strong {
+  color: var(--night-text) !important;
+}
+:root[data-theme="night"] .opportunity-detail-head button,
+:root[data-theme="night"] .detail-drawer-header button,
+:root[data-theme="night"] .mobile-more-heading button {
+  background: #303b46 !important;
+  color: #f0f4f7 !important;
+  border-color: #566575 !important;
+}
+:root[data-theme="night"] .detail-drawer-body {
+  background: var(--night-surface) !important;
+  color: var(--night-text) !important;
+}
