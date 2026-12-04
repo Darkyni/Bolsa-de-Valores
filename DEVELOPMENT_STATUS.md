@@ -330,3 +330,9 @@ Important limitations:
 - [x] Export is generated locally in the browser; no backup file is sent to a third-party service.
 - [x] Export is explicitly versioned and labeled as a backup format.
 - [ ] Import/restore is intentionally not enabled yet. A safe restore must validate schema version, ownership, duplicate/idempotency behavior, and transaction references before inserting append-only ledger entries.
+
+
+Performance calculation hardening:
+- [x] Cash-flow dates are interpreted in the portfolio's configured Recife timezone, avoiding UTC-midnight misclassification.
+- [x] Reversed original/compensating ledger pairs are excluded consistently with the append-only ledger's reversal treatment.
+- [x] Added boundary and reversal regression tests.
