@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { InvestorWorkspace, type InvestorAsset, type InvestorPortfolio, type InvestorTransaction } from '@/components/investor/investor-workspace';
+import { InvestorWorkspace, type InvestorAsset, type InvestorPortfolio, type InvestorTransaction, type InvestorGoal, type InvestorIncomeEvent } from '@/components/investor/investor-workspace';
 
 export default async function InvestorPage() {
   const supabase = await createSupabaseServerClient();
@@ -21,6 +21,8 @@ export default async function InvestorPage() {
   const portfolioIds = portfolios.map((portfolio) => portfolio.id);
   let assets: InvestorAsset[] = [];
   const transactions: InvestorTransaction[] = [];
+  let goals: InvestorGoal[] = [];
+  let incomeEvents: InvestorIncomeEvent[] = [];
   let loadError = portfoliosError?.message ?? '';
 
   if (portfolioIds.length > 0) {
@@ -49,8 +51,14 @@ export default async function InvestorPage() {
       transactions.push(...page);
       if (page.length < 1000) break;
     }
-    loadError ||= assetsResult.error?.message ?? '';
+    const [goalsResult, incomeResult] = await Promise.all([
+      supabase.from('investor_goals').select('id,portfolio_id,name,target_amount,current_amount,currency,target_date,status').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabase.from('investor_income_events').select('id,portfolio_id,asset_id,income_type,estimated_amount,actual_amount,currency,ex_date,payment_date,status,notes').eq('user_id', user.id).in('portfolio_id', portfolioIds).order('payment_date', { ascending: true }),
+    ]);
+    goals = (goalsResult.data ?? []) as InvestorGoal[];
+    incomeEvents = (incomeResult.data ?? []) as InvestorIncomeEvent[];
+    loadError ||= assetsResult.error?.message ?? goalsResult.error?.message ?? incomeResult.error?.message ?? '';
   }
 
-  return <InvestorWorkspace userId={user.id} email={user.email ?? ''} initialPortfolios={portfolios} initialAssets={assets} initialTransactions={transactions} loadError={loadError} />;
+  return <InvestorWorkspace userId={user.id} email={user.email ?? ''} initialPortfolios={portfolios} initialAssets={assets} initialTransactions={transactions} initialGoals={goals} initialIncomeEvents={incomeEvents} loadError={loadError} />;
 }
