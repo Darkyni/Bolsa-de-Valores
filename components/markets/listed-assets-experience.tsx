@@ -80,7 +80,8 @@ return <div className="listed-experience">
 <p className="listed-source">Fonte do detalhe: {quote?.source??historySource??'—'} · preço e histórico podem ter frequência e moeda diferentes.</p>
 {assetClass==='fii'&&<p className="listed-note">DY e P/VP dependem da data do informe patrimonial. Dividend yield passado não garante rendimentos futuros.</p>}
 {assetClass==='crypto'&&<p className="listed-note">A cotação primária vem de pares da Kraken em USD; o fallback CoinGecko é agregado. Não representa necessariamente preço executável em outra exchange.</p>}
-</>}</div></DetailDrawer></section>
+</>}</>}
+</div></DetailDrawer></section>
 {catalogInfo?.methodology&&<p className="listed-note">{catalogInfo.methodology}</p>}
 </div>;
 }
