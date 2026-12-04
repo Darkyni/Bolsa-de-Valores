@@ -51,3 +51,13 @@ Não fazer merge nem deploy de produção automaticamente.
 - A importação cria nova carteira, remapeia ativos e reversões, é transacional e idempotente por usuário/arquivo.
 - A UI valida o JSON e exige confirmação antes de restaurar.
 - A restauração ainda precisa de teste positivo com backup sintético em conta não produtiva. Não declarar validada apenas pela existência do RPC.
+
+## Atualização de implantação — 2026-12-04
+
+- Código validado no GitHub Actions: commit `945a7d41a28e08834d92bca24b1211ac117c74f4`.
+- Variáveis públicas Supabase presentes nos ambientes Preview e Production; valores não são registrados neste documento.
+- Preview READY mais recente ainda corresponde a um commit anterior, não ao commit validado.
+- Tentativa de criar Preview manual para o head atual foi recusada pela Vercel: `api-deployments-free-per-day`, retry informado em 24 horas.
+- Nenhum deploy Production ou merge foi executado.
+
+Após o limite ser liberado: criar Preview para o head mais recente, confirmar READY, inspecionar `/login` e `/investor`, testar Auth e logs. A allowlist de redirect URLs no Supabase Auth deve conter o domínio final e o Preview efetivamente usado.
