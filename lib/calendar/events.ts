@@ -1,7 +1,6 @@
 export type OfficialCalendarEvent = { id: string; date: string; title: string; category: string; description: string; source: string; sourceUrl: string; publishedOn: string };
 
 const COPOM_SOURCE = "https://www.bcb.gov.br/acessoinformacao/calendariobc";
-const COPOM_2026 = "https://www.bcb.gov.br/detalhenoticia/20739/nota";
 const COPOM_2027 = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?numero=45452&tipo=Comunicado";
 
 export const officialCalendarEvents: OfficialCalendarEvent[] = [
