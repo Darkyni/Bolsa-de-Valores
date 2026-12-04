@@ -6,6 +6,7 @@ import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wall
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { calculateInvestorLedger } from '@/lib/investor/ledger';
 import { simulateInvestorPlan } from '@/lib/investor/simulation';
+import { calculatePortfolioValuation } from '@/lib/investor/valuation';
 
 export type InvestorGoal = { id: string; portfolio_id: string | null; name: string; target_amount: number | string; current_amount: number | string; currency: string; target_date: string | null; status: string };
 export type InvestorSnapshot = { id: string; portfolio_id: string; reference_date: string; invested_capital: number | string; market_value: number | string; cash_balance: number | string; accrued_income: number | string; currency: string; valuation_source: string };
@@ -251,7 +252,7 @@ export function InvestorWorkspace({
     const fxRates: Record<string, number> = { [baseCurrency]: 1 };
     setBusy(true);
     try {
-      const currencies = [...new Set(ledger.positions.map((position) => position.currency).filter((currency) => currency !== baseCurrency))];
+      const currencies = [...new Set([...ledger.positions.map((position) => position.currency), ...Object.keys(ledger.cashByCurrency)].filter((currency) => currency !== baseCurrency))];
       for (const currency of currencies) {
         const params = new URLSearchParams({ base: currency, quotes: baseCurrency });
         const response = await fetch('/api/market-data/fx?' + params.toString(), { cache: 'no-store' });
@@ -261,9 +262,11 @@ export function InvestorWorkspace({
         if (!rate || !Number.isFinite(rate) || rate <= 0) throw new Error('Câmbio de referência indisponível para ' + currency + ' → ' + baseCurrency + '.');
         fxRates[currency] = rate;
       }
-      const securitiesValue = ledger.positions.reduce((sum, position) => sum + position.quantity * quotes[position.assetId].price * fxRates[position.currency], 0);
-      const marketValue = securitiesValue + ledger.cashInBaseCurrency;
-      if (!Number.isFinite(marketValue) || marketValue < 0) throw new Error('O valor consolidado ficou inválido ou negativo. Revise o saldo de caixa e as operações.');
+      const valuation = calculatePortfolioValuation(ledger.positions, quotes, ledger.cashByCurrency, baseCurrency, fxRates);
+      if (!valuation.complete) {
+        const missing = [...valuation.missingAssets.map((id) => assets.find((asset) => asset.id === id)?.symbol ?? id), ...valuation.missingCurrencies].join(', ');
+        throw new Error(valuation.error ?? 'Fotografia incompleta. Faltam cotações ou câmbios para: ' + missing + '.');
+      }
       const dateParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Recife', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
       const part = (type: string) => dateParts.find((item) => item.type === type)?.value ?? '';
       const referenceDate = part('year') + '-' + part('month') + '-' + part('day');
@@ -271,8 +274,8 @@ export function InvestorWorkspace({
       if (!supabase) throw new Error('Conexão Supabase não configurada neste ambiente.');
       const { data, error: insertError } = await supabase.from('investor_portfolio_snapshots').insert({
         user_id: userId, portfolio_id: activePortfolioId, reference_date: referenceDate,
-        invested_capital: ledger.positions.reduce((sum, position) => sum + position.costBasisBase, 0),
-        market_value: marketValue, cash_balance: ledger.cashInBaseCurrency,
+        invested_capital: valuation.investedCapital,
+        market_value: valuation.marketValue, cash_balance: valuation.cashBalance,
         accrued_income: ledger.incomeBase, currency: baseCurrency, valuation_source: 'market_feed',
       }).select('id,portfolio_id,reference_date,invested_capital,market_value,cash_balance,accrued_income,currency,valuation_source').single();
       if (insertError) throw new Error(insertError.message);
