@@ -1,6 +1,6 @@
 'use client';
-import { FormEvent,useEffect,useMemo,useState } from 'react';
-import { Activity,AlertCircle,Database,RefreshCw,Search,Building2,Users,Wallet,CalendarDays } from 'lucide-react';
+import { FormEvent,useEffect,useState } from 'react';
+import { AlertCircle,Database,RefreshCw,Search,Building2,Users,Wallet } from 'lucide-react';
 import { FundHistory } from '@/components/funds/fund-history';
 import { AssetKnowledgePanel } from '@/components/markets/asset-knowledge-panel';
 import { AssetNewsPanel } from '@/components/markets/asset-news-panel';
@@ -16,7 +16,7 @@ const [data,setData]=useState<Result|null>(null),[selected,setSelected]=useState
 const submit=async(e?:FormEvent)=>{e?.preventDefault();if(query.trim().length<2){setError('Digite pelo menos dois caracteres ou um CNPJ.');return}setLoading(true);setError('');try{const p=new URLSearchParams({q:query.trim()});if(type.trim())p.set('type',type.trim());if(classification.trim())p.set('classification',classification.trim());if(situation.trim())p.set('situation',situation.trim());const r=await fetch('/api/funds?'+p,{cache:'no-store'});const v=await r.json() as Result;if(!r.ok)throw new Error(v.message||'Consulta CVM indisponível');setData(v);setSelected(v.results?.[0]?.cnpj_classe??'');setDetailOpen(false);if(v.status==='not_configured')setError(v.message||'Integração CVM ainda não configurada.');else if(!v.results?.length)setError(v.message||'Nenhum fundo encontrado.')}catch(e){setData(null);setError(e instanceof Error?e.message:'Falha na consulta.')}finally{setLoading(false)}};
 useEffect(()=>{if(!data||query.trim().length<2)return;let active=true;const refresh=async()=>{try{const p=new URLSearchParams({q:query.trim()});if(type.trim())p.set('type',type.trim());if(classification.trim())p.set('classification',classification.trim());if(situation.trim())p.set('situation',situation.trim());const r=await fetch('/api/funds?'+p,{cache:'no-store'});const v=await r.json() as Result;if(active&&r.ok)setData(v);}catch{/* Preserva o último informe válido. */}};const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void refresh()},60_000);return()=>{active=false;window.clearInterval(timer)}},[data,query,type,classification,situation]);
 const funds=data?.results??[];const active=funds.find(f=>f.cnpj_classe===selected)??null;
-const rows=useMemo(()=>funds,[funds]);
+const rows=funds;
 return <div className="listed-experience fund-market-experience">
 <section className="listed-overview"><div><span className="equities-kicker">FUNDOS REGULADOS · CVM</span><h2>Explore fundos de investimento</h2><p>Pesquise fundos e classes, compare patrimônio, valor de cota e número de cotistas, e abra o histórico de cada classe.</p></div><div className="listed-count"><strong>{funds.length}</strong><span>resultados na pesquisa</span></div></section>
 <section className="listed-workspace fund-market-workspace"><div className="listed-list"><div className="listed-heading"><div><span className="equities-kicker">CATÁLOGO CVM</span><h3>Encontrar fundos</h3><p>Busca por nome, CNPJ e classificação</p></div><button type="button" onClick={()=>void submit()} disabled={loading||query.trim().length<2}><RefreshCw size={14}/>Atualizar</button></div>

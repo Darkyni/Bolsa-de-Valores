@@ -209,3 +209,227 @@ A feature is production-ready only after source/license review, automated tests,
 - [ ] Próxima integração de dados reais: ingestão do CDA da CVM por CNPJ/classe, com posições individualizadas, valor de mercado, percentual do PL, competência, origem e sinalização de posições sob confidencialidade. O pipeline atual ingere cadastro e informe diário, mas ainda não ingere CDA.
 - [ ] Próxima integração empresarial: extrair e normalizar dados estruturados do Formulário de Referência e demonstrações financeiras por CNPJ/emissor, associando tickers sem correspondência por nome aproximado.
 - [ ] A descrição de negócio cadastrada não substitui os números e documentos oficiais mais recentes; a UI não deve rotular conteúdo editorial como dado financeiro em tempo real.
+
+
+## 2026-12-03 — Krypton Investor foundation (PR #17)
+
+- [x] Confirmed the target database as the existing Supabase project **Bolsa de Valores** (eckyuuwvwaeanrdmrupa). No other Supabase project was changed.
+- [x] Applied the krypton_investor_core and krypton_investor_integrity_fixes migrations to that project.
+- [x] Created eight private investor tables: profiles, portfolios, assets, transactions, portfolio snapshots, goals, income events and audit log.
+- [x] Enabled RLS on all eight tables and verified 22 explicit policies scoped to authenticated and auth.uid().
+- [x] Enforced owner consistency with composite foreign keys; transaction ledger is append-only, supports idempotency keys and linked reversals, and writes an audit record through a restricted trigger.
+- [x] Added Supabase SSR browser/server clients, session-refresh middleware, email/password sign-in and sign-up, and email confirmation callback.
+- [x] Added protected /investor route and first functional UI for creating a portfolio, registering assets, recording transactions and viewing the operation history.
+- [x] Added Krypton Investor to desktop and mobile module navigation.
+- [x] Confirmed that Vercel Production already has NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY; the public URL points to the confirmed eckyuuwvwaeanrdmrupa.supabase.co host. No environment secret values were exposed.
+- [ ] PR #17 is open as a draft; do not merge until GitHub quality gates and the Vercel preview build finish successfully.
+- [ ] Preview environment does not reuse Production database credentials; preview login/data isolation has not yet been tested.
+- [ ] Test registration, email confirmation, sign-in, sign-out, transaction audit trigger, and two-user RLS isolation with controlled test accounts.
+- [ ] Add position consolidation (average cost and realized/unrealized P&L), verified market-price integration, portfolio valuation snapshots and performance history.
+- [ ] Complete income calendar, goal progress, allocation/concentration analytics, and scenario simulations.
+- [ ] Add import/export, backup/restore validation, accessibility and responsive browser testing before production release.
+
+**Current scope:** this is the persistence/authentication/ledger foundation and first operational slice, not the complete product specification. Market value and total return are intentionally not shown until validated price observations and corporate-action handling are connected.
+
+- [x] Additional integrity migration prevents destructive portfolio deletion: portfolios now have an archive timestamp, transaction/snapshot/income foreign keys restrict hard deletion, and subscriptions/redemptions require an asset reference.
+
+- [x] Hardened table grants after a direct privilege audit: anonymous roles have no table access; authenticated users cannot update/delete ledger transactions or hard-delete portfolios; only intended operations are granted per table.
+
+
+## 2026-12-04 — Dependency audit gate
+
+- [x] Added a dependency-security report step to the Quality gates workflow. It runs `npm audit --json` after the clean install and prints severity counts, affected package names, vulnerable version ranges, advisory references and whether npm reports an available fix.
+- [ ] Review the resulting advisory report and apply only compatible, verified dependency updates; do not use force upgrades without assessing breaking changes.
+- [ ] Commit a reproducible lockfile and switch CI to `npm ci` after confirming the resolved dependency tree.
+
+
+## 2026-12-04 — Investor calculations, market references and planning
+
+- [x] Added a deterministic weighted-average-cost ledger engine with chronological processing, buy/sell/subscription/redemption, cash movements, income, split and bonus handling, realized P&L and recorded FX conversion.
+- [x] Prevented automatic consolidation from double-counting linked reversal pairs; the pair is excluded with a visible warning pending manual review of subsequent operations.
+- [x] Added safeguards for overselling a position, malformed amounts, missing asset references and mixed currencies in one asset history.
+- [x] The private workspace now paginates the full transaction ledger instead of silently calculating from only the latest 100 rows.
+- [x] Added reference-price refresh for supported equities, FIIs and mapped cryptoassets through the platform's existing market-data endpoint. Each position shows its source/status and only calculates market value/unrealized P&L when the quote currency matches the asset currency.
+- [x] Added private financial goals with progress updates and target dates.
+- [x] Added a manual income-event calendar. Confirming a receipt inserts an idempotent transaction into the append-only ledger and updates the event status; foreign-currency receipts request the FX rate for the payment date.
+- [x] Fixed dependency advisories by upgrading Vitest to 5.1.2 and overriding PostCSS to a patched release. The latest completed quality run reported 0 vulnerabilities at all severities.
+- [x] Latest completed quality run for the feature branch: TypeScript, 73 tests across 18 files, ESLint and production build all succeeded.
+- [x] CI now generates a lockfile when absent and uploads it as a short-lived artifact. The next workflow change adds a narrowly scoped commit step on the feature branch; that commit step still needs its own successful run.
+
+### Remaining release gates
+
+- [ ] Verify the lockfile is committed and CI uses `npm ci` from the committed lockfile.
+- [ ] Add an investor simulation engine with explicit user assumptions, inflation adjustment and clearly labeled projections (not forecasts).
+- [ ] Persist dated valuation snapshots and historical portfolio performance; do not show a total portfolio value while unsupported assets or currency conversions are missing.
+- [ ] Add allocation/concentration analysis across asset classes and currencies with transparent coverage.
+- [ ] Integrate supported corporate-action/income feeds where source coverage and licensing permit; keep manual event entry available.
+- [ ] Test sign-up, email confirmation, sign-in/out, append-only audit behavior and two-user RLS isolation with controlled test accounts in a non-production environment.
+- [ ] Perform visual browser QA on mobile/desktop and both themes, accessibility review, import/export and backup/restore tests.
+- [ ] Confirm the current Vercel preview deployment for the latest commit. Do not merge or deploy to Production until all release gates pass.
+
+**Important calculation limits:** reference quotes are not available for every asset class or ticker; provider values may be delayed or indicative. Current portfolio-wide market value and total return remain intentionally withheld where a complete, currency-consistent valuation cannot be proven.
+
+
+## 2026-12-04 — lockfile and scenario simulation
+
+- [x] Generated and committed `package-lock.json` (lockfile v3) after the quality gates succeeded; commit: `d7cfe18a626c3171f363b67a615104d46498e612`.
+- [x] Quality workflow now uses `npm ci` whenever the committed lockfile exists; the first clean generation path remains available only for bootstrapping.
+- [x] Added a projection engine with monthly contributions, effective annual return, annual fee drag and inflation-adjusted purchasing power for 1–20 years.
+- [x] Added editable simulation assumptions to the investor workspace. Results are explicitly illustrative and exclude taxes, spreads, volatility and asset-specific events.
+- [x] Added four projection tests covering contributions, inflation, fee drag and invalid inputs.
+- [ ] A fresh push-triggered quality run must verify the committed lockfile via `npm ci` and the new simulation UI.
+- [ ] Vercel's latest commit check reports a build-rate-limit failure on the Hobby plan; the previous preview may not include the newest investor features until Vercel permits another build.
+
+
+## 2026-12-04 — snapshots, manual valuation and release status
+
+- [x] Added user-entered manual reference prices in asset metadata for unsupported asset classes/tickers; these are visibly identified as manual and are used only as a fallback when no supported live quote is available.
+- [x] Added a currency-consistent portfolio valuation calculator. It requires compatible quote currency for every position and current reference FX for foreign securities and cash balances.
+- [x] Added on-demand portfolio snapshots with invested cost basis, market value including cash, cash balance and accumulated income. Snapshots are blocked if quote/FX coverage is incomplete or total market value is invalid.
+- [x] Snapshot source is marked manual when at least one manual asset price is included; otherwise it is marked market_feed.
+- [x] Added tests for multi-currency valuation, missing quote coverage and missing FX coverage.
+- [x] Latest completed branch quality run (commit `0dfa243c84de2015826df883288ec0181095446f`): `npm ci`, TypeScript, 80 tests across 20 files, ESLint and production build succeeded; dependency audit reported 0 vulnerabilities.
+- [x] Updated PR #17 to document implemented features and remaining release gates; it remains open and draft.
+
+### Current deployment blocker
+
+- Vercel's latest Preview deployment is stale and the latest branch check reports the Hobby build-rate-limit restriction. The last actual Preview build in the deployment history failed at commit `b048d541611ab2e84e676597a117343b393ff5cc` because that intermediate commit did not yet pass `initialSnapshots` to the client workspace. The server-page prop was fixed in a later commit and the current branch passes CI, but Vercel has not produced a new Preview for the current head.
+- Do not treat the stale Preview as the current application and do not merge or deploy to Production until a new Preview build and visual QA are available.
+
+### Remaining release gates
+
+- [ ] Complete allocation/concentration analysis by class and currency, with transparent coverage and no mixed-currency sums.
+- [ ] Add a historical performance view that distinguishes market variation from deposits/withdrawals and avoids presenting cash-flow changes as investment return.
+- [ ] Add scheduled/automatic snapshots only after reliable market and FX coverage is established.
+- [ ] Test authentication and cross-user RLS isolation with controlled non-production accounts; no test accounts have been created in the production project.
+- [ ] Finish browser-based mobile/desktop and light/dark visual QA, accessibility checks, import/export, and backup/restore tests.
+- [ ] Obtain a fresh Vercel Preview build for the current branch head; resolve the build-rate-limit restriction before deployment.
+- [ ] Merge and Production release only after the above gates pass and the owner authorizes release.
+
+
+## 2026-12-04 — historical performance
+
+- [x] Added a pure performance engine for sequential portfolio snapshots.
+- [x] Calculates Modified Dietz period returns, weighting contributions and withdrawals by the time they remained in the portfolio.
+- [x] Separates external cash flows (contributions, withdrawals and transfers) from investment activity; buys, sells and income are not misclassified as new external capital.
+- [x] Chains valid period returns to show cumulative performance and reports adjusted profit/loss and net external flows.
+- [x] Refuses to calculate across snapshots with incompatible currencies or invalid/zero return denominators.
+- [x] Added tests for contribution adjustment, withdrawal adjustment, internal transactions, invalid denominators and currency mismatch.
+- [x] Added the historical return summary and interval history to the investor workspace.
+
+Important limitations:
+- Performance is only available after at least two manually saved snapshots. The first snapshot is the baseline and does not create a return by itself.
+- Snapshot dates have daily granularity (the database enforces one snapshot per portfolio per date). Cash flows on the starting snapshot date cannot be ordered precisely against the snapshot intraday; later snapshots should be taken on distinct dates.
+- This is Modified Dietz, an approximation between snapshots, not an intraday time-weighted return. Manual prices and reference FX are labeled and affect the quality of the estimate.
+- Automated scheduled snapshots and browser visual QA remain release gates.
+
+
+## 2026-12-04 — private portfolio export
+
+- [x] Added a per-portfolio JSON export containing the portfolio definition, referenced assets, complete loaded transaction ledger, snapshots, associated income events and linked/shared goals.
+- [x] Export is generated locally in the browser; no backup file is sent to a third-party service.
+- [x] Export is explicitly versioned and labeled as a backup format.
+- [x] Implemented atomic JSON backup restore through a restricted authenticated RPC. It validates format/version and collection limits, remaps assets and reversals, creates a new portfolio, records import fingerprints for idempotency, and rolls back the entire operation on any error.
+- [ ] Positive end-to-end restore/round-trip testing with a non-production account remains pending.
+
+
+Performance calculation hardening:
+- [x] Cash-flow dates are interpreted in the portfolio's configured Recife timezone, avoiding UTC-midnight misclassification.
+- [x] Reversed original/compensating ledger pairs are excluded consistently with the append-only ledger's reversal treatment.
+- [x] Added boundary and reversal regression tests.
+
+
+## 2026-12-04 — validation of current investor branch
+
+- [x] Current head `8183b0853a51dceaf00720a6c6b6807cbf36d7a4`: GitHub Actions completed successfully — `npm ci`, dependency audit threshold, TypeScript, **90 tests across 22 files**, ESLint and production build.
+- [x] `npm audit` reports zero vulnerabilities across all severities.
+- [x] PR #17 description updated with delivered features and explicit release gates.
+- [ ] A fresh Vercel Preview could not be created: Vercel API returned `api-deployments-free-per-day` payment_required, limit exceeded for the day (retry after 24 hours). Existing READY Preview is on an older commit and is not evidence of the current head.
+
+
+## 2026-12-04 — gestão segura de carteiras e validação atualizada
+
+- [x] Adicionado arquivamento de carteiras pela interface, sem exclusão física e sem apagar operações, fotografias ou eventos relacionados.
+- [x] A listagem da área privada filtra carteiras arquivadas; o arquivamento remove a carteira da seleção ativa.
+- [x] O arquivamento redefine a carteira como não padrão antes de ocultá-la, permitindo criar uma nova carteira padrão quando necessário.
+- [x] O cadastro impede duplicidade de ativo pela combinação classe + ticker normalizado, mantendo a restrição única no banco como última barreira.
+- [x] Corrigido texto de interface que ainda dizia que o valor de mercado e a rentabilidade não eram exibidos.
+- [x] Código funcional validado no commit `da7d79cd366146122a0af1eec62ee3dfd563af92`; o commit seguinte registra apenas a atualização deste documento.
+- [x] GitHub Actions no push e no PR #17: `npm ci`, auditoria (0 vulnerabilidades), TypeScript, 90 testes em 22 arquivos, ESLint e build de produção aprovados.
+- [x] O build confirmou a geração das rotas privadas `/investor` e `/login`.
+
+### Pendências reais antes de produção
+
+- [ ] Importação/restauração de backup: não habilitar até existir validação integral e operação atômica que evite restauração parcial do livro append-only.
+- [ ] Testar signup, confirmação de e-mail, login/logout e isolamento RLS entre duas contas em ambiente não produtivo.
+- [ ] Testar arquivamento com carteiras vazias e com histórico, inclusive a criação posterior de nova carteira padrão.
+- [ ] QA visual em navegador real, nos dois temas e em mobile/desktop; a compilação não substitui esse teste.
+- [ ] O Preview Vercel READY existente não corresponde ao head atual; a cota de deployments do plano Hobby bloqueia uma nova publicação até a liberação do limite.
+- [ ] Não mesclar nem publicar em Production sem concluir os gates e receber autorização explícita do proprietário.
+
+
+## 2026-12-04 — bloqueio de gravação em carteiras arquivadas
+
+- [x] Identificada uma lacuna: as políticas RLS anteriores ainda permitiam tentativas de inserir operações, fotografias e eventos em carteiras arquivadas por chamadas diretas à API.
+- [x] Criada e aplicada a migração `krypton_investor_archive_write_lock` no projeto Supabase Bolsa de Valores (`eckyuuwvwaeanrdmrupa`).
+- [x] Operações, fotografias e eventos de renda agora exigem carteira pertencente ao usuário e não arquivada.
+- [x] Metas vinculadas a carteira arquivada ficam bloqueadas para criação, edição e exclusão; metas sem carteira continuam permitidas.
+- [x] Registros existentes continuam legíveis e preservados; o livro de operações permanece append-only.
+- [x] Consultadas as oito políticas atualizadas diretamente em `pg_policies`; todas contêm a verificação de carteira ativa esperada.
+- [x] Supabase Security Advisor executado após a migração: nenhum lint de segurança retornado.
+- [ ] Teste comportamental de INSERT/UPDATE/DELETE usando sessões de usuário permanece pendente até existir ambiente de teste autenticado não produtivo.
+
+
+## 2026-12-04 — hardening and auth recovery
+
+- [x] Added migration `krypton_investor_query_performance` to the existing Bolsa de Valores Supabase project. It optimizes investor RLS predicates with scalar `(select auth.uid())` evaluation and adds indexes for the seven composite ownership foreign keys.
+- [x] Verified migration registration and all seven indexes directly in PostgreSQL.
+- [x] Re-ran Supabase security checks after the migration: security issue list is empty and the security check completed successfully.
+- [x] Added password-recovery request to the login form and a dedicated password-reset page that validates the recovery session and requires matching passwords (minimum eight characters).
+- [x] Confirmed current branch head: `f8bf7250b89b9be878778257089f2bde0e604ce6`.
+- [x] A fresh Vercel Preview deployment was created for this head and entered QUEUED state at the time of this status update. The previous READY Preview on `38b84a2` is not a validation of the new password-recovery changes.
+- [ ] GitHub Actions for the current head are still running; do not mark the latest code validated until the final run succeeds.
+- [ ] Complete live auth tests (signup, email confirmation, login/logout, recovery, reset) and two-user RLS isolation with non-production accounts.
+- [ ] Confirm Supabase Auth redirect allowlist includes the exact Preview host and production domain; do not assume email links work until confirmed.
+- [ ] Restore/import remains disabled until atomic restore with ownership and idempotency checks is implemented and tested.
+- [ ] Automatic snapshots remain pending: current snapshots are on-demand and no verified server-side quote/FX snapshot worker is active.
+- [ ] Visual browser QA in both themes and responsive breakpoints remains pending; the browser inspection endpoint did not expose the Preview pages during this run.
+- [ ] The current Preview deployment must reach READY and its /login and /investor routes must be inspected before release.
+
+**Release status:** not production-ready yet. Production has not been changed, PR #17 remains draft, and no merge was performed.
+
+
+## 2026-12-04 — atomic backup restoration
+
+- [x] Added migration `krypton_investor_atomic_backup_restore`: a dedicated private-schema security-definer routine with a public security-invoker RPC wrapper, callable only by authenticated users.
+- [x] The restore validates backup version/shape and size limits, remaps all asset IDs and reversal references, creates a separate restored portfolio, writes ledger rows through the normal audit trigger, and executes atomically.
+- [x] Added a per-user backup fingerprint receipt to make repeated imports idempotent; users can read only their own receipts.
+- [x] Added the JSON import control to the investor workspace, with file-size/format checks and an explicit confirmation that existing data is not replaced.
+- [x] Added migration `krypton_investor_backup_import_visibility` to scope restore receipts to their owner.
+- [x] Verified RPC grants: anon cannot execute; authenticated can execute the wrapper; the privileged implementation is isolated in the non-exposed `krypton_private` schema.
+- [x] Verified the receipt table has RLS and authenticated SELECT is owner-policy controlled; anon has no SELECT.
+- [ ] Positive restore round-trip, duplicate import, rollback-on-invalid-reference and reversal-link tests remain pending in a non-production account.
+- [ ] Automatic scheduled snapshots remain unimplemented; manual snapshots require complete quote and FX coverage.
+
+## 2026-12-04 — fechamento técnico da rodada
+
+- [x] Recuperação e redefinição de senha implementadas; callback e login rejeitam caminhos de redirecionamento externos e caminhos com barra invertida.
+- [x] Migrações 009–012 aplicadas no Supabase correto: otimização RLS/índices, restauração atômica, visibilidade dos recibos e validação null-safe do payload.
+- [x] Restauração JSON disponível na interface. RPC authenticated-only, criação de nova carteira, remapeamento de ativos e reversões, fingerprint por usuário e transação atômica.
+- [x] Carregamento paginado de ativos, operações, metas, eventos de renda e snapshots; histórico e backup não ficam limitados ao primeiro lote.
+- [x] Captura diária automática na primeira carga completa da carteira no dia, incluindo carteira com caixa; exige cotações e câmbio completos. Não substitui Cron server-side.
+- [x] Limpeza de warnings nos módulos de mercado tocados.
+- [x] GitHub Actions #792 no commit de código `945a7d41a28e08834d92bca24b1211ac117c74f4`: TypeScript, 90 testes/22 arquivos, ESLint, npm audit (0 vulnerabilidades) e build de produção aprovados.
+- [x] Supabase Security Advisor: nenhum finding de segurança; nove tabelas privadas com RLS e 23 políticas.
+- [ ] Testes autenticados de ponta a ponta e RLS A/B: `auth.users` estava vazio (0 contas), portanto não foram criados usuários de teste em produção.
+- [ ] Round-trip positivo de restauração e teste de rollback em ambiente não produtivo.
+- [ ] Cron server-side de snapshots, allowlist Auth, QA visual real e WCAG ainda pendentes.
+- [ ] Nova publicação Preview bloqueada pelo limite diário da API Vercel (`api-deployments-free-per-day`, retry informado em 24h). Preview READY antigo não valida o head atual.
+
+**Situação:** código passou no CI, mas produto não liberado para produção. PR #17 continua draft; nenhuma alteração de produção ou merge realizado.
+
+## 2026-12-04 — ambientes Vercel
+
+- [x] Confirmadas `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` nos três alvos da Vercel: Development, Preview e Production.
+- [x] Development recebeu os mesmos valores públicos já utilizados por Preview; valores não são registrados aqui.
+- [ ] Nova implantação Preview do código atual continua bloqueada pela quota diária da API Vercel.

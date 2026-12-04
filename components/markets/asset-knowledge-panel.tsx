@@ -180,7 +180,7 @@ const equityBusinessModels: Record<string, { revenue: string; example: string }>
   CVCB3: { revenue: 'Recebe comissões e margens pela venda de pacotes, passagens, hospedagem e serviços de turismo.', example: 'O cliente compra uma viagem pela plataforma ou agência; a empresa recebe comissão ou margem pela intermediação.' },
 };
 
-function learningDetailsFor(assetClass: AssetClass, symbol: string, profile: Profile, classification?: string | null): LearningDetails {
+function learningDetailsFor(assetClass: AssetClass, symbol: string, profile: Profile): LearningDetails {
   if (assetClass === 'equity') {
     const model = equityBusinessModels[symbol];
     return {
@@ -267,7 +267,7 @@ function profileFor(assetClass: AssetClass, symbol: string, classification?: str
 
 export function AssetKnowledgePanel({ assetClass, symbol = '', name, sector, classification, segment, administrator, manager, situation }: Props) {
   const profile = profileFor(assetClass, symbol.toUpperCase(), classification, sector, segment);
-  const learning = learningDetailsFor(assetClass, symbol.toUpperCase(), profile, classification);
+  const learning = learningDetailsFor(assetClass, symbol.toUpperCase(), profile);
   const title = assetClass === 'equity' ? 'Conheça a empresa' : assetClass === 'fii' ? 'Entenda este FII' : assetClass === 'crypto' ? 'Entenda este protocolo' : assetClass === 'fund' ? 'Entenda este fundo' : 'Como funciona este título';
   const primarySource = assetClass === 'fund' || assetClass === 'fii' ? 'CVM · Dados Abertos' : assetClass === 'equity' ? 'B3 · Empresas listadas' : assetClass === 'crypto' ? 'Documentação do protocolo' : 'Tesouro Nacional';
   const primaryUrl = assetClass === 'fii' ? 'https://dados.cvm.gov.br/dataset/fi-doc-cda' : assetClass === 'fund' ? 'https://dados.cvm.gov.br/dataset/fi-cad' : assetClass === 'equity' ? 'https://dados.cvm.gov.br/dataset/cia_aberta-doc-fre' : assetClass === 'crypto' ? cryptoDocs[symbol] : 'https://www.tesourotransparente.gov.br/';

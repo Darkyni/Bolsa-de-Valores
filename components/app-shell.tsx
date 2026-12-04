@@ -13,6 +13,9 @@ import {
 
 const groups = [
   { label: 'Painel', items: [{ label: 'Visão geral', href: '/', icon: BarChart3 }] },
+  { label: 'Investimentos', items: [
+    { label: 'Krypton Investor', href: '/investor', icon: BriefcaseBusiness },
+  ]},
   { label: 'Mercados', items: [
     { label: 'Visão de mercado', href: '/markets', icon: Globe2 },
     { label: 'Melhores oportunidades', href: '/opportunities', icon: Sparkles },
@@ -191,7 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="app-frame-main">
           <header className="app-topbar">
             <div className="app-breadcrumb"><span>FORTALEZA DA SOLIDÃO</span><i>/</i>{labels[pathname] ?? 'MÓDULO'}</div>
-            <div className="app-topbar-actions"><EyeComfortToggle/><div className="app-topbar-status"><i/> Dados de referência</div></div>
+            <div className="app-topbar-actions"><Link href="/investor" className="investor-entry-link"><BriefcaseBusiness size={15}/><span>Krypton Investor</span></Link><Link href="/login" className="investor-login-link">Entrar</Link><EyeComfortToggle/><div className="app-topbar-status"><i/> Dados de referência</div></div>
           </header>
           <div className="app-frame-content">{children}</div>
         </div>
