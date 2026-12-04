@@ -7,6 +7,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { calculateInvestorLedger } from '@/lib/investor/ledger';
 import { simulateInvestorPlan } from '@/lib/investor/simulation';
 import { calculatePortfolioValuation } from '@/lib/investor/valuation';
+import { calculateInvestorAllocation } from '@/lib/investor/allocation';
 
 export type InvestorGoal = { id: string; portfolio_id: string | null; name: string; target_amount: number | string; current_amount: number | string; currency: string; target_date: string | null; status: string };
 export type InvestorSnapshot = { id: string; portfolio_id: string; reference_date: string; invested_capital: number | string; market_value: number | string; cash_balance: number | string; accrued_income: number | string; currency: string; valuation_source: string };
@@ -75,6 +76,8 @@ export function InvestorWorkspace({
   const [quotesError, setQuotesError] = useState('');
   const [quoteRefresh, setQuoteRefresh] = useState(0);
   const [quotesCheckedAt, setQuotesCheckedAt] = useState('');
+  const [fxRates, setFxRates] = useState<Record<string, number>>({ BRL: 1 });
+  const [fxError, setFxError] = useState('');
   const [manualPriceInputs, setManualPriceInputs] = useState<Record<string, string>>({});
   const [goalName, setGoalName] = useState('');
   const [goalTarget, setGoalTarget] = useState('');
@@ -165,6 +168,34 @@ export function InvestorWorkspace({
     return () => { active = false; };
   }, [ledger.positions, assets, quoteRefresh]);
 
+  useEffect(() => {
+    let active = true;
+    async function loadReferenceFx() {
+      const next: Record<string, number> = { [baseCurrency]: 1 };
+      const currencies = [...new Set([...ledger.positions.map((position) => position.currency), ...Object.keys(ledger.cashByCurrency)])].filter((currency) => currency !== baseCurrency);
+      const failures: string[] = [];
+      for (const currency of currencies) {
+        try {
+          const params = new URLSearchParams({ base: currency, quotes: baseCurrency });
+          const response = await fetch('/api/market-data/fx?' + params.toString(), { cache: 'no-store' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const payload = await response.json() as { results?: Array<{ base: string; quote: string; rate: number }> };
+          const rate = payload.results?.find((item) => item.base === currency && item.quote === baseCurrency)?.rate;
+          if (!rate || !Number.isFinite(rate) || rate <= 0) throw new Error('taxa indisponível');
+          next[currency] = rate;
+        } catch {
+          failures.push(currency + ' → ' + baseCurrency);
+        }
+      }
+      if (active) {
+        setFxRates(next);
+        setFxError(failures.length ? 'Câmbio de referência indisponível: ' + failures.join(', ') : '');
+      }
+    }
+    void loadReferenceFx();
+    return () => { active = false; };
+  }, [ledger.positions, ledger.cashByCurrency, baseCurrency]);
+
   const simulation = useMemo(() => {
     try {
       return {
@@ -182,6 +213,10 @@ export function InvestorWorkspace({
       return { result: null, error: simulationError instanceof Error ? simulationError.message : 'Revise as premissas informadas.' };
     }
   }, [simulationCapital, simulationMonthly, simulationReturn, simulationInflation, simulationFee, simulationYears]);
+  const allocation = useMemo(
+    () => calculateInvestorAllocation(ledger.positions, assets, quotes, ledger.cashByCurrency, baseCurrency, fxRates),
+    [ledger.positions, assets, quotes, ledger.cashByCurrency, baseCurrency, fxRates],
+  );
   const metrics = useMemo(() => ({
     operations: visibleTransactions.length,
     volume: visibleTransactions.reduce((sum, item) => sum + numberValue(item.gross_amount) * numberValue(item.fx_to_base || 1), 0),
@@ -281,19 +316,9 @@ export function InvestorWorkspace({
       const names = missing.map((position) => assets.find((item) => item.id === position.assetId)?.symbol ?? position.assetId).join(', ');
       return setError('Fotografia não criada: faltam cotações compatíveis para ' + names + '. O total não será estimado.');
     }
-    const fxRates: Record<string, number> = { [baseCurrency]: 1 };
     setBusy(true);
     try {
-      const currencies = [...new Set([...ledger.positions.map((position) => position.currency), ...Object.keys(ledger.cashByCurrency)].filter((currency) => currency !== baseCurrency))];
-      for (const currency of currencies) {
-        const params = new URLSearchParams({ base: currency, quotes: baseCurrency });
-        const response = await fetch('/api/market-data/fx?' + params.toString(), { cache: 'no-store' });
-        if (!response.ok) throw new Error('Não foi possível obter o câmbio de referência ' + currency + ' → ' + baseCurrency + '.');
-        const payload = await response.json() as { results?: Array<{ base: string; quote: string; rate: number }> };
-        const rate = payload.results?.find((item) => item.base === currency && item.quote === baseCurrency)?.rate;
-        if (!rate || !Number.isFinite(rate) || rate <= 0) throw new Error('Câmbio de referência indisponível para ' + currency + ' → ' + baseCurrency + '.');
-        fxRates[currency] = rate;
-      }
+      if (fxError) throw new Error(fxError);
       const valuation = calculatePortfolioValuation(ledger.positions, quotes, ledger.cashByCurrency, baseCurrency, fxRates);
       if (!valuation.complete) {
         const missing = [...valuation.missingAssets.map((id) => assets.find((asset) => asset.id === id)?.symbol ?? id), ...valuation.missingCurrencies].join(', ');
@@ -586,6 +611,22 @@ export function InvestorWorkspace({
           </section>
         </div>
         <p className="tool-legal">Os eventos são cadastrados manualmente nesta versão. Ao confirmar o recebimento, o sistema cria uma operação idempotente no livro e atualiza o evento; para moeda estrangeira, informe a taxa de conversão da data do pagamento.</p>
+      </section>
+
+      <section className="section-block">
+        <div className="section-heading"><div><span className="eyebrow">DIVERSIFICAÇÃO</span><h2>Alocação e concentração</h2></div></div>
+        {!allocation.complete ? <div className="tool-empty"><strong>Alocação ainda incompleta</strong><span>{fxError || (allocation.missingAssets.length ? 'Faltam cotações ou preços manuais para: ' + allocation.missingAssets.map((id) => assets.find((asset) => asset.id === id)?.symbol ?? id).join(', ') : allocation.missingCurrencies.length ? 'Falta câmbio para: ' + allocation.missingCurrencies.join(', ') : 'A carteira ainda não tem valor de mercado positivo calculável.')}</span></div> : <div className="finance-tool-panel">
+          <div className="portfolio-summary">
+            <article><span>Patrimônio de referência</span><strong>{money(allocation.totalMarketValue, baseCurrency)}</strong><small>Inclui caixa líquido</small></article>
+            <article><span>Maior classe</span><strong>{allocation.largestClass?.percent.toFixed(1) ?? '—'}%</strong><small>{allocation.largestClass?.label ?? 'Sem posições'}</small></article>
+            <article><span>Maior ativo</span><strong>{allocation.largestAsset?.percent.toFixed(1) ?? '—'}%</strong><small>{allocation.largestAsset?.symbol ?? 'Sem posições'}</small></article>
+          </div>
+          <div className="allocation-groups">{allocation.groups.map((group) => <article className="allocation-row" key={group.key}>
+            <div className="allocation-row-head"><strong>{group.label}</strong><span>{money(group.value, baseCurrency)}</span><b>{group.percent.toFixed(1)}%</b></div>
+            <div className="portfolio-goal-track" aria-hidden="true"><span style={{width: Math.max(0, Math.min(100, group.percent)) + '%'}}/></div>
+          </article>)}</div>
+          <p className="tool-legal">Percentuais calculados sobre cotações/preços manuais e câmbio de referência. Não representam recomendação de alocação nem avaliação de risco completa.</p>
+        </div>}
       </section>
 
       <section className="section-block">
