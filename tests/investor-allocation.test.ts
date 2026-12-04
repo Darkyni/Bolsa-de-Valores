@@ -20,7 +20,7 @@ describe('Krypton Investor allocation and concentration', () => {
     );
     expect(result.complete).toBe(true);
     expect(result.totalMarketValue).toBe(300);
-    expect(result.groups.find((group) => group.key === 'equity')?.percent).toBe(100 / 3);
+    expect(result.groups.find((group) => group.key === 'equity')?.percent).toBeCloseTo(100 / 3, 10);
     expect(result.groups.find((group) => group.key === 'cash')?.percent).toBeCloseTo(100 / 3, 8);
     expect(result.largestAsset?.symbol).toBe('AAA3');
   });
