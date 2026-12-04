@@ -455,3 +455,16 @@ Performance calculation hardening:
 - [ ] QA visual em navegador real: desktop/mobile, claro/escuro, teclado e WCAG 2.2 AA.
 
 **Status de liberação:** código integrado e CI aprovado; Production pendente por quota Vercel e critérios E2E/QA não comprovados. Não declarar conclusão integral até fechar as pendências.
+
+
+## 2026-12-04 — snapshot diário server-side
+
+- [x] Implementado endpoint protegido `/api/cron/investor-snapshots`.
+- [x] A rotina usa credenciais server-side do Supabase e autenticação por `CRON_SECRET`; segredo criado como variável sensível somente em Production.
+- [x] A rotina pagina carteiras/ativos/transações, calcula posições e só registra snapshot se todas as cotações e taxas de câmbio necessárias estiverem disponíveis.
+- [x] Upsert idempotente por carteira/data; snapshots incompletos são ignorados.
+- [x] Agenda diária configurada em `vercel.json`: 23:55 UTC (20:55 America/Recife).
+- [x] CI #823 passou: TypeScript, testes, ESLint, npm audit e build.
+- [ ] Integrar esta branch de hardening à `main` após revisão.
+- [ ] Publicar novo Production deployment; quota diária da Vercel ainda bloqueia.
+- [ ] Validar endpoint autenticado, primeira execução e resultado real do Cron após a publicação.
