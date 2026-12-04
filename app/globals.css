@@ -6008,3 +6008,13 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
 .allocation-row-head span,.allocation-row-head b {font:11px var(--mono);color:var(--ink);text-align:right;}
 .allocation-row-head b {font-weight:700;}
 .allocation-row .portfolio-goal-track {margin:8px 0 0;}
+
+
+.performance-summary {margin-bottom:14px;}
+.performance-summary .portfolio-summary {margin-bottom:14px;}
+.performance-summary .holding-row {padding:12px 0;}
+.performance-summary .holding-top strong:last-child {font:700 14px var(--mono);}
+@media(max-width:520px) {
+  .performance-summary .portfolio-summary {grid-template-columns:1fr;}
+  .performance-summary .holding-metrics {grid-template-columns:1fr;}
+}
