@@ -6,7 +6,7 @@ import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wall
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { calculateInvestorLedger } from '@/lib/investor/ledger';
 
-export type InvestorGoal = { id: string; name: string; target_amount: number | string; current_amount: number | string; currency: string; target_date: string | null; status: string };
+export type InvestorGoal = { id: string; portfolio_id: string | null; name: string; target_amount: number | string; current_amount: number | string; currency: string; target_date: string | null; status: string };
 export type InvestorIncomeEvent = { id: string; portfolio_id: string; asset_id: string | null; income_type: string; estimated_amount: number | string; actual_amount: number | string | null; currency: string; ex_date: string | null; payment_date: string | null; status: string; notes: string | null };
 export type InvestorPortfolio = { id: string; name: string; base_currency: string; is_default: boolean };
 export type InvestorAsset = { id: string; asset_class: string; symbol: string; name: string; currency: string };
@@ -245,6 +245,7 @@ export function InvestorWorkspace({
     if (!activePortfolioId) return setError('Selecione uma carteira antes de cadastrar um provento.');
     const amountValue = Number(incomeAmount);
     if (!Number.isFinite(amountValue) || amountValue < 0) return setError('Informe um valor estimado válido.');
+    if (incomeType === 'amortization' && !incomeAssetId) return setError('Amortização precisa estar vinculada a um ativo.');
     const selectedIncomeAsset = assets.find((item) => item.id === incomeAssetId);
     const currency = selectedIncomeAsset?.currency ?? baseCurrency;
     const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
