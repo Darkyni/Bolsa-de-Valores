@@ -5910,3 +5910,37 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
   color:#e2c1fb!important;
   border-color:#594269!important;
 }
+
+
+/* KRYPTON · análise de ativo compacta por seções */
+.detail-drawer:has(.equities-detail-column) .detail-drawer-body,
+.detail-drawer:has(.listed-detail) .detail-drawer-body {
+  padding:14px 18px 24px!important;
+}
+.equities-detail-column,.listed-detail {display:flex;flex-direction:column;gap:12px!important;}
+.equities-selected-card,.listed-detail-top {margin-bottom:0!important;}
+.asset-detail-tabs {
+  position:sticky;top:-1px;z-index:5;display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;margin:0 0 2px;
+  border:1px solid #ddd5e5;border-radius:11px;background:rgba(246,243,249,.96);
+  box-shadow:0 4px 14px rgba(24,16,34,.07);backdrop-filter:blur(12px);
+}
+.asset-detail-tabs button {
+  min-width:0;min-height:38px;padding:8px 6px;border:1px solid transparent;border-radius:8px;
+  background:transparent;color:#62556d;font-size:11px;font-weight:650;line-height:1.2;cursor:pointer;
+}
+.asset-detail-tabs button.active {background:#fff;border-color:#d9c9e6;color:#552b70;box-shadow:0 1px 4px rgba(31,19,42,.09);}
+.asset-detail-tabs button:focus-visible {outline:2px solid #9463b1;outline-offset:2px;}
+.equities-chart-card,.dividend-panel,.asset-knowledge,.asset-news-panel {margin-top:0!important;}
+.equities-chart,.listed-chart {height:220px!important;}
+@media(max-width:520px) {
+ .detail-drawer:has(.equities-detail-column) .detail-drawer-body,.detail-drawer:has(.listed-detail) .detail-drawer-body {padding:10px 11px 18px!important;}
+ .asset-detail-tabs {gap:3px;padding:4px;border-radius:9px;}
+ .asset-detail-tabs button {min-height:40px;padding:7px 3px;font-size:10px;}
+ .equities-selected-card,.equities-chart-card,.listed-detail {padding:12px!important;}
+ .equities-selected-price,.listed-price {font-size:26px!important;}
+ .equities-chart,.listed-chart {height:195px!important;}
+}
+:root[data-theme="night"] .asset-detail-tabs {background:rgba(29,23,36,.96);border-color:#493854;}
+:root[data-theme="night"] .asset-detail-tabs button {color:#c8b9d2;}
+:root[data-theme="night"] .asset-detail-tabs button.active {background:#382448;border-color:#74518a;color:#fff;}
