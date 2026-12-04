@@ -6018,3 +6018,23 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
   .performance-summary .portfolio-summary {grid-template-columns:1fr;}
   .performance-summary .holding-metrics {grid-template-columns:1fr;}
 }
+
+
+/* Krypton Investor — persistent access from the main platform */
+.investor-entry-link,.investor-login-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid #d9d0e1;border-radius:7px;text-decoration:none;color:#56396d;background:#fbf9fc;font:650 11px var(--sans);white-space:nowrap}
+.investor-entry-link{background:#34223f;border-color:#34223f;color:#fff}
+.investor-entry-link:hover{background:#493158;border-color:#493158}
+.investor-login-link:hover{background:#f2edf5;border-color:#cbbbd6}
+:root[data-theme="night"] .investor-entry-link{background:#8c6aa2;border-color:#8c6aa2;color:#fff}
+:root[data-theme="night"] .investor-login-link{background:#26313b;border-color:#526171;color:#e6dced}
+.investor-home-entry{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 24px;padding:20px 22px;background:linear-gradient(110deg,#2e2138 0%,#43304e 100%);border:1px solid #584663;border-radius:10px;color:#fff}
+.investor-home-copy{max-width:660px}
+.investor-home-copy .eyebrow{color:#d3bb9a}
+.investor-home-copy h2{margin:6px 0 5px;color:#fff;font:700 19px var(--display);letter-spacing:-.3px}
+.investor-home-copy p{margin:0;color:#e0d9e5;font-size:11px;line-height:1.6}
+.investor-home-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.investor-home-primary{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:6px;background:#d9c5a1;color:#2e2138;text-decoration:none;font:700 11px var(--sans)}
+.investor-home-primary:hover{background:#ead8b8}
+.investor-home-secondary{color:#f0e8f4;font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:720px){.investor-home-entry{align-items:flex-start;flex-direction:column;padding:17px}.investor-home-actions{width:100%;gap:12px}.investor-home-primary{width:100%;justify-content:center}.app-topbar-actions{gap:6px!important}.investor-entry-link,.investor-login-link{min-height:30px;padding:0 7px;font-size:10px}.investor-entry-link span{display:inline}}
+@media(prefers-reduced-motion:reduce){.investor-entry-link,.investor-login-link,.investor-home-primary{transition:none}}
