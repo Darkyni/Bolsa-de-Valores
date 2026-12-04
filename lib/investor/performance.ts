@@ -32,7 +32,7 @@ export type PerformanceSummary = {
 
 const n = (value: number | string | null | undefined) => Number(value ?? 0);
 const DAY = 86_400_000;
-const externalFlow = (entry: PerformanceCashFlow, baseCurrency: string) => {
+const externalFlow = (entry: PerformanceCashFlow) => {
   const gross = n(entry.gross_amount);
   const fees = n(entry.fees);
   const taxes = n(entry.taxes);
@@ -75,7 +75,7 @@ export function calculateSnapshotPerformance(
     for (const transaction of transactions) {
       const day = utcDay(transaction.happened_at);
       if (!Number.isFinite(day) || day <= startDay || day > endDay) continue;
-      const flow = externalFlow(transaction, baseCurrency);
+      const flow = externalFlow(transaction);
       if (flow === null) continue;
       const weight = Math.max(0, Math.min(1, (endDay - day) / (endDay - startDay)));
       netExternalFlow += flow;
