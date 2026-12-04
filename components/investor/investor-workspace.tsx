@@ -85,7 +85,7 @@ export function InvestorWorkspace({
   const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
   const selectedAsset = assets.find((item) => item.id === assetId);
   const baseCurrency = currentPortfolio?.base_currency ?? 'BRL';
-  const operationCurrency = selectedAsset?.currency ?? baseCurrency;
+  const operationCurrency = requiredAssetTypes.has(operationType) ? selectedAsset?.currency ?? baseCurrency : baseCurrency;
   const visibleTransactions = useMemo(() => transactions.filter((item) => item.portfolio_id === activePortfolioId), [transactions, activePortfolioId]);
   const ledger = useMemo(() => calculateInvestorLedger(visibleTransactions, currentPortfolio?.base_currency ?? 'BRL'), [visibleTransactions, currentPortfolio?.base_currency]);
   useEffect(() => {
@@ -194,7 +194,7 @@ export function InvestorWorkspace({
     if (['buy','sell','subscription','redemption'].includes(operationType) && (price === null || price < 0)) return setError('Informe um preço unitário válido.');
     setBusy(true);
     const { data, error: insertError } = await supabase.from('investor_transactions').insert({
-      user_id: userId, portfolio_id: activePortfolioId, asset_id: assetId || null,
+      user_id: userId, portfolio_id: activePortfolioId, asset_id: requiredAssetTypes.has(operationType) ? assetId : null,
       transaction_type: operationType, quantity: qty, unit_price: price,
       gross_amount: gross, fees: feeValue, taxes: 0, fx_to_base: fxValue,
       currency: operationCurrency,
@@ -273,16 +273,26 @@ export function InvestorWorkspace({
     const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
     setBusy(true);
     const happenedAt = new Date((item.payment_date ?? new Date().toISOString().slice(0,10)) + 'T12:00:00-03:00').toISOString();
-    const { error: transactionError } = await supabase.from('investor_transactions').insert({
+    const idempotencyKey = 'income-event:' + item.id;
+    const transactionSelect = 'id,portfolio_id,asset_id,transaction_type,quantity,unit_price,gross_amount,fees,taxes,fx_to_base,currency,happened_at,notes,reversal_of';
+    let transactionData: InvestorTransaction | null = null;
+    const { data: insertedTransaction, error: transactionError } = await supabase.from('investor_transactions').insert({
       user_id: userId, portfolio_id: item.portfolio_id, asset_id: item.asset_id,
       transaction_type: item.income_type, quantity: 0, unit_price: null, gross_amount: actual,
       fees: 0, taxes: 0, currency: item.currency, fx_to_base: fx, happened_at: happenedAt,
       notes: 'Recebimento do evento de rendimento ' + item.id,
-      idempotency_key: 'income-event:' + item.id,
-    });
+      idempotency_key: idempotencyKey,
+    }).select(transactionSelect).single();
     if (transactionError && transactionError.code !== '23505') {
       setBusy(false); return setError(transactionError.message);
     }
+    if (insertedTransaction) transactionData = insertedTransaction as InvestorTransaction;
+    else {
+      const { data: existingTransaction } = await supabase.from('investor_transactions')
+        .select(transactionSelect).eq('user_id', userId).eq('idempotency_key', idempotencyKey).maybeSingle();
+      if (existingTransaction) transactionData = existingTransaction as InvestorTransaction;
+    }
+    if (transactionData) setTransactions((items) => items.some((entry) => entry.id === transactionData?.id) ? items : [transactionData as InvestorTransaction, ...items]);
     const { data, error: updateError } = await supabase.from('investor_income_events')
       .update({ status: 'paid', actual_amount: actual })
       .eq('user_id', userId).eq('id', item.id)
@@ -347,7 +357,7 @@ export function InvestorWorkspace({
               <label>Tipo de operação<select value={operationType} onChange={(event) => setOperationType(event.target.value)}>{Object.entries(transactionLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Ativo {requiredAssetTypes.has(operationType) ? '(obrigatório)' : '(opcional)'}<select value={assetId} onChange={(event) => { const nextId = event.target.value; setAssetId(nextId); const nextAsset = assets.find((item) => item.id === nextId); setFxToBase(!nextAsset || nextAsset.currency === baseCurrency ? '1' : ''); }}><option value="">Selecione um ativo</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.symbol} · {item.name}</option>)}</select></label>
               {quantityBasedTypes.has(operationType) ? <><label>{operationType === 'split' ? 'Fator do desdobramento (ex.: 2 para 2:1)' : operationType === 'bonus' ? 'Quantidade bonificada' : 'Quantidade'}<input required type="number" min="0.00000001" step="any" value={quantity} onChange={(event) => setQuantity(event.target.value)}/></label>{['buy','sell','subscription','redemption'].includes(operationType) && <label>Preço unitário<input required type="number" min="0" step="any" value={unitPrice} onChange={(event) => setUnitPrice(event.target.value)}/></label>}</> : <label>Valor bruto ({operationCurrency})<input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)}/></label>}
-              {selectedAsset && selectedAsset.currency !== baseCurrency && <label>Câmbio {selectedAsset.currency} → {baseCurrency}<input required type="number" min="0.00000001" step="any" value={fxToBase} onChange={(event) => setFxToBase(event.target.value)} placeholder="Ex.: 5,20"/></label>}
+              {requiredAssetTypes.has(operationType) && selectedAsset && selectedAsset.currency !== baseCurrency && <label>Câmbio {selectedAsset.currency} → {baseCurrency}<input required type="number" min="0.00000001" step="any" value={fxToBase} onChange={(event) => setFxToBase(event.target.value)} placeholder="Ex.: 5,20"/></label>}
               <label>Taxas ({operationCurrency})<input type="number" min="0" step="0.01" value={fees} onChange={(event) => setFees(event.target.value)}/></label>
               <label>Data e hora<input type="datetime-local" required value={operationDate} onChange={(event) => setOperationDate(event.target.value)}/></label>
               <label>Observação (opcional)<input maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Detalhes da operação"/></label>
