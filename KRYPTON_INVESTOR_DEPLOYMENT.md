@@ -61,3 +61,9 @@ Não fazer merge nem deploy de produção automaticamente.
 - Nenhum deploy Production ou merge foi executado.
 
 Após o limite ser liberado: criar Preview para o head mais recente, confirmar READY, inspecionar `/login` e `/investor`, testar Auth e logs. A allowlist de redirect URLs no Supabase Auth deve conter o domínio final e o Preview efetivamente usado.
+
+## Variáveis verificadas — 2026-12-04
+
+As duas variáveis públicas Supabase estão configuradas em **Development, Preview e Production**. Development foi completado nesta rodada com os valores públicos já utilizados por Preview. Nenhum valor foi exposto na documentação.
+
+A existência das variáveis não comprova autenticação ponta a ponta; o teste depende de uma publicação Preview atual e de conta de teste não produtiva.
