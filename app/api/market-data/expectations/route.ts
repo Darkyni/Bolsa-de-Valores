@@ -11,37 +11,37 @@ type FocusRow = {
   Minimo?: number;
   Maximo?: number;
   numeroRespondentes?: number;
-  baseCalculo?: number;
 };
 
 const INDICATORS = ['Selic', 'IPCA', 'PIB Total', 'Câmbio'];
 
-export async function GET() {
-  const year = new Date().getUTCFullYear();
-  // Keep the OData request deliberately simple: Olinda has intermittently rejected
-  // compound filters with HTTP 400. Filter the bounded, newest-first response locally.
-  const params = new URLSearchParams({
-    '$orderby': 'Data desc',
-    '$top': '1000',
-    '$format': 'json',
+async function fetchIndicator(indicator: string): Promise<FocusRow[]> {
+  // Encode spaces as %20 (not '+'): Olinda's OData parser can reject form-style spaces.
+  const filter = `Indicador eq '${indicator}' and baseCalculo eq 0`;
+  const query = '$filter=' + encodeURIComponent(filter) + '&$orderby=Data%20desc&$top=100&$format=json';
+  const url = 'https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?' + query;
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json', 'User-Agent': 'KryptonInvestor/1.0' },
+    next: { revalidate: 21600 },
+    signal: AbortSignal.timeout(12000),
   });
-  const url = 'https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?' + params.toString();
+  if (!response.ok) throw new Error(indicator + ': Banco Central respondeu HTTP ' + response.status);
+  const payload = await response.json() as { value?: FocusRow[] };
+  return Array.isArray(payload.value) ? payload.value : [];
+}
 
+export async function GET() {
   try {
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json', 'User-Agent': 'KryptonInvestor/1.0 (public BCB Focus data)' },
-      next: { revalidate: 21600 },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!response.ok) throw new Error('Banco Central respondeu HTTP ' + response.status);
-    const payload = await response.json() as { value?: FocusRow[] };
-    const rows = Array.isArray(payload.value) ? payload.value : [];
+    const year = new Date().getUTCFullYear();
+    const responses = await Promise.all(INDICATORS.map(fetchIndicator));
     const latestByKey = new Map<string, FocusRow>();
-    for (const row of rows) {
-      if (row.baseCalculo !== 0 || !INDICATORS.includes(row.Indicador ?? '') || !row.DataReferencia) continue;
-      if (Number(row.DataReferencia) < year || !Number.isFinite(Number(row.Mediana))) continue;
-      const key = row.Indicador + ':' + row.DataReferencia;
-      if (!latestByKey.has(key)) latestByKey.set(key, row);
+    for (const rows of responses) {
+      for (const row of rows) {
+        if (!row.Indicador || !row.DataReferencia || Number(row.DataReferencia) < year || !Number.isFinite(Number(row.Mediana))) continue;
+        const key = row.Indicador + ':' + row.DataReferencia;
+        const previous = latestByKey.get(key);
+        if (!previous || String(row.Data ?? '') > String(previous.Data ?? '')) latestByKey.set(key, row);
+      }
     }
     const results = [...latestByKey.values()]
       .sort((a, b) => (a.Indicador ?? '').localeCompare(b.Indicador ?? '') || (a.DataReferencia ?? '').localeCompare(b.DataReferencia ?? ''))
