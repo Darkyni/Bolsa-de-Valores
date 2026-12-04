@@ -15,15 +15,15 @@ create table if not exists public.investor_backup_imports (
 alter table public.investor_backup_imports enable row level security;
 revoke all on table public.investor_backup_imports from public, anon, authenticated;
 
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to authenticated;
+create schema if not exists krypton_private;
+revoke all on schema krypton_private from public, anon;
+grant usage on schema krypton_private to authenticated;
 
-create or replace function private.restore_investor_portfolio_backup(p_payload jsonb)
+create or replace function krypton_private.restore_investor_portfolio_backup(p_payload jsonb)
 returns jsonb
 language plpgsql
 security definer
-set search_path = pg_catalog, public, private
+set search_path = pg_catalog, public, krypton_private
 as $$
 declare
   v_user uuid := auth.uid();
@@ -290,16 +290,16 @@ begin
 end;
 $$;
 
-revoke all on function private.restore_investor_portfolio_backup(jsonb) from public, anon;
-grant execute on function private.restore_investor_portfolio_backup(jsonb) to authenticated;
+revoke all on function krypton_private.restore_investor_portfolio_backup(jsonb) from public, anon;
+grant execute on function krypton_private.restore_investor_portfolio_backup(jsonb) to authenticated;
 
 create or replace function public.investor_restore_portfolio_backup(p_payload jsonb)
 returns jsonb
 language sql
 security invoker
-set search_path = pg_catalog, public, private
+set search_path = pg_catalog, public, krypton_private
 as $$
-  select private.restore_investor_portfolio_backup(p_payload);
+  select krypton_private.restore_investor_portfolio_backup(p_payload);
 $$;
 
 revoke all on function public.investor_restore_portfolio_backup(jsonb) from public, anon;
