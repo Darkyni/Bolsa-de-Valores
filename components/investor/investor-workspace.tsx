@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wallet } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { calculateInvestorLedger } from '@/lib/investor/ledger';
+import { simulateInvestorPlan } from '@/lib/investor/simulation';
 
 export type InvestorGoal = { id: string; portfolio_id: string | null; name: string; target_amount: number | string; current_amount: number | string; currency: string; target_date: string | null; status: string };
 export type InvestorIncomeEvent = { id: string; portfolio_id: string; asset_id: string | null; income_type: string; estimated_amount: number | string; actual_amount: number | string | null; currency: string; ex_date: string | null; payment_date: string | null; status: string; notes: string | null };
@@ -81,6 +82,12 @@ export function InvestorWorkspace({
   const [incomeExDate, setIncomeExDate] = useState('');
   const [incomePaymentDate, setIncomePaymentDate] = useState('');
   const [incomeNotes, setIncomeNotes] = useState('');
+  const [simulationCapital, setSimulationCapital] = useState('0');
+  const [simulationMonthly, setSimulationMonthly] = useState('0');
+  const [simulationReturn, setSimulationReturn] = useState('8');
+  const [simulationInflation, setSimulationInflation] = useState('4.5');
+  const [simulationFee, setSimulationFee] = useState('0');
+  const [simulationYears, setSimulationYears] = useState('10');
 
   const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
   const selectedAsset = assets.find((item) => item.id === assetId);
@@ -143,6 +150,23 @@ export function InvestorWorkspace({
     return () => { active = false; };
   }, [ledger.positions, assets, quoteRefresh]);
 
+  const simulation = useMemo(() => {
+    try {
+      return {
+        result: simulateInvestorPlan({
+          initialCapital: Number(simulationCapital),
+          monthlyContribution: Number(simulationMonthly),
+          annualReturnPercent: Number(simulationReturn),
+          annualInflationPercent: Number(simulationInflation),
+          annualFeePercent: Number(simulationFee),
+          years: Number(simulationYears),
+        }),
+        error: '',
+      };
+    } catch (simulationError) {
+      return { result: null, error: simulationError instanceof Error ? simulationError.message : 'Revise as premissas informadas.' };
+    }
+  }, [simulationCapital, simulationMonthly, simulationReturn, simulationInflation, simulationFee, simulationYears]);
   const metrics = useMemo(() => ({
     operations: visibleTransactions.length,
     volume: visibleTransactions.reduce((sum, item) => sum + numberValue(item.gross_amount) * numberValue(item.fx_to_base || 1), 0),
@@ -381,6 +405,33 @@ export function InvestorWorkspace({
         })}</div></div>}
         {ledger.warnings.length > 0 && <div className="notice" role="status"><div><strong>Revisão necessária no livro</strong><ul>{ledger.warnings.slice(0,5).map((warning, index) => <li key={index}>{warning}</li>)}</ul></div></div>}
         <p className="tool-legal">O custo médio usa média ponderada móvel e os valores são apurados na moeda de cada ativo. Desdobramentos usam fator multiplicador; bonificações adicionam quantidade sem custo adicional. Confira eventos corporativos e lançamentos antes de usar os números para fins fiscais.</p>
+      </section>
+
+      <section className="section-block">
+        <div className="section-heading"><div><span className="eyebrow">PLANEJAMENTO E CENÁRIOS</span><h2>Simulador de patrimônio</h2></div></div>
+        <div className="finance-tool-panel">
+          <p className="tool-legal">Projeção matemática baseada exclusivamente nas premissas que você informar. O retorno padrão de 8% e a inflação de 4,5% são exemplos editáveis, não previsões nem promessa de rendimento.</p>
+          <div className="finance-fields">
+            <label>Capital inicial ({baseCurrency})<input type="number" min="0" step="0.01" value={simulationCapital} onChange={(event) => setSimulationCapital(event.target.value)}/></label>
+            <label>Aporte mensal ({baseCurrency})<input type="number" min="0" step="0.01" value={simulationMonthly} onChange={(event) => setSimulationMonthly(event.target.value)}/></label>
+            <label>Retorno anual hipotético (%)<input type="number" min="-99.99" max="1000" step="0.1" value={simulationReturn} onChange={(event) => setSimulationReturn(event.target.value)}/></label>
+            <label>Inflação anual hipotética (%)<input type="number" min="-99.99" max="1000" step="0.1" value={simulationInflation} onChange={(event) => setSimulationInflation(event.target.value)}/></label>
+            <label>Taxa anual estimada (%)<input type="number" min="0" max="99.99" step="0.1" value={simulationFee} onChange={(event) => setSimulationFee(event.target.value)}/></label>
+            <label>Horizonte<select value={simulationYears} onChange={(event) => setSimulationYears(event.target.value)}>{[1,3,5,10,15,20].map((year) => <option key={year} value={year}>{year} {year === 1 ? 'ano' : 'anos'}</option>)}</select></label>
+          </div>
+          {simulation.error && <div className="notice" role="alert"><div><strong>Não foi possível calcular</strong><p>{simulation.error}</p></div></div>}
+          {simulation.result && <div className="portfolio-summary">
+            <article><span>Saldo nominal projetado</span><strong>{money(simulation.result.finalBalance, baseCurrency)}</strong><small>Valor futuro sem descontar inflação</small></article>
+            <article><span>Poder de compra estimado</span><strong>{money(simulation.result.finalRealBalance, baseCurrency)}</strong><small>Expresso em moeda de hoje</small></article>
+            <article><span>Total aportado</span><strong>{money(simulation.result.contributedCapital, baseCurrency)}</strong><small>Capital inicial + aportes mensais</small></article>
+            <article><span>Ganho nominal hipotético</span><strong>{money(simulation.result.nominalGain, baseCurrency)}</strong><small>Saldo nominal menos aportes</small></article>
+          </div>}
+          {simulation.result && <div className="portfolio-holdings">{simulation.result.points.filter((point) => [1,3,5,10,15,20].includes(point.year) || point.year === Number(simulationYears)).map((point) => <article className="holding-row" key={point.year}>
+            <div className="holding-top"><div><strong>Ano {point.year}</strong><span>Projeção com aportes no fim de cada mês</span></div><strong>{money(point.nominalBalance, baseCurrency)}</strong></div>
+            <div className="holding-metrics"><span>Valor real <b>{money(point.realBalance, baseCurrency)}</b></span><span>Capital aportado <b>{money(point.contributedCapital, baseCurrency)}</b></span><span>Ganho nominal <b>{money(point.nominalGain, baseCurrency)}</b></span></div>
+          </article>)}</div>}
+          <p className="tool-legal">O cálculo não incorpora imposto de renda, IOF, spreads, custos de negociação, mudanças de taxa, volatilidade, inadimplência ou eventos específicos dos ativos. Não substitui uma projeção por ativo nem representa rentabilidade garantida.</p>
+        </div>
       </section>
 
       <section className="section-block">
