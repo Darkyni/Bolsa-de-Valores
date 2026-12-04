@@ -336,3 +336,11 @@ Performance calculation hardening:
 - [x] Cash-flow dates are interpreted in the portfolio's configured Recife timezone, avoiding UTC-midnight misclassification.
 - [x] Reversed original/compensating ledger pairs are excluded consistently with the append-only ledger's reversal treatment.
 - [x] Added boundary and reversal regression tests.
+
+
+## 2026-12-04 — validation of current investor branch
+
+- [x] Current head `8183b0853a51dceaf00720a6c6b6807cbf36d7a4`: GitHub Actions completed successfully — `npm ci`, dependency audit threshold, TypeScript, **90 tests across 22 files**, ESLint and production build.
+- [x] `npm audit` reports zero vulnerabilities across all severities.
+- [x] PR #17 description updated with delivered features and explicit release gates.
+- [ ] A fresh Vercel Preview could not be created: Vercel API returned `api-deployments-free-per-day` payment_required, limit exceeded for the day (retry after 24 hours). Existing READY Preview is on an older commit and is not evidence of the current head.
