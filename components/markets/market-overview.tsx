@@ -5,7 +5,7 @@ type AssetClass='equity'|'fii'|'crypto';
 type Quote={symbol:string;name:string;price:number;currency:string;changePercent?:number;asOf?:string;delayedMinutes?:number;source:string;status:string};
 type Result={quotes:Quote[];error:string;checkedAt:string};
 const groups:Array<{id:AssetClass;label:string;symbols:string}>=[{id:'equity',label:'Ações',symbols:'PETR4,VALE3,ITUB4'},{id:'fii',label:'FIIs',symbols:'MXRF11,HGLG11'},{id:'crypto',label:'Cripto',symbols:'BTC,ETH,SOL'}];
-const formatPrice=(value:number,currency:string)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency,maximumFractionDigits:currency==='BRL'?2:4}).format(value);
+const formatPrice=(value:number,currency:string)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency,maximumFractionDigits:2}).format(value);
 const formatDate=(value?:string)=>value?new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(new Date(value)):'Horário não informado';
 export function MarketOverview(){
  const [active,setActive]=useState<AssetClass>('equity');
