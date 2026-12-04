@@ -5,7 +5,7 @@ export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get('code');
   const requested = requestUrl.searchParams.get('next') ?? '/investor';
-  const nextPath = requested.startsWith('/') && !requested.startsWith('//') && !requested.includes('\\\\') ? requested : '/investor';
+  const nextPath = requested.startsWith('/') && !requested.startsWith('//') && !requested.includes('\\') ? requested : '/investor';
   const supabase = await createSupabaseServerClient();
 
   if (code && supabase) {
