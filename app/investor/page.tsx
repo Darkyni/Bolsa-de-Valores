@@ -15,6 +15,7 @@ export default async function InvestorPage() {
     .from('investor_portfolios')
     .select('id,name,base_currency,is_default')
     .eq('user_id', user.id)
+    .is('archived_at', null)
     .order('created_at', { ascending: true });
 
   const portfolios = (portfoliosData ?? []) as InvestorPortfolio[];
