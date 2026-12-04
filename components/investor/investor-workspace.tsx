@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wallet } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
@@ -46,6 +46,7 @@ export function InvestorWorkspace({
   initialAssets: InvestorAsset[]; initialTransactions: InvestorTransaction[]; initialGoals: InvestorGoal[]; initialIncomeEvents: InvestorIncomeEvent[]; initialSnapshots: InvestorSnapshot[]; loadError: string;
 }) {
   const router = useRouter();
+  const autoSnapshotAttempted = useRef<string>('');
   const [portfolios, setPortfolios] = useState(initialPortfolios);
   const [assets, setAssets] = useState(initialAssets);
   const [transactions, setTransactions] = useState(initialTransactions);
@@ -196,6 +197,57 @@ export function InvestorWorkspace({
     void loadReferenceFx();
     return () => { active = false; };
   }, [ledger.positions, ledger.cashByCurrency, baseCurrency]);
+
+  useEffect(() => {
+    let active = true;
+    async function saveDailySnapshotIfReady() {
+      const hasCash = Object.values(ledger.cashByCurrency).some((value) => Math.abs(value) > 0.00000001);
+      if (!activePortfolioId || (!ledger.positions.length && !hasCash) || quotesLoading || !quotesCheckedAt || fxError) return;
+      const dateParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Recife', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const part = (type: string) => dateParts.find((item) => item.type === type)?.value ?? '';
+      const referenceDate = part('year') + '-' + part('month') + '-' + part('day');
+      const key = activePortfolioId + ':' + referenceDate;
+      if (autoSnapshotAttempted.current === key) return;
+      if (snapshots.some((item) => item.portfolio_id === activePortfolioId && item.reference_date === referenceDate)) {
+        autoSnapshotAttempted.current = key;
+        return;
+      }
+      const missing = ledger.positions.some((position) => {
+        const asset = assets.find((item) => item.id === position.assetId);
+        const quote = quotes[position.assetId];
+        return !asset || !quote || quote.currency !== position.currency || !Number.isFinite(quote.price);
+      });
+      if (missing) return;
+      const valuation = calculatePortfolioValuation(ledger.positions, quotes, ledger.cashByCurrency, baseCurrency, fxRates);
+      if (!valuation.complete) return;
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) return;
+      autoSnapshotAttempted.current = key;
+      const { data, error: insertError } = await supabase.from('investor_portfolio_snapshots').insert({
+        user_id: userId,
+        portfolio_id: activePortfolioId,
+        reference_date: referenceDate,
+        invested_capital: valuation.investedCapital,
+        market_value: valuation.marketValue,
+        cash_balance: valuation.cashBalance,
+        accrued_income: ledger.incomeBase,
+        currency: baseCurrency,
+        valuation_source: ledger.positions.some((position) => quotes[position.assetId]?.status === 'manual') ? 'manual' : 'market_feed',
+      }).select('id,portfolio_id,reference_date,invested_capital,market_value,cash_balance,accrued_income,currency,valuation_source').maybeSingle();
+      if (!active) return;
+      if (insertError) {
+        if (insertError.code !== '23505') setError('Fotografia diária automática não concluída: ' + insertError.message);
+        return;
+      }
+      if (data) {
+        setSnapshots((items) => [data as InvestorSnapshot, ...items].sort((a,b) => b.reference_date.localeCompare(a.reference_date)));
+        setNotice('Fotografia patrimonial diária registrada com cobertura completa de cotações e câmbio.');
+        router.refresh();
+      }
+    }
+    void saveDailySnapshotIfReady();
+    return () => { active = false; };
+  }, [activePortfolioId, assets, baseCurrency, fxError, fxRates, ledger.cashByCurrency, ledger.incomeBase, ledger.positions, quotes, quotesCheckedAt, quotesLoading, router, snapshots, userId]);
 
   const simulation = useMemo(() => {
     try {
@@ -406,7 +458,8 @@ export function InvestorWorkspace({
   async function createPortfolioSnapshot() {
     setError(''); setNotice('');
     if (!activePortfolioId) return setError('Selecione uma carteira antes de salvar uma fotografia patrimonial.');
-    if (!ledger.positions.length) return setError('Registre ao menos uma posição antes de criar uma fotografia de mercado.');
+    const hasCash = Object.values(ledger.cashByCurrency).some((value) => Math.abs(value) > 0.00000001);
+    if (!ledger.positions.length && !hasCash) return setError('Registre uma posição ou saldo de caixa antes de criar uma fotografia patrimonial.');
     if (quotesLoading) return setError('Aguarde a atualização das cotações.');
     const missing = ledger.positions.filter((position) => {
       const asset = assets.find((item) => item.id === position.assetId);
@@ -606,7 +659,7 @@ export function InvestorWorkspace({
       )}
 
       <section className="section-block">
-        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><input id="investor-backup-file" type="file" accept="application/json,.json" style={{display:"none"}} onChange={importPortfolioBackup}/><button type="button" className="text-button" onClick={() => document.getElementById("investor-backup-file")?.click()} disabled={busy}>Importar backup JSON</button><button type="button" className="text-button" onClick={exportPortfolioBackup} disabled={busy}>Exportar backup JSON</button><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || ledger.positions.length === 0}>Salvar fotografia</button></div></div>
+        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><input id="investor-backup-file" type="file" accept="application/json,.json" style={{display:"none"}} onChange={importPortfolioBackup}/><button type="button" className="text-button" onClick={() => document.getElementById("investor-backup-file")?.click()} disabled={busy}>Importar backup JSON</button><button type="button" className="text-button" onClick={exportPortfolioBackup} disabled={busy}>Exportar backup JSON</button><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || (ledger.positions.length === 0 && !Object.values(ledger.cashByCurrency).some((value) => Math.abs(value) > 0.00000001))}>Salvar fotografia</button></div></div>
         {quotesError && <div className="notice" role="status"><div><strong>Algumas cotações não foram atualizadas</strong><p>{quotesError}</p></div></div>}
         {ledger.positions.length === 0 ? <div className="tool-empty"><BriefcaseBusiness size={22}/><strong>Sem posições calculáveis</strong><span>Registre compras, subscrições ou bonificações para consolidar seus ativos.</span></div> : <div className="panel"><div className="portfolio-holdings">{ledger.positions.map((position) => {
           const asset = assets.find((entry) => entry.id === position.assetId);
