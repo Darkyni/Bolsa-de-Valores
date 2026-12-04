@@ -5718,3 +5718,42 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
   .listed-name small { max-width:100%!important; }
   .mobile-bottom-nav>a,.mobile-bottom-nav>details>summary { font-size:7.5px!important; }
 }
+
+
+/* Mobile watchlist carousel: one featured card with the next item peeking in */
+@media (max-width: 700px) {
+  .observed-equities-panel { min-width:0!important; overflow:hidden!important; }
+  .observed-equities-grid {
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    width:calc(100% + 15px)!important;
+    max-width:none!important;
+    gap:12px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    padding:2px 15px 10px 1px!important;
+    margin:0 -15px!important;
+    scroll-snap-type:x mandatory!important;
+    scroll-padding-left:1px!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-x:contain!important;
+    scrollbar-width:none!important;
+  }
+  .observed-equities-grid::-webkit-scrollbar { display:none!important; }
+  .observed-equity-card {
+    flex:0 0 84%!important;
+    width:84%!important;
+    max-width:360px!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    scroll-snap-align:start!important;
+    scroll-snap-stop:always!important;
+    padding:14px!important;
+  }
+  .observed-equity-price { font-size:20px!important; margin-top:14px!important; }
+  .observed-equity-meta { min-height:34px; }
+}
+@media (max-width: 390px) {
+  .observed-equities-grid { gap:10px!important; }
+  .observed-equity-card { flex-basis:86%!important; width:86%!important; padding:13px!important; }
+}
