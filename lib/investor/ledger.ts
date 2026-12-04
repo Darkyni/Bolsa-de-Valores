@@ -70,11 +70,17 @@ export function calculateInvestorLedger(
     cashInBaseCurrency += currency === baseCurrency ? delta : delta * fx;
   };
 
+  const reversedOriginalIds = new Set(entries.flatMap((entry) => entry.reversal_of ? [entry.reversal_of] : []));
   const ordered = [...entries].sort((a, b) =>
     a.happened_at.localeCompare(b.happened_at) || a.id.localeCompare(b.id),
   );
 
   for (const entry of ordered) {
+    if (entry.reversal_of) {
+      warnings.push(`Estorno ${entry.id} vinculado a ${entry.reversal_of}: o par foi excluído do consolidado automático para evitar dupla contagem; revise operações posteriores.`);
+      continue;
+    }
+    if (reversedOriginalIds.has(entry.id)) continue;
     const type = entry.transaction_type;
     const quantity = numeric(entry.quantity);
     const gross = numeric(entry.gross_amount);
