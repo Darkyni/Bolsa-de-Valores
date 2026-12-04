@@ -29,7 +29,7 @@ export default async function InvestorPage() {
   if (portfolioIds.length > 0) {
     const assetsResult = await supabase
       .from('investor_assets')
-      .select('id,asset_class,symbol,name,currency')
+      .select('id,asset_class,symbol,name,currency,metadata')
       .eq('user_id', user.id)
       .order('symbol');
     assets = (assetsResult.data ?? []) as InvestorAsset[];
