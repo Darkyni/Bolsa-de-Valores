@@ -12,8 +12,8 @@ export type InvestorGoal = { id: string; portfolio_id: string | null; name: stri
 export type InvestorSnapshot = { id: string; portfolio_id: string; reference_date: string; invested_capital: number | string; market_value: number | string; cash_balance: number | string; accrued_income: number | string; currency: string; valuation_source: string };
 export type InvestorIncomeEvent = { id: string; portfolio_id: string; asset_id: string | null; income_type: string; estimated_amount: number | string; actual_amount: number | string | null; currency: string; ex_date: string | null; payment_date: string | null; status: string; notes: string | null };
 export type InvestorPortfolio = { id: string; name: string; base_currency: string; is_default: boolean };
-export type InvestorAsset = { id: string; asset_class: string; symbol: string; name: string; currency: string };
-type InvestorQuote = { symbol: string; price: number; currency: string; source: string; sourceUrl: string; asOf?: string; status: 'close' | 'delayed' | 'indicative'; notes?: string[] };
+export type InvestorAsset = { id: string; asset_class: string; symbol: string; name: string; currency: string; metadata: Record<string, unknown> };
+type InvestorQuote = { symbol: string; price: number; currency: string; source: string; sourceUrl: string; asOf?: string; status: 'close' | 'delayed' | 'indicative' | 'manual'; notes?: string[] };
 
 export type InvestorTransaction = {
   id: string; portfolio_id: string; asset_id: string | null; transaction_type: string;
@@ -75,6 +75,7 @@ export function InvestorWorkspace({
   const [quotesError, setQuotesError] = useState('');
   const [quoteRefresh, setQuoteRefresh] = useState(0);
   const [quotesCheckedAt, setQuotesCheckedAt] = useState('');
+  const [manualPriceInputs, setManualPriceInputs] = useState<Record<string, string>>({});
   const [goalName, setGoalName] = useState('');
   const [goalTarget, setGoalTarget] = useState('');
   const [goalDate, setGoalDate] = useState('');
@@ -138,6 +139,17 @@ export function InvestorWorkspace({
             }
           }
         }
+        for (const asset of assets) {
+          if (next[asset.id]) continue;
+          const manualPrice = Number(asset.metadata?.manualPrice);
+          if (Number.isFinite(manualPrice) && manualPrice > 0) {
+            next[asset.id] = {
+              symbol: asset.symbol, price: manualPrice, currency: asset.currency,
+              source: 'Valoração manual', sourceUrl: '', status: 'manual',
+              asOf: typeof asset.metadata?.manualPriceUpdatedAt === 'string' ? asset.metadata.manualPriceUpdatedAt : undefined,
+            };
+          }
+        }
         if (active) {
           setQuotes(next);
           setQuotesError(failures.join(' · '));
@@ -196,8 +208,8 @@ export function InvestorWorkspace({
     setBusy(true);
     const { data, error: insertError } = await supabase.from('investor_assets').insert({
       user_id: userId, asset_class: assetClass, symbol: symbol.trim().toUpperCase(),
-      name: assetName.trim(), currency: assetCurrency,
-    }).select('id,asset_class,symbol,name,currency').single();
+      name: assetName.trim(), currency: assetCurrency, metadata: {},
+    }).select('id,asset_class,symbol,name,currency,metadata').single();
     setBusy(false);
     if (insertError) return setError(insertError.message);
     const created = data as InvestorAsset;
@@ -233,6 +245,26 @@ export function InvestorWorkspace({
     setTransactions((items) => [data as InvestorTransaction, ...items]);
     setQuantity(''); setUnitPrice(''); setAmount(''); setFees('0'); setFxToBase('1'); setNotes('');
     setNotice('Operação registrada no livro imutável e incluída na trilha de auditoria.'); router.refresh();
+  }
+
+  async function saveManualPrice(asset: InvestorAsset) {
+    const price = Number(manualPriceInputs[asset.id] ?? asset.metadata?.manualPrice ?? '');
+    if (!Number.isFinite(price) || price <= 0) return setError('Informe um preço manual maior que zero.');
+    const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
+    const metadata = { ...asset.metadata, manualPrice: price, manualPriceUpdatedAt: new Date().toISOString() };
+    setBusy(true);
+    const { data, error: updateError } = await supabase.from('investor_assets')
+      .update({ metadata }).eq('user_id', userId).eq('id', asset.id)
+      .select('id,asset_class,symbol,name,currency,metadata').single();
+    setBusy(false);
+    if (updateError) return setError(updateError.message);
+    const updated = data as InvestorAsset;
+    setAssets((items) => items.map((item) => item.id === asset.id ? updated : item));
+    setQuotes((items) => ({
+      ...items,
+      [asset.id]: { symbol: asset.symbol, price, currency: asset.currency, source: 'Valoração manual', sourceUrl: '', status: 'manual', asOf: String(metadata.manualPriceUpdatedAt) },
+    }));
+    setNotice('Preço manual salvo para ' + asset.symbol + '.'); router.refresh();
   }
 
   async function createPortfolioSnapshot() {
@@ -276,7 +308,7 @@ export function InvestorWorkspace({
         user_id: userId, portfolio_id: activePortfolioId, reference_date: referenceDate,
         invested_capital: valuation.investedCapital,
         market_value: valuation.marketValue, cash_balance: valuation.cashBalance,
-        accrued_income: ledger.incomeBase, currency: baseCurrency, valuation_source: 'market_feed',
+        accrued_income: ledger.incomeBase, currency: baseCurrency, valuation_source: ledger.positions.some((position) => quotes[position.assetId]?.status === 'manual') ? 'manual' : 'market_feed',
       }).select('id,portfolio_id,reference_date,invested_capital,market_value,cash_balance,accrued_income,currency,valuation_source').single();
       if (insertError) throw new Error(insertError.message);
       setSnapshots((items) => [data as InvestorSnapshot, ...items].sort((a,b) => b.reference_date.localeCompare(a.reference_date)));
@@ -455,8 +487,12 @@ export function InvestorWorkspace({
           return <article className="holding-row" key={position.assetId}>
             <div className="holding-top"><div><strong>{asset?.symbol ?? 'Ativo'}</strong><span>{asset?.name ?? position.assetId}</span></div><strong>{position.quantity.toLocaleString('pt-BR', { maximumFractionDigits: 8 })} cotas/ações</strong></div>
             <div className="holding-metrics"><span>Custo médio <b>{money(position.averageCost, position.currency)}</b></span><span>Custo acumulado <b>{money(position.costBasis, position.currency)}</b></span><span>Resultado realizado <b className={position.realizedPnl >= 0 ? 'positive-value' : ''}>{money(position.realizedPnl, position.currency)}</b></span><span>Proventos líquidos <b>{money(position.income, position.currency)}</b></span>
-              {quotes[position.assetId] && quotes[position.assetId].currency === position.currency ? <><span>Preço de referência <b>{money(quotes[position.assetId].price, position.currency)}</b></span><span>Valor de mercado estimado <b>{money(position.quantity * quotes[position.assetId].price, position.currency)}</b></span><span>Resultado não realizado <b className={position.quantity * quotes[position.assetId].price - position.costBasis >= 0 ? 'positive-value' : ''}>{money(position.quantity * quotes[position.assetId].price - position.costBasis, position.currency)}</b></span><span>Fonte <b>{quotes[position.assetId].source} · {quotes[position.assetId].status === 'delayed' ? 'atrasada' : quotes[position.assetId].status === 'indicative' ? 'indicativa' : 'fechamento'}</b></span></> : <span>Preço de mercado <b>{quotes[position.assetId] ? 'Moeda da cotação diferente da moeda do ativo' : 'Indisponível para esta classe ou ticker'}</b></span>}
+              {quotes[position.assetId] && quotes[position.assetId].currency === position.currency ? <><span>Preço de referência <b>{money(quotes[position.assetId].price, position.currency)}</b></span><span>Valor de mercado estimado <b>{money(position.quantity * quotes[position.assetId].price, position.currency)}</b></span><span>Resultado não realizado <b className={position.quantity * quotes[position.assetId].price - position.costBasis >= 0 ? 'positive-value' : ''}>{money(position.quantity * quotes[position.assetId].price - position.costBasis, position.currency)}</b></span><span>Fonte <b>{quotes[position.assetId].source} · {quotes[position.assetId].status === 'delayed' ? 'atrasada' : quotes[position.assetId].status === 'indicative' ? 'indicativa' : quotes[position.assetId].status === 'manual' ? 'manual' : 'fechamento'}</b></span></> : <span>Preço de mercado <b>{quotes[position.assetId] ? 'Moeda da cotação diferente da moeda do ativo' : 'Indisponível para esta classe ou ticker'}</b></span>}
             </div>
+            {asset && (!quotes[position.assetId] || quotes[position.assetId].status === 'manual') && <form className="portfolio-form manual-price-form" onSubmit={(event) => { event.preventDefault(); void saveManualPrice(asset); }}>
+              <label>Preço de referência manual ({asset.currency})<input required type="number" min="0.00000001" step="any" value={manualPriceInputs[asset.id] ?? String(asset.metadata?.manualPrice ?? '')} onChange={(event) => setManualPriceInputs((items) => ({...items, [asset.id]: event.target.value}))} placeholder="Informe o valor atual"/></label>
+              <button type="submit" className="secondary-tool-button" disabled={busy}>Salvar preço manual</button>
+            </form>}
           </article>;
         })}</div></div>}
         {ledger.warnings.length > 0 && <div className="notice" role="status"><div><strong>Revisão necessária no livro</strong><ul>{ledger.warnings.slice(0,5).map((warning, index) => <li key={index}>{warning}</li>)}</ul></div></div>}
@@ -555,10 +591,10 @@ export function InvestorWorkspace({
       <section className="section-block">
         <div className="section-heading"><div><span className="eyebrow">EVOLUÇÃO PATRIMONIAL</span><h2>Fotografias da carteira</h2></div></div>
         {snapshots.filter((item) => item.portfolio_id === activePortfolioId).length === 0 ? <div className="tool-empty"><span>Nenhuma fotografia salva. Atualize as cotações e salve uma fotografia para iniciar o histórico.</span></div> : <div className="panel"><div className="portfolio-holdings">{snapshots.filter((item) => item.portfolio_id === activePortfolioId).map((item) => <article className="holding-row" key={item.id}>
-          <div className="holding-top"><div><strong>{new Date(item.reference_date + 'T12:00:00').toLocaleDateString('pt-BR')}</strong><span>{item.valuation_source === 'market_feed' ? 'Cotações de mercado + câmbio de referência' : item.valuation_source}</span></div><strong>{money(numberValue(item.market_value), item.currency)}</strong></div>
+          <div className="holding-top"><div><strong>{new Date(item.reference_date + 'T12:00:00').toLocaleDateString('pt-BR')}</strong><span>{item.valuation_source === 'market_feed' ? 'Cotações de mercado + câmbio de referência' : item.valuation_source === 'manual' ? 'Inclui preços informados manualmente' : item.valuation_source}</span></div><strong>{money(numberValue(item.market_value), item.currency)}</strong></div>
           <div className="holding-metrics"><span>Custo das posições <b>{money(numberValue(item.invested_capital), item.currency)}</b></span><span>Caixa pelo livro <b>{money(numberValue(item.cash_balance), item.currency)}</b></span><span>Rendimentos acumulados <b>{money(numberValue(item.accrued_income), item.currency)}</b></span></div>
         </article>)}</div></div>}
-        <p className="tool-legal">As fotografias são gravadas sob demanda, não automaticamente. O valor de mercado inclui posições cotadas e saldo de caixa calculado pelo livro; ativos sem cotação compatível impedem o registro. Câmbio estrangeiro usa taxa de referência Frankfurter, não preço executável.</p>
+        <p className="tool-legal">As fotografias são gravadas sob demanda, não automaticamente. O valor de mercado inclui posições cotadas e saldo de caixa calculado pelo livro; ativos sem cotação compatível impedem o registro. Câmbio estrangeiro usa taxa de referência Frankfurter, não preço executável. Ativos sem feed compatível podem receber preço manual; fotografias com algum preço manual ficam identificadas como manuais.</p>
       </section>
 
       <section className="section-block">
