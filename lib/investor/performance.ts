@@ -44,6 +44,15 @@ const externalFlow = (entry: PerformanceCashFlow) => {
   return null;
 };
 const utcDay = (value: string) => Date.parse(value.slice(0, 10) + 'T00:00:00.000Z');
+const portfolioDay = (value: string) => {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return Number.NaN;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Recife', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
+  return utcDay(part('year') + '-' + part('month') + '-' + part('day'));
+};
 
 export function calculateSnapshotPerformance(
   snapshots: PerformanceSnapshot[],
@@ -73,7 +82,7 @@ export function calculateSnapshotPerformance(
     let weightedFlows = 0;
     let flowCount = 0;
     for (const transaction of transactions) {
-      const day = utcDay(transaction.happened_at);
+      const day = portfolioDay(transaction.happened_at);
       if (!Number.isFinite(day) || day <= startDay || day > endDay) continue;
       const flow = externalFlow(transaction);
       if (flow === null) continue;
