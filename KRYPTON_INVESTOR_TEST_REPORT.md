@@ -5,7 +5,7 @@ Data: 2026-12-04
 ## GitHub Actions
 
 ### PR #17 — run #813
-<badge>Success</badge>
+**Status: SUCESSO**
 
 - TypeScript: aprovado.
 - Testes unitários: aprovados.
