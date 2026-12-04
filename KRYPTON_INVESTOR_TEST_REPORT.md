@@ -46,3 +46,27 @@ A abertura das rotas Preview via navegador de inspeção não foi possível nest
 - A importação cria nova carteira, remapeia ativos e reversões, é transacional e idempotente por usuário/arquivo.
 - A UI valida o JSON e exige confirmação antes de restaurar.
 - A restauração ainda precisa de teste positivo com backup sintético em conta não produtiva. Não declarar validada apenas pela existência do RPC.
+
+## Atualização de testes — 2026-12-04
+
+### GitHub Actions #792 — aprovado
+Commit de código: `945a7d41a28e08834d92bca24b1211ac117c74f4`.
+
+- npm audit: 0 vulnerabilidades.
+- TypeScript: aprovado.
+- Unit tests: 90 aprovados em 22 arquivos.
+- ESLint: aprovado.
+- Build de produção: aprovado.
+
+### Supabase
+- Nove tabelas com RLS ativo e 23 políticas.
+- Security Advisor sem findings de segurança.
+- Payload de backup incompleto rejeitado; contadores de carteiras/recibos permaneceram em zero após o teste negativo.
+
+### Pendências de testes manuais
+- Signup, confirmação de e-mail, login/logout, recuperação e redefinição de senha.
+- RLS entre duas contas não produtivas; `auth.users` estava vazio no projeto na última verificação.
+- Restauração positiva/round-trip, repetição idempotente e rollback em ambiente não produtivo.
+- Cron server-side.
+- QA visual real em mobile/desktop, claro/escuro e acessibilidade.
+- Preview atual: nova publicação bloqueada pela quota diária da Vercel; o Preview READY anterior é de commit antigo.
