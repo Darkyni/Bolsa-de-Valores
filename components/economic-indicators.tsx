@@ -11,7 +11,7 @@ type Indicator = {
 type ApiResponse = { retrievedAt: string; indicators: Indicator[]; errors: { id: string; message: string }[]; coverage: string };
 const freshnessLabel: Record<Indicator['freshness'], string> = { recent: 'Recente', delayed: 'Defasado', historical: 'Histórico' };
 const formatValue = (item: Indicator) => new Intl.NumberFormat('pt-BR', {
-  minimumFractionDigits: item.id === 'usd' ? 4 : 2, maximumFractionDigits: 4,
+  minimumFractionDigits: 2, maximumFractionDigits: 2,
 }).format(item.value);
 
 export function EconomicIndicators() {
