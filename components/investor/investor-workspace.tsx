@@ -218,7 +218,7 @@ export function InvestorWorkspace({
     const { data, error: insertError } = await supabase.from('investor_goals').insert({
       user_id: userId, portfolio_id: activePortfolioId, name: goalName.trim(), target_amount: target,
       current_amount: 0, currency: baseCurrency, target_date: goalDate || null, status: 'active',
-    }).select('id,name,target_amount,current_amount,currency,target_date,status').single();
+    }).select('id,portfolio_id,name,target_amount,current_amount,currency,target_date,status').single();
     setBusy(false);
     if (insertError) return setError(insertError.message);
     setGoals((items) => [data as InvestorGoal, ...items]);
@@ -246,7 +246,7 @@ export function InvestorWorkspace({
     if (!activePortfolioId) return setError('Selecione uma carteira antes de cadastrar um provento.');
     const amountValue = Number(incomeAmount);
     if (!Number.isFinite(amountValue) || amountValue < 0) return setError('Informe um valor estimado válido.');
-    if (incomeType === 'amortization' && !incomeAssetId) return setError('Amortização precisa estar vinculada a um ativo.');
+    if (['dividend','jcp','fii_income','interest','amortization'].includes(incomeType) && !incomeAssetId) return setError('Este tipo de rendimento precisa estar vinculado a um ativo.');
     const selectedIncomeAsset = assets.find((item) => item.id === incomeAssetId);
     const currency = selectedIncomeAsset?.currency ?? baseCurrency;
     const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
