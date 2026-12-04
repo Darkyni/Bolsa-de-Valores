@@ -46,6 +46,16 @@ describe('snapshot performance', () => {
     expect(result.cumulativeReturnPercent).toBeNull();
   });
 
+  it('uses Recife calendar dates for timestamped cash flows', () => {
+    const result = calculateSnapshotPerformance(
+      [snap('2026-01-01', 1000), snap('2026-01-02', 1200)],
+      [flow('contribution', 100, '2026-01-02T02:00:00Z'), flow('contribution', 100, '2026-01-02T03:00:00Z')],
+      'BRL',
+    );
+    expect(result.periods[0].netExternalFlow).toBe(100);
+    expect(result.periods[0].flowCount).toBe(1);
+  });
+
   it('does not combine snapshots in different currencies', () => {
     const result = calculateSnapshotPerformance(
       [snap('2026-01-01', 1000), { ...snap('2026-01-11', 1200), currency: 'USD' }],
