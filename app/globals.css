@@ -6038,3 +6038,96 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
 .investor-home-secondary{color:#f0e8f4;font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:720px){.investor-home-entry{align-items:flex-start;flex-direction:column;padding:17px}.investor-home-actions{width:100%;gap:12px}.investor-home-primary{width:100%;justify-content:center}.app-topbar-actions{gap:6px!important}.investor-entry-link,.investor-login-link{min-height:30px;padding:0 7px;font-size:10px}.investor-entry-link span{display:inline}}
 @media(prefers-reduced-motion:reduce){.investor-entry-link,.investor-login-link,.investor-home-primary{transition:none}}
+
+
+/* KRYPTON INVESTOR · compact portfolio workspace */
+.krypton-investor-compact .page-heading { margin-bottom:14px; }
+.krypton-investor-compact .section-block[hidden],
+.krypton-investor-compact [hidden] { display:none!important; }
+.krypton-investor-compact .ki-summary { display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:14px 0 16px; }
+.krypton-investor-compact .ki-summary article { min-width:0; min-height:104px; padding:14px 15px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+.krypton-investor-compact .ki-summary article span { display:block; color:var(--muted); font-size:10px; }
+.krypton-investor-compact .ki-summary article strong { display:block; margin:9px 0 5px; color:var(--ink); font:700 clamp(16px,2vw,22px) var(--mono); overflow-wrap:anywhere; }
+.krypton-investor-compact .ki-summary article small { display:block; color:var(--muted); font-size:9px; line-height:1.4; }
+.ki-tabs { display:flex; gap:6px; padding:5px; margin:0 0 17px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+.ki-tabs button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:7px 14px; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--muted); font:650 11px var(--sans); cursor:pointer; }
+.ki-tabs button.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+.ki-tabs button span { display:inline-grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:99px; background:#ffffff25; font:10px var(--mono); }
+.ki-tools { margin:0 0 17px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+.ki-tools>summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 16px; color:var(--ink); font-size:12px; font-weight:700; cursor:pointer; list-style:none; }
+.ki-tools>summary::-webkit-details-marker { display:none; }
+.ki-tools>summary:after { content:"＋"; color:var(--muted); font-size:17px; }
+.ki-tools[open]>summary:after { content:"−"; }
+.ki-tools>summary span { margin-left:auto; color:var(--muted); font-size:10px; font-weight:400; }
+.ki-tools .portfolio-grid { padding:0 14px 14px; }
+.krypton-investor-compact .section-heading { align-items:center; margin-bottom:12px; }
+.krypton-investor-compact .section-heading h2 { margin:4px 0; }
+.krypton-investor-compact .section-heading small { font-size:10px; }
+.krypton-investor-compact .section-actions { gap:6px; }
+.krypton-investor-compact .ki-carousel { display:flex!important; flex-direction:row!important; gap:12px; overflow-x:auto; overflow-y:hidden; padding:3px 2px 13px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+.krypton-investor-compact .ki-carousel .holding-row { display:flex; flex:0 0 310px; flex-direction:column; min-width:0; margin:0; padding:15px; border:1px solid var(--line); border-radius:10px; background:var(--surface); scroll-snap-align:start; }
+.ki-asset-click { cursor:pointer; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:5px; }
+.ki-asset-click:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
+.krypton-investor-compact .ki-carousel .holding-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.krypton-investor-compact .ki-carousel .holding-metrics span { min-width:0; font-size:9px; }
+.krypton-investor-compact .ki-carousel .holding-metrics b { display:block; margin-top:3px; overflow-wrap:anywhere; font-size:10px; }
+.ki-projections .portfolio-summary { margin-bottom:13px; }
+.ki-projection-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:14px 0; }
+.ki-projection-card { min-width:0; padding:15px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+.ki-projection-card>span { display:block; color:var(--muted); font-size:11px; font-weight:700; }
+.ki-projection-card>strong { display:block; margin:10px 0 4px; color:var(--ink); font:700 clamp(16px,2vw,22px) var(--mono); overflow-wrap:anywhere; }
+.ki-projection-card>small { color:var(--muted); font-size:9px; }
+.ki-projection-card>div { display:flex; justify-content:space-between; gap:8px; padding-top:10px; margin-top:10px; border-top:1px solid var(--line); font-size:10px; }
+.ki-projection-card>div span { color:var(--muted); }
+.ki-projection-card>div b { color:var(--ink); text-align:right; }
+.ki-source-link { display:inline-block; margin:8px 0; color:var(--brand); font-size:11px; font-weight:650; }
+.ki-modal-backdrop { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:20px; background:rgba(14,18,25,.58); backdrop-filter:blur(5px); }
+.ki-modal { width:min(680px,100%); max-height:min(88vh,900px); overflow:auto; padding:20px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); box-shadow:0 24px 80px rgba(0,0,0,.28); }
+.ki-modal-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:16px; }
+.ki-modal-heading h2 { margin:4px 0; font:700 22px var(--display); }
+.ki-modal-heading p { margin:0; color:var(--muted); font-size:11px; }
+.ki-close { display:grid; place-items:center; width:34px; height:34px; flex:none; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font-size:22px; cursor:pointer; }
+.ki-detail-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.ki-detail-grid article { min-width:0; padding:11px; border:1px solid var(--line); border-radius:8px; background:var(--surface-2,var(--surface)); }
+.ki-detail-grid span,.ki-detail-grid strong { display:block; }
+.ki-detail-grid span { color:var(--muted); font-size:9px; }
+.ki-detail-grid strong { margin-top:7px; color:var(--ink); font:650 12px var(--mono); overflow-wrap:anywhere; }
+.ki-history-list { margin-top:18px; }
+.ki-history-list h3 { margin:0 0 8px; color:var(--ink); font:700 13px var(--display); }
+.ki-history-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+.ki-history-row>div { display:grid; gap:3px; min-width:0; }
+.ki-history-row strong { color:var(--ink); font-size:11px; }
+.ki-history-row small { color:var(--muted); font-size:9px; }
+.ki-history-row>strong:last-child { text-align:right; font-family:var(--mono); }
+.ki-modal .manual-price-form { margin-top:16px; }
+.ki-modal-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:15px; }
+.ki-empty-inline { display:grid; justify-items:center; gap:9px; padding:32px 16px; border:1px dashed var(--line); border-radius:10px; color:var(--muted); text-align:center; }
+.ki-empty-inline strong { color:var(--ink); font-size:13px; }
+.ki-empty-inline span { max-width:460px; font-size:11px; line-height:1.6; }
+.ki-footer-actions { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; color:var(--muted); font-size:10px; }
+@media(max-width:760px) {
+  .krypton-investor-compact .ki-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .krypton-investor-compact .ki-summary article { min-height:92px; padding:11px; }
+  .krypton-investor-compact .ki-summary article strong { font-size:16px; }
+  .ki-projection-grid { grid-template-columns:1fr; }
+  .ki-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ki-tools>summary { align-items:flex-start; flex-direction:column; gap:5px; }
+  .ki-tools>summary span { margin:0; }
+  .ki-modal-backdrop { align-items:end; padding:0; }
+  .ki-modal { width:100%; max-height:92dvh; padding:16px; border-radius:16px 16px 0 0; }
+  .krypton-investor-compact .ki-carousel .holding-row { flex-basis:84%; max-width:360px; }
+}
+@media(max-width:390px) {
+  .krypton-investor-compact .ki-summary { gap:6px; }
+  .krypton-investor-compact .ki-summary article strong { font-size:14px; }
+  .ki-tabs button { flex:1; padding:7px 8px; font-size:10px; }
+  .krypton-investor-compact .ki-carousel .holding-row { flex-basis:88%; }
+}
+:root[data-theme="night"] .ki-tools,
+:root[data-theme="night"] .ki-tabs,
+:root[data-theme="night"] .ki-modal { background:#211a29; border-color:#493854; color:#f6effb; }
+:root[data-theme="night"] .ki-tabs button { color:#c8b9d2; }
+:root[data-theme="night"] .ki-tabs button.active { background:#7d5595; border-color:#7d5595; color:#fff; }
+:root[data-theme="night"] .ki-detail-grid article,
+:root[data-theme="night"] .ki-projection-card { background:#292033; border-color:#493854; }
+:root[data-theme="night"] .ki-history-row { border-color:#493854; }
