@@ -5720,21 +5720,28 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
 }
 
 
-/* Mobile watchlist carousel: one featured card with the next item peeking in */
+/* Mobile watchlist carousel: align the first card to the panel content edge */
 @media (max-width: 700px) {
-  .observed-equities-panel { min-width:0!important; overflow:hidden!important; }
+  .observed-equities-panel {
+    min-width:0!important;
+    overflow:hidden!important;
+    padding-left:15px!important;
+    padding-right:15px!important;
+    box-sizing:border-box!important;
+  }
   .observed-equities-grid {
     display:flex!important;
     flex-wrap:nowrap!important;
-    width:calc(100% + 15px)!important;
-    max-width:none!important;
+    width:100%!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
     gap:12px!important;
     overflow-x:auto!important;
     overflow-y:hidden!important;
-    padding:2px 15px 10px 1px!important;
-    margin:0 -15px!important;
+    padding:2px 15px 10px 0!important;
+    margin:0!important;
     scroll-snap-type:x mandatory!important;
-    scroll-padding-left:1px!important;
+    scroll-padding-left:0!important;
     -webkit-overflow-scrolling:touch!important;
     overscroll-behavior-x:contain!important;
     scrollbar-width:none!important;
@@ -5745,10 +5752,16 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
     width:84%!important;
     max-width:360px!important;
     min-width:0!important;
+    margin:0!important;
     box-sizing:border-box!important;
     scroll-snap-align:start!important;
     scroll-snap-stop:always!important;
     padding:14px!important;
+  }
+  .observed-equity-card:first-child {
+    border:2px solid color-mix(in srgb,var(--brand) 62%,var(--line))!important;
+    margin-inline:0!important;
+    transform:none!important;
   }
   .observed-equity-price { font-size:20px!important; margin-top:14px!important; }
   .observed-equity-meta { min-height:34px; }
@@ -5814,20 +5827,4 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
 }
 
 
-/* Overview watchlist: reinforce and correctly align the leading carousel card */
-@media (max-width: 700px) {
-  .observed-equities-grid {
-    scroll-padding-left: 0 !important;
-    padding-left: 0 !important;
-  }
-  .observed-equity-card:first-child {
-    border: 2px solid color-mix(in srgb, var(--brand) 58%, var(--line)) !important;
-    margin-left: 0 !important;
-    transform: none !important;
-    align-self: stretch !important;
-    box-sizing: border-box !important;
-  }
-  .observed-equity-card:first-child > * {
-    text-align: left;
-  }
-}
+
