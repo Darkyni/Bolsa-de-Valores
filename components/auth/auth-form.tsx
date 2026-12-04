@@ -61,18 +61,18 @@ export function AuthForm({ nextPath }: { nextPath: string }) {
   const title = mode === 'signin' ? 'Entrar na conta' : mode === 'signup' ? 'Criar conta' : 'Recuperar senha';
 
   return (
-    <section className="panel" style={{ maxWidth: 520, padding: 24 }}>
+    <section className="panel auth-panel">
       <div className="panel-heading">
         <div><span className="eyebrow">CONTA KRYPTON</span><h2>{title}</h2></div>
       </div>
-      <form className="portfolio-form" onSubmit={submit}>
+      <form className="portfolio-form auth-form" onSubmit={submit}>
         <label>E-mail<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@exemplo.com"/></label>
         {mode !== 'recovery' && <label>Senha<input type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Mínimo de 8 caracteres"/></label>}
         {error && <p role="alert" className="negative-value">{error}</p>}
         {message && <p role="status" className="positive-value">{message}</p>}
         <button className="primary-tool-button" type="submit" disabled={busy}>{busy ? 'Aguarde…' : mode === 'signin' ? 'Entrar com segurança' : mode === 'signup' ? 'Criar minha conta' : 'Enviar link de recuperação'}</button>
       </form>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 18, fontSize: 13 }}>
+      <div className="auth-links">
         {mode === 'signin' && <button type="button" className="text-button" onClick={() => { setMode('recovery'); setError(''); setMessage(''); }}>Esqueci minha senha</button>}
         {mode !== 'signup' && <button type="button" className="text-button" onClick={() => { setMode('signup'); setError(''); setMessage(''); }}>Criar cadastro</button>}
         {mode !== 'signin' && <button type="button" className="text-button" onClick={() => { setMode('signin'); setError(''); setMessage(''); }}>Voltar ao acesso</button>}

@@ -1,6 +1,6 @@
 'use client';
 import { useCallback,useEffect,useMemo,useState } from 'react';
-import { Activity,ArrowDownRight,ArrowUpRight,Clock3,RefreshCw,Search,TrendingUp,BookmarkPlus } from 'lucide-react';
+import { ArrowDownRight,ArrowUpRight,RefreshCw,Search,TrendingUp,BookmarkPlus } from 'lucide-react';
 import { addFinanceWatchItem } from '@/lib/watchlist/client';
 import { AssetKnowledgePanel } from '@/components/markets/asset-knowledge-panel';
 import { DividendPanel } from '@/components/markets/dividend-panel';
@@ -15,7 +15,6 @@ type Props={assetClass:'fii'|'crypto'};
 const brl=(v:number|null|undefined)=>v==null?'—':new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v);
 const pct=(v:number|null|undefined)=>v==null?'—':(v>0?'+':'')+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
 const compact=(v:number|null|undefined)=>v==null?'—':new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}).format(v);
-const names:Record<string,string>={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',ADA:'Cardano',DOGE:'Dogecoin',LINK:'Chainlink',DOT:'Polkadot',AVAX:'Avalanche',LTC:'Litecoin',BCH:'Bitcoin Cash',XLM:'Stellar'};
 export function ListedAssetsExperience({assetClass}:Props){
 const [assets,setAssets]=useState<Asset[]>([]),[quotes,setQuotes]=useState<Record<string,Quote>>({});
 const [selected,setSelected]=useState(''),[search,setSearch]=useState(''),[sort,setSort]=useState('volume'),[detailOpen,setDetailOpen]=useState(false);
