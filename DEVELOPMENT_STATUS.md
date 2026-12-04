@@ -279,3 +279,29 @@ A feature is production-ready only after source/license review, automated tests,
 - [x] Added four projection tests covering contributions, inflation, fee drag and invalid inputs.
 - [ ] A fresh push-triggered quality run must verify the committed lockfile via `npm ci` and the new simulation UI.
 - [ ] Vercel's latest commit check reports a build-rate-limit failure on the Hobby plan; the previous preview may not include the newest investor features until Vercel permits another build.
+
+
+## 2026-12-04 — snapshots, manual valuation and release status
+
+- [x] Added user-entered manual reference prices in asset metadata for unsupported asset classes/tickers; these are visibly identified as manual and are used only as a fallback when no supported live quote is available.
+- [x] Added a currency-consistent portfolio valuation calculator. It requires compatible quote currency for every position and current reference FX for foreign securities and cash balances.
+- [x] Added on-demand portfolio snapshots with invested cost basis, market value including cash, cash balance and accumulated income. Snapshots are blocked if quote/FX coverage is incomplete or total market value is invalid.
+- [x] Snapshot source is marked manual when at least one manual asset price is included; otherwise it is marked market_feed.
+- [x] Added tests for multi-currency valuation, missing quote coverage and missing FX coverage.
+- [x] Latest completed branch quality run (commit `0dfa243c84de2015826df883288ec0181095446f`): `npm ci`, TypeScript, 80 tests across 20 files, ESLint and production build succeeded; dependency audit reported 0 vulnerabilities.
+- [x] Updated PR #17 to document implemented features and remaining release gates; it remains open and draft.
+
+### Current deployment blocker
+
+- Vercel's latest Preview deployment is stale and the latest branch check reports the Hobby build-rate-limit restriction. The last actual Preview build in the deployment history failed at commit `b048d541611ab2e84e676597a117343b393ff5cc` because that intermediate commit did not yet pass `initialSnapshots` to the client workspace. The server-page prop was fixed in a later commit and the current branch passes CI, but Vercel has not produced a new Preview for the current head.
+- Do not treat the stale Preview as the current application and do not merge or deploy to Production until a new Preview build and visual QA are available.
+
+### Remaining release gates
+
+- [ ] Complete allocation/concentration analysis by class and currency, with transparent coverage and no mixed-currency sums.
+- [ ] Add a historical performance view that distinguishes market variation from deposits/withdrawals and avoids presenting cash-flow changes as investment return.
+- [ ] Add scheduled/automatic snapshots only after reliable market and FX coverage is established.
+- [ ] Test authentication and cross-user RLS isolation with controlled non-production accounts; no test accounts have been created in the production project.
+- [ ] Finish browser-based mobile/desktop and light/dark visual QA, accessibility checks, import/export, and backup/restore tests.
+- [ ] Obtain a fresh Vercel Preview build for the current branch head; resolve the build-rate-limit restriction before deployment.
+- [ ] Merge and Production release only after the above gates pass and the owner authorizes release.
