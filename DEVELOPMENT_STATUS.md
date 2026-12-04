@@ -322,3 +322,11 @@ Important limitations:
 - Snapshot dates have daily granularity (the database enforces one snapshot per portfolio per date). Cash flows on the starting snapshot date cannot be ordered precisely against the snapshot intraday; later snapshots should be taken on distinct dates.
 - This is Modified Dietz, an approximation between snapshots, not an intraday time-weighted return. Manual prices and reference FX are labeled and affect the quality of the estimate.
 - Automated scheduled snapshots and browser visual QA remain release gates.
+
+
+## 2026-12-04 — private portfolio export
+
+- [x] Added a per-portfolio JSON export containing the portfolio definition, referenced assets, complete loaded transaction ledger, snapshots, associated income events and linked/shared goals.
+- [x] Export is generated locally in the browser; no backup file is sent to a third-party service.
+- [x] Export is explicitly versioned and labeled as a backup format.
+- [ ] Import/restore is intentionally not enabled yet. A safe restore must validate schema version, ownership, duplicate/idempotency behavior, and transaction references before inserting append-only ledger entries.
