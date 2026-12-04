@@ -410,3 +410,20 @@ Performance calculation hardening:
 - [x] Verified the receipt table has RLS and authenticated SELECT is owner-policy controlled; anon has no SELECT.
 - [ ] Positive restore round-trip, duplicate import, rollback-on-invalid-reference and reversal-link tests remain pending in a non-production account.
 - [ ] Automatic scheduled snapshots remain unimplemented; manual snapshots require complete quote and FX coverage.
+
+## 2026-12-04 — fechamento técnico da rodada
+
+- [x] Recuperação e redefinição de senha implementadas; callback e login rejeitam caminhos de redirecionamento externos e caminhos com barra invertida.
+- [x] Migrações 009–012 aplicadas no Supabase correto: otimização RLS/índices, restauração atômica, visibilidade dos recibos e validação null-safe do payload.
+- [x] Restauração JSON disponível na interface. RPC authenticated-only, criação de nova carteira, remapeamento de ativos e reversões, fingerprint por usuário e transação atômica.
+- [x] Carregamento paginado de ativos, operações, metas, eventos de renda e snapshots; histórico e backup não ficam limitados ao primeiro lote.
+- [x] Captura diária automática na primeira carga completa da carteira no dia, incluindo carteira com caixa; exige cotações e câmbio completos. Não substitui Cron server-side.
+- [x] Limpeza de warnings nos módulos de mercado tocados.
+- [x] GitHub Actions #792 no commit de código `945a7d41a28e08834d92bca24b1211ac117c74f4`: TypeScript, 90 testes/22 arquivos, ESLint, npm audit (0 vulnerabilidades) e build de produção aprovados.
+- [x] Supabase Security Advisor: nenhum finding de segurança; nove tabelas privadas com RLS e 23 políticas.
+- [ ] Testes autenticados de ponta a ponta e RLS A/B: `auth.users` estava vazio (0 contas), portanto não foram criados usuários de teste em produção.
+- [ ] Round-trip positivo de restauração e teste de rollback em ambiente não produtivo.
+- [ ] Cron server-side de snapshots, allowlist Auth, QA visual real e WCAG ainda pendentes.
+- [ ] Nova publicação Preview bloqueada pelo limite diário da API Vercel (`api-deployments-free-per-day`, retry informado em 24h). Preview READY antigo não valida o head atual.
+
+**Situação:** código passou no CI, mas produto não liberado para produção. PR #17 continua draft; nenhuma alteração de produção ou merge realizado.
