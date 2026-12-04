@@ -65,6 +65,10 @@ export function calculateInvestorLedger(
   let cashInBaseCurrency = 0;
   let realizedPnlBase = 0;
   let incomeBase = 0;
+  const applyCash = (currency: string, delta: number, fx: number) => {
+    cashByCurrency[currency] = (cashByCurrency[currency] ?? 0) + delta;
+    cashInBaseCurrency += currency === baseCurrency ? delta : delta * fx;
+  };
 
   const ordered = [...entries].sort((a, b) =>
     a.happened_at.localeCompare(b.happened_at) || a.id.localeCompare(b.id),
@@ -105,7 +109,6 @@ export function calculateInvestorLedger(
         continue;
       }
       position.lastOperationAt = entry.happened_at;
-      position.fees += fees + taxes;
 
       if (PURCHASES.has(type)) {
         if (quantity <= 0 || gross <= 0) {
@@ -115,6 +118,8 @@ export function calculateInvestorLedger(
         position.quantity += quantity;
         position.costBasis += cost;
         position.costBasisBase += cost * fx;
+        position.fees += fees + taxes;
+        applyCash(currency, -cost, fx);
       } else if (SALES.has(type)) {
         if (quantity <= 0 || position.quantity + EPSILON < quantity) {
           warnings.push(`Operação ${entry.id}: venda maior que a posição disponível; não foi contabilizada.`);
@@ -126,6 +131,8 @@ export function calculateInvestorLedger(
         const disposedCostBase = averageCostBase * quantity;
         const realized = net - disposedCost;
         const realizedBase = net * fx - disposedCostBase;
+        position.fees += fees + taxes;
+        applyCash(currency, net, fx);
         position.quantity = Math.max(0, position.quantity - quantity);
         position.costBasis = Math.max(0, position.costBasis - disposedCost);
         position.costBasisBase = Math.max(0, position.costBasisBase - disposedCostBase);
@@ -138,20 +145,26 @@ export function calculateInvestorLedger(
           continue;
         }
         position.quantity *= quantity;
+        position.fees += fees + taxes;
       } else if (type === 'bonus') {
         if (quantity <= 0) {
           warnings.push(`Operação ${entry.id}: bonificação deve informar a quantidade recebida.`);
           continue;
         }
         position.quantity += quantity;
+        position.fees += fees + taxes;
       } else if (INCOME.has(type)) {
         position.income += net;
         position.incomeBase += net * fx;
         incomeBase += net * fx;
+        position.fees += fees + taxes;
+        applyCash(currency, net, fx);
       } else if (type === 'amortization') {
         position.income += net;
         position.incomeBase += net * fx;
         incomeBase += net * fx;
+        position.fees += fees + taxes;
+        applyCash(currency, net, fx);
         const basisReduction = Math.min(position.costBasis, Math.max(0, net));
         const basisReductionBase = Math.min(position.costBasisBase, Math.max(0, net * fx));
         position.costBasis -= basisReduction;
@@ -172,9 +185,7 @@ export function calculateInvestorLedger(
       warnings.push(`Operação ${entry.id}: tipo desconhecido "${type}"; não entrou no cálculo de caixa.`);
       continue;
     }
-    cashByCurrency[currency] = (cashByCurrency[currency] ?? 0) + cashDelta;
-    if (currency === baseCurrency) cashInBaseCurrency += cashDelta;
-    else cashInBaseCurrency += cashDelta * fx;
+    applyCash(currency, cashDelta, fx);
   }
 
   return {
