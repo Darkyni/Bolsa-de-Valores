@@ -20,7 +20,7 @@ export default async function InvestorPage() {
   const portfolios = (portfoliosData ?? []) as InvestorPortfolio[];
   const portfolioIds = portfolios.map((portfolio) => portfolio.id);
   let assets: InvestorAsset[] = [];
-  let transactions: InvestorTransaction[] = [];
+  const transactions: InvestorTransaction[] = [];
   let loadError = portfoliosError?.message ?? '';
 
   if (portfolioIds.length > 0) {
