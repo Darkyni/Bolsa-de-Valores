@@ -1,0 +1,37 @@
+import { redirect } from 'next/navigation';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { InvestorWorkspace, type InvestorAsset, type InvestorPortfolio, type InvestorTransaction } from '@/components/investor/investor-workspace';
+
+export default async function InvestorPage() {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return <main className="content"><section className="page-heading"><div><span className="eyebrow">KRYPTON INVESTOR</span><h1>Carteira privada</h1><p>O ambiente de autenticação ainda não está configurado neste deploy.</p></div></section><section className="panel" style={{padding:24}}><h2>Configuração necessária</h2><p>Adicione NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY às variáveis de ambiente da Vercel para habilitar o login com o Supabase Bolsa de Valores.</p></section></main>;
+  }
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login?next=/investor');
+
+  const { data: portfoliosData, error: portfoliosError } = await supabase
+    .from('investor_portfolios')
+    .select('id,name,base_currency,is_default')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: true });
+
+  const portfolios = (portfoliosData ?? []) as InvestorPortfolio[];
+  const portfolioIds = portfolios.map((portfolio) => portfolio.id);
+  let assets: InvestorAsset[] = [];
+  let transactions: InvestorTransaction[] = [];
+  let loadError = portfoliosError?.message ?? '';
+
+  if (portfolioIds.length > 0) {
+    const [assetsResult, transactionsResult] = await Promise.all([
+      supabase.from('investor_assets').select('id,asset_class,symbol,name,currency').eq('user_id', user.id).order('symbol'),
+      supabase.from('investor_transactions').select('id,portfolio_id,asset_id,transaction_type,quantity,unit_price,gross_amount,fees,taxes,currency,happened_at,notes').eq('user_id', user.id).in('portfolio_id', portfolioIds).order('happened_at', { ascending: false }).limit(100),
+    ]);
+    assets = (assetsResult.data ?? []) as InvestorAsset[];
+    transactions = (transactionsResult.data ?? []) as InvestorTransaction[];
+    loadError ||= assetsResult.error?.message ?? transactionsResult.error?.message ?? '';
+  }
+
+  return <InvestorWorkspace userId={user.id} email={user.email ?? ''} initialPortfolios={portfolios} initialAssets={assets} initialTransactions={transactions} loadError={loadError} />;
+}
