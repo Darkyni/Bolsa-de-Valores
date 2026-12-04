@@ -234,3 +234,10 @@ A feature is production-ready only after source/license review, automated tests,
 - [x] Additional integrity migration prevents destructive portfolio deletion: portfolios now have an archive timestamp, transaction/snapshot/income foreign keys restrict hard deletion, and subscriptions/redemptions require an asset reference.
 
 - [x] Hardened table grants after a direct privilege audit: anonymous roles have no table access; authenticated users cannot update/delete ledger transactions or hard-delete portfolios; only intended operations are granted per table.
+
+
+## 2026-12-04 — Dependency audit gate
+
+- [x] Added a dependency-security report step to the Quality gates workflow. It runs `npm audit --json` after the clean install and prints severity counts, affected package names, vulnerable version ranges, advisory references and whether npm reports an available fix.
+- [ ] Review the resulting advisory report and apply only compatible, verified dependency updates; do not use force upgrades without assessing breaking changes.
+- [ ] Commit a reproducible lockfile and switch CI to `npm ci` after confirming the resolved dependency tree.
