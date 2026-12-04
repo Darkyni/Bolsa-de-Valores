@@ -3,7 +3,7 @@ import { AuthForm } from '@/components/auth/auth-form';
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const params = await searchParams;
   const requested = params.next ?? '/investor';
-  const nextPath = requested.startsWith('/') && !requested.startsWith('//') && !requested.includes('\\\\') ? requested : '/investor';
+  const nextPath = requested.startsWith('/') && !requested.startsWith('//') && !requested.includes('\\') ? requested : '/investor';
 
   return (
     <main className="content">
