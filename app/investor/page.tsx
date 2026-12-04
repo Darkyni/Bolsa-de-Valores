@@ -24,13 +24,32 @@ export default async function InvestorPage() {
   let loadError = portfoliosError?.message ?? '';
 
   if (portfolioIds.length > 0) {
-    const [assetsResult, transactionsResult] = await Promise.all([
-      supabase.from('investor_assets').select('id,asset_class,symbol,name,currency').eq('user_id', user.id).order('symbol'),
-      supabase.from('investor_transactions').select('id,portfolio_id,asset_id,transaction_type,quantity,unit_price,gross_amount,fees,taxes,fx_to_base,currency,happened_at,notes').eq('user_id', user.id).in('portfolio_id', portfolioIds).order('happened_at', { ascending: false }).limit(100),
-    ]);
+    const assetsResult = await supabase
+      .from('investor_assets')
+      .select('id,asset_class,symbol,name,currency')
+      .eq('user_id', user.id)
+      .order('symbol');
     assets = (assetsResult.data ?? []) as InvestorAsset[];
-    transactions = (transactionsResult.data ?? []) as InvestorTransaction[];
-    loadError ||= assetsResult.error?.message ?? transactionsResult.error?.message ?? '';
+
+    // Paginate the append-only ledger so position calculations never silently use only the latest 100 rows.
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from('investor_transactions')
+        .select('id,portfolio_id,asset_id,transaction_type,quantity,unit_price,gross_amount,fees,taxes,fx_to_base,currency,happened_at,notes,reversal_of')
+        .eq('user_id', user.id)
+        .in('portfolio_id', portfolioIds)
+        .order('happened_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, from + 999);
+      if (error) {
+        loadError ||= error.message;
+        break;
+      }
+      const page = (data ?? []) as InvestorTransaction[];
+      transactions.push(...page);
+      if (page.length < 1000) break;
+    }
+    loadError ||= assetsResult.error?.message ?? '';
   }
 
   return <InvestorWorkspace userId={user.id} email={user.email ?? ''} initialPortfolios={portfolios} initialAssets={assets} initialTransactions={transactions} loadError={loadError} />;
