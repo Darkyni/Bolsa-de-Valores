@@ -5944,3 +5944,30 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
 :root[data-theme="night"] .asset-detail-tabs {background:rgba(29,23,36,.96);border-color:#493854;}
 :root[data-theme="night"] .asset-detail-tabs button {color:#c8b9d2;}
 :root[data-theme="night"] .asset-detail-tabs button.active {background:#382448;border-color:#74518a;color:#fff;}
+
+
+/* Krypton Investor — goals, income calendar and live valuation */
+.secondary-tool-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:34px;padding:8px 11px;border:1px solid var(--line);
+  border-radius:4px;background:var(--surface, #fff);color:var(--ink);
+  font-size:10px;font-weight:650;cursor:pointer;
+}
+.secondary-tool-button:disabled {opacity:.55;cursor:not-allowed;}
+.finance-tool-panel .tool-title h3 {font:700 15px var(--display);letter-spacing:-.25px;margin:4px 0 0;color:var(--ink);}
+.portfolio-goal-track {height:7px;width:100%;overflow:hidden;border-radius:99px;background:var(--line);margin:7px 0 12px;}
+.portfolio-goal-track span {display:block;height:100%;border-radius:inherit;background:var(--blue);transition:width .2s ease;}
+.section-heading small {display:block;margin-top:5px;color:var(--muted, #82909d);font-size:10px;}
+:root[data-theme="night"] .secondary-tool-button {background:#28212f;border-color:#4a3c54;color:#f4edf8;}
+:root[data-theme="night"] .portfolio-goal-track {background:#3b3044;}
+:root[data-theme="night"] .portfolio-goal-track span {background:#bd91df;}
+@media(max-width:760px) {
+  .portfolio-grid {grid-template-columns:1fr;}
+  .portfolio-summary {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:420px) {
+  .portfolio-summary {gap:7px;}
+  .portfolio-summary article {padding:11px;}
+  .portfolio-summary strong {font-size:16px;}
+  .holding-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
