@@ -268,3 +268,14 @@ A feature is production-ready only after source/license review, automated tests,
 - [ ] Confirm the current Vercel preview deployment for the latest commit. Do not merge or deploy to Production until all release gates pass.
 
 **Important calculation limits:** reference quotes are not available for every asset class or ticker; provider values may be delayed or indicative. Current portfolio-wide market value and total return remain intentionally withheld where a complete, currency-consistent valuation cannot be proven.
+
+
+## 2026-12-04 — lockfile and scenario simulation
+
+- [x] Generated and committed `package-lock.json` (lockfile v3) after the quality gates succeeded; commit: `d7cfe18a626c3171f363b67a615104d46498e612`.
+- [x] Quality workflow now uses `npm ci` whenever the committed lockfile exists; the first clean generation path remains available only for bootstrapping.
+- [x] Added a projection engine with monthly contributions, effective annual return, annual fee drag and inflation-adjusted purchasing power for 1–20 years.
+- [x] Added editable simulation assumptions to the investor workspace. Results are explicitly illustrative and exclude taxes, spreads, volatility and asset-specific events.
+- [x] Added four projection tests covering contributions, inflation, fee drag and invalid inputs.
+- [ ] A fresh push-triggered quality run must verify the committed lockfile via `npm ci` and the new simulation UI.
+- [ ] Vercel's latest commit check reports a build-rate-limit failure on the Hobby plan; the previous preview may not include the newest investor features until Vercel permits another build.
