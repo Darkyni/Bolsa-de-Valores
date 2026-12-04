@@ -433,3 +433,38 @@ Performance calculation hardening:
 - [x] Confirmadas `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` nos três alvos da Vercel: Development, Preview e Production.
 - [x] Development recebeu os mesmos valores públicos já utilizados por Preview; valores não são registrados aqui.
 - [ ] Nova implantação Preview do código atual continua bloqueada pela quota diária da API Vercel.
+
+
+## 2026-12-04 — Krypton Investor integrado à plataforma principal
+
+- [x] PR #17 foi retirado do estado draft, revisado e integrado à branch `main`.
+- [x] Commit de merge: `74b9e35ae567fe0def0f5ff476bb765f1302c74f`.
+- [x] CI do PR #17 (#813) passou: TypeScript, testes, ESLint, npm audit e build de produção.
+- [x] CI do commit de merge (#814) passou nos mesmos gates.
+- [x] Navegação principal inclui Krypton Investor e acesso à autenticação; página inicial apresenta acesso ao módulo.
+- [x] Rotas `/login` e `/investor` estão no código integrado.
+- [x] Projeto Supabase correto preservado: `eckyuuwvwaeanrdmrupa`; migrations 004–012 registradas.
+- [x] Supabase Security Advisor sem findings de segurança; 16 avisos de performance são INFO (índices ainda não utilizados), sem ação destrutiva tomada.
+- [x] Runtime Errors Vercel consultados na janela de 24h: nenhum erro agregado encontrado.
+- [ ] Publicação Production do commit de merge: bloqueada pela quota Vercel `api-deployments-free-per-day` (HTTP 402; retry em 24h). O domínio principal ainda não foi confirmado com o commit de merge.
+- [ ] E2E de cadastro, confirmação, login/logout, recuperação e sessão com contas não produtivas.
+- [ ] Testes de isolamento RLS A/B com duas contas não produtivas.
+- [ ] Teste positivo de backup/restauração, idempotência e rollback em ambiente de teste.
+- [ ] Implementar snapshot diário server-side independente do acesso do usuário.
+- [ ] Confirmar allowlist de redirects do Supabase Auth.
+- [ ] QA visual em navegador real: desktop/mobile, claro/escuro, teclado e WCAG 2.2 AA.
+
+**Status de liberação:** código integrado e CI aprovado; Production pendente por quota Vercel e critérios E2E/QA não comprovados. Não declarar conclusão integral até fechar as pendências.
+
+
+## 2026-12-04 — snapshot diário server-side
+
+- [x] Implementado endpoint protegido `/api/cron/investor-snapshots`.
+- [x] A rotina usa credenciais server-side do Supabase e autenticação por `CRON_SECRET`; segredo criado como variável sensível somente em Production.
+- [x] A rotina pagina carteiras/ativos/transações, calcula posições e só registra snapshot se todas as cotações e taxas de câmbio necessárias estiverem disponíveis.
+- [x] Upsert idempotente por carteira/data; snapshots incompletos são ignorados.
+- [x] Agenda diária configurada em `vercel.json`: 23:55 UTC (20:55 America/Recife).
+- [x] CI #823 passou: TypeScript, testes, ESLint, npm audit e build.
+- [ ] Integrar esta branch de hardening à `main` após revisão.
+- [ ] Publicar novo Production deployment; quota diária da Vercel ainda bloqueia.
+- [ ] Validar endpoint autenticado, primeira execução e resultado real do Cron após a publicação.

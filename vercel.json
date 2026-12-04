@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/investor-snapshots",
+      "schedule": "55 23 * * *"
+    }
+  ]
+}
