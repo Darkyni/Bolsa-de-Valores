@@ -97,6 +97,12 @@ export function InvestorWorkspace({
   const [simulationInflation, setSimulationInflation] = useState('4.5');
   const [simulationFee, setSimulationFee] = useState('0');
   const [simulationYears, setSimulationYears] = useState('10');
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'portfolio' | 'history' | 'projections'>('portfolio');
+  const [projectionHorizon, setProjectionHorizon] = useState('1');
+  const [focusExpectations, setFocusExpectations] = useState<Array<{indicator:string;referenceYear:string;median:number;minimum:number|null;maximum:number|null;respondents:number|null;surveyDate:string|null}>>([]);
+  const [focusStatus, setFocusStatus] = useState<'loading'|'ready'|'unavailable'>('loading');
+  const [focusMessage, setFocusMessage] = useState('');
 
   const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
   const selectedAsset = assets.find((item) => item.id === assetId);
@@ -278,6 +284,52 @@ export function InvestorWorkspace({
     () => calculateInvestorAllocation(ledger.positions, assets, quotes, ledger.cashByCurrency, baseCurrency, fxRates),
     [ledger.positions, assets, quotes, ledger.cashByCurrency, baseCurrency, fxRates],
   );
+  const portfolioValuation = useMemo(() => calculatePortfolioValuation(ledger.positions, quotes, ledger.cashByCurrency, baseCurrency, fxRates), [ledger.positions, quotes, ledger.cashByCurrency, baseCurrency, fxRates]);
+  const investedCapital = ledger.positions.reduce((sum, position) => sum + position.costBasisBase, 0);
+  const unrealizedResult = ledger.positions.reduce((sum, position) => {
+    const quote = quotes[position.assetId];
+    const fx = position.currency === baseCurrency ? 1 : fxRates[position.currency];
+    if (!quote || quote.currency !== position.currency || !Number.isFinite(fx)) return sum;
+    return sum + (position.quantity * quote.price - position.costBasis) * fx;
+  }, 0);
+  const totalInvestmentResult = unrealizedResult + ledger.realizedPnlBase + ledger.incomeBase;
+  const totalReturnPercent = investedCapital > 0 ? totalInvestmentResult / investedCapital * 100 : null;
+  const currentMarketValue = portfolioValuation.complete ? portfolioValuation.marketValue : null;
+  const selectedPosition = ledger.positions.find((position) => position.assetId === selectedAssetId) ?? null;
+  const selectedAsset = assets.find((asset) => asset.id === selectedAssetId) ?? null;
+  const selectedQuote = selectedAssetId ? quotes[selectedAssetId] : undefined;
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/market-data/expectations', { cache: 'no-store' }).then(async (response) => {
+      const payload = await response.json() as { results?: Array<{indicator:string;referenceYear:string;median:number;minimum:number|null;maximum:number|null;respondents:number|null;surveyDate:string|null}>; message?: string };
+      if (!response.ok || !payload.results?.length) throw new Error(payload.message || 'Expectativas Focus indisponíveis.');
+      if (active) { setFocusExpectations(payload.results); setFocusStatus('ready'); }
+    }).catch((reason: unknown) => {
+      if (active) { setFocusStatus('unavailable'); setFocusMessage(reason instanceof Error ? reason.message : 'Consulta indisponível.'); }
+    });
+    return () => { active = false; };
+  }, []);
+
+  const projectionYears = Number(projectionHorizon);
+  const currentYear = new Date().getFullYear();
+  const focusMedian = (indicator: string) => {
+    const rows = focusExpectations.filter((row) => row.indicator === indicator).sort((a,b) => Number(a.referenceYear)-Number(b.referenceYear));
+    const values = Array.from({length:Math.max(1,Math.ceil(projectionYears))},(_,i) => rows.find((row)=>Number(row.referenceYear)===currentYear+i)?.median ?? rows.filter((row)=>Number(row.referenceYear)<=currentYear+i).at(-1)?.median ?? null).filter((v):v is number=>v!==null&&Number.isFinite(v));
+    return values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
+  };
+  const focusSelic = focusMedian('Selic');
+  const focusIpca = focusMedian('IPCA');
+  const projectionScenarios = currentMarketValue === null || focusSelic === null ? [] : [
+    {label:'Conservador',rate:Math.max(-90,focusSelic-2.5)},
+    {label:'Base',rate:focusSelic},
+    {label:'Otimista',rate:focusSelic+2.5},
+  ].map((scenario) => {
+    const nominal = currentMarketValue * Math.pow(1+scenario.rate/100,projectionYears);
+    const real = focusIpca === null ? null : nominal/Math.pow(1+focusIpca/100,projectionYears);
+    return {...scenario,nominal,real,gain:nominal-currentMarketValue};
+  });
+
   const metrics = useMemo(() => ({
     operations: visibleTransactions.length,
     volume: visibleTransactions.reduce((sum, item) => sum + numberValue(item.gross_amount) * numberValue(item.fx_to_base || 1), 0),
@@ -622,11 +674,11 @@ export function InvestorWorkspace({
         <div className="section-heading"><div><span className="eyebrow">VISÃO DA CARTEIRA</span><h2>Resumo patrimonial</h2></div>
           {portfolios.length > 0 && <div className="section-actions"><label>Carteira<select value={activePortfolioId} onChange={(event) => setActivePortfolioId(event.target.value)}>{portfolios.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><button type="button" className="text-button" onClick={() => void archivePortfolio()} disabled={busy}>Arquivar carteira</button></div>}
         </div>
-        <div className="portfolio-summary">
-          <article><span>Ativos cadastrados</span><strong>{assets.length}</strong><small>Instrumentos registrados na conta</small></article>
-          <article><span>Operações registradas</span><strong>{metrics.operations}</strong><small>Livro de movimentações</small></article>
-          <article><span>Volume movimentado</span><strong>{money(metrics.volume, baseCurrency)}</strong><small>Volume convertido pela taxa registrada em cada operação; não é patrimônio atual</small></article>
-          <article><span>Rendimentos lançados</span><strong>{money(metrics.income, baseCurrency)}</strong><small>Rendimentos convertidos para a moeda-base</small></article>
+        <div className="portfolio-summary ki-summary">
+          <article><span>Patrimônio atual</span><strong>{currentMarketValue === null ? '—' : money(currentMarketValue, baseCurrency)}</strong><small>{currentMarketValue === null ? 'Aguardando cotações/câmbio completos' : 'Valor de mercado + caixa'}</small></article>
+          <article><span>Capital investido</span><strong>{money(investedCapital, baseCurrency)}</strong><small>Custo das posições abertas</small></article>
+          <article><span>Resultado acumulado</span><strong className={totalInvestmentResult >= 0 ? 'positive-value' : 'negative-value'}>{money(totalInvestmentResult, baseCurrency)}</strong><small>Realizado, não realizado e proventos</small></article>
+          <article><span>Rentabilidade</span><strong>{totalReturnPercent === null ? '—' : (totalReturnPercent > 0 ? '+' : '') + totalReturnPercent.toFixed(2) + '%'}</strong><small>Sobre o custo das posições abertas</small></article>
         </div>
         <p className="tool-legal">O patrimônio de mercado e a rentabilidade aparecem quando todas as posições e moedas têm cobertura de cotação/câmbio compatível. Valores manuais e cotações de referência são identificados; dados incompletos não são estimados.</p>
       </section>
