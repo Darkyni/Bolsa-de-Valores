@@ -5853,3 +5853,60 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
 :root[data-theme="night"] .app-frame-content .equities-experience .equities-filter-row label>span {
   color:#c8b9d2!important;
 }
+
+/* KRYPTON · Ações brasileiras: harmonizar cabeçalho "Todas as ações" e lista no tema noturno */
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-list-column {
+  background:#1d1724!important;
+  color:#f6effb!important;
+  border-color:#493854!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-list-heading,
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-list-foot {
+  background:#1d1724!important;
+  color:#c8b9d2!important;
+  border-color:#493854!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-list-heading h3 {
+  color:#f6effb!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-list-heading p,
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-list-foot span {
+  color:#b9a9c4!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-scroll {
+  background:#211a29!important;
+  scrollbar-color:#594269 #211a29!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-table-head {
+  background:#292033!important;
+  color:#c8b9d2!important;
+  border-bottom-color:#493854!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-stock-row,
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-stock-row:visited {
+  background:#211a29!important;
+  color:#f6effb!important;
+  border-bottom:1px solid #493854!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-stock-row:hover {
+  background:#30243a!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-stock-row.active,
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-stock-row[aria-pressed="true"] {
+  background:#382448!important;
+  color:#fff!important;
+  box-shadow:inset 3px 0 #bd75f0!important;
+  border-bottom-color:#594269!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-company-text strong,
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-row-price {
+  color:#f6effb!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-company-text small {
+  color:#c8b9d2!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-symbol {
+  background:#382448!important;
+  color:#e2c1fb!important;
+  border-color:#594269!important;
+}
