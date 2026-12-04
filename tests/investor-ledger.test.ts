@@ -29,7 +29,7 @@ describe('Krypton Investor ledger consolidation', () => {
 
   it('does not allow a sale larger than the available position', () => {
     const result = calculateInvestorLedger([row('1', 'sell', 1, 20)]);
-    expect(result.positions[0].quantity).toBe(0);
+    expect(result.positions).toHaveLength(0);
     expect(result.warnings).toHaveLength(1);
   });
 
