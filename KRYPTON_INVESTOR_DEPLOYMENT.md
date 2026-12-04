@@ -60,3 +60,15 @@ Os fluxos usam `/auth/callback` e `/auth/reset-password`. A presença das variá
 ## Status
 
 Código integrado no `main`; CI aprovado; publicação Production pendente por limite da Vercel; testes E2E e QA visual pendentes.
+
+ 
+## Automação de snapshots — branch de continuidade
+
+- Endpoint: `/api/cron/investor-snapshots`.
+- Agenda em `vercel.json`: `55 23 * * *` UTC (20:55 no fuso America/Recife).
+- `CRON_SECRET` criado como variável sensível no ambiente Production.
+- `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` estão configuradas em Production e são usadas apenas no servidor.
+- O endpoint autentica o cabeçalho Bearer, pagina os dados, usa as rotas internas de cotações/câmbio, exige cobertura completa e faz upsert idempotente.
+- CI #823 da branch `feature/krypton-investor-release-hardening`: aprovado.
+
+A agenda só será registrada/ativada depois que essa branch for integrada e um novo deployment Production for concluído. Não testar o endpoint de Preview com o segredo de produção nem expor qualquer chave em cliente.
