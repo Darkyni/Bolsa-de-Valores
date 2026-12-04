@@ -5971,3 +5971,22 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
   .portfolio-summary strong {font-size:16px;}
   .holding-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}
 }
+
+
+/* Investor forms and snapshot actions */
+.finance-fields select,.portfolio-form select {
+  width:100%;min-width:0;height:39px;padding:0 10px;
+  border:1px solid #dce2e8;border-radius:4px;
+  background:#fff;color:var(--ink);font:12px var(--mono);
+}
+.finance-fields select:focus,.portfolio-form select:focus {
+  outline:none;border-color:#7892a9;box-shadow:0 0 0 2px #426b9117;
+}
+.section-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+:root[data-theme="night"] .finance-fields select,
+:root[data-theme="night"] .portfolio-form select {
+  background:#211b29;border-color:#4a3c54;color:#f4edf8;
+}
+@media(max-width:520px) {
+  .section-actions {width:100%;justify-content:flex-start;}
+}
