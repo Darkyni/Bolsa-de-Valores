@@ -377,3 +377,22 @@ Performance calculation hardening:
 - [x] Consultadas as oito políticas atualizadas diretamente em `pg_policies`; todas contêm a verificação de carteira ativa esperada.
 - [x] Supabase Security Advisor executado após a migração: nenhum lint de segurança retornado.
 - [ ] Teste comportamental de INSERT/UPDATE/DELETE usando sessões de usuário permanece pendente até existir ambiente de teste autenticado não produtivo.
+
+
+## 2026-12-04 — hardening and auth recovery
+
+- [x] Added migration `krypton_investor_query_performance` to the existing Bolsa de Valores Supabase project. It optimizes investor RLS predicates with scalar `(select auth.uid())` evaluation and adds indexes for the seven composite ownership foreign keys.
+- [x] Verified migration registration and all seven indexes directly in PostgreSQL.
+- [x] Re-ran Supabase security checks after the migration: security issue list is empty and the security check completed successfully.
+- [x] Added password-recovery request to the login form and a dedicated password-reset page that validates the recovery session and requires matching passwords (minimum eight characters).
+- [x] Confirmed current branch head: `f8bf7250b89b9be878778257089f2bde0e604ce6`.
+- [x] A fresh Vercel Preview deployment was created for this head and entered QUEUED state at the time of this status update. The previous READY Preview on `38b84a2` is not a validation of the new password-recovery changes.
+- [ ] GitHub Actions for the current head are still running; do not mark the latest code validated until the final run succeeds.
+- [ ] Complete live auth tests (signup, email confirmation, login/logout, recovery, reset) and two-user RLS isolation with non-production accounts.
+- [ ] Confirm Supabase Auth redirect allowlist includes the exact Preview host and production domain; do not assume email links work until confirmed.
+- [ ] Restore/import remains disabled until atomic restore with ownership and idempotency checks is implemented and tested.
+- [ ] Automatic snapshots remain pending: current snapshots are on-demand and no verified server-side quote/FX snapshot worker is active.
+- [ ] Visual browser QA in both themes and responsive breakpoints remains pending; the browser inspection endpoint did not expose the Preview pages during this run.
+- [ ] The current Preview deployment must reach READY and its /login and /investor routes must be inspected before release.
+
+**Release status:** not production-ready yet. Production has not been changed, PR #17 remains draft, and no merge was performed.
