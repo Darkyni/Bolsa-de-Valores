@@ -365,3 +365,15 @@ Performance calculation hardening:
 - [ ] QA visual em navegador real, nos dois temas e em mobile/desktop; a compilação não substitui esse teste.
 - [ ] O Preview Vercel READY existente não corresponde ao head atual; a cota de deployments do plano Hobby bloqueia uma nova publicação até a liberação do limite.
 - [ ] Não mesclar nem publicar em Production sem concluir os gates e receber autorização explícita do proprietário.
+
+
+## 2026-12-04 — bloqueio de gravação em carteiras arquivadas
+
+- [x] Identificada uma lacuna: as políticas RLS anteriores ainda permitiam tentativas de inserir operações, fotografias e eventos em carteiras arquivadas por chamadas diretas à API.
+- [x] Criada e aplicada a migração `krypton_investor_archive_write_lock` no projeto Supabase Bolsa de Valores (`eckyuuwvwaeanrdmrupa`).
+- [x] Operações, fotografias e eventos de renda agora exigem carteira pertencente ao usuário e não arquivada.
+- [x] Metas vinculadas a carteira arquivada ficam bloqueadas para criação, edição e exclusão; metas sem carteira continuam permitidas.
+- [x] Registros existentes continuam legíveis e preservados; o livro de operações permanece append-only.
+- [x] Consultadas as oito políticas atualizadas diretamente em `pg_policies`; todas contêm a verificação de carteira ativa esperada.
+- [x] Supabase Security Advisor executado após a migração: nenhum lint de segurança retornado.
+- [ ] Teste comportamental de INSERT/UPDATE/DELETE usando sessões de usuário permanece pendente até existir ambiente de teste autenticado não produtivo.
