@@ -344,3 +344,24 @@ Performance calculation hardening:
 - [x] `npm audit` reports zero vulnerabilities across all severities.
 - [x] PR #17 description updated with delivered features and explicit release gates.
 - [ ] A fresh Vercel Preview could not be created: Vercel API returned `api-deployments-free-per-day` payment_required, limit exceeded for the day (retry after 24 hours). Existing READY Preview is on an older commit and is not evidence of the current head.
+
+
+## 2026-12-04 — gestão segura de carteiras e validação atualizada
+
+- [x] Adicionado arquivamento de carteiras pela interface, sem exclusão física e sem apagar operações, fotografias ou eventos relacionados.
+- [x] A listagem da área privada filtra carteiras arquivadas; o arquivamento remove a carteira da seleção ativa.
+- [x] O arquivamento redefine a carteira como não padrão antes de ocultá-la, permitindo criar uma nova carteira padrão quando necessário.
+- [x] O cadastro impede duplicidade de ativo pela combinação classe + ticker normalizado, mantendo a restrição única no banco como última barreira.
+- [x] Corrigido texto de interface que ainda dizia que o valor de mercado e a rentabilidade não eram exibidos.
+- [x] Branch atual: `da7d79cd366146122a0af1eec62ee3dfd563af92`.
+- [x] GitHub Actions no push e no PR #17: `npm ci`, auditoria (0 vulnerabilidades), TypeScript, 90 testes em 22 arquivos, ESLint e build de produção aprovados.
+- [x] O build confirmou a geração das rotas privadas `/investor` e `/login`.
+
+### Pendências reais antes de produção
+
+- [ ] Importação/restauração de backup: não habilitar até existir validação integral e operação atômica que evite restauração parcial do livro append-only.
+- [ ] Testar signup, confirmação de e-mail, login/logout e isolamento RLS entre duas contas em ambiente não produtivo.
+- [ ] Testar arquivamento com carteiras vazias e com histórico, inclusive a criação posterior de nova carteira padrão.
+- [ ] QA visual em navegador real, nos dois temas e em mobile/desktop; a compilação não substitui esse teste.
+- [ ] O Preview Vercel READY existente não corresponde ao head atual; a cota de deployments do plano Hobby bloqueia uma nova publicação até a liberação do limite.
+- [ ] Não mesclar nem publicar em Production sem concluir os gates e receber autorização explícita do proprietário.
