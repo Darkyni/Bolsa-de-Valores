@@ -304,3 +304,112 @@ button:disabled { cursor:not-allowed; opacity:.58; }
   .app-topbar-actions { gap:8px !important; }
   .investor-entry-link, .investor-login-link { min-height:38px; padding-inline:9px; }
 }
+
+
+/* Hotfix visual mobile + night theme: stronger surfaces and separated actions. */
+:root[data-theme="night"] {
+  --bg: #24232d;
+  --surface: #302f3a;
+  --surface-raised: #3a3946;
+  --surface-soft: #454351;
+  --ink: #f7f5fa;
+  --muted: #d0cbd8;
+  --line: #595564;
+  --brand: #c69ae8;
+  --brand-strong: #d7b4f0;
+  --brand-soft: #494052;
+  --brand-ink: #ecdafa;
+  --positive: #83dfb5;
+  --negative: #ff9da5;
+  --warning: #f4cf82;
+  --shadow-card: 0 2px 10px rgba(0,0,0,.12), 0 10px 26px rgba(0,0,0,.10);
+  --shadow-pop: 0 18px 48px rgba(0,0,0,.28);
+}
+:root[data-theme="night"] body,
+:root[data-theme="night"] .app-frame,
+:root[data-theme="night"] .app-frame-main,
+:root[data-theme="night"] .app-frame-content { background:var(--bg); color:var(--ink); }
+:root[data-theme="night"] .app-sidebar { background:#292833; color:var(--ink); }
+:root[data-theme="night"] .app-topbar,
+:root[data-theme="night"] .panel,
+:root[data-theme="night"] .indicator-card,
+:root[data-theme="night"] .auth-panel,
+:root[data-theme="night"] .ki-tools,
+:root[data-theme="night"] .ki-tabs,
+:root[data-theme="night"] .ki-modal,
+:root[data-theme="night"] .ki-summary article,
+:root[data-theme="night"] .ki-carousel .holding-row,
+:root[data-theme="night"] .ki-projection-card,
+:root[data-theme="night"] .ki-detail-grid article,
+:root[data-theme="night"] .market-overview-quote,
+:root[data-theme="night"] .finance-tool-panel,
+:root[data-theme="night"] .market-module-status {
+  background:var(--surface)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+:root[data-theme="night"] :where(p, span, small, label, th, td, strong, h1, h2, h3) { text-shadow:none; }
+:root[data-theme="night"] .muted,
+:root[data-theme="night"] .tool-legal,
+:root[data-theme="night"] .page-heading p,
+:root[data-theme="night"] .ki-history-row small { color:var(--muted)!important; }
+:root[data-theme="night"] .ki-tabs button { color:var(--muted); }
+:root[data-theme="night"] .ki-tabs button.active { background:var(--brand-strong); border-color:var(--brand-strong); color:#241b2b; }
+:root[data-theme="night"] .ki-detail-grid article,
+:root[data-theme="night"] .ki-projection-card { background:var(--surface-raised)!important; }
+:root[data-theme="night"] :where(input, select, textarea) { background:var(--surface-raised)!important; color:var(--ink)!important; border-color:var(--line)!important; }
+:root[data-theme="night"] .mobile-bottom-nav,
+:root[data-theme="night"] .mobile-more-panel { background:var(--surface)!important; color:var(--ink)!important; border-color:var(--line)!important; }
+
+/* On narrow screens the top actions become a deliberate two-column control group. */
+@media (max-width:760px) {
+  .app-topbar {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:center;
+    gap:12px;
+    min-height:unset;
+    padding:13px 14px;
+  }
+  .app-breadcrumb { width:100%; font-size:9px; }
+  .app-topbar-actions {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    justify-content:stretch;
+    gap:10px!important;
+    width:100%;
+  }
+  .app-topbar-actions > .investor-entry-link,
+  .app-topbar-actions > .investor-login-link {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-width:0;
+    min-height:44px;
+    margin:0!important;
+    padding:9px 10px!important;
+    border-radius:10px;
+    font-size:12px!important;
+    line-height:1.25;
+    white-space:normal;
+    text-align:center;
+  }
+  .app-topbar-actions > .eye-comfort-toggle {
+    grid-column:1 / -1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-height:42px;
+    margin:0!important;
+  }
+  .app-topbar-actions > .app-topbar-status { display:none!important; }
+}
+@media (max-width:390px) {
+  .app-topbar-actions { gap:9px!important; }
+  .app-topbar-actions > .investor-entry-link,
+  .app-topbar-actions > .investor-login-link { min-height:46px; padding-inline:7px!important; font-size:11px!important; }
+}
