@@ -311,6 +311,34 @@ export function InvestorWorkspace({
     setNotice('Preço manual salvo para ' + asset.symbol + '.'); router.refresh();
   }
 
+  function exportPortfolioBackup() {
+    if (!currentPortfolio) return setError('Selecione uma carteira para exportar.');
+    const assetIds = new Set(visibleTransactions.map((item) => item.asset_id).filter((id): id is string => Boolean(id)));
+    const backup = {
+      format: 'krypton-investor-backup',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      portfolio: currentPortfolio,
+      assets: assets.filter((asset) => assetIds.has(asset.id)),
+      transactions: visibleTransactions,
+      snapshots: snapshots.filter((item) => item.portfolio_id === activePortfolioId),
+      goals: goals.filter((item) => item.portfolio_id === activePortfolioId),
+      incomeEvents: incomeEvents.filter((item) => item.portfolio_id === activePortfolioId),
+      note: 'Exportação de segurança. Este arquivo ainda não possui rotina automática de restauração/importação.',
+    };
+    const content = JSON.stringify(backup, null, 2);
+    const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'krypton-investor-' + currentPortfolio.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setNotice('Arquivo de segurança exportado. Guarde-o em local privado e protegido.');
+  }
+
   async function createPortfolioSnapshot() {
     setError(''); setNotice('');
     if (!activePortfolioId) return setError('Selecione uma carteira antes de salvar uma fotografia patrimonial.');
@@ -514,7 +542,7 @@ export function InvestorWorkspace({
       )}
 
       <section className="section-block">
-        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || ledger.positions.length === 0}>Salvar fotografia</button></div></div>
+        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><button type="button" className="text-button" onClick={exportPortfolioBackup}>Exportar backup JSON</button><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || ledger.positions.length === 0}>Salvar fotografia</button></div></div>
         {quotesError && <div className="notice" role="status"><div><strong>Algumas cotações não foram atualizadas</strong><p>{quotesError}</p></div></div>}
         {ledger.positions.length === 0 ? <div className="tool-empty"><BriefcaseBusiness size={22}/><strong>Sem posições calculáveis</strong><span>Registre compras, subscrições ou bonificações para consolidar seus ativos.</span></div> : <div className="panel"><div className="portfolio-holdings">{ledger.positions.map((position) => {
           const asset = assets.find((entry) => entry.id === position.assetId);
