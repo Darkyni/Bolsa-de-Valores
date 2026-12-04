@@ -51,6 +51,20 @@ describe('Krypton Investor ledger consolidation', () => {
     expect(result.incomeBase).toBe(7);
   });
 
+  it('settles buys, sales and fees in the portfolio cash balance', () => {
+    const result = calculateInvestorLedger([
+      row('1', 'buy', 10, 100), row('2', 'sell', 4, 60, 1),
+    ]);
+    expect(result.cashByCurrency.BRL).toBe(-41);
+    expect(result.cashInBaseCurrency).toBe(-41);
+  });
+
+  it('subtracts transfer fees from the net cash movement', () => {
+    const deposit = { ...row('1', 'contribution', 0, 100, 2), asset_id: null };
+    const result = calculateInvestorLedger([deposit]);
+    expect(result.cashByCurrency.BRL).toBe(98);
+  });
+
   it('converts foreign currency cash flows using the recorded transaction FX', () => {
     const foreign = { ...row('1', 'contribution', 0, 100, 0, 5), asset_id: null, currency: 'USD' };
     const result = calculateInvestorLedger([foreign], 'BRL');
