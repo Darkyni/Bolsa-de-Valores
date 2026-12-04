@@ -26,7 +26,7 @@ const assetLabels: Record<string, string> = {
 };
 const money = (value: number, currency = 'BRL') => new Intl.NumberFormat('pt-BR', { style: 'currency', currency }).format(value);
 const numberValue = (value: number | string | null) => Number(value ?? 0);
-const requiredAssetTypes = new Set(['buy','sell','dividend','jcp','fii_income','interest','amortization','split','bonus']);
+const requiredAssetTypes = new Set(['buy','sell','dividend','jcp','fii_income','interest','amortization','subscription','redemption','split','bonus']);
 
 export function InvestorWorkspace({
   userId, email, initialPortfolios, initialAssets, initialTransactions, loadError,
