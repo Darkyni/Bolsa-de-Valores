@@ -313,7 +313,7 @@ export function InvestorWorkspace({
 
   function exportPortfolioBackup() {
     if (!currentPortfolio) return setError('Selecione uma carteira para exportar.');
-    const assetIds = new Set(visibleTransactions.map((item) => item.asset_id).filter((id): id is string => Boolean(id)));
+    const assetIds = new Set([...visibleTransactions.map((item) => item.asset_id), ...incomeEvents.filter((item) => item.portfolio_id === activePortfolioId).map((item) => item.asset_id)].filter((id): id is string => Boolean(id)));
     const backup = {
       format: 'krypton-investor-backup',
       version: 1,
@@ -322,7 +322,7 @@ export function InvestorWorkspace({
       assets: assets.filter((asset) => assetIds.has(asset.id)),
       transactions: visibleTransactions,
       snapshots: snapshots.filter((item) => item.portfolio_id === activePortfolioId),
-      goals: goals.filter((item) => item.portfolio_id === activePortfolioId),
+      goals: goals.filter((item) => item.portfolio_id === activePortfolioId || item.portfolio_id === null),
       incomeEvents: incomeEvents.filter((item) => item.portfolio_id === activePortfolioId),
       note: 'Exportação de segurança. Este arquivo ainda não possui rotina automática de restauração/importação.',
     };
@@ -335,7 +335,7 @@ export function InvestorWorkspace({
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice('Arquivo de segurança exportado. Guarde-o em local privado e protegido.');
   }
 
