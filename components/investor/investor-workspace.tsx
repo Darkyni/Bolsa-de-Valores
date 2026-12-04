@@ -8,6 +8,7 @@ import { calculateInvestorLedger } from '@/lib/investor/ledger';
 import { simulateInvestorPlan } from '@/lib/investor/simulation';
 
 export type InvestorGoal = { id: string; portfolio_id: string | null; name: string; target_amount: number | string; current_amount: number | string; currency: string; target_date: string | null; status: string };
+export type InvestorSnapshot = { id: string; portfolio_id: string; reference_date: string; invested_capital: number | string; market_value: number | string; cash_balance: number | string; accrued_income: number | string; currency: string; valuation_source: string };
 export type InvestorIncomeEvent = { id: string; portfolio_id: string; asset_id: string | null; income_type: string; estimated_amount: number | string; actual_amount: number | string | null; currency: string; ex_date: string | null; payment_date: string | null; status: string; notes: string | null };
 export type InvestorPortfolio = { id: string; name: string; base_currency: string; is_default: boolean };
 export type InvestorAsset = { id: string; asset_class: string; symbol: string; name: string; currency: string };
@@ -36,10 +37,10 @@ const requiredAssetTypes = new Set(['buy','sell','dividend','jcp','fii_income','
 const quantityBasedTypes = new Set(['buy','sell','subscription','redemption','split','bonus']);
 
 export function InvestorWorkspace({
-  userId, email, initialPortfolios, initialAssets, initialTransactions, initialGoals, initialIncomeEvents, loadError,
+  userId, email, initialPortfolios, initialAssets, initialTransactions, initialGoals, initialIncomeEvents, initialSnapshots, loadError,
 }: {
   userId: string; email: string; initialPortfolios: InvestorPortfolio[];
-  initialAssets: InvestorAsset[]; initialTransactions: InvestorTransaction[]; initialGoals: InvestorGoal[]; initialIncomeEvents: InvestorIncomeEvent[]; loadError: string;
+  initialAssets: InvestorAsset[]; initialTransactions: InvestorTransaction[]; initialGoals: InvestorGoal[]; initialIncomeEvents: InvestorIncomeEvent[]; initialSnapshots: InvestorSnapshot[]; loadError: string;
 }) {
   const router = useRouter();
   const [portfolios, setPortfolios] = useState(initialPortfolios);
@@ -47,6 +48,7 @@ export function InvestorWorkspace({
   const [transactions, setTransactions] = useState(initialTransactions);
   const [goals, setGoals] = useState(initialGoals);
   const [incomeEvents, setIncomeEvents] = useState(initialIncomeEvents);
+  const [snapshots, setSnapshots] = useState(initialSnapshots);
   const [activePortfolioId, setActivePortfolioId] = useState(initialPortfolios.find((item) => item.is_default)?.id ?? initialPortfolios[0]?.id ?? '');
   const [portfolioName, setPortfolioName] = useState('Minha carteira');
   const [assetClass, setAssetClass] = useState('equity');
@@ -232,6 +234,57 @@ export function InvestorWorkspace({
     setNotice('Operação registrada no livro imutável e incluída na trilha de auditoria.'); router.refresh();
   }
 
+  async function createPortfolioSnapshot() {
+    setError(''); setNotice('');
+    if (!activePortfolioId) return setError('Selecione uma carteira antes de salvar uma fotografia patrimonial.');
+    if (!ledger.positions.length) return setError('Registre ao menos uma posição antes de criar uma fotografia de mercado.');
+    if (quotesLoading) return setError('Aguarde a atualização das cotações.');
+    const missing = ledger.positions.filter((position) => {
+      const asset = assets.find((item) => item.id === position.assetId);
+      const quote = quotes[position.assetId];
+      return !asset || !quote || quote.currency !== position.currency || !Number.isFinite(quote.price);
+    });
+    if (missing.length) {
+      const names = missing.map((position) => assets.find((item) => item.id === position.assetId)?.symbol ?? position.assetId).join(', ');
+      return setError('Fotografia não criada: faltam cotações compatíveis para ' + names + '. O total não será estimado.');
+    }
+    const fxRates: Record<string, number> = { [baseCurrency]: 1 };
+    setBusy(true);
+    try {
+      const currencies = [...new Set(ledger.positions.map((position) => position.currency).filter((currency) => currency !== baseCurrency))];
+      for (const currency of currencies) {
+        const params = new URLSearchParams({ base: currency, quotes: baseCurrency });
+        const response = await fetch('/api/market-data/fx?' + params.toString(), { cache: 'no-store' });
+        if (!response.ok) throw new Error('Não foi possível obter o câmbio de referência ' + currency + ' → ' + baseCurrency + '.');
+        const payload = await response.json() as { results?: Array<{ base: string; quote: string; rate: number }> };
+        const rate = payload.results?.find((item) => item.base === currency && item.quote === baseCurrency)?.rate;
+        if (!rate || !Number.isFinite(rate) || rate <= 0) throw new Error('Câmbio de referência indisponível para ' + currency + ' → ' + baseCurrency + '.');
+        fxRates[currency] = rate;
+      }
+      const securitiesValue = ledger.positions.reduce((sum, position) => sum + position.quantity * quotes[position.assetId].price * fxRates[position.currency], 0);
+      const marketValue = securitiesValue + ledger.cashInBaseCurrency;
+      if (!Number.isFinite(marketValue) || marketValue < 0) throw new Error('O valor consolidado ficou inválido ou negativo. Revise o saldo de caixa e as operações.');
+      const dateParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Recife', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const part = (type: string) => dateParts.find((item) => item.type === type)?.value ?? '';
+      const referenceDate = part('year') + '-' + part('month') + '-' + part('day');
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) throw new Error('Conexão Supabase não configurada neste ambiente.');
+      const { data, error: insertError } = await supabase.from('investor_portfolio_snapshots').insert({
+        user_id: userId, portfolio_id: activePortfolioId, reference_date: referenceDate,
+        invested_capital: ledger.positions.reduce((sum, position) => sum + position.costBasisBase, 0),
+        market_value: marketValue, cash_balance: ledger.cashInBaseCurrency,
+        accrued_income: ledger.incomeBase, currency: baseCurrency, valuation_source: 'market_feed',
+      }).select('id,portfolio_id,reference_date,invested_capital,market_value,cash_balance,accrued_income,currency,valuation_source').single();
+      if (insertError) throw new Error(insertError.message);
+      setSnapshots((items) => [data as InvestorSnapshot, ...items].sort((a,b) => b.reference_date.localeCompare(a.reference_date)));
+      setNotice('Fotografia patrimonial salva com cotações e câmbio de referência.'); router.refresh();
+    } catch (snapshotError) {
+      setError(snapshotError instanceof Error ? snapshotError.message : 'Não foi possível salvar a fotografia patrimonial.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function createGoal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setNotice('');
     if (!activePortfolioId) return setError('Selecione uma carteira antes de criar uma meta.');
@@ -392,7 +445,7 @@ export function InvestorWorkspace({
       )}
 
       <section className="section-block">
-        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button></div>
+        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || ledger.positions.length === 0}>Salvar fotografia</button></div></div>
         {quotesError && <div className="notice" role="status"><div><strong>Algumas cotações não foram atualizadas</strong><p>{quotesError}</p></div></div>}
         {ledger.positions.length === 0 ? <div className="tool-empty"><BriefcaseBusiness size={22}/><strong>Sem posições calculáveis</strong><span>Registre compras, subscrições ou bonificações para consolidar seus ativos.</span></div> : <div className="panel"><div className="portfolio-holdings">{ledger.positions.map((position) => {
           const asset = assets.find((entry) => entry.id === position.assetId);
@@ -494,6 +547,15 @@ export function InvestorWorkspace({
           </section>
         </div>
         <p className="tool-legal">Os eventos são cadastrados manualmente nesta versão. Ao confirmar o recebimento, o sistema cria uma operação idempotente no livro e atualiza o evento; para moeda estrangeira, informe a taxa de conversão da data do pagamento.</p>
+      </section>
+
+      <section className="section-block">
+        <div className="section-heading"><div><span className="eyebrow">EVOLUÇÃO PATRIMONIAL</span><h2>Fotografias da carteira</h2></div></div>
+        {snapshots.filter((item) => item.portfolio_id === activePortfolioId).length === 0 ? <div className="tool-empty"><span>Nenhuma fotografia salva. Atualize as cotações e salve uma fotografia para iniciar o histórico.</span></div> : <div className="panel"><div className="portfolio-holdings">{snapshots.filter((item) => item.portfolio_id === activePortfolioId).map((item) => <article className="holding-row" key={item.id}>
+          <div className="holding-top"><div><strong>{new Date(item.reference_date + 'T12:00:00').toLocaleDateString('pt-BR')}</strong><span>{item.valuation_source === 'market_feed' ? 'Cotações de mercado + câmbio de referência' : item.valuation_source}</span></div><strong>{money(numberValue(item.market_value), item.currency)}</strong></div>
+          <div className="holding-metrics"><span>Custo das posições <b>{money(numberValue(item.invested_capital), item.currency)}</b></span><span>Caixa pelo livro <b>{money(numberValue(item.cash_balance), item.currency)}</b></span><span>Rendimentos acumulados <b>{money(numberValue(item.accrued_income), item.currency)}</b></span></div>
+        </article>)}</div></div>}
+        <p className="tool-legal">As fotografias são gravadas sob demanda, não automaticamente. O valor de mercado inclui posições cotadas e saldo de caixa calculado pelo livro; ativos sem cotação compatível impedem o registro. Câmbio estrangeiro usa taxa de referência Frankfurter, não preço executável.</p>
       </section>
 
       <section className="section-block">
