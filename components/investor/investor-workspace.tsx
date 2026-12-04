@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wallet } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
@@ -8,6 +8,8 @@ import { calculateInvestorLedger } from '@/lib/investor/ledger';
 
 export type InvestorPortfolio = { id: string; name: string; base_currency: string; is_default: boolean };
 export type InvestorAsset = { id: string; asset_class: string; symbol: string; name: string; currency: string };
+type InvestorQuote = { symbol: string; price: number; currency: string; source: string; sourceUrl: string; asOf?: string; status: 'close' | 'delayed' | 'indicative'; notes?: string[] };
+
 export type InvestorTransaction = {
   id: string; portfolio_id: string; asset_id: string | null; transaction_type: string;
   quantity: number | string; unit_price: number | string | null; gross_amount: number | string;
@@ -60,6 +62,11 @@ export function InvestorWorkspace({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [quotes, setQuotes] = useState<Record<string, InvestorQuote>>({});
+  const [quotesLoading, setQuotesLoading] = useState(false);
+  const [quotesError, setQuotesError] = useState('');
+  const [quoteRefresh, setQuoteRefresh] = useState(0);
+  const [quotesCheckedAt, setQuotesCheckedAt] = useState('');
 
   const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
   const selectedAsset = assets.find((item) => item.id === assetId);
@@ -67,6 +74,60 @@ export function InvestorWorkspace({
   const operationCurrency = selectedAsset?.currency ?? baseCurrency;
   const visibleTransactions = useMemo(() => transactions.filter((item) => item.portfolio_id === activePortfolioId), [transactions, activePortfolioId]);
   const ledger = useMemo(() => calculateInvestorLedger(visibleTransactions, currentPortfolio?.base_currency ?? 'BRL'), [visibleTransactions, currentPortfolio?.base_currency]);
+  useEffect(() => {
+    let active = true;
+    async function loadQuotes() {
+      if (!ledger.positions.length) {
+        setQuotes({});
+        setQuotesError('');
+        setQuotesCheckedAt('');
+        return;
+      }
+      setQuotesLoading(true);
+      setQuotesError('');
+      const next: Record<string, InvestorQuote> = {};
+      const failures: string[] = [];
+      const supported = new Map<string, InvestorAsset[]>();
+      for (const position of ledger.positions) {
+        const asset = assets.find((item) => item.id === position.assetId);
+        if (!asset || !['equity', 'fii', 'crypto'].includes(asset.asset_class)) continue;
+        const group = supported.get(asset.asset_class) ?? [];
+        group.push(asset);
+        supported.set(asset.asset_class, group);
+      }
+      try {
+        for (const [assetClass, group] of supported) {
+          for (let index = 0; index < group.length; index += 10) {
+            const batch = group.slice(index, index + 10);
+            const params = new URLSearchParams({ class: assetClass, symbols: batch.map((item) => item.symbol).join(',') });
+            const response = await fetch('/api/market-data/quotes?' + params.toString(), { cache: 'no-store' });
+            if (!response.ok) {
+              failures.push(assetClass + ': HTTP ' + response.status);
+              continue;
+            }
+            const payload = await response.json() as { results?: InvestorQuote[] };
+            for (const quote of payload.results ?? []) {
+              for (const asset of batch) {
+                if (asset.symbol === quote.symbol) next[asset.id] = quote;
+              }
+            }
+          }
+        }
+        if (active) {
+          setQuotes(next);
+          setQuotesError(failures.join(' · '));
+          setQuotesCheckedAt(new Date().toLocaleString('pt-BR'));
+        }
+      } catch (quoteError) {
+        if (active) setQuotesError(quoteError instanceof Error ? quoteError.message : 'Não foi possível atualizar as cotações.');
+      } finally {
+        if (active) setQuotesLoading(false);
+      }
+    }
+    void loadQuotes();
+    return () => { active = false; };
+  }, [ledger.positions, assets, quoteRefresh]);
+
   const metrics = useMemo(() => ({
     operations: visibleTransactions.length,
     volume: visibleTransactions.reduce((sum, item) => sum + numberValue(item.gross_amount) * numberValue(item.fx_to_base || 1), 0),
@@ -197,12 +258,15 @@ export function InvestorWorkspace({
       )}
 
       <section className="section-block">
-        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade e custo médio</h2></div></div>
+        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button></div>
+        {quotesError && <div className="notice" role="status"><div><strong>Algumas cotações não foram atualizadas</strong><p>{quotesError}</p></div></div>}
         {ledger.positions.length === 0 ? <div className="tool-empty"><BriefcaseBusiness size={22}/><strong>Sem posições calculáveis</strong><span>Registre compras, subscrições ou bonificações para consolidar seus ativos.</span></div> : <div className="panel"><div className="portfolio-holdings">{ledger.positions.map((position) => {
           const asset = assets.find((entry) => entry.id === position.assetId);
           return <article className="holding-row" key={position.assetId}>
             <div className="holding-top"><div><strong>{asset?.symbol ?? 'Ativo'}</strong><span>{asset?.name ?? position.assetId}</span></div><strong>{position.quantity.toLocaleString('pt-BR', { maximumFractionDigits: 8 })} cotas/ações</strong></div>
-            <div className="holding-metrics"><span>Custo médio <b>{money(position.averageCost, position.currency)}</b></span><span>Custo acumulado <b>{money(position.costBasis, position.currency)}</b></span><span>Resultado realizado <b className={position.realizedPnl >= 0 ? 'positive-value' : ''}>{money(position.realizedPnl, position.currency)}</b></span><span>Proventos líquidos <b>{money(position.income, position.currency)}</b></span></div>
+            <div className="holding-metrics"><span>Custo médio <b>{money(position.averageCost, position.currency)}</b></span><span>Custo acumulado <b>{money(position.costBasis, position.currency)}</b></span><span>Resultado realizado <b className={position.realizedPnl >= 0 ? 'positive-value' : ''}>{money(position.realizedPnl, position.currency)}</b></span><span>Proventos líquidos <b>{money(position.income, position.currency)}</b></span>
+              {quotes[position.assetId] && quotes[position.assetId].currency === position.currency ? <><span>Preço de referência <b>{money(quotes[position.assetId].price, position.currency)}</b></span><span>Valor de mercado estimado <b>{money(position.quantity * quotes[position.assetId].price, position.currency)}</b></span><span>Resultado não realizado <b className={position.quantity * quotes[position.assetId].price - position.costBasis >= 0 ? 'positive-value' : ''}>{money(position.quantity * quotes[position.assetId].price - position.costBasis, position.currency)}</b></span><span>Fonte <b>{quotes[position.assetId].source} · {quotes[position.assetId].status === 'delayed' ? 'atrasada' : quotes[position.assetId].status === 'indicative' ? 'indicativa' : 'fechamento'}</b></span></> : <span>Preço de mercado <b>{quotes[position.assetId] ? 'Moeda da cotação diferente da moeda do ativo' : 'Indisponível para esta classe ou ticker'}</b></span>}
+            </div>
           </article>;
         })}</div></div>}
         {ledger.warnings.length > 0 && <div className="notice" role="status"><div><strong>Revisão necessária no livro</strong><ul>{ledger.warnings.slice(0,5).map((warning, index) => <li key={index}>{warning}</li>)}</ul></div></div>}
