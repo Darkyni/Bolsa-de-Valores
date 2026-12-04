@@ -54,3 +54,17 @@ Commit: `74b9e35ae567fe0def0f5ff476bb765f1302c74f`
 ## Conclusão
 
 Os testes automatizados e o build passaram no commit integrado. Isso não equivale a aprovação E2E nem a uma liberação completa. A publicação Production está bloqueada pela quota da Vercel e os testes manuais listados continuam pendentes.
+
+ 
+## Automação de snapshots — CI #823
+
+Branch: `feature/krypton-investor-release-hardening`  
+Commit: `75cb6a6242110f2e23df4188b6262bf6a30ed7db`
+
+- TypeScript: aprovado.
+- Testes unitários: aprovados.
+- ESLint: aprovado.
+- npm audit: aprovado.
+- Build de produção: aprovado.
+
+O teste automatizado confirma compilação e qualidade estática. Ainda não confirma execução HTTP autenticada do endpoint, chamadas externas em produção nem a primeira execução agendada. Esses testes ficam pendentes até o deploy Production, atualmente bloqueado pela quota Vercel.
