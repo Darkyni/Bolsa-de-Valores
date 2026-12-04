@@ -17,6 +17,18 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="investor-home-entry" aria-labelledby="investor-home-title">
+        <div className="investor-home-copy">
+          <span className="eyebrow">ÁREA PRIVADA · GESTÃO PATRIMONIAL</span>
+          <h2 id="investor-home-title">Seu patrimônio em um só lugar.</h2>
+          <p>Cadastre carteiras, acompanhe posições, registre operações e consulte a evolução dos seus investimentos.</p>
+        </div>
+        <div className="investor-home-actions">
+          <Link href="/investor" className="investor-home-primary">Acessar Krypton Investor <ChevronRight size={16}/></Link>
+          <Link href="/login" className="investor-home-secondary">Já tenho conta · Entrar</Link>
+        </div>
+      </section>
+
       <section className="section-block observed-equities-section"><ObservedEquitiesPanel/></section>
 
       <section className="notice" role="status">
