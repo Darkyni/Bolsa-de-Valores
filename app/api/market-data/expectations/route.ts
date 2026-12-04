@@ -11,20 +11,18 @@ type FocusRow = {
   Minimo?: number;
   Maximo?: number;
   numeroRespondentes?: number;
+  baseCalculo?: number;
 };
 
 const INDICATORS = ['Selic', 'IPCA', 'PIB Total', 'Câmbio'];
 
 export async function GET() {
-  const now = new Date();
-  const year = now.getUTCFullYear();
-  const from = new Date(now.getTime() - 21 * 86400000).toISOString().slice(0, 10);
-  const filter = `baseCalculo eq 0 and Data ge '${from}' and DataReferencia ge '${year}' and (Indicador eq 'Selic' or Indicador eq 'IPCA' or Indicador eq 'PIB Total' or Indicador eq 'Câmbio')`;
+  const year = new Date().getUTCFullYear();
+  // Keep the OData request deliberately simple: Olinda has intermittently rejected
+  // compound filters with HTTP 400. Filter the bounded, newest-first response locally.
   const params = new URLSearchParams({
-    '$filter': filter,
-    '$select': 'Indicador,Data,DataReferencia,Mediana,Minimo,Maximo,numeroRespondentes',
     '$orderby': 'Data desc',
-    '$top': '300',
+    '$top': '1000',
     '$format': 'json',
   });
   const url = 'https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?' + params.toString();
@@ -33,19 +31,19 @@ export async function GET() {
     const response = await fetch(url, {
       headers: { Accept: 'application/json', 'User-Agent': 'KryptonInvestor/1.0 (public BCB Focus data)' },
       next: { revalidate: 21600 },
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error('Banco Central respondeu HTTP ' + response.status);
     const payload = await response.json() as { value?: FocusRow[] };
     const rows = Array.isArray(payload.value) ? payload.value : [];
     const latestByKey = new Map<string, FocusRow>();
     for (const row of rows) {
-      if (!row.Indicador || !row.DataReferencia || !Number.isFinite(Number(row.Mediana))) continue;
+      if (row.baseCalculo !== 0 || !INDICATORS.includes(row.Indicador ?? '') || !row.DataReferencia) continue;
+      if (Number(row.DataReferencia) < year || !Number.isFinite(Number(row.Mediana))) continue;
       const key = row.Indicador + ':' + row.DataReferencia;
       if (!latestByKey.has(key)) latestByKey.set(key, row);
     }
     const results = [...latestByKey.values()]
-      .filter((row) => INDICATORS.includes(row.Indicador ?? ''))
       .sort((a, b) => (a.Indicador ?? '').localeCompare(b.Indicador ?? '') || (a.DataReferencia ?? '').localeCompare(b.DataReferencia ?? ''))
       .map((row) => ({
         indicator: row.Indicador,
