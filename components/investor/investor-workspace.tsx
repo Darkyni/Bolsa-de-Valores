@@ -443,16 +443,24 @@ export function InvestorWorkspace({
     const supabase = createSupabaseBrowserClient();
     if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
     setBusy(true);
-    const { data, error: restoreError } = await supabase.rpc('investor_restore_portfolio_backup', { p_payload: payload });
-    setBusy(false);
-    if (restoreError) return setError('Restauração cancelada sem gravação parcial: ' + restoreError.message);
-    const result = data as { status?: string; message?: string; counts?: Record<string, number> } | null;
-    if (result?.status === 'already_imported') {
-      setNotice(result.message ?? 'Este backup já foi restaurado nesta conta.');
-      return;
+    try {
+      const { data, error: restoreError } = await supabase.rpc('investor_restore_portfolio_backup', { p_payload: payload });
+      if (restoreError) {
+        setError('Restauração cancelada sem gravação parcial: ' + restoreError.message);
+        return;
+      }
+      const result = data as { status?: string; message?: string; counts?: Record<string, number> } | null;
+      if (result?.status === 'already_imported') {
+        setNotice(result.message ?? 'Este backup já foi restaurado nesta conta.');
+        return;
+      }
+      setNotice('Backup restaurado em uma nova carteira. Recarregando os dados…');
+      window.location.assign('/investor');
+    } catch (cause) {
+      setError(cause instanceof Error ? 'Falha de comunicação durante a restauração: ' + cause.message : 'Falha de comunicação durante a restauração.');
+    } finally {
+      setBusy(false);
     }
-    setNotice('Backup restaurado em uma nova carteira. Recarregando os dados…');
-    window.location.assign('/investor');
   }
 
   async function createPortfolioSnapshot() {
