@@ -5826,5 +5826,30 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
   .app-frame-content .economic-meta {font-size:8px!important;}
 }
 
-
-
+/* KRYPTON · Ações brasileiras: harmonizar o painel de pesquisa/filtros no tema noturno */
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-filters {
+  background:#1d1724!important;
+  border-bottom-color:#493854!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-filters .equities-search,
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-filter-row select {
+  background:#251d2e!important;
+  color:#f6effb!important;
+  border-color:#493854!important;
+  box-shadow:none!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-search:focus-within {
+  background:#251d2e!important;
+  border-color:#8e62aa!important;
+  box-shadow:0 0 0 2px rgba(189,117,240,.14)!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-search input {
+  background:transparent!important;
+  color:#f6effb!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-search input::placeholder {
+  color:#b9a9c4!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience .equities-filter-row label>span {
+  color:#c8b9d2!important;
+}
