@@ -241,3 +241,30 @@ A feature is production-ready only after source/license review, automated tests,
 - [x] Added a dependency-security report step to the Quality gates workflow. It runs `npm audit --json` after the clean install and prints severity counts, affected package names, vulnerable version ranges, advisory references and whether npm reports an available fix.
 - [ ] Review the resulting advisory report and apply only compatible, verified dependency updates; do not use force upgrades without assessing breaking changes.
 - [ ] Commit a reproducible lockfile and switch CI to `npm ci` after confirming the resolved dependency tree.
+
+
+## 2026-12-04 — Investor calculations, market references and planning
+
+- [x] Added a deterministic weighted-average-cost ledger engine with chronological processing, buy/sell/subscription/redemption, cash movements, income, split and bonus handling, realized P&L and recorded FX conversion.
+- [x] Prevented automatic consolidation from double-counting linked reversal pairs; the pair is excluded with a visible warning pending manual review of subsequent operations.
+- [x] Added safeguards for overselling a position, malformed amounts, missing asset references and mixed currencies in one asset history.
+- [x] The private workspace now paginates the full transaction ledger instead of silently calculating from only the latest 100 rows.
+- [x] Added reference-price refresh for supported equities, FIIs and mapped cryptoassets through the platform's existing market-data endpoint. Each position shows its source/status and only calculates market value/unrealized P&L when the quote currency matches the asset currency.
+- [x] Added private financial goals with progress updates and target dates.
+- [x] Added a manual income-event calendar. Confirming a receipt inserts an idempotent transaction into the append-only ledger and updates the event status; foreign-currency receipts request the FX rate for the payment date.
+- [x] Fixed dependency advisories by upgrading Vitest to 5.1.2 and overriding PostCSS to a patched release. The latest completed quality run reported 0 vulnerabilities at all severities.
+- [x] Latest completed quality run for the feature branch: TypeScript, 73 tests across 18 files, ESLint and production build all succeeded.
+- [x] CI now generates a lockfile when absent and uploads it as a short-lived artifact. The next workflow change adds a narrowly scoped commit step on the feature branch; that commit step still needs its own successful run.
+
+### Remaining release gates
+
+- [ ] Verify the lockfile is committed and CI uses `npm ci` from the committed lockfile.
+- [ ] Add an investor simulation engine with explicit user assumptions, inflation adjustment and clearly labeled projections (not forecasts).
+- [ ] Persist dated valuation snapshots and historical portfolio performance; do not show a total portfolio value while unsupported assets or currency conversions are missing.
+- [ ] Add allocation/concentration analysis across asset classes and currencies with transparent coverage.
+- [ ] Integrate supported corporate-action/income feeds where source coverage and licensing permit; keep manual event entry available.
+- [ ] Test sign-up, email confirmation, sign-in/out, append-only audit behavior and two-user RLS isolation with controlled test accounts in a non-production environment.
+- [ ] Perform visual browser QA on mobile/desktop and both themes, accessibility review, import/export and backup/restore tests.
+- [ ] Confirm the current Vercel preview deployment for the latest commit. Do not merge or deploy to Production until all release gates pass.
+
+**Important calculation limits:** reference quotes are not available for every asset class or ticker; provider values may be delayed or indicative. Current portfolio-wide market value and total return remain intentionally withheld where a complete, currency-consistent valuation cannot be proven.
