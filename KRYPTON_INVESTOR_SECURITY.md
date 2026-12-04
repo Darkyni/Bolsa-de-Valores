@@ -41,3 +41,14 @@ A lista vazia do Security Advisor não substitui testes comportamentais de RLS n
 - A importação cria nova carteira, remapeia ativos e reversões, é transacional e idempotente por usuário/arquivo.
 - A UI valida o JSON e exige confirmação antes de restaurar.
 - A restauração ainda precisa de teste positivo com backup sintético em conta não produtiva. Não declarar validada apenas pela existência do RPC.
+
+## Atualização de segurança — 2026-12-04
+
+- Nove tabelas privadas com RLS ativo e 23 políticas.
+- Migrations 009–012 otimizam predicates RLS, cobrem FKs compostas, adicionam import receipt privado e RPC de restauração.
+- RPC público é SECURITY INVOKER e apenas authenticated pode executar; implementação privilegiada está em `krypton_private`, schema não exposto, com verificação explícita de `auth.uid()`.
+- Anon não pode executar o RPC nem ler a tabela de recibos; authenticated lê somente os próprios recibos. Sem grants diretos de INSERT/UPDATE/DELETE na tabela de recibos.
+- Restauração remapeia IDs, mantém reversões, grava operações através dos triggers normais e é atômica/idempotente.
+- Supabase Security Advisor sem findings de segurança após as migrations.
+
+Limitações: não há contas Auth para testes A/B; o round-trip positivo de restore precisa de ambiente não produtivo. A ausência de findings não substitui os testes comportamentais.
