@@ -329,7 +329,8 @@ Important limitations:
 - [x] Added a per-portfolio JSON export containing the portfolio definition, referenced assets, complete loaded transaction ledger, snapshots, associated income events and linked/shared goals.
 - [x] Export is generated locally in the browser; no backup file is sent to a third-party service.
 - [x] Export is explicitly versioned and labeled as a backup format.
-- [ ] Import/restore is intentionally not enabled yet. A safe restore must validate schema version, ownership, duplicate/idempotency behavior, and transaction references before inserting append-only ledger entries.
+- [x] Implemented atomic JSON backup restore through a restricted authenticated RPC. It validates format/version and collection limits, remaps assets and reversals, creates a new portfolio, records import fingerprints for idempotency, and rolls back the entire operation on any error.
+- [ ] Positive end-to-end restore/round-trip testing with a non-production account remains pending.
 
 
 Performance calculation hardening:
@@ -396,3 +397,16 @@ Performance calculation hardening:
 - [ ] The current Preview deployment must reach READY and its /login and /investor routes must be inspected before release.
 
 **Release status:** not production-ready yet. Production has not been changed, PR #17 remains draft, and no merge was performed.
+
+
+## 2026-12-04 — atomic backup restoration
+
+- [x] Added migration `krypton_investor_atomic_backup_restore`: a dedicated private-schema security-definer routine with a public security-invoker RPC wrapper, callable only by authenticated users.
+- [x] The restore validates backup version/shape and size limits, remaps all asset IDs and reversal references, creates a separate restored portfolio, writes ledger rows through the normal audit trigger, and executes atomically.
+- [x] Added a per-user backup fingerprint receipt to make repeated imports idempotent; users can read only their own receipts.
+- [x] Added the JSON import control to the investor workspace, with file-size/format checks and an explicit confirmation that existing data is not replaced.
+- [x] Added migration `krypton_investor_backup_import_visibility` to scope restore receipts to their owner.
+- [x] Verified RPC grants: anon cannot execute; authenticated can execute the wrapper; the privileged implementation is isolated in the non-exposed `krypton_private` schema.
+- [x] Verified the receipt table has RLS and authenticated SELECT is owner-policy controlled; anon has no SELECT.
+- [ ] Positive restore round-trip, duplicate import, rollback-on-invalid-reference and reversal-link tests remain pending in a non-production account.
+- [ ] Automatic scheduled snapshots remain unimplemented; manual snapshots require complete quote and FX coverage.
