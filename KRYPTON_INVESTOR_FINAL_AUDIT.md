@@ -72,3 +72,25 @@ A fundação patrimonial está implementada e integrada ao banco Supabase existe
 - A importação cria nova carteira, remapeia ativos e reversões, é transacional e idempotente por usuário/arquivo.
 - A UI valida o JSON e exige confirmação antes de restaurar.
 - A restauração ainda precisa de teste positivo com backup sintético em conta não produtiva. Não declarar validada apenas pela existência do RPC.
+
+## Atualização final — 2026-12-04
+
+Commit de código validado: `945a7d41a28e08834d92bca24b1211ac117c74f4`.
+
+- A autenticação agora inclui recuperação e redefinição de senha; callback e login protegem redirecionamentos.
+- Importação/restauração de backup foi implementada por RPC atômica e autenticada. A UI cria uma carteira nova, sem substituir dados existentes.
+- Todos os conjuntos usados no histórico e backup são paginados.
+- Snapshots diários são gerados automaticamente quando o usuário abre a carteira e há cobertura completa de cotação/câmbio. Um cron server-side independente ainda não está ativo.
+- Banco tem nove tabelas privadas, todas com RLS, 23 policies e migrations até `krypton_investor_restore_payload_validation`.
+- Security Advisor sem findings de segurança.
+- CI #792 passou: npm audit 0 vulnerabilidades, TypeScript, 90 testes/22 arquivos, ESLint e build.
+
+### Pendências de release
+
+- Não existem usuários em `auth.users` para testar signup, confirmação, login/logout, recuperação e isolamento entre duas contas sem criar dados de teste em produção.
+- Teste positivo de restauração precisa de uma conta não produtiva.
+- Confirmar allowlist de redirect URLs do Supabase Auth.
+- Implementar/validar Cron server-side e QA visual real (mobile/desktop, claro/escuro, acessibilidade).
+- Vercel bloqueou nova publicação com `api-deployments-free-per-day`; retry em 24h. Preview READY antigo não corresponde ao commit validado.
+
+**Conclusão da auditoria:** implementação avançada e CI aprovado; não declarar pronto para produção.
