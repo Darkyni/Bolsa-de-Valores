@@ -305,3 +305,20 @@ A feature is production-ready only after source/license review, automated tests,
 - [ ] Finish browser-based mobile/desktop and light/dark visual QA, accessibility checks, import/export, and backup/restore tests.
 - [ ] Obtain a fresh Vercel Preview build for the current branch head; resolve the build-rate-limit restriction before deployment.
 - [ ] Merge and Production release only after the above gates pass and the owner authorizes release.
+
+
+## 2026-12-04 — historical performance
+
+- [x] Added a pure performance engine for sequential portfolio snapshots.
+- [x] Calculates Modified Dietz period returns, weighting contributions and withdrawals by the time they remained in the portfolio.
+- [x] Separates external cash flows (contributions, withdrawals and transfers) from investment activity; buys, sells and income are not misclassified as new external capital.
+- [x] Chains valid period returns to show cumulative performance and reports adjusted profit/loss and net external flows.
+- [x] Refuses to calculate across snapshots with incompatible currencies or invalid/zero return denominators.
+- [x] Added tests for contribution adjustment, withdrawal adjustment, internal transactions, invalid denominators and currency mismatch.
+- [x] Added the historical return summary and interval history to the investor workspace.
+
+Important limitations:
+- Performance is only available after at least two manually saved snapshots. The first snapshot is the baseline and does not create a return by itself.
+- Snapshot dates have daily granularity (the database enforces one snapshot per portfolio per date). Cash flows on the starting snapshot date cannot be ordered precisely against the snapshot intraday; later snapshots should be taken on distinct dates.
+- This is Modified Dietz, an approximation between snapshots, not an intraday time-weighted return. Manual prices and reference FX are labeled and affect the quality of the estimate.
+- Automated scheduled snapshots and browser visual QA remain release gates.
