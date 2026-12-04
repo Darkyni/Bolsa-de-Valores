@@ -5,6 +5,8 @@ export type PerformanceSnapshot = {
   currency: string;
 };
 export type PerformanceCashFlow = {
+  id?: string;
+  reversal_of?: string | null;
   transaction_type: string;
   gross_amount: number | string;
   fees?: number | string | null;
@@ -65,6 +67,7 @@ export function calculateSnapshotPerformance(
   let cumulativeValid = true;
   let totalProfitLoss = 0;
   let totalExternalFlows = 0;
+  const reversedIds = new Set(transactions.flatMap((transaction) => transaction.reversal_of ? [transaction.reversal_of] : []));
   for (let index = 1; index < ordered.length; index += 1) {
     const previous = ordered[index - 1];
     const current = ordered[index];
@@ -82,6 +85,7 @@ export function calculateSnapshotPerformance(
     let weightedFlows = 0;
     let flowCount = 0;
     for (const transaction of transactions) {
+      if (transaction.reversal_of || (transaction.id && reversedIds.has(transaction.id))) continue;
       const day = portfolioDay(transaction.happened_at);
       if (!Number.isFinite(day) || day <= startDay || day > endDay) continue;
       const flow = externalFlow(transaction);
