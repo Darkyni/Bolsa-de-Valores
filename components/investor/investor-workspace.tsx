@@ -91,7 +91,7 @@ export function InvestorWorkspace({
   const [incomePaymentDate, setIncomePaymentDate] = useState('');
   const [incomeNotes, setIncomeNotes] = useState('');
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'portfolio' | 'history' | 'projections'>('portfolio');
+  const [activeTab, setActiveTab] = useState<'portfolio' | 'history' | 'projections' | 'goals' | 'income' | 'allocation'>('portfolio');
   const [projectionHorizon, setProjectionHorizon] = useState('1');
   const [focusExpectations, setFocusExpectations] = useState<Array<{indicator:string;referenceYear:string;median:number;minimum:number|null;maximum:number|null;respondents:number|null;surveyDate:string|null}>>([]);
   const [focusStatus, setFocusStatus] = useState<'loading'|'ready'|'unavailable'>('loading');
@@ -659,6 +659,9 @@ export function InvestorWorkspace({
         <button type="button" className={activeTab === 'portfolio' ? 'active' : ''} onClick={() => setActiveTab('portfolio')}>Meus ativos <span>{ledger.positions.length}</span></button>
         <button type="button" className={activeTab === 'history' ? 'active' : ''} onClick={() => setActiveTab('history')}>Histórico</button>
         <button type="button" className={activeTab === 'projections' ? 'active' : ''} onClick={() => setActiveTab('projections')}>Projeções</button>
+        <button type="button" className={activeTab === 'goals' ? 'active' : ''} onClick={() => setActiveTab('goals')}>Metas</button>
+        <button type="button" className={activeTab === 'income' ? 'active' : ''} onClick={() => setActiveTab('income')}>Rendimentos</button>
+        <button type="button" className={activeTab === 'allocation' ? 'active' : ''} onClick={() => setActiveTab('allocation')}>Alocação</button>
       </nav>
 
       {portfolios.length === 0 ? (
@@ -743,7 +746,7 @@ export function InvestorWorkspace({
         </>}
       </section>
 
-      <section className="section-block" hidden>
+      <section className="section-block" hidden={activeTab !== 'goals'}>
         <div className="section-heading"><div><span className="eyebrow">PLANEJAMENTO</span><h2>Metas financeiras</h2></div></div>
         <div className="portfolio-grid">
           <section className="finance-tool-panel">
@@ -774,7 +777,7 @@ export function InvestorWorkspace({
         </div>
       </section>
 
-      <section className="section-block" hidden>
+      <section className="section-block" hidden={activeTab !== 'income'}>
         <div className="section-heading"><div><span className="eyebrow">RENDA PASSIVA</span><h2>Calendário de rendimentos</h2></div></div>
         <div className="portfolio-grid">
           <section className="finance-tool-panel">
@@ -805,7 +808,7 @@ export function InvestorWorkspace({
         <p className="tool-legal">Os eventos são cadastrados manualmente nesta versão. Ao confirmar o recebimento, o sistema cria uma operação idempotente no livro e atualiza o evento; para moeda estrangeira, informe a taxa de conversão da data do pagamento.</p>
       </section>
 
-      <section className="section-block" hidden>
+      <section className="section-block" hidden={activeTab !== 'allocation'}>
         <div className="section-heading"><div><span className="eyebrow">DIVERSIFICAÇÃO</span><h2>Alocação e concentração</h2></div></div>
         {!allocation.complete ? <div className="tool-empty"><strong>Alocação ainda incompleta</strong><span>{fxError || (allocation.missingAssets.length ? 'Faltam cotações ou preços manuais para: ' + allocation.missingAssets.map((id) => assets.find((asset) => asset.id === id)?.symbol ?? id).join(', ') : allocation.missingCurrencies.length ? 'Falta câmbio para: ' + allocation.missingCurrencies.join(', ') : 'A carteira ainda não tem valor de mercado positivo calculável.')}</span></div> : <div className="finance-tool-panel">
           <div className="portfolio-summary">
