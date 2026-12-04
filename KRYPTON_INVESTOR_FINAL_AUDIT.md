@@ -53,7 +53,7 @@ A fundação patrimonial está implementada e integrada ao banco Supabase existe
 1. Testes autenticados reais de cadastro, confirmação, login, logout, recuperação e redefinição.
 2. Teste RLS entre duas contas de teste em ambiente não produtivo.
 3. Conferir allowlist de redirects do Supabase Auth para Preview e domínio final.
-4. Importação/restauração atômica de backup ainda não implementada; exportação existe.
+4. Importação/restauração atômica foi implementada por RPC restrita e UI; teste positivo de round-trip ainda pendente.
 5. Snapshots automáticos não estão ativos; geração atual é manual e depende de dados de preço/câmbio verificados.
 6. QA visual de navegador, mobile/desktop, temas e WCAG 2.2 AA ainda não comprovado.
 7. A versão Preview do head atual precisa chegar a READY e ser inspecionada; a versão READY anterior não valida o código mais novo.
@@ -63,3 +63,12 @@ A fundação patrimonial está implementada e integrada ao banco Supabase existe
 ## Decisão
 
 **Estado: implementação avançada, não liberada para produção.** Não houve alteração de Production, merge ou criação de usuário de teste em dados reais.
+
+
+## Atualização 2026-12-04 — restauração atômica
+
+- Migrations adicionais registradas no Supabase: `krypton_investor_atomic_backup_restore` e `krypton_investor_backup_import_visibility`.
+- O RPC público é invoker e só autenticados podem executá-lo; a rotina privilegiada reside em `krypton_private`, fora do schema exposto.
+- A importação cria nova carteira, remapeia ativos e reversões, é transacional e idempotente por usuário/arquivo.
+- A UI valida o JSON e exige confirmação antes de restaurar.
+- A restauração ainda precisa de teste positivo com backup sintético em conta não produtiva. Não declarar validada apenas pela existência do RPC.
