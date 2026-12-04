@@ -65,6 +65,24 @@ describe('Krypton Investor ledger consolidation', () => {
     expect(result.cashByCurrency.BRL).toBe(98);
   });
 
+  it('converts foreign-currency position cost and realized result using each operation FX', () => {
+    const buy = { ...row('1', 'buy', 10, 100, 0, 5), currency: 'USD' };
+    const sell = { ...row('2', 'sell', 2, 30, 0, 6), currency: 'USD' };
+    const result = calculateInvestorLedger([buy, sell], 'BRL');
+    expect(result.positions[0].costBasis).toBe(80);
+    expect(result.positions[0].costBasisBase).toBe(400);
+    expect(result.positions[0].realizedPnl).toBe(10);
+    expect(result.realizedPnlBase).toBe(80);
+  });
+
+  it('excludes a linked reversal pair from automatic totals and warns the investor', () => {
+    const original = row('1', 'buy', 10, 100);
+    const reversal = { ...row('2', 'buy', 10, 100), reversal_of: '1' };
+    const result = calculateInvestorLedger([original, reversal]);
+    expect(result.positions).toHaveLength(0);
+    expect(result.warnings[0]).toContain('Estorno');
+  });
+
   it('converts foreign currency cash flows using the recorded transaction FX', () => {
     const foreign = { ...row('1', 'contribution', 0, 100, 0, 5), asset_id: null, currency: 'USD' };
     const result = calculateInvestorLedger([foreign], 'BRL');
