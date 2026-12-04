@@ -46,7 +46,7 @@ export type InvestorLedgerSummary = {
 
 const numeric = (value: number | string | null | undefined): number => {
   const parsed = Number(value ?? 0);
-  return Number.isFinite(parsed) ? parsed : 0;
+  return parsed;
 };
 const EPSILON = 1e-8;
 const PURCHASES = new Set(['buy', 'subscription']);
@@ -175,8 +175,8 @@ export function calculateInvestorLedger(
     }
 
     let cashDelta = 0;
-    if (type === 'contribution' || type === 'transfer_in') cashDelta = gross;
-    else if (type === 'withdrawal' || type === 'transfer_out') cashDelta = -gross;
+    if (type === 'contribution' || type === 'transfer_in') cashDelta = net;
+    else if (type === 'withdrawal' || type === 'transfer_out') cashDelta = -(gross + fees + taxes);
     else if (type === 'fee' || type === 'tax') cashDelta = -(gross + fees + taxes);
     else if (type === 'other') cashDelta = net;
     else if (type === 'buy' || type === 'subscription') cashDelta = -cost;
