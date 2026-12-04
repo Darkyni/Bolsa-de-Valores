@@ -48,3 +48,13 @@ Não foram criadas contas de teste em produção. O projeto Auth estava sem usu�
 ## Limitações
 
 Security Advisor sem findings não substitui teste comportamental de RLS, revisão independente ou validação de fluxos reais. Não declarar segurança absoluta. Nenhum segredo deve ser exibido em logs, documentação, código cliente ou resposta ao usuário.
+
+ 
+## Automação diária — segurança server-side
+
+- Endpoint protegido `/api/cron/investor-snapshots` exige `Authorization: Bearer <CRON_SECRET>` e compara o segredo em tempo constante.
+- `CRON_SECRET` foi criado como variável sensível somente em Production.
+- A rotina usa `SUPABASE_SERVICE_ROLE_KEY` apenas no runtime Node server-side; nunca é importada em componentes cliente nem prefixada com `NEXT_PUBLIC_`.
+- As consultas são limitadas às carteiras ativas e os snapshots são idempotentes por carteira/data.
+- Falhas por carteira não expõem IDs ou conteúdo financeiro na resposta agregada.
+- O código passou CI #823. O teste autenticado em runtime e a primeira execução do Cron ainda dependem da publicação Production, bloqueada pela quota diária da Vercel.
