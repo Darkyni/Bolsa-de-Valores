@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, Clock3, RefreshCw, Search, TrendingDown, TrendingUp, BookmarkPlus } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, Clock3, RefreshCw, Search, BookmarkPlus } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { addFinanceWatchItem } from '@/lib/watchlist/client';
 import { AssetKnowledgePanel } from '@/components/markets/asset-knowledge-panel';
@@ -287,7 +287,7 @@ export function EquitiesExperience() {
                 const rowChange = active && selectedQuote?.changePercent !== undefined ? selectedQuote.changePercent : item.changePercent;
                 const positive = rowChange === null ? null : rowChange >= 0;
                 return (
-                  <button type="button" role="listitem" key={item.symbol} className={'equities-row equities-stock-row' + (active ? ' active' : '')} onClick={() => { setDetailTab('overview'); setSelectedSymbol(item.symbol); setDetailOpen(true); }} aria-pressed={active}>
+                  <button type="button" key={item.symbol} className={'equities-row equities-stock-row' + (active ? ' active' : '')} onClick={() => { setDetailTab('overview'); setSelectedSymbol(item.symbol); setDetailOpen(true); }} aria-pressed={active}>
                     <span className="equities-company">
                       <span className="equities-symbol">{item.symbol.slice(0, 4)}</span>
                       <span className="equities-company-text"><strong>{item.symbol}</strong><small>{item.name}</small></span>
