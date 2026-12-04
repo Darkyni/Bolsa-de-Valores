@@ -4,13 +4,14 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wallet } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+import { calculateInvestorLedger } from '@/lib/investor/ledger';
 
 export type InvestorPortfolio = { id: string; name: string; base_currency: string; is_default: boolean };
 export type InvestorAsset = { id: string; asset_class: string; symbol: string; name: string; currency: string };
 export type InvestorTransaction = {
   id: string; portfolio_id: string; asset_id: string | null; transaction_type: string;
   quantity: number | string; unit_price: number | string | null; gross_amount: number | string;
-  fees: number | string; taxes: number | string; currency: string; happened_at: string; notes: string | null;
+  fees: number | string; taxes: number | string; fx_to_base?: number | string; currency: string; happened_at: string; notes: string | null;
 };
 
 const transactionLabels: Record<string, string> = {
@@ -27,6 +28,7 @@ const assetLabels: Record<string, string> = {
 const money = (value: number, currency = 'BRL') => new Intl.NumberFormat('pt-BR', { style: 'currency', currency }).format(value);
 const numberValue = (value: number | string | null) => Number(value ?? 0);
 const requiredAssetTypes = new Set(['buy','sell','dividend','jcp','fii_income','interest','amortization','subscription','redemption','split','bonus']);
+const quantityBasedTypes = new Set(['buy','sell','subscription','redemption','split','bonus']);
 
 export function InvestorWorkspace({
   userId, email, initialPortfolios, initialAssets, initialTransactions, loadError,
@@ -60,6 +62,7 @@ export function InvestorWorkspace({
 
   const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
   const visibleTransactions = useMemo(() => transactions.filter((item) => item.portfolio_id === activePortfolioId), [transactions, activePortfolioId]);
+  const ledger = useMemo(() => calculateInvestorLedger(visibleTransactions, currentPortfolio?.base_currency ?? 'BRL'), [visibleTransactions, currentPortfolio?.base_currency]);
   const metrics = useMemo(() => ({
     operations: visibleTransactions.length,
     volume: visibleTransactions.reduce((sum, item) => sum + numberValue(item.gross_amount), 0),
@@ -102,15 +105,16 @@ export function InvestorWorkspace({
     if (!activePortfolioId) return setError('Crie ou selecione uma carteira antes de registrar operações.');
     const qty = Number(quantity || 0); const price = unitPrice === '' ? null : Number(unitPrice);
     const feeValue = Number(fees || 0);
-    const gross = ['buy','sell','subscription','redemption'].includes(operationType) ? qty * (price ?? 0) : Number(amount || 0);
+    const gross = ['buy','sell','subscription','redemption'].includes(operationType) ? qty * (price ?? 0) : ['split','bonus'].includes(operationType) ? 0 : Number(amount || 0);
     if (requiredAssetTypes.has(operationType) && !assetId) return setError('Selecione o ativo desta operação.');
-    if (!Number.isFinite(gross) || gross <= 0 || !Number.isFinite(feeValue) || feeValue < 0) return setError('Informe um valor válido e maior que zero.');
-    if (['buy','sell','subscription','redemption'].includes(operationType) && (qty <= 0 || price === null || price < 0)) return setError('Informe quantidade e preço unitário válidos.');
+    if (!Number.isFinite(gross) || (gross <= 0 && !['split','bonus'].includes(operationType)) || !Number.isFinite(feeValue) || feeValue < 0) return setError('Informe um valor válido e maior que zero.');
+    if (quantityBasedTypes.has(operationType) && qty <= 0) return setError('Informe uma quantidade válida e maior que zero.');
+    if (['buy','sell','subscription','redemption'].includes(operationType) && (price === null || price < 0)) return setError('Informe um preço unitário válido.');
     setBusy(true);
     const { data, error: insertError } = await supabase.from('investor_transactions').insert({
       user_id: userId, portfolio_id: activePortfolioId, asset_id: assetId || null,
       transaction_type: operationType, quantity: qty, unit_price: price,
-      gross_amount: gross, fees: feeValue, taxes: 0,
+      gross_amount: gross, fees: feeValue, taxes: 0, fx_to_base: 1,
       currency: currentPortfolio?.base_currency ?? 'BRL',
       happened_at: new Date(operationDate).toISOString(), notes: notes.trim() || null,
       idempotency_key: crypto.randomUUID(),
@@ -175,7 +179,7 @@ export function InvestorWorkspace({
             <form className="portfolio-form" onSubmit={createTransaction}>
               <label>Tipo de operação<select value={operationType} onChange={(event) => setOperationType(event.target.value)}>{Object.entries(transactionLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Ativo {requiredAssetTypes.has(operationType) ? '(obrigatório)' : '(opcional)'}<select value={assetId} onChange={(event) => setAssetId(event.target.value)}><option value="">Selecione um ativo</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.symbol} · {item.name}</option>)}</select></label>
-              {['buy','sell','subscription','redemption'].includes(operationType) ? <><label>Quantidade<input required type="number" min="0.00000001" step="any" value={quantity} onChange={(event) => setQuantity(event.target.value)}/></label><label>Preço unitário<input required type="number" min="0" step="any" value={unitPrice} onChange={(event) => setUnitPrice(event.target.value)}/></label></> : <label>Valor bruto (R$)<input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)}/></label>}
+              {quantityBasedTypes.has(operationType) ? <><label>{operationType === 'split' ? 'Fator do desdobramento (ex.: 2 para 2:1)' : operationType === 'bonus' ? 'Quantidade bonificada' : 'Quantidade'}<input required type="number" min="0.00000001" step="any" value={quantity} onChange={(event) => setQuantity(event.target.value)}/></label>{['buy','sell','subscription','redemption'].includes(operationType) && <label>Preço unitário<input required type="number" min="0" step="any" value={unitPrice} onChange={(event) => setUnitPrice(event.target.value)}/></label>}</> : <label>Valor bruto (R$)<input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)}/></label>}
               <label>Taxas (R$)<input type="number" min="0" step="0.01" value={fees} onChange={(event) => setFees(event.target.value)}/></label>
               <label>Data e hora<input type="datetime-local" required value={operationDate} onChange={(event) => setOperationDate(event.target.value)}/></label>
               <label>Observação (opcional)<input maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Detalhes da operação"/></label>
@@ -184,6 +188,19 @@ export function InvestorWorkspace({
           </section>
         </div>
       )}
+
+      <section className="section-block">
+        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade e custo médio</h2></div></div>
+        {ledger.positions.length === 0 ? <div className="tool-empty"><BriefcaseBusiness size={22}/><strong>Sem posições calculáveis</strong><span>Registre compras, subscrições ou bonificações para consolidar seus ativos.</span></div> : <div className="panel"><div className="portfolio-holdings">{ledger.positions.map((position) => {
+          const asset = assets.find((entry) => entry.id === position.assetId);
+          return <article className="holding-row" key={position.assetId}>
+            <div className="holding-top"><div><strong>{asset?.symbol ?? 'Ativo'}</strong><span>{asset?.name ?? position.assetId}</span></div><strong>{position.quantity.toLocaleString('pt-BR', { maximumFractionDigits: 8 })} cotas/ações</strong></div>
+            <div className="holding-metrics"><span>Custo médio <b>{money(position.averageCost, position.currency)}</b></span><span>Custo acumulado <b>{money(position.costBasis, position.currency)}</b></span><span>Resultado realizado <b className={position.realizedPnl >= 0 ? 'positive-value' : ''}>{money(position.realizedPnl, position.currency)}</b></span><span>Proventos líquidos <b>{money(position.income, position.currency)}</b></span></div>
+          </article>;
+        })}</div></div>}
+        {ledger.warnings.length > 0 && <div className="notice" role="status"><div><strong>Revisão necessária no livro</strong><ul>{ledger.warnings.slice(0,5).map((warning, index) => <li key={index}>{warning}</li>)}</ul></div></div>}
+        <p className="tool-legal">O custo médio usa média ponderada móvel e os valores são apurados na moeda de cada ativo. Desdobramentos usam fator multiplicador; bonificações adicionam quantidade sem custo adicional. Confira eventos corporativos e lançamentos antes de usar os números para fins fiscais.</p>
+      </section>
 
       <section className="section-block">
         <div className="section-heading"><div><span className="eyebrow">HISTÓRICO AUDITÁVEL</span><h2>Últimas movimentações</h2></div></div>
