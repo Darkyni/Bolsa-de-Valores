@@ -6,6 +6,8 @@ import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wall
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { calculateInvestorLedger } from '@/lib/investor/ledger';
 
+export type InvestorGoal = { id: string; name: string; target_amount: number | string; current_amount: number | string; currency: string; target_date: string | null; status: string };
+export type InvestorIncomeEvent = { id: string; portfolio_id: string; asset_id: string | null; income_type: string; estimated_amount: number | string; actual_amount: number | string | null; currency: string; ex_date: string | null; payment_date: string | null; status: string; notes: string | null };
 export type InvestorPortfolio = { id: string; name: string; base_currency: string; is_default: boolean };
 export type InvestorAsset = { id: string; asset_class: string; symbol: string; name: string; currency: string };
 type InvestorQuote = { symbol: string; price: number; currency: string; source: string; sourceUrl: string; asOf?: string; status: 'close' | 'delayed' | 'indicative'; notes?: string[] };
@@ -33,15 +35,17 @@ const requiredAssetTypes = new Set(['buy','sell','dividend','jcp','fii_income','
 const quantityBasedTypes = new Set(['buy','sell','subscription','redemption','split','bonus']);
 
 export function InvestorWorkspace({
-  userId, email, initialPortfolios, initialAssets, initialTransactions, loadError,
+  userId, email, initialPortfolios, initialAssets, initialTransactions, initialGoals, initialIncomeEvents, loadError,
 }: {
   userId: string; email: string; initialPortfolios: InvestorPortfolio[];
-  initialAssets: InvestorAsset[]; initialTransactions: InvestorTransaction[]; loadError: string;
+  initialAssets: InvestorAsset[]; initialTransactions: InvestorTransaction[]; initialGoals: InvestorGoal[]; initialIncomeEvents: InvestorIncomeEvent[]; loadError: string;
 }) {
   const router = useRouter();
   const [portfolios, setPortfolios] = useState(initialPortfolios);
   const [assets, setAssets] = useState(initialAssets);
   const [transactions, setTransactions] = useState(initialTransactions);
+  const [goals, setGoals] = useState(initialGoals);
+  const [incomeEvents, setIncomeEvents] = useState(initialIncomeEvents);
   const [activePortfolioId, setActivePortfolioId] = useState(initialPortfolios.find((item) => item.is_default)?.id ?? initialPortfolios[0]?.id ?? '');
   const [portfolioName, setPortfolioName] = useState('Minha carteira');
   const [assetClass, setAssetClass] = useState('equity');
@@ -67,6 +71,16 @@ export function InvestorWorkspace({
   const [quotesError, setQuotesError] = useState('');
   const [quoteRefresh, setQuoteRefresh] = useState(0);
   const [quotesCheckedAt, setQuotesCheckedAt] = useState('');
+  const [goalName, setGoalName] = useState('');
+  const [goalTarget, setGoalTarget] = useState('');
+  const [goalDate, setGoalDate] = useState('');
+  const [goalProgressInputs, setGoalProgressInputs] = useState<Record<string, string>>({});
+  const [incomeType, setIncomeType] = useState('dividend');
+  const [incomeAssetId, setIncomeAssetId] = useState('');
+  const [incomeAmount, setIncomeAmount] = useState('');
+  const [incomeExDate, setIncomeExDate] = useState('');
+  const [incomePaymentDate, setIncomePaymentDate] = useState('');
+  const [incomeNotes, setIncomeNotes] = useState('');
 
   const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
   const selectedAsset = assets.find((item) => item.id === assetId);
@@ -193,6 +207,88 @@ export function InvestorWorkspace({
     setNotice('Operação registrada no livro imutável e incluída na trilha de auditoria.'); router.refresh();
   }
 
+  async function createGoal(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(''); setNotice('');
+    if (!activePortfolioId) return setError('Selecione uma carteira antes de criar uma meta.');
+    const target = Number(goalTarget);
+    if (!goalName.trim() || !Number.isFinite(target) || target <= 0) return setError('Informe um nome e um valor-alvo válido para a meta.');
+    const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
+    setBusy(true);
+    const { data, error: insertError } = await supabase.from('investor_goals').insert({
+      user_id: userId, portfolio_id: activePortfolioId, name: goalName.trim(), target_amount: target,
+      current_amount: 0, currency: baseCurrency, target_date: goalDate || null, status: 'active',
+    }).select('id,name,target_amount,current_amount,currency,target_date,status').single();
+    setBusy(false);
+    if (insertError) return setError(insertError.message);
+    setGoals((items) => [data as InvestorGoal, ...items]);
+    setGoalName(''); setGoalTarget(''); setGoalDate('');
+    setNotice('Meta financeira criada.'); router.refresh();
+  }
+
+  async function updateGoalProgress(goal: InvestorGoal) {
+    const current = Number(goalProgressInputs[goal.id] ?? goal.current_amount);
+    if (!Number.isFinite(current) || current < 0) return setError('Informe um progresso válido para a meta.');
+    const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
+    setBusy(true);
+    const { data, error: updateError } = await supabase.from('investor_goals')
+      .update({ current_amount: current, status: current >= numberValue(goal.target_amount) ? 'completed' : 'active' })
+      .eq('user_id', userId).eq('id', goal.id)
+      .select('id,name,target_amount,current_amount,currency,target_date,status').single();
+    setBusy(false);
+    if (updateError) return setError(updateError.message);
+    setGoals((items) => items.map((item) => item.id === goal.id ? data as InvestorGoal : item));
+    setNotice('Progresso da meta atualizado.'); router.refresh();
+  }
+
+  async function createIncomeEvent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(''); setNotice('');
+    if (!activePortfolioId) return setError('Selecione uma carteira antes de cadastrar um provento.');
+    const amountValue = Number(incomeAmount);
+    if (!Number.isFinite(amountValue) || amountValue < 0) return setError('Informe um valor estimado válido.');
+    const selectedIncomeAsset = assets.find((item) => item.id === incomeAssetId);
+    const currency = selectedIncomeAsset?.currency ?? baseCurrency;
+    const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
+    setBusy(true);
+    const { data, error: insertError } = await supabase.from('investor_income_events').insert({
+      user_id: userId, portfolio_id: activePortfolioId, asset_id: incomeAssetId || null,
+      income_type: incomeType, estimated_amount: amountValue, currency,
+      ex_date: incomeExDate || null, payment_date: incomePaymentDate || null,
+      status: 'expected', notes: incomeNotes.trim() || null,
+    }).select('id,portfolio_id,asset_id,income_type,estimated_amount,actual_amount,currency,ex_date,payment_date,status,notes').single();
+    setBusy(false);
+    if (insertError) return setError(insertError.message);
+    setIncomeEvents((items) => [...items, data as InvestorIncomeEvent].sort((a,b) => (a.payment_date ?? '9999-12-31').localeCompare(b.payment_date ?? '9999-12-31')));
+    setIncomeAmount(''); setIncomeExDate(''); setIncomePaymentDate(''); setIncomeNotes('');
+    setNotice('Evento de rendimento adicionado ao calendário.'); router.refresh();
+  }
+
+  async function markIncomePaid(item: InvestorIncomeEvent) {
+    const actual = numberValue(item.actual_amount ?? item.estimated_amount);
+    const fx = item.currency === baseCurrency ? 1 : Number(window.prompt('Informe a taxa de conversão de ' + item.currency + ' para ' + baseCurrency + ' na data do recebimento:') ?? '');
+    if (!Number.isFinite(actual) || actual < 0 || !Number.isFinite(fx) || fx <= 0) return setError('Recebimento cancelado: informe uma taxa de câmbio válida quando as moedas forem diferentes.');
+    const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
+    setBusy(true);
+    const happenedAt = new Date((item.payment_date ?? new Date().toISOString().slice(0,10)) + 'T12:00:00-03:00').toISOString();
+    const { error: transactionError } = await supabase.from('investor_transactions').insert({
+      user_id: userId, portfolio_id: item.portfolio_id, asset_id: item.asset_id,
+      transaction_type: item.income_type, quantity: 0, unit_price: null, gross_amount: actual,
+      fees: 0, taxes: 0, currency: item.currency, fx_to_base: fx, happened_at: happenedAt,
+      notes: 'Recebimento do evento de rendimento ' + item.id,
+      idempotency_key: 'income-event:' + item.id,
+    });
+    if (transactionError && transactionError.code !== '23505') {
+      setBusy(false); return setError(transactionError.message);
+    }
+    const { data, error: updateError } = await supabase.from('investor_income_events')
+      .update({ status: 'paid', actual_amount: actual })
+      .eq('user_id', userId).eq('id', item.id)
+      .select('id,portfolio_id,asset_id,income_type,estimated_amount,actual_amount,currency,ex_date,payment_date,status,notes').single();
+    setBusy(false);
+    if (updateError) return setError(updateError.message);
+    setIncomeEvents((items) => items.map((entry) => entry.id === item.id ? data as InvestorIncomeEvent : entry));
+    setNotice('Recebimento confirmado e lançado no livro patrimonial.'); router.refresh();
+  }
+
   async function signOut() {
     const supabase = createSupabaseBrowserClient(); if (!supabase) return;
     await supabase.auth.signOut(); router.replace('/login'); router.refresh();
@@ -271,6 +367,68 @@ export function InvestorWorkspace({
         })}</div></div>}
         {ledger.warnings.length > 0 && <div className="notice" role="status"><div><strong>Revisão necessária no livro</strong><ul>{ledger.warnings.slice(0,5).map((warning, index) => <li key={index}>{warning}</li>)}</ul></div></div>}
         <p className="tool-legal">O custo médio usa média ponderada móvel e os valores são apurados na moeda de cada ativo. Desdobramentos usam fator multiplicador; bonificações adicionam quantidade sem custo adicional. Confira eventos corporativos e lançamentos antes de usar os números para fins fiscais.</p>
+      </section>
+
+      <section className="section-block">
+        <div className="section-heading"><div><span className="eyebrow">PLANEJAMENTO</span><h2>Metas financeiras</h2></div></div>
+        <div className="portfolio-grid">
+          <section className="finance-tool-panel">
+            <div className="tool-title"><BriefcaseBusiness size={18}/><div><span className="eyebrow">OBJETIVOS</span><h3>Criar meta</h3></div></div>
+            <form className="portfolio-form" onSubmit={createGoal}>
+              <label>Nome da meta<input required maxLength={120} value={goalName} onChange={(event) => setGoalName(event.target.value)} placeholder="Ex.: Reserva de emergência"/></label>
+              <label>Valor-alvo ({baseCurrency})<input required type="number" min="0.01" step="0.01" value={goalTarget} onChange={(event) => setGoalTarget(event.target.value)}/></label>
+              <label>Data desejada<input type="date" value={goalDate} onChange={(event) => setGoalDate(event.target.value)}/></label>
+              <button className="primary-tool-button" disabled={busy}><Plus size={15}/> Criar meta</button>
+            </form>
+          </section>
+          <section className="finance-tool-panel">
+            <div className="tool-title"><Wallet size={18}/><div><span className="eyebrow">ACOMPANHAMENTO</span><h3>Progresso das metas</h3></div></div>
+            {goals.length === 0 ? <div className="tool-empty"><span>Nenhuma meta cadastrada.</span></div> : <div className="portfolio-holdings">{goals.filter((goal) => !goal.portfolio_id || goal.portfolio_id === activePortfolioId).map((goal) => {
+              const target = numberValue(goal.target_amount); const current = numberValue(goal.current_amount);
+              const percent = target > 0 ? Math.min(100, Math.max(0, current / target * 100)) : 0;
+              return <article className="holding-row" key={goal.id}>
+                <div className="holding-top"><div><strong>{goal.name}</strong><span>{goal.target_date ? 'Prazo: ' + new Date(goal.target_date + 'T12:00:00').toLocaleDateString('pt-BR') : 'Sem prazo definido'}</span></div><strong>{percent.toFixed(1)}%</strong></div>
+                <div className="holding-metrics"><span>Acumulado <b>{money(current, goal.currency)}</b></span><span>Objetivo <b>{money(target, goal.currency)}</b></span><span>Status <b>{goal.status === 'completed' ? 'Concluída' : goal.status === 'paused' ? 'Pausada' : 'Em andamento'}</b></span></div>
+                <div className="portfolio-goal-track" role="progressbar" aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}><span style={{width: percent + '%'}}/></div>
+                <form className="portfolio-form" onSubmit={(event) => { event.preventDefault(); void updateGoalProgress(goal); }}>
+                  <label>Atualizar valor acumulado<input type="number" min="0" step="0.01" value={goalProgressInputs[goal.id] ?? String(current)} onChange={(event) => setGoalProgressInputs((items) => ({...items, [goal.id]: event.target.value}))}/></label>
+                  <button className="secondary-tool-button" disabled={busy}>Salvar progresso</button>
+                </form>
+              </article>;
+            })}</div>}
+          </section>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="section-heading"><div><span className="eyebrow">RENDA PASSIVA</span><h2>Calendário de rendimentos</h2></div></div>
+        <div className="portfolio-grid">
+          <section className="finance-tool-panel">
+            <div className="tool-title"><Plus size={18}/><div><span className="eyebrow">AGENDA</span><h3>Adicionar evento</h3></div></div>
+            <form className="portfolio-form" onSubmit={createIncomeEvent}>
+              <label>Tipo<select value={incomeType} onChange={(event) => setIncomeType(event.target.value)}><option value="dividend">Dividendos</option><option value="jcp">JCP</option><option value="fii_income">Rendimento de FII</option><option value="interest">Juros</option><option value="amortization">Amortização</option><option value="other">Outro</option></select></label>
+              <label>Ativo (opcional)<select value={incomeAssetId} onChange={(event) => setIncomeAssetId(event.target.value)}><option value="">Sem ativo vinculado</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.symbol} · {item.name}</option>)}</select></label>
+              <label>Valor estimado<input required type="number" min="0" step="0.01" value={incomeAmount} onChange={(event) => setIncomeAmount(event.target.value)}/></label>
+              <label>Data-com / ex-date<input type="date" value={incomeExDate} onChange={(event) => setIncomeExDate(event.target.value)}/></label>
+              <label>Data prevista de pagamento<input type="date" value={incomePaymentDate} onChange={(event) => setIncomePaymentDate(event.target.value)}/></label>
+              <label>Observação<input maxLength={1000} value={incomeNotes} onChange={(event) => setIncomeNotes(event.target.value)}/></label>
+              <button className="primary-tool-button" disabled={busy}><Plus size={15}/> Salvar evento</button>
+            </form>
+          </section>
+          <section className="finance-tool-panel">
+            <div className="tool-title"><ArrowDownLeft size={18}/><div><span className="eyebrow">PRÓXIMOS E RECENTES</span><h3>Eventos registrados</h3></div></div>
+            {incomeEvents.filter((item) => item.portfolio_id === activePortfolioId).length === 0 ? <div className="tool-empty"><span>Nenhum rendimento agendado.</span></div> : <div className="portfolio-holdings">{incomeEvents.filter((item) => item.portfolio_id === activePortfolioId).map((item) => {
+              const asset = assets.find((entry) => entry.id === item.asset_id);
+              return <article className="holding-row" key={item.id}>
+                <div className="holding-top"><div><strong>{transactionLabels[item.income_type] ?? item.income_type} · {asset?.symbol ?? 'Carteira'}</strong><span>{item.payment_date ? 'Pagamento: ' + new Date(item.payment_date + 'T12:00:00').toLocaleDateString('pt-BR') : 'Data de pagamento não informada'}</span></div><strong>{money(numberValue(item.actual_amount ?? item.estimated_amount), item.currency)}</strong></div>
+                <div className="holding-metrics"><span>Ex-date <b>{item.ex_date ? new Date(item.ex_date + 'T12:00:00').toLocaleDateString('pt-BR') : '—'}</b></span><span>Status <b>{item.status === 'paid' ? 'Pago' : item.status === 'confirmed' ? 'Confirmado' : item.status === 'cancelled' ? 'Cancelado' : 'Previsto'}</b></span></div>
+                {item.status !== 'paid' && item.status !== 'cancelled' && <button type="button" className="secondary-tool-button" disabled={busy} onClick={() => void markIncomePaid(item)}>Confirmar recebimento e lançar no livro</button>}
+                {item.notes && <small className="holding-timestamp">{item.notes}</small>}
+              </article>;
+            })}</div>}
+          </section>
+        </div>
+        <p className="tool-legal">Os eventos são cadastrados manualmente nesta versão. Ao confirmar o recebimento, o sistema cria uma operação idempotente no livro e atualiza o evento; para moeda estrangeira, informe a taxa de conversão da data do pagamento.</p>
       </section>
 
       <section className="section-block">
