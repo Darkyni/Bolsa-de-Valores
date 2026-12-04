@@ -8,6 +8,7 @@ import { calculateInvestorLedger } from '@/lib/investor/ledger';
 import { simulateInvestorPlan } from '@/lib/investor/simulation';
 import { calculatePortfolioValuation } from '@/lib/investor/valuation';
 import { calculateInvestorAllocation } from '@/lib/investor/allocation';
+import { calculateSnapshotPerformance } from '@/lib/investor/performance';
 
 export type InvestorGoal = { id: string; portfolio_id: string | null; name: string; target_amount: number | string; current_amount: number | string; currency: string; target_date: string | null; status: string };
 export type InvestorSnapshot = { id: string; portfolio_id: string; reference_date: string; invested_capital: number | string; market_value: number | string; cash_balance: number | string; accrued_income: number | string; currency: string; valuation_source: string };
@@ -213,6 +214,14 @@ export function InvestorWorkspace({
       return { result: null, error: simulationError instanceof Error ? simulationError.message : 'Revise as premissas informadas.' };
     }
   }, [simulationCapital, simulationMonthly, simulationReturn, simulationInflation, simulationFee, simulationYears]);
+  const performance = useMemo(
+    () => calculateSnapshotPerformance(
+      snapshots.filter((item) => item.portfolio_id === activePortfolioId),
+      visibleTransactions,
+      baseCurrency,
+    ),
+    [snapshots, activePortfolioId, visibleTransactions, baseCurrency],
+  );
   const allocation = useMemo(
     () => calculateInvestorAllocation(ledger.positions, assets, quotes, ledger.cashByCurrency, baseCurrency, fxRates),
     [ledger.positions, assets, quotes, ledger.cashByCurrency, baseCurrency, fxRates],
@@ -631,6 +640,19 @@ export function InvestorWorkspace({
 
       <section className="section-block">
         <div className="section-heading"><div><span className="eyebrow">EVOLUÇÃO PATRIMONIAL</span><h2>Fotografias da carteira</h2></div></div>
+        {performance.periods.length > 0 && <div className="finance-tool-panel performance-summary">
+          <div className="portfolio-summary">
+            <article><span>Resultado no período</span><strong className={performance.totalProfitLoss === null ? '' : performance.totalProfitLoss >= 0 ? 'positive-value' : 'negative-value'}>{performance.totalProfitLoss === null ? '—' : money(performance.totalProfitLoss, baseCurrency)}</strong><small>Após fluxos externos</small></article>
+            <article><span>Retorno acumulado</span><strong>{performance.cumulativeReturnPercent === null ? '—' : (performance.cumulativeReturnPercent > 0 ? '+' : '') + performance.cumulativeReturnPercent.toFixed(2) + '%'}</strong><small>{performance.validPeriods} intervalo(s) calculado(s)</small></article>
+            <article><span>Fluxo externo líquido</span><strong>{money(performance.totalExternalFlows, baseCurrency)}</strong><small>Aportes menos retiradas</small></article>
+          </div>
+          <p className="tool-legal">Retorno por Modified Dietz entre fotografias: aportes e retiradas são ponderados pelo tempo; compras, vendas e rendimentos não são tratados como novos aportes. O primeiro registro é a linha de base e não gera retorno isoladamente.</p>
+          <div className="portfolio-holdings">{performance.periods.slice().reverse().map((period) => <article className="holding-row" key={period.startDate + period.endDate}>
+            <div className="holding-top"><div><strong>{new Date(period.startDate + 'T12:00:00').toLocaleDateString('pt-BR')} → {new Date(period.endDate + 'T12:00:00').toLocaleDateString('pt-BR')}</strong><span>{period.flowCount} fluxo(s) externo(s) · aportes líquidos {money(period.netExternalFlow, baseCurrency)}</span></div><strong className={period.profitLoss >= 0 ? 'positive-value' : 'negative-value'}>{period.returnPercent === null ? '—' : (period.returnPercent > 0 ? '+' : '') + period.returnPercent.toFixed(2) + '%'}</strong></div>
+            <div className="holding-metrics"><span>Variação ajustada <b>{money(period.profitLoss, baseCurrency)}</b></span><span>Patrimônio inicial <b>{money(period.startValue, baseCurrency)}</b></span><span>Patrimônio final <b>{money(period.endValue, baseCurrency)}</b></span></div>
+          </article>)}</div>
+        </div>}
+
         {snapshots.filter((item) => item.portfolio_id === activePortfolioId).length === 0 ? <div className="tool-empty"><span>Nenhuma fotografia salva. Atualize as cotações e salve uma fotografia para iniciar o histórico.</span></div> : <div className="panel"><div className="portfolio-holdings">{snapshots.filter((item) => item.portfolio_id === activePortfolioId).map((item) => <article className="holding-row" key={item.id}>
           <div className="holding-top"><div><strong>{new Date(item.reference_date + 'T12:00:00').toLocaleDateString('pt-BR')}</strong><span>{item.valuation_source === 'market_feed' ? 'Cotações de mercado + câmbio de referência' : item.valuation_source === 'manual' ? 'Inclui preços informados manualmente' : item.valuation_source}</span></div><strong>{money(numberValue(item.market_value), item.currency)}</strong></div>
           <div className="holding-metrics"><span>Custo das posições <b>{money(numberValue(item.invested_capital), item.currency)}</b></span><span>Caixa pelo livro <b>{money(numberValue(item.cash_balance), item.currency)}</b></span><span>Rendimentos acumulados <b>{money(numberValue(item.accrued_income), item.currency)}</b></span></div>
