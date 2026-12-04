@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarClock, CalendarDays, CheckCircle2, Clock3, Calculator, RefreshCw, TrendingUp, Wallet } from 'lucide-react';
+import { CalendarClock, CalendarDays, CheckCircle2, Clock3, Calculator, RefreshCw, Wallet } from 'lucide-react';
 import './dividend-panel.css';
 
 type Event = { type: string; value: number; currency: string; approvalDate: string|null; exDate: string|null; paymentDate: string|null; recordDate: string|null; status: 'paid'|'scheduled'|'announced'|'unknown'; source: string };
@@ -28,8 +28,7 @@ export function DividendPanel({symbol,assetClass,price}:{symbol:string;assetClas
   },[symbol,assetClass]);
   useEffect(()=>{void load();},[load]);
   useEffect(()=>{const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void load();},86400000);return()=>window.clearInterval(timer);},[load]);
-  const events=data?.events??[];
-  const incomeEvents=useMemo(()=>events.filter(e=>/DIVIDENDO|JCP|JRS CAP|RENDIMENTO/i.test(e.type)),[events]);
+  const incomeEvents=useMemo(()=>(data?.events??[]).filter(e=>/DIVIDENDO|JCP|JRS CAP|RENDIMENTO/i.test(e.type)),[data?.events]);
   const future=incomeEvents.filter(e=>e.paymentDate&&e.paymentDate>=today()).sort((a,b)=>(a.paymentDate??'').localeCompare(b.paymentDate??''));
   const paid=incomeEvents.filter(e=>e.paymentDate&&e.paymentDate<today()).sort((a,b)=>(b.paymentDate??'').localeCompare(a.paymentDate??''));
   const pendingDate=incomeEvents.filter(e=>!e.paymentDate&&e.status!=='paid'&&(e.exDate??'')>=today());
