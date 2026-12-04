@@ -1,69 +1,62 @@
-# Krypton Investor — implantação
+# Krypton Investor — implantação e integração
 
-## Alvos
+## Alvos oficiais
 
-- Projeto Vercel: `bolsa-de-valores`
 - Repositório: `Darkyni/Bolsa-de-Valores`
-- Branch: `feature/krypton-investor-foundation`
-- Supabase: `eckyuuwvwaeanrdmrupa`
+- Projeto Vercel: `bolsa-de-valores`
+- Projeto Supabase: `eckyuuwvwaeanrdmrupa`
+- Domínio principal preservado: `https://bolsa-de-valores-henna.vercel.app`
+- Outro domínio associado ao mesmo projeto: `https://bolsa-de-valores-orbita-edde.vercel.app`
+- Rotas do investidor: `/login` e `/investor`
 
-## Variáveis
+Não criar um segundo projeto Vercel ou Supabase para o Krypton Investor. O módulo é parte da aplicação Bolsa de Valores.
 
-Necessárias no ambiente de execução:
+## Integração Git
+
+- PR #17: integrado.
+- Branch de destino: `main`.
+- Commit de merge: `74b9e35ae567fe0def0f5ff476bb765f1302c74f`.
+- CI do merge: run #814 concluído com sucesso.
+- Branch de desenvolvimento original: `feature/krypton-investor-foundation`.
+- Branch de continuidade de hardening: `feature/krypton-investor-release-hardening`.
+
+## Variáveis de ambiente
+
+Verificadas em Vercel:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-Ambas foram verificadas em Preview e Production. Development local deve usar arquivo local ignorado pelo Git ou variáveis configuradas no ambiente de desenvolvimento. Nunca publicar service-role/secret key em variáveis `NEXT_PUBLIC_*`.
+As duas variáveis públicas estão presentes em Development, Preview e Production. Também há variáveis server-side do Supabase no ambiente Production, incluindo `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`; seus valores não devem ser impressos, copiados para o cliente ou registrados neste documento.
 
-## Estado no registro desta implantação
+Nunca usar `NEXT_PUBLIC_` em uma chave service-role/secret.
 
-- Head: `f8bf7250b89b9be878778257089f2bde0e604ce6`.
-- Deployment Preview associado ao head: criado, estado QUEUED na última consulta.
-- Deployment READY anterior: commit `38b84a201220232e3d7885d5b81336f7b77d7e35`; não valida alterações posteriores.
-- PR #17: aberto e draft.
-- Production não foi alterada.
+## Deploy e bloqueio atual
 
-## Supabase Auth
+- Preview da branch integrada: READY no commit `dc2e42ad82087cdf3952b267bf1a1ec66fa37c28`, URL: `https://bolsa-de-valores-git-feature-krypton-investo-0e420c-orbita-edde.vercel.app`.
+- Esse Preview contém o código do PR que foi integrado em `main`; ainda não comprova o deployment de Production.
+- O deployment Production mais recente encontrado usa commit anterior `d2aca2eadfabf3ea02553a96ef13b81704273c1c`.
+- Criação de deployment Production para o commit de merge `74b9e35ae567fe0def0f5ff476bb765f1302c74f` foi bloqueada pela Vercel com HTTP 402: `api-deployments-free-per-day`, retry em 24 horas.
+- Não atribuir domínio Production ao Preview e não declarar a publicação concluída enquanto o domínio principal não apontar para um deployment Production READY com o commit integrado.
 
-Configurar/confirmar URLs permitidas para:
-- URL de produção do domínio do app.
-- URL Preview estável ou hosts Preview efetivamente usados.
+## Próximos passos após a quota liberar
 
-Os fluxos de confirmação e recuperação usam `/auth/callback` e depois `/auth/reset-password`. A confirmação do allowlist e o recebimento real dos e-mails continuam pendentes.
+1. Criar deployment Production a partir de `main` no commit `74b9e35ae567fe0def0f5ff476bb765f1302c74f` ou de um commit posterior validado.
+2. Aguardar estado READY e confirmar SHA do deployment.
+3. Confirmar que os domínios principais apontam para o deployment correto.
+4. Testar `/`, `/equities`, `/login` e `/investor`.
+5. Testar sessão anônima e autenticada com conta de teste não produtiva.
+6. Verificar confirmação e recuperação de e-mail, logs e erros de runtime.
+7. Executar QA visual em desktop/mobile, claro/escuro e acessibilidade.
 
-## Publicação
+## Supabase Auth redirect allowlist
 
-Após CI aprovado e Preview READY:
-1. Abrir `/login` e `/investor`.
-2. Testar sessão anônima e autenticada.
-3. Testar recuperação e confirmação de e-mail.
-4. Inspecionar logs e erros de runtime.
-5. Fazer QA visual em desktop/mobile e temas.
-6. Só promover para Production após autorização expressa do proprietário.
+Confirmar no painel de Auth URLs:
+- Domínio de produção principal.
+- Domínios adicionais realmente utilizados.
+- URL Preview estável ou host de Preview selecionado para teste.
 
-Não fazer merge nem deploy de produção automaticamente.
+Os fluxos usam `/auth/callback` e `/auth/reset-password`. A presença das variáveis de ambiente não comprova o envio de e-mail nem o funcionamento E2E.
 
+## Status
 
-## Atualização 2026-12-04 — restauração atômica
-
-- Migrations adicionais registradas no Supabase: `krypton_investor_atomic_backup_restore` e `krypton_investor_backup_import_visibility`.
-- O RPC público é invoker e só autenticados podem executá-lo; a rotina privilegiada reside em `krypton_private`, fora do schema exposto.
-- A importação cria nova carteira, remapeia ativos e reversões, é transacional e idempotente por usuário/arquivo.
-- A UI valida o JSON e exige confirmação antes de restaurar.
-- A restauração ainda precisa de teste positivo com backup sintético em conta não produtiva. Não declarar validada apenas pela existência do RPC.
-
-## Atualização de implantação — 2026-12-04
-
-- Código validado no GitHub Actions: commit `945a7d41a28e08834d92bca24b1211ac117c74f4`.
-- Variáveis públicas Supabase presentes nos ambientes Preview e Production; valores não são registrados neste documento.
-- Preview READY mais recente ainda corresponde a um commit anterior, não ao commit validado.
-- Tentativa de criar Preview manual para o head atual foi recusada pela Vercel: `api-deployments-free-per-day`, retry informado em 24 horas.
-- Nenhum deploy Production ou merge foi executado.
-
-Após o limite ser liberado: criar Preview para o head mais recente, confirmar READY, inspecionar `/login` e `/investor`, testar Auth e logs. A allowlist de redirect URLs no Supabase Auth deve conter o domínio final e o Preview efetivamente usado.
-
-## Variáveis verificadas — 2026-12-04
-
-As duas variáveis públicas Supabase estão configuradas em **Development, Preview e Production**. Development foi completado nesta rodada com os valores públicos já utilizados por Preview. Nenhum valor foi exposto na documentação.
-
-A existência das variáveis não comprova autenticação ponta a ponta; o teste depende de uma publicação Preview atual e de conta de teste não produtiva.
+Código integrado no `main`; CI aprovado; publicação Production pendente por limite da Vercel; testes E2E e QA visual pendentes.
