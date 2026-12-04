@@ -680,8 +680,13 @@ export function InvestorWorkspace({
           <article><span>Resultado acumulado</span><strong className={totalInvestmentResult >= 0 ? 'positive-value' : 'negative-value'}>{money(totalInvestmentResult, baseCurrency)}</strong><small>Realizado, não realizado e proventos</small></article>
           <article><span>Rentabilidade</span><strong>{totalReturnPercent === null ? '—' : (totalReturnPercent > 0 ? '+' : '') + totalReturnPercent.toFixed(2) + '%'}</strong><small>Sobre o custo das posições abertas</small></article>
         </div>
-        <p className="tool-legal">O patrimônio de mercado e a rentabilidade aparecem quando todas as posições e moedas têm cobertura de cotação/câmbio compatível. Valores manuais e cotações de referência são identificados; dados incompletos não são estimados.</p>
+        <p className="tool-legal">Cotações e câmbio são identificados por fonte; dados incompletos não são estimados.</p>
       </section>
+      <nav className="ki-tabs" aria-label="Navegação da carteira">
+        <button type="button" className={activeTab === 'portfolio' ? 'active' : ''} onClick={() => setActiveTab('portfolio')}>Meus ativos <span>{ledger.positions.length}</span></button>
+        <button type="button" className={activeTab === 'history' ? 'active' : ''} onClick={() => setActiveTab('history')}>Histórico</button>
+        <button type="button" className={activeTab === 'projections' ? 'active' : ''} onClick={() => setActiveTab('projections')}>Projeções</button>
+      </nav>
 
       {portfolios.length === 0 ? (
         <section className="panel" style={{padding:24}}>
@@ -690,7 +695,9 @@ export function InvestorWorkspace({
           <form className="portfolio-form" onSubmit={createPortfolio}><label>Nome da carteira<input required maxLength={80} value={portfolioName} onChange={(event) => setPortfolioName(event.target.value)} placeholder="Ex.: Carteira principal"/></label><button className="primary-tool-button" disabled={busy}><Plus size={15}/> Criar carteira</button></form>
         </section>
       ) : (
-        <div className="portfolio-grid">
+        <details className="ki-tools">
+          <summary>Gerenciar ativos e movimentações <span>Adicionar ativo · Registrar compra ou venda</span></summary>
+          <div className="portfolio-grid">
           <section className="finance-tool-panel">
             <div className="tool-title"><Plus size={18}/><div><span className="eyebrow">CADASTRO</span><h2>Adicionar ativo</h2></div></div>
             <form className="portfolio-form" onSubmit={createAsset}>
@@ -715,16 +722,17 @@ export function InvestorWorkspace({
               <button className="primary-tool-button" disabled={busy}><Plus size={15}/> Registrar no livro</button>
             </form>
           </section>
-        </div>
+          </div>
+        </details>
       )}
 
-      <section className="section-block">
-        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><input id="investor-backup-file" type="file" accept="application/json,.json" style={{display:"none"}} onChange={importPortfolioBackup}/><button type="button" className="text-button" onClick={() => document.getElementById("investor-backup-file")?.click()} disabled={busy}>Importar backup JSON</button><button type="button" className="text-button" onClick={exportPortfolioBackup} disabled={busy}>Exportar backup JSON</button><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || (ledger.positions.length === 0 && !Object.values(ledger.cashByCurrency).some((value) => Math.abs(value) > 0.00000001))}>Salvar fotografia</button></div></div>
+      <section className="section-block" hidden={activeTab !== 'portfolio'}>
+        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><button id="investor-transaction-trigger" type="button" className="text-button" onClick={() => document.querySelector<HTMLDetailsElement>('.ki-tools')?.open ? document.querySelector<HTMLDetailsElement>('.ki-tools')?.scrollIntoView({behavior:'smooth'}) : document.querySelector<HTMLDetailsElement>('.ki-tools')?.scrollIntoView({behavior:'smooth'})}>Gerenciar operações</button><input id="investor-backup-file" type="file" accept="application/json,.json" style={{display:"none"}} onChange={importPortfolioBackup}/><button type="button" className="text-button" onClick={() => document.getElementById("investor-backup-file")?.click()} disabled={busy}>Importar backup JSON</button><button type="button" className="text-button" onClick={exportPortfolioBackup} disabled={busy}>Exportar backup JSON</button><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || (ledger.positions.length === 0 && !Object.values(ledger.cashByCurrency).some((value) => Math.abs(value) > 0.00000001))}>Salvar fotografia</button></div></div>
         {quotesError && <div className="notice" role="status"><div><strong>Algumas cotações não foram atualizadas</strong><p>{quotesError}</p></div></div>}
-        {ledger.positions.length === 0 ? <div className="tool-empty"><BriefcaseBusiness size={22}/><strong>Sem posições calculáveis</strong><span>Registre compras, subscrições ou bonificações para consolidar seus ativos.</span></div> : <div className="panel"><div className="portfolio-holdings">{ledger.positions.map((position) => {
+        {ledger.positions.length === 0 ? <div className="tool-empty"><BriefcaseBusiness size={22}/><strong>Sem posições calculáveis</strong><span>Registre compras, subscrições ou bonificações para consolidar seus ativos.</span></div> : <div className="panel"><div className="portfolio-holdings ki-carousel">{ledger.positions.map((position) => {
           const asset = assets.find((entry) => entry.id === position.assetId);
           return <article className="holding-row" key={position.assetId}>
-            <div className="holding-top"><div><strong>{asset?.symbol ?? 'Ativo'}</strong><span>{asset?.name ?? position.assetId}</span></div><strong>{position.quantity.toLocaleString('pt-BR', { maximumFractionDigits: 8 })} cotas/ações</strong></div>
+            <div className="holding-top ki-asset-click" role="button" tabIndex={0} onClick={() => setSelectedAssetId(position.assetId)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setSelectedAssetId(position.assetId); }}><div><strong>{asset?.symbol ?? 'Ativo'}</strong><span>{asset?.name ?? position.assetId}</span></div><strong>{position.quantity.toLocaleString('pt-BR', { maximumFractionDigits: 8 })} unidades</strong></div>
             <div className="holding-metrics"><span>Custo médio <b>{money(position.averageCost, position.currency)}</b></span><span>Custo acumulado <b>{money(position.costBasis, position.currency)}</b></span><span>Resultado realizado <b className={position.realizedPnl >= 0 ? 'positive-value' : ''}>{money(position.realizedPnl, position.currency)}</b></span><span>Proventos líquidos <b>{money(position.income, position.currency)}</b></span>
               {quotes[position.assetId] && quotes[position.assetId].currency === position.currency ? <><span>Preço de referência <b>{money(quotes[position.assetId].price, position.currency)}</b></span><span>Valor de mercado estimado <b>{money(position.quantity * quotes[position.assetId].price, position.currency)}</b></span><span>Resultado não realizado <b className={position.quantity * quotes[position.assetId].price - position.costBasis >= 0 ? 'positive-value' : ''}>{money(position.quantity * quotes[position.assetId].price - position.costBasis, position.currency)}</b></span><span>Fonte <b>{quotes[position.assetId].source} · {quotes[position.assetId].status === 'delayed' ? 'atrasada' : quotes[position.assetId].status === 'indicative' ? 'indicativa' : quotes[position.assetId].status === 'manual' ? 'manual' : 'fechamento'}</b></span></> : <span>Preço de mercado <b>{quotes[position.assetId] ? 'Moeda da cotação diferente da moeda do ativo' : 'Indisponível para esta classe ou ticker'}</b></span>}
             </div>
@@ -738,34 +746,31 @@ export function InvestorWorkspace({
         <p className="tool-legal">O custo médio usa média ponderada móvel e os valores são apurados na moeda de cada ativo. Desdobramentos usam fator multiplicador; bonificações adicionam quantidade sem custo adicional. Confira eventos corporativos e lançamentos antes de usar os números para fins fiscais.</p>
       </section>
 
-      <section className="section-block">
-        <div className="section-heading"><div><span className="eyebrow">PLANEJAMENTO E CENÁRIOS</span><h2>Simulador de patrimônio</h2></div></div>
-        <div className="finance-tool-panel">
-          <p className="tool-legal">Projeção matemática baseada exclusivamente nas premissas que você informar. O retorno padrão de 8% e a inflação de 4,5% são exemplos editáveis, não previsões nem promessa de rendimento.</p>
-          <div className="finance-fields">
-            <label>Capital inicial ({baseCurrency})<input type="number" min="0" step="0.01" value={simulationCapital} onChange={(event) => setSimulationCapital(event.target.value)}/></label>
-            <label>Aporte mensal ({baseCurrency})<input type="number" min="0" step="0.01" value={simulationMonthly} onChange={(event) => setSimulationMonthly(event.target.value)}/></label>
-            <label>Retorno anual hipotético (%)<input type="number" min="-99.99" max="1000" step="0.1" value={simulationReturn} onChange={(event) => setSimulationReturn(event.target.value)}/></label>
-            <label>Inflação anual hipotética (%)<input type="number" min="-99.99" max="1000" step="0.1" value={simulationInflation} onChange={(event) => setSimulationInflation(event.target.value)}/></label>
-            <label>Taxa anual estimada (%)<input type="number" min="0" max="99.99" step="0.1" value={simulationFee} onChange={(event) => setSimulationFee(event.target.value)}/></label>
-            <label>Horizonte<select value={simulationYears} onChange={(event) => setSimulationYears(event.target.value)}>{[1,3,5,10,15,20].map((year) => <option key={year} value={year}>{year} {year === 1 ? 'ano' : 'anos'}</option>)}</select></label>
-          </div>
-          {simulation.error && <div className="notice" role="alert"><div><strong>Não foi possível calcular</strong><p>{simulation.error}</p></div></div>}
-          {simulation.result && <div className="portfolio-summary">
-            <article><span>Saldo nominal projetado</span><strong>{money(simulation.result.finalBalance, baseCurrency)}</strong><small>Valor futuro sem descontar inflação</small></article>
-            <article><span>Poder de compra estimado</span><strong>{money(simulation.result.finalRealBalance, baseCurrency)}</strong><small>Expresso em moeda de hoje</small></article>
-            <article><span>Total aportado</span><strong>{money(simulation.result.contributedCapital, baseCurrency)}</strong><small>Capital inicial + aportes mensais</small></article>
-            <article><span>Ganho nominal hipotético</span><strong>{money(simulation.result.nominalGain, baseCurrency)}</strong><small>Saldo nominal menos aportes</small></article>
-          </div>}
-          {simulation.result && <div className="portfolio-holdings">{simulation.result.points.filter((point) => [1,3,5,10,15,20].includes(point.year) || point.year === Number(simulationYears)).map((point) => <article className="holding-row" key={point.year}>
-            <div className="holding-top"><div><strong>Ano {point.year}</strong><span>Projeção com aportes no fim de cada mês</span></div><strong>{money(point.nominalBalance, baseCurrency)}</strong></div>
-            <div className="holding-metrics"><span>Valor real <b>{money(point.realBalance, baseCurrency)}</b></span><span>Capital aportado <b>{money(point.contributedCapital, baseCurrency)}</b></span><span>Ganho nominal <b>{money(point.nominalGain, baseCurrency)}</b></span></div>
-          </article>)}</div>}
-          <p className="tool-legal">O cálculo não incorpora imposto de renda, IOF, spreads, custos de negociação, mudanças de taxa, volatilidade, inadimplência ou eventos específicos dos ativos. Não substitui uma projeção por ativo nem representa rentabilidade garantida.</p>
+      <section className="section-block ki-projections" hidden={activeTab !== 'projections'}>
+        <div className="section-heading"><div><span className="eyebrow">EXPECTATIVAS MACROECONÔMICAS</span><h2>Projeção patrimonial</h2><small>Referência: Banco Central · Boletim Focus</small></div>
+          <label>Horizonte<select value={projectionHorizon} onChange={(event) => setProjectionHorizon(event.target.value)}><option value="0.5">6 meses</option><option value="1">1 ano</option><option value="2">2 anos</option><option value="5">5 anos</option></select></label>
         </div>
+        {focusStatus === 'loading' && <div className="tool-empty">Consultando expectativas públicas do Banco Central…</div>}
+        {focusStatus === 'unavailable' && <div className="notice" role="status"><div><strong>Expectativas econômicas indisponíveis</strong><p>{focusMessage}. Não serão exibidos valores inventados.</p></div></div>}
+        {focusStatus === 'ready' && <>
+          <div className="portfolio-summary">
+            <article><span>Selic Focus média</span><strong>{focusSelic === null ? '—' : focusSelic.toFixed(2) + '%'}</strong><small>Mediana do mercado</small></article>
+            <article><span>IPCA Focus médio</span><strong>{focusIpca === null ? '—' : focusIpca.toFixed(2) + '%'}</strong><small>Inflação esperada</small></article>
+            <article><span>Valor de referência</span><strong>{currentMarketValue === null ? '—' : money(currentMarketValue,baseCurrency)}</strong><small>Patrimônio de mercado atual</small></article>
+          </div>
+          {currentMarketValue === null ? <div className="tool-empty">A projeção depende de cotações e câmbio completos para todas as posições.</div> : projectionScenarios.length === 0 ? <div className="tool-empty">Não há dados Focus suficientes para este horizonte.</div> : <div className="ki-projection-grid">
+            {projectionScenarios.map((scenario,index) => <article className="ki-projection-card" key={scenario.label}>
+              <span>{scenario.label}</span><strong>{money(scenario.nominal,baseCurrency)}</strong><small>{scenario.rate.toFixed(2)}% a.a. de referência</small>
+              <div><span>Variação nominal</span><b>{money(scenario.gain,baseCurrency)}</b></div>
+              <div><span>Valor real estimado</span><b>{scenario.real === null ? '—' : money(scenario.real,baseCurrency)}</b></div>
+            </article>)}
+          </div>}
+          <p className="tool-legal">Sensibilidade ilustrativa baseada na mediana anual da Selic Focus, com bandas de ±2,5 pontos percentuais; IPCA Focus desconta a inflação estimada. Não é previsão específica de ações, FIIs, fundos ou criptoativos, nem promessa de retorno. Não considera aportes, tributos, taxas ou volatilidade.</p>
+          <a className="ki-source-link" href="https://www.bcb.gov.br/publicacoes/focus" target="_blank" rel="noreferrer">Consultar fonte oficial: Banco Central do Brasil · Boletim Focus ↗</a>
+        </>}
       </section>
 
-      <section className="section-block">
+      <section className="section-block" hidden>
         <div className="section-heading"><div><span className="eyebrow">PLANEJAMENTO</span><h2>Metas financeiras</h2></div></div>
         <div className="portfolio-grid">
           <section className="finance-tool-panel">
@@ -796,7 +801,7 @@ export function InvestorWorkspace({
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" hidden>
         <div className="section-heading"><div><span className="eyebrow">RENDA PASSIVA</span><h2>Calendário de rendimentos</h2></div></div>
         <div className="portfolio-grid">
           <section className="finance-tool-panel">
@@ -827,7 +832,7 @@ export function InvestorWorkspace({
         <p className="tool-legal">Os eventos são cadastrados manualmente nesta versão. Ao confirmar o recebimento, o sistema cria uma operação idempotente no livro e atualiza o evento; para moeda estrangeira, informe a taxa de conversão da data do pagamento.</p>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" hidden>
         <div className="section-heading"><div><span className="eyebrow">DIVERSIFICAÇÃO</span><h2>Alocação e concentração</h2></div></div>
         {!allocation.complete ? <div className="tool-empty"><strong>Alocação ainda incompleta</strong><span>{fxError || (allocation.missingAssets.length ? 'Faltam cotações ou preços manuais para: ' + allocation.missingAssets.map((id) => assets.find((asset) => asset.id === id)?.symbol ?? id).join(', ') : allocation.missingCurrencies.length ? 'Falta câmbio para: ' + allocation.missingCurrencies.join(', ') : 'A carteira ainda não tem valor de mercado positivo calculável.')}</span></div> : <div className="finance-tool-panel">
           <div className="portfolio-summary">
@@ -843,7 +848,7 @@ export function InvestorWorkspace({
         </div>}
       </section>
 
-      <section className="section-block">
+      <section className="section-block" hidden={activeTab !== 'history'}>
         <div className="section-heading"><div><span className="eyebrow">EVOLUÇÃO PATRIMONIAL</span><h2>Fotografias da carteira</h2></div></div>
         {performance.periods.length > 0 && <div className="finance-tool-panel performance-summary">
           <div className="portfolio-summary">
@@ -865,7 +870,7 @@ export function InvestorWorkspace({
         <p className="tool-legal">As fotografias são gravadas sob demanda, não automaticamente. O valor de mercado inclui posições cotadas e saldo de caixa calculado pelo livro; ativos sem cotação compatível impedem o registro. Câmbio estrangeiro usa taxa de referência Frankfurter, não preço executável. Ativos sem feed compatível podem receber preço manual; fotografias com algum preço manual ficam identificadas como manuais.</p>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" hidden={activeTab !== 'history'}>
         <div className="section-heading"><div><span className="eyebrow">HISTÓRICO AUDITÁVEL</span><h2>Últimas movimentações</h2></div></div>
         {visibleTransactions.length === 0 ? <div className="tool-empty"><ShieldCheck size={22}/><strong>Nenhuma movimentação registrada</strong><span>Quando você registrar compras, vendas, aportes ou rendimentos, eles aparecerão aqui.</span></div> : <div className="panel"><div className="portfolio-holdings">{visibleTransactions.slice(0,50).map((item) => {
           const asset = assets.find((entry) => entry.id === item.asset_id);
@@ -877,6 +882,26 @@ export function InvestorWorkspace({
           </article>;
         })}</div></div>}
       </section>
+
+      {selectedAsset && selectedPosition && (
+        <div className="ki-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedAssetId(null); }}>
+          <section className="ki-modal" role="dialog" aria-modal="true" aria-labelledby="ki-asset-detail-title">
+            <div className="ki-modal-heading"><div><span className="eyebrow">{assetLabels[selectedAsset.asset_class] ?? 'ATIVO'}</span><h2 id="ki-asset-detail-title">{selectedAsset.symbol}</h2><p>{selectedAsset.name}</p></div><button type="button" className="ki-close" onClick={() => setSelectedAssetId(null)} aria-label="Fechar">×</button></div>
+            <div className="ki-detail-grid">
+              <article><span>Quantidade</span><strong>{selectedPosition.quantity.toLocaleString('pt-BR',{maximumFractionDigits:8})}</strong></article>
+              <article><span>Preço médio</span><strong>{money(selectedPosition.averageCost,selectedPosition.currency)}</strong></article>
+              <article><span>Cotação atual</span><strong>{selectedQuote && selectedQuote.currency === selectedPosition.currency ? money(selectedQuote.price,selectedPosition.currency) : 'Indisponível'}</strong></article>
+              <article><span>Valor da posição</span><strong>{selectedQuote && selectedQuote.currency === selectedPosition.currency ? money(selectedPosition.quantity*selectedQuote.price,selectedPosition.currency) : '—'}</strong></article>
+            </div>
+            <div className="ki-history-list"><h3>Histórico de movimentações</h3>
+              {visibleTransactions.filter((item)=>item.asset_id===selectedAsset.id).length===0 ? <p className="tool-legal">Nenhuma movimentação vinculada.</p> : visibleTransactions.filter((item)=>item.asset_id===selectedAsset.id).slice(0,25).map((item)=><article className="ki-history-row" key={item.id}><div><strong>{transactionLabels[item.transaction_type]??item.transaction_type}</strong><small>{new Date(item.happened_at).toLocaleString('pt-BR')} · {numberValue(item.quantity).toLocaleString('pt-BR')} unidades</small></div><strong>{money(numberValue(item.gross_amount),item.currency)}</strong></article>)}
+            </div>
+            {(!selectedQuote || selectedQuote.status === 'manual') && <form className="portfolio-form manual-price-form" onSubmit={(event)=>{event.preventDefault();void saveManualPrice(selectedAsset);}}><label>Preço manual ({selectedAsset.currency})<input required type="number" min="0.00000001" step="any" value={manualPriceInputs[selectedAsset.id]??String(selectedAsset.metadata?.manualPrice??'')} onChange={(event)=>setManualPriceInputs((items)=>({...items,[selectedAsset.id]:event.target.value}))}/></label><button type="submit" className="secondary-tool-button" disabled={busy}>Salvar cotação</button></form>}
+            <div className="ki-modal-actions"><button type="button" className="primary-tool-button" onClick={()=>{setSelectedAssetId(null);setAssetId(selectedAsset.id);setOperationType('buy');document.getElementById('investor-transaction-trigger')?.click();}}>Registrar compra</button><button type="button" className="secondary-tool-button" onClick={()=>{setSelectedAssetId(null);setAssetId(selectedAsset.id);setOperationType('sell');document.getElementById('investor-transaction-trigger')?.click();}}>Registrar venda</button></div>
+            <p className="tool-legal">Fonte da cotação: {selectedQuote?.source ?? 'não disponível'} · {selectedQuote?.asOf ?? 'data não informada'}.</p>
+          </section>
+        </div>
+      )}
 
       <div className="tool-legal"><ArrowDownLeft size={13}/> Operações são adicionadas ao livro e não podem ser apagadas ou editadas diretamente. Correções serão registradas por estorno vinculado, preservando a trilha de auditoria. <ArrowUpRight size={13}/> O Krypton não executa ordens nem movimenta dinheiro.</div>
     </main>
