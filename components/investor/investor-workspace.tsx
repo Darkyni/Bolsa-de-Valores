@@ -15,7 +15,7 @@ type InvestorQuote = { symbol: string; price: number; currency: string; source: 
 export type InvestorTransaction = {
   id: string; portfolio_id: string; asset_id: string | null; transaction_type: string;
   quantity: number | string; unit_price: number | string | null; gross_amount: number | string;
-  fees: number | string; taxes: number | string; fx_to_base?: number | string; currency: string; happened_at: string; notes: string | null;
+  fees: number | string; taxes: number | string; fx_to_base?: number | string; currency: string; happened_at: string; notes: string | null; reversal_of?: string | null;
 };
 
 const transactionLabels: Record<string, string> = {
@@ -92,6 +92,7 @@ export function InvestorWorkspace({
     let active = true;
     async function loadQuotes() {
       if (!ledger.positions.length) {
+        setQuotesLoading(false);
         setQuotes({});
         setQuotesError('');
         setQuotesCheckedAt('');
@@ -264,9 +265,11 @@ export function InvestorWorkspace({
   }
 
   async function markIncomePaid(item: InvestorIncomeEvent) {
-    const actual = numberValue(item.actual_amount ?? item.estimated_amount);
+    const actualInput = window.prompt('Informe o valor efetivamente recebido em ' + item.currency + ':', String(numberValue(item.actual_amount ?? item.estimated_amount)));
+    if (actualInput === null) return;
+    const actual = Number(actualInput);
     const fx = item.currency === baseCurrency ? 1 : Number(window.prompt('Informe a taxa de conversão de ' + item.currency + ' para ' + baseCurrency + ' na data do recebimento:') ?? '');
-    if (!Number.isFinite(actual) || actual < 0 || !Number.isFinite(fx) || fx <= 0) return setError('Recebimento cancelado: informe uma taxa de câmbio válida quando as moedas forem diferentes.');
+    if (!Number.isFinite(actual) || actual <= 0 || !Number.isFinite(fx) || fx <= 0) return setError('Recebimento cancelado: informe um valor recebido e uma taxa de câmbio válidos quando as moedas forem diferentes.');
     const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
     setBusy(true);
     const happenedAt = new Date((item.payment_date ?? new Date().toISOString().slice(0,10)) + 'T12:00:00-03:00').toISOString();
