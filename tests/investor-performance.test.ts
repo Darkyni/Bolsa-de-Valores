@@ -46,6 +46,19 @@ describe('snapshot performance', () => {
     expect(result.cumulativeReturnPercent).toBeNull();
   });
 
+  it('excludes both sides of reversed external cash-flow operations', () => {
+    const result = calculateSnapshotPerformance(
+      [snap('2026-01-01', 1000), snap('2026-01-11', 1000)],
+      [
+        { ...flow('contribution', 500, '2026-01-04T00:00:00Z'), id: 'original' },
+        { ...flow('contribution', 500, '2026-01-04T00:00:00Z'), id: 'reversal', reversal_of: 'original' },
+      ],
+      'BRL',
+    );
+    expect(result.periods[0].netExternalFlow).toBe(0);
+    expect(result.periods[0].flowCount).toBe(0);
+  });
+
   it('uses Recife calendar dates for timestamped cash flows', () => {
     const result = calculateSnapshotPerformance(
       [snap('2026-01-01', 1000), snap('2026-01-02', 1200)],
