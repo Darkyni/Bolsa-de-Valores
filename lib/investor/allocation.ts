@@ -28,11 +28,12 @@ export function calculateInvestorAllocation(
   fxRates: Record<string, number>,
 ): InvestorAllocation {
   const valuation = calculatePortfolioValuation(positions, quotes, cashByCurrency, baseCurrency, fxRates);
-  if (!valuation.complete || valuation.marketValue <= 0) {
+  const missingAssetMetadata = positions.filter((position) => !assets.some((asset) => asset.id === position.assetId)).map((position) => position.assetId);
+  if (!valuation.complete || valuation.marketValue <= 0 || missingAssetMetadata.length > 0) {
     return {
       complete: false, totalMarketValue: valuation.marketValue, groups: [],
       largestAsset: null, largestClass: null,
-      missingAssets: valuation.missingAssets, missingCurrencies: valuation.missingCurrencies,
+      missingAssets: [...new Set([...valuation.missingAssets, ...missingAssetMetadata])], missingCurrencies: valuation.missingCurrencies,
     };
   }
 
