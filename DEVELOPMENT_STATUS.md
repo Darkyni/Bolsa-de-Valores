@@ -232,3 +232,5 @@ A feature is production-ready only after source/license review, automated tests,
 **Current scope:** this is the persistence/authentication/ledger foundation and first operational slice, not the complete product specification. Market value and total return are intentionally not shown until validated price observations and corporate-action handling are connected.
 
 - [x] Additional integrity migration prevents destructive portfolio deletion: portfolios now have an archive timestamp, transaction/snapshot/income foreign keys restrict hard deletion, and subscriptions/redemptions require an asset reference.
+
+- [x] Hardened table grants after a direct privilege audit: anonymous roles have no table access; authenticated users cannot update/delete ledger transactions or hard-delete portfolios; only intended operations are granted per table.
