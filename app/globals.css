@@ -5407,3 +5407,196 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
     color:var(--ink)!important;
   }
 }
+
+
+/* KRYPTON · targeted theme repair: assets, FIIs, crypto, economy, lab and footer */
+:root[data-theme="night"] .app-frame > .app-sidebar {
+  background:linear-gradient(180deg,#19141f 0%,#15111b 100%)!important;
+  color:#f6effb!important;
+  border-right:1px solid #3d2b4a!important;
+  box-shadow:8px 0 30px rgba(0,0,0,.2)!important;
+}
+:root[data-theme="night"] .app-frame > .app-sidebar .app-nav-link {
+  color:#e6dbea!important;
+  background-color:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none;
+}
+:root[data-theme="night"] .app-frame > .app-sidebar .app-nav-link svg {
+  color:#c9b5d5!important;stroke:currentColor!important;
+}
+:root[data-theme="night"] .app-frame > .app-sidebar .app-nav-link:hover {
+  background:#2b2034!important;color:#fff!important;
+}
+:root[data-theme="night"] .app-frame > .app-sidebar .app-nav-link.active {
+  background:linear-gradient(100deg,#482c5c,#352143)!important;
+  color:#fff!important;border-color:#634276!important;
+  box-shadow:inset 3px 0 #bd75f0!important;
+}
+:root[data-theme="night"] .app-frame > .app-sidebar .app-nav-link.active svg {color:#fff!important;}
+
+/* Asset catalogue/list: replace legacy blue/green fills with the shared neutral surface. */
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-list,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-detail,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-row,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-metrics>div {
+  background:#1d1724!important;color:#f6effb!important;border-color:#493854!important;
+}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-list {
+  border:1px solid #493854!important;
+}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-row {
+  border-bottom:1px solid #493854!important;
+}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-row:hover,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-row[aria-selected="true"] {
+  background:#2c2236!important;
+}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-symbol,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-detail-icon {
+  background:#382448!important;color:#e2c1fb!important;
+  border:1px solid #594269!important;
+}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-name strong,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-value strong,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-price,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-metrics strong,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-detail-top h3 {
+  color:#f6effb!important;
+}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-name small,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-value small:not(.positive):not(.negative),
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-metrics small,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-source,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-note,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-detail-top p {
+  color:#c8b9d2!important;
+}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-value small.positive {color:#66d6a5!important;}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-value small.negative {color:#ff929c!important;}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-search input,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-sort select,
+:root[data-theme="night"] .app-frame-content .listed-experience input,
+:root[data-theme="night"] .app-frame-content .listed-experience select {
+  background:#251d2e!important;color:#f6effb!important;border-color:#493854!important;
+}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-more,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-watch-button,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-heading button {
+  background:#382448!important;color:#e2c1fb!important;border:1px solid #594269!important;
+}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-more svg,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-watch-button svg,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-detail-icon svg {
+  color:currentColor!important;stroke:currentColor!important;opacity:1!important;
+}
+
+/* Brazilian equities and FII filters/actions: no default blue controls in night theme. */
+:root[data-theme="night"] .app-frame-content :is(.equities-experience,.fund-market-experience) :is(
+  button,.fund-market-filters button,.equities-filter-row select,.equities-search,
+  .listed-heading button,.listed-more,.listed-watch-button,.equities-refresh
+) {
+  border-color:#493854!important;
+}
+:root[data-theme="night"] .app-frame-content .equities-experience :is(.equities-refresh,.equities-periods button.active) {
+  background:#382448!important;color:#e2c1fb!important;border-color:#634276!important;
+}
+:root[data-theme="night"] .app-frame-content .fund-market-experience :is(
+  .fund-market-filters button,.fund-market-filters select,.listed-more,.listed-watch-button
+) {
+  background:#2c2236!important;color:#e6dbea!important;border-color:#493854!important;
+}
+:root[data-theme="night"] .app-frame-content .fund-market-experience :is(
+  .fund-market-filters button.active,.fund-market-filters button[aria-pressed="true"]
+) {
+  background:#382448!important;color:#e2c1fb!important;border-color:#bd75f0!important;
+}
+:root[data-theme="night"] .app-frame-content .fund-market-experience .listed-symbol,
+:root[data-theme="night"] .app-frame-content .fund-market-experience .listed-detail-icon {
+  background:#382448!important;color:#e2c1fb!important;border-color:#594269!important;
+}
+
+/* Crypto symbols/icons use their tile's foreground, not provider/legacy blue. */
+:root[data-theme="night"] .app-frame-content .listed-experience:has(.listed-note) .listed-symbol,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-detail-icon {
+  color:#e2c1fb!important;
+}
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-symbol svg,
+:root[data-theme="night"] .app-frame-content .listed-experience .listed-detail-icon svg {
+  color:currentColor!important;stroke:currentColor!important;fill:none!important;opacity:1!important;
+}
+
+/* Economy and analysis lab alerts, explanatory notes and methodology panels. */
+:root[data-theme="night"] .app-frame-content :is(
+  .economy-disclaimer,.economic-partial,.methodology-panel,.analysis-note,
+  .analysis-disclaimer,.analysis-hint,.equities-data-note,.listed-note,
+  .market-module-notice,.notice
+) {
+  background:#2c2236!important;color:#e6dbea!important;border-color:#493854!important;
+}
+:root[data-theme="night"] .app-frame-content :is(
+  .economy-disclaimer,.economic-partial,.methodology-panel,.analysis-note,
+  .analysis-disclaimer,.analysis-hint,.equities-data-note,.listed-note,
+  .market-module-notice,.notice
+) :is(p,span,strong,b,small,li) {color:inherit!important;}
+:root[data-theme="night"] .app-frame-content :is(
+  .economy-disclaimer,.analysis-note,.analysis-disclaimer,.equities-data-note,
+  .market-module-notice,.notice
+) svg {color:#e2c1fb!important;stroke:currentColor!important;}
+:root[data-theme="night"] .app-frame-content .analysis-bar {background:#493854!important;}
+:root[data-theme="night"] .app-frame-content .analysis-bar>span {background:#bd75f0!important;}
+:root[data-theme="night"] .app-frame-content .economic-card .freshness {
+  background:#382448!important;color:#e2c1fb!important;border-color:#594269!important;
+}
+
+/* Data-source cards: explicit light-theme hierarchy fixes white text on white cards. */
+:root:not([data-theme="night"]) .app-frame-content :is(.indicator-card,.tool-intro) {
+  background:#fff!important;color:#24152f!important;border:1px solid #e6deed!important;
+}
+:root:not([data-theme="night"]) .app-frame-content .indicator-card :is(.instrument-name,.instrument-value,.indicator-top,.instrument-type) {
+  color:#24152f!important;opacity:1!important;
+}
+:root:not([data-theme="night"]) .app-frame-content .indicator-card :is(.instrument-foot,.instrument-foot span,.source-label,.indicator-card p,.indicator-card small) {
+  color:#665b70!important;opacity:1!important;
+}
+:root:not([data-theme="night"]) .app-frame-content .indicator-card .ticker-icon {
+  background:#f1e4fb!important;color:#5e1592!important;border:1px solid #e6deed!important;
+}
+:root:not([data-theme="night"]) .app-frame-content .indicator-card .data-unavailable {
+  color:#95610a!important;
+}
+:root:not([data-theme="night"]) .app-frame-content .tool-intro :is(p,span) {color:#665b70!important;}
+
+/* Shared footer band and bottom navigation stay within the theme palette. */
+:root[data-theme="night"] .app-frame-content .footer,
+:root[data-theme="night"] .app-frame-content .economic-footer {
+  background:#19141f!important;color:#c8b9d2!important;
+  border-top:1px solid #493854!important;
+}
+:root[data-theme="night"] .app-frame-content .footer :is(span,b),
+:root[data-theme="night"] .app-frame-content .economic-footer :is(span,b) {color:inherit!important;}
+:root[data-theme="night"] .app-frame-content .footer a,
+:root[data-theme="night"] .app-frame-content .economic-footer a {color:#e2c1fb!important;}
+:root:not([data-theme="night"]) .app-frame-content .footer,
+:root:not([data-theme="night"]) .app-frame-content .economic-footer {
+  background:#f1edf6!important;color:#665b70!important;
+  border-top:1px solid #e6deed!important;
+}
+:root:not([data-theme="night"]) .app-frame-content .footer :is(span,b),
+:root:not([data-theme="night"]) .app-frame-content .economic-footer :is(span,b) {color:inherit!important;}
+:root:not([data-theme="night"]) .app-frame-content .footer a,
+:root:not([data-theme="night"]) .app-frame-content .economic-footer a {color:#5e1592!important;}
+:root[data-theme="night"] .mobile-bottom-nav {
+  background:rgba(29,23,36,.97)!important;border-top-color:#493854!important;
+}
+:root[data-theme="night"] .mobile-bottom-link,
+:root[data-theme="night"] .mobile-more-trigger {color:#c8b9d2!important;}
+:root[data-theme="night"] .mobile-bottom-link.active,
+:root[data-theme="night"] .mobile-more-trigger.active {
+  background:#382448!important;color:#e2c1fb!important;
+}
+@media(min-width:901px) {
+  :root[data-theme="night"] .app-frame>.app-sidebar {
+    background:linear-gradient(180deg,#19141f 0%,#15111b 100%)!important;
+  }
+}
