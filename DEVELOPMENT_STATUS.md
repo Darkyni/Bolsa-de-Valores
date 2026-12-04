@@ -427,3 +427,9 @@ Performance calculation hardening:
 - [ ] Nova publicação Preview bloqueada pelo limite diário da API Vercel (`api-deployments-free-per-day`, retry informado em 24h). Preview READY antigo não valida o head atual.
 
 **Situação:** código passou no CI, mas produto não liberado para produção. PR #17 continua draft; nenhuma alteração de produção ou merge realizado.
+
+## 2026-12-04 — ambientes Vercel
+
+- [x] Confirmadas `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` nos três alvos da Vercel: Development, Preview e Production.
+- [x] Development recebeu os mesmos valores públicos já utilizados por Preview; valores não são registrados aqui.
+- [ ] Nova implantação Preview do código atual continua bloqueada pela quota diária da API Vercel.
