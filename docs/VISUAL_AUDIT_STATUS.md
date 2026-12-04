@@ -55,3 +55,11 @@ Também foram identificadas rotas de API para cotações, histórico, indicadore
 ## Limitações e regras
 
 A leitura de CSS e do código não substitui a inspeção de páginas renderizadas. Não declarar a auditoria visual concluída até que as rotas relevantes sejam abertas em navegador real nos dois temas e em larguras desktop/mobile. Não usar dados reais de investidores em testes visuais. Nenhum serviço pago, alteração de banco ou modificação de RLS faz parte desta etapa.
+
+## Registro de execução — 04/12/2026
+
+- Workflow #850 concluiu com sucesso TypeScript, testes unitários, ESLint, build de produção e verificação do limite de segurança de dependências no commit intermediário `3f75aa70`.
+- O commit atual posterior (`07133a316a7353f5003da79082facada13a66eb2`) inclui a correção final de espaçamento e este registro; exige uma nova execução de CI para ser considerado validado.
+- O preview Vercel foi criado para o commit atual e iniciou o build. Ainda não há confirmação de estado READY.
+- A inspeção visual renderizada não foi executada: a única ferramenta de desktop/browser encontrada cria uma sandbox Vercel faturável. Ela não será usada sem autorização, respeitando a exigência de não gerar custos.
+- A PR de integração é [#20](https://github.com/Darkyni/Bolsa-de-Valores/pull/20), aberta em modo Draft. A PR #19 permanece sem merge; produção permanece inalterada.
