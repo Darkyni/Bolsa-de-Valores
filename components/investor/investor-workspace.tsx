@@ -268,8 +268,8 @@ export function InvestorWorkspace({
     if (!quote || quote.currency !== position.currency || !Number.isFinite(fx)) return sum;
     return sum + (position.quantity * quote.price - position.costBasis) * fx;
   }, 0);
-  const totalInvestmentResult = unrealizedResult + ledger.realizedPnlBase + ledger.incomeBase;
-  const totalReturnPercent = investedCapital > 0 ? totalInvestmentResult / investedCapital * 100 : null;
+  const totalInvestmentResult = portfolioValuation.complete ? unrealizedResult + ledger.realizedPnlBase + ledger.incomeBase : null;
+  const totalReturnPercent = investedCapital > 0 && totalInvestmentResult !== null ? totalInvestmentResult / investedCapital * 100 : null;
   const currentMarketValue = portfolioValuation.complete ? portfolioValuation.marketValue : null;
   const selectedPosition = ledger.positions.find((position) => position.assetId === selectedAssetId) ?? null;
   const detailAsset = assets.find((asset) => asset.id === selectedAssetId) ?? null;
@@ -289,10 +289,12 @@ export function InvestorWorkspace({
 
   const projectionYears = Number(projectionHorizon);
   const currentYear = new Date().getFullYear();
+  const firstProjectionYear = currentYear + (new Date().getUTCMonth() >= 9 ? 1 : 0);
   const focusMedian = (indicator: string) => {
-    const rows = focusExpectations.filter((row) => row.indicator === indicator).sort((a,b) => Number(a.referenceYear)-Number(b.referenceYear));
-    const values = Array.from({length:Math.max(1,Math.ceil(projectionYears))},(_,i) => rows.find((row)=>Number(row.referenceYear)===currentYear+i)?.median ?? rows.filter((row)=>Number(row.referenceYear)<=currentYear+i).slice(-1)[0]?.median ?? null).filter((v):v is number=>v!==null&&Number.isFinite(v));
-    return values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
+    const rows = focusExpectations.filter((row) => row.indicator === indicator);
+    const values = Array.from({length:Math.max(1,Math.ceil(projectionYears))},(_,i) => rows.find((row)=>Number(row.referenceYear)===firstProjectionYear+i)?.median ?? null);
+    if (values.some((value) => value === null || !Number.isFinite(value))) return null;
+    return values.length ? values.reduce((sum,value) => sum + (value ?? 0),0)/values.length : null;
   };
   const focusSelic = focusMedian('Selic');
   const focusIpca = focusMedian('IPCA');
@@ -647,7 +649,7 @@ export function InvestorWorkspace({
         <div className="portfolio-summary ki-summary">
           <article><span>Patrimônio atual</span><strong>{currentMarketValue === null ? '—' : money(currentMarketValue, baseCurrency)}</strong><small>{currentMarketValue === null ? 'Aguardando cotações/câmbio completos' : 'Valor de mercado + caixa'}</small></article>
           <article><span>Capital investido</span><strong>{money(investedCapital, baseCurrency)}</strong><small>Custo das posições abertas</small></article>
-          <article><span>Resultado acumulado</span><strong className={totalInvestmentResult >= 0 ? 'positive-value' : 'negative-value'}>{money(totalInvestmentResult, baseCurrency)}</strong><small>Realizado, não realizado e proventos</small></article>
+          <article><span>Resultado acumulado</span><strong className={totalInvestmentResult === null ? '' : totalInvestmentResult >= 0 ? 'positive-value' : 'negative-value'}>{totalInvestmentResult === null ? '—' : money(totalInvestmentResult, baseCurrency)}</strong><small>{totalInvestmentResult === null ? 'Cobertura de cotação incompleta' : 'Realizado, não realizado e proventos'}</small></article>
           <article><span>Rentabilidade</span><strong>{totalReturnPercent === null ? '—' : (totalReturnPercent > 0 ? '+' : '') + totalReturnPercent.toFixed(2) + '%'}</strong><small>Sobre o custo das posições abertas</small></article>
         </div>
         <p className="tool-legal">Cotações e câmbio são identificados por fonte; dados incompletos não são estimados.</p>
