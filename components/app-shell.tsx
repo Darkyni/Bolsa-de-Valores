@@ -13,6 +13,9 @@ import {
 
 const groups = [
   { label: 'Painel', items: [{ label: 'Visão geral', href: '/', icon: BarChart3 }] },
+  { label: 'Investimentos', items: [
+    { label: 'Krypton Investor', href: '/investor', icon: BriefcaseBusiness },
+  ]},
   { label: 'Mercados', items: [
     { label: 'Visão de mercado', href: '/markets', icon: Globe2 },
     { label: 'Melhores oportunidades', href: '/opportunities', icon: Sparkles },
