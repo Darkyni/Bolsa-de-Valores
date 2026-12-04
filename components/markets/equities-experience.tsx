@@ -81,6 +81,7 @@ export function EquitiesExperience() {
   const [sort, setSort] = useState('volume');
   const [selectedSymbol, setSelectedSymbol] = useState('');
   const [detailOpen, setDetailOpen] = useState(false);
+  const [detailTab, setDetailTab] = useState<'overview' | 'dividends' | 'fundamentals' | 'intelligence'>('overview');
   const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [historySource, setHistorySource] = useState('');
@@ -286,7 +287,7 @@ export function EquitiesExperience() {
                 const rowChange = active && selectedQuote?.changePercent !== undefined ? selectedQuote.changePercent : item.changePercent;
                 const positive = rowChange === null ? null : rowChange >= 0;
                 return (
-                  <button type="button" role="listitem" key={item.symbol} className={'equities-row equities-stock-row' + (active ? ' active' : '')} onClick={() => { setSelectedSymbol(item.symbol); setDetailOpen(true); }} aria-pressed={active}>
+                  <button type="button" role="listitem" key={item.symbol} className={'equities-row equities-stock-row' + (active ? ' active' : '')} onClick={() => { setDetailTab('overview'); setSelectedSymbol(item.symbol); setDetailOpen(true); }} aria-pressed={active}>
                     <span className="equities-company">
                       <span className="equities-symbol">{item.symbol.slice(0, 4)}</span>
                       <span className="equities-company-text"><strong>{item.symbol}</strong><small>{item.name}</small></span>
@@ -335,6 +336,13 @@ export function EquitiesExperience() {
             </>}
           </section>
 
+          {selected && <nav className="asset-detail-tabs" role="tablist" aria-label="Seções da análise do ativo">
+            <button type="button" role="tab" aria-selected={detailTab === 'overview'} className={detailTab === 'overview' ? 'active' : ''} onClick={() => setDetailTab('overview')}>Visão geral</button>
+            <button type="button" role="tab" aria-selected={detailTab === 'dividends'} className={detailTab === 'dividends' ? 'active' : ''} onClick={() => setDetailTab('dividends')}>Proventos</button>
+            <button type="button" role="tab" aria-selected={detailTab === 'fundamentals'} className={detailTab === 'fundamentals' ? 'active' : ''} onClick={() => setDetailTab('fundamentals')}>Fundamentos</button>
+            <button type="button" role="tab" aria-selected={detailTab === 'intelligence'} className={detailTab === 'intelligence' ? 'active' : ''} onClick={() => setDetailTab('intelligence')}>Inteligência</button>
+          </nav>}
+          {detailTab === 'overview' && <>
           <section className="equities-chart-card">
             <div className="equities-chart-heading">
               <div><span className="equities-kicker">EVOLUÇÃO DO PREÇO</span><h3>Histórico da ação</h3></div>
@@ -360,8 +368,10 @@ export function EquitiesExperience() {
             {historyMethodology && <p className="equities-chart-note">{historyMethodology}</p>}
             {historySource && <p className="equities-chart-source">Fonte do histórico: {historySource}. Série diária: cada ponto representa o fechamento do pregão, não uma cotação minuto a minuto.</p>}
           </section>
-          {selected && <><DividendPanel symbol={selected.symbol} assetClass="equity" price={displayedPrice}/><AssetKnowledgePanel assetClass="equity" symbol={selected.symbol} name={selected.name} sector={selected.sector} classification={selected.subsector}/>
-          <AssetNewsPanel assetName={selected.symbol + " " + selected.name} assetSymbol={selected.symbol} assetType="Ação" institutionName={selected.name}/></>}
+          </>}
+          {selected && detailTab === 'dividends' && <DividendPanel symbol={selected.symbol} assetClass="equity" price={displayedPrice}/>}
+          {selected && detailTab === 'fundamentals' && <AssetKnowledgePanel assetClass="equity" symbol={selected.symbol} name={selected.name} sector={selected.sector} classification={selected.subsector}/>}
+          {selected && detailTab === 'intelligence' && <AssetNewsPanel assetName={selected.symbol + " " + selected.name} assetSymbol={selected.symbol} assetType="Ação" institutionName={selected.name}/>}
           <div className="equities-data-note"><Activity size={15}/><p>Dados para acompanhamento, não para execução de ordens. A lista mostra o último fechamento publicado; a consulta individual pode ter atraso do provedor. Confirme fonte e horário antes de tomar decisões.</p></div>
         </div></DetailDrawer>
       </section>
