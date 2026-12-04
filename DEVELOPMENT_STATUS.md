@@ -216,7 +216,7 @@ A feature is production-ready only after source/license review, automated tests,
 - [x] Confirmed the target database as the existing Supabase project **Bolsa de Valores** (eckyuuwvwaeanrdmrupa). No other Supabase project was changed.
 - [x] Applied the krypton_investor_core and krypton_investor_integrity_fixes migrations to that project.
 - [x] Created eight private investor tables: profiles, portfolios, assets, transactions, portfolio snapshots, goals, income events and audit log.
-- [x] Enabled RLS on all eight tables and verified 23 explicit policies scoped to authenticated and auth.uid().
+- [x] Enabled RLS on all eight tables and verified 22 explicit policies scoped to authenticated and auth.uid().
 - [x] Enforced owner consistency with composite foreign keys; transaction ledger is append-only, supports idempotency keys and linked reversals, and writes an audit record through a restricted trigger.
 - [x] Added Supabase SSR browser/server clients, session-refresh middleware, email/password sign-in and sign-up, and email confirmation callback.
 - [x] Added protected /investor route and first functional UI for creating a portfolio, registering assets, recording transactions and viewing the operation history.
@@ -230,3 +230,5 @@ A feature is production-ready only after source/license review, automated tests,
 - [ ] Add import/export, backup/restore validation, accessibility and responsive browser testing before production release.
 
 **Current scope:** this is the persistence/authentication/ledger foundation and first operational slice, not the complete product specification. Market value and total return are intentionally not shown until validated price observations and corporate-action handling are connected.
+
+- [x] Additional integrity migration prevents destructive portfolio deletion: portfolios now have an archive timestamp, transaction/snapshot/income foreign keys restrict hard deletion, and subscriptions/redemptions require an asset reference.
