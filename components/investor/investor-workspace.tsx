@@ -202,7 +202,7 @@ export function InvestorWorkspace({
     let active = true;
     async function saveDailySnapshotIfReady() {
       const hasCash = Object.values(ledger.cashByCurrency).some((value) => Math.abs(value) > 0.00000001);
-      if (!activePortfolioId || (!ledger.positions.length && !hasCash) || quotesLoading || !quotesCheckedAt || fxError) return;
+      if (!activePortfolioId || (!ledger.positions.length && !hasCash) || quotesLoading || (ledger.positions.length > 0 && !quotesCheckedAt) || fxError) return;
       const dateParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Recife', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
       const part = (type: string) => dateParts.find((item) => item.type === type)?.value ?? '';
       const referenceDate = part('year') + '-' + part('month') + '-' + part('day');
