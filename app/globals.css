@@ -5600,3 +5600,121 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
     background:linear-gradient(180deg,#19141f 0%,#15111b 100%)!important;
   }
 }
+
+
+/* KRYPTON · mobile composition pass — consistent sizing and balanced item framing */
+@media (max-width: 700px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  .app-frame, .app-frame-main, .app-frame-content, .app-frame-content > main {
+    width:100%!important; max-width:100%!important; min-width:0!important;
+  }
+  .app-frame-main { padding-left:12px!important; padding-right:12px!important; }
+  .app-frame-content { overflow-x:clip!important; }
+  .app-topbar {
+    min-width:0!important; height:54px!important;
+    padding:0 12px!important; gap:8px!important;
+  }
+  .app-breadcrumb { min-width:0!important; max-width:55vw!important; overflow:hidden!important; text-overflow:ellipsis!important; white-space:nowrap!important; }
+  .app-frame-content :is(.page-heading,.equities-overview,.listed-overview,.economic-heading,.history-heading,.section-heading,.panel-heading) {
+    min-width:0!important; gap:10px!important;
+  }
+  .app-frame-content :is(.page-heading h1,.equities-overview h2,.listed-overview h2,.economy-page-heading h1) {
+    overflow-wrap:anywhere; line-height:1.18!important;
+  }
+  .app-frame-content :is(.tool-page,.economy-page,.equities-page,.analysis-lab,.opportunities-page) {
+    padding:16px 0 28px!important; min-width:0!important;
+  }
+  .app-frame-content :is(.tool-page-inner,.economy-page-inner,.equities-page-inner) {
+    width:100%!important; max-width:100%!important; min-width:0!important;
+  }
+  .app-frame-content :is(.panel,.economic-section,.history-panel,.finance-tool-panel,.analysis-input-panel,.analysis-result-panel,.watchlist-panel,.listed-list,.listed-detail,.equities-list-column,.equities-selected-card,.equities-chart-card,.asset-knowledge,.asset-news-panel) {
+    min-width:0!important; max-width:100%!important; border-radius:12px!important;
+  }
+  .app-frame-content :is(.panel,.economic-section,.history-panel,.listed-list,.listed-detail,.equities-selected-card,.equities-chart-card,.asset-knowledge,.asset-news-panel) {
+    padding:14px!important;
+  }
+  .app-frame-content :is(.market-module-grid,.market-module-catalog,.equities-workspace,.listed-workspace,.fund-market-workspace,.analysis-lab,.finance-tool-grid,.market-layout,.bottom-grid) {
+    grid-template-columns:minmax(0,1fr)!important; gap:12px!important;
+  }
+  .market-module-card { width:100%!important; padding:14px!important; gap:11px!important; align-items:flex-start!important; }
+  .market-module-card>div { min-width:0!important; }
+  .market-module-card strong { line-height:1.3!important; }
+  .market-module-card p { overflow-wrap:anywhere; }
+  .market-module-status { padding:12px!important; gap:10px!important; }
+  .market-module-status-icon { width:32px!important; height:32px!important; }
+  .market-module-badge { white-space:normal!important; text-align:center; font-size:8px!important; }
+  .listed-experience { gap:12px!important; margin-top:14px!important; }
+  .listed-overview { padding:16px!important; flex-direction:column!important; align-items:stretch!important; gap:10px!important; }
+  .listed-overview h2 { font-size:20px!important; }
+  .listed-count { align-items:flex-start!important; flex-direction:row!important; gap:7px!important; }
+  .listed-count strong { font-size:19px!important; }
+  .listed-count span { align-self:center; }
+  .listed-heading { align-items:flex-start!important; flex-wrap:wrap!important; }
+  .listed-heading h3 { font-size:16px!important; }
+  .listed-heading button { min-height:36px!important; padding:8px 10px!important; }
+  .listed-row {
+    display:grid!important; grid-template-columns:32px minmax(0,1fr) minmax(82px,auto)!important;
+    gap:8px!important; padding:11px 4px!important; min-width:0!important;
+  }
+  .listed-row::after { display:none!important; content:none!important; }
+  .listed-symbol { width:30px!important; height:30px!important; }
+  .listed-name strong { font-size:11px!important; line-height:1.3!important; }
+  .listed-name small { font-size:9px!important; }
+  .listed-value strong { font-size:11px!important; }
+  .listed-value small { font-size:9px!important; }
+  .fund-market-filters { gap:8px!important; }
+  .fund-market-filters input,.fund-market-filters select,.fund-market-filters button { width:100%!important; min-width:0!important; min-height:40px!important; }
+  .equities-overview { padding:15px!important; flex-direction:column!important; align-items:stretch!important; gap:10px!important; }
+  .equities-overview-stat { min-width:0!important; width:100%!important; text-align:left!important; border-left:0!important; border-top:1px solid #ffffff25!important; padding:9px 0 0!important; }
+  .equities-overview-stat strong { font-size:21px!important; }
+  .equities-list-heading { padding:13px 13px 10px!important; }
+  .equities-filters { padding:0 13px 12px!important; }
+  .equities-filter-row { grid-template-columns:minmax(0,1fr)!important; gap:8px!important; }
+  .equities-filter-row label { display:grid!important; grid-template-columns:82px minmax(0,1fr)!important; }
+  .equities-filter-row select { width:100%!important; min-height:36px!important; font-size:11px!important; }
+  .equities-scroll { height:auto!important; max-height:62svh!important; min-height:220px!important; }
+  .equities-row { box-sizing:border-box!important; min-width:0!important; }
+  .equities-stock-row {
+    grid-template-columns:minmax(0,1fr) auto auto!important;
+    gap:7px!important; padding:11px 10px!important;
+  }
+  .equities-stock-row::after { display:none!important; content:none!important; }
+  .equities-company { gap:7px!important; }
+  .equities-symbol { width:29px!important; height:29px!important; }
+  .equities-company-text strong { font-size:10px!important; }
+  .equities-company-text small { max-width:clamp(76px,27vw,132px)!important; font-size:9px!important; }
+  .equities-row-price,.equities-row-change { font-size:9px!important; }
+  .equities-table-head { grid-template-columns:minmax(0,1fr) auto auto!important; padding:9px 10px!important; font-size:8px!important; }
+  .equities-list-foot { flex-direction:column!important; align-items:flex-start!important; padding:10px 12px!important; font-size:9px!important; }
+  .equities-selected-metrics,.listed-metrics { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .equities-selected-metrics>div,.listed-metrics>div { min-width:0!important; padding:10px!important; }
+  .equities-selected-metrics strong,.listed-metrics strong { overflow-wrap:anywhere!important; }
+  .equities-chart { height:220px!important; min-width:0!important; }
+  .equities-chart-heading,.listed-chart-head { flex-wrap:wrap!important; }
+  .economic-grid,.indicator-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:9px!important; }
+  .indicator-card { min-width:0!important; padding:11px!important; }
+  .instrument-value { font-size:clamp(15px,4.4vw,18px)!important; overflow-wrap:anywhere; }
+  .economic-card { min-width:0!important; padding:12px!important; }
+  .economic-card>strong { font-size:clamp(18px,5vw,22px)!important; overflow-wrap:anywhere; }
+  .economic-card-top,.economic-meta { flex-wrap:wrap!important; }
+  .app-frame-content :is(.notice,.methodology-panel,.market-module-notice,.equities-data-note,.listed-note) {
+    min-width:0!important; padding:11px!important; gap:8px!important; overflow-wrap:anywhere;
+  }
+  .app-frame-content :is(.footer,.economic-footer) { gap:6px!important; line-height:1.5!important; overflow-wrap:anywhere; }
+  .mobile-bottom-nav { min-height:64px!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important; }
+  .mobile-bottom-nav>a,.mobile-bottom-nav>details>summary { min-width:0!important; padding:4px 0!important; font-size:8px!important; gap:3px!important; }
+  .mobile-bottom-nav svg { width:17px!important; height:17px!important; }
+}
+@media (max-width: 390px) {
+  .app-frame-main { padding-left:10px!important; padding-right:10px!important; }
+  .app-topbar { padding:0 10px!important; }
+  .app-frame-content :is(.economic-grid,.indicator-grid) { grid-template-columns:minmax(0,1fr)!important; }
+  .equities-stock-row { grid-template-columns:minmax(0,1fr) auto!important; row-gap:4px!important; }
+  .equities-stock-row .equities-company { grid-column:1; grid-row:1 / span 2; }
+  .equities-stock-row .equities-row-price { grid-column:2; grid-row:1; }
+  .equities-stock-row .equities-row-change { grid-column:2; grid-row:2; }
+  .equities-table-head { grid-template-columns:minmax(0,1fr) auto auto!important; }
+  .listed-row { grid-template-columns:30px minmax(0,1fr) minmax(74px,auto)!important; gap:6px!important; }
+  .listed-name small { max-width:100%!important; }
+  .mobile-bottom-nav>a,.mobile-bottom-nav>details>summary { font-size:7.5px!important; }
+}
