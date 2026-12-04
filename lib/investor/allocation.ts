@@ -16,7 +16,7 @@ export type InvestorAllocation = {
 const CLASS_LABELS: Record<string, string> = {
   equity: 'Ações', fii: 'Fundos imobiliários', crypto: 'Criptoativos',
   fixed_income: 'Renda fixa', treasury: 'Tesouro', fund: 'Fundos',
-  etf: 'ETFs', bdr: 'BDRs', other: 'Outros ativos',
+  etf: 'ETFs', bdr: 'BDRs', cash: 'Caixa', other: 'Outros ativos',
 };
 
 export function calculateInvestorAllocation(
