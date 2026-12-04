@@ -413,3 +413,54 @@ button:disabled { cursor:not-allowed; opacity:.58; }
   .app-topbar-actions > .investor-entry-link,
   .app-topbar-actions > .investor-login-link { min-height:46px; padding-inline:7px!important; font-size:11px!important; }
 }
+
+
+/* Investor navigation: six clear destinations, with independent mobile reflow. */
+.krypton-investor-compact .ki-tabs {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  padding:8px;
+}
+.krypton-investor-compact .ki-tabs button {
+  min-width:0;
+  min-height:44px;
+  padding:10px 12px;
+  font-size:12px;
+  line-height:1.25;
+  white-space:normal;
+  text-align:center;
+}
+@media (max-width:760px) {
+  .krypton-investor-compact .ki-tabs {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  .krypton-investor-compact .ki-tabs button {
+    min-height:46px;
+    padding:10px 8px;
+    font-size:12px;
+  }
+}
+/* Financial figures and labels remain readable at phone widths. */
+@media (max-width:760px) {
+  .krypton-investor-compact .ki-summary article span,
+  .krypton-investor-compact .ki-carousel .holding-metrics span,
+  .krypton-investor-compact .ki-detail-grid span,
+  .krypton-investor-compact .ki-projection-card>small,
+  .krypton-investor-compact .ki-history-row small {
+    font-size:11px;
+    line-height:1.45;
+  }
+  .krypton-investor-compact .ki-summary article small {
+    font-size:11px;
+    line-height:1.45;
+  }
+  .krypton-investor-compact .ki-carousel .holding-metrics b,
+  .krypton-investor-compact .ki-detail-grid strong {
+    font-size:12px;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+  }
+  .krypton-investor-compact .ki-history-row strong { font-size:12px; }
+}
