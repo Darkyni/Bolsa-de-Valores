@@ -269,10 +269,14 @@ export function InvestorWorkspace({
 
   async function createAsset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setNotice('');
+    const normalizedSymbol = symbol.trim().toUpperCase();
+    if (assets.some((item) => item.asset_class === assetClass && item.symbol.toUpperCase() === normalizedSymbol)) {
+      return setError('Este ativo já está cadastrado nesta conta para a classe selecionada. Selecione-o no formulário de operações.');
+    }
     const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
     setBusy(true);
     const { data, error: insertError } = await supabase.from('investor_assets').insert({
-      user_id: userId, asset_class: assetClass, symbol: symbol.trim().toUpperCase(),
+      user_id: userId, asset_class: assetClass, symbol: normalizedSymbol,
       name: assetName.trim(), currency: assetCurrency, metadata: {},
     }).select('id,asset_class,symbol,name,currency,metadata').single();
     setBusy(false);
