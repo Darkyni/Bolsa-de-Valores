@@ -464,3 +464,19 @@ button:disabled { cursor:not-allowed; opacity:.58; }
   }
   .krypton-investor-compact .ki-history-row strong { font-size:12px; }
 }
+
+
+/* Compatibility aliases: legacy modules now resolve their surfaces through the same theme tokens. */
+:root,
+:root[data-theme="light"] {
+  --panel:var(--surface);
+  --soft:var(--surface-soft);
+  --night-surface:var(--surface-raised);
+  --surface-2:var(--surface-raised);
+}
+:root[data-theme="night"] {
+  --panel:var(--surface);
+  --soft:var(--surface-soft);
+  --night-surface:var(--surface-raised);
+  --surface-2:var(--surface-raised);
+}
