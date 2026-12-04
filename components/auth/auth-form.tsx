@@ -30,7 +30,7 @@ export function AuthForm({ nextPath }: { nextPath: string }) {
         router.replace(nextPath);
         router.refresh();
       } else {
-        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password });
+        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin + '/auth/callback?next=' + encodeURIComponent(nextPath) } });
         if (authError) throw authError;
         if (data.session) {
           router.replace(nextPath);
