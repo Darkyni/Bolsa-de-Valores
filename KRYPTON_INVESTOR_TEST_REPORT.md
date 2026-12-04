@@ -37,3 +37,12 @@ O workflow para este head estava em execução na última consulta. Não conside
 ## Limitação de inspeção
 
 A abertura das rotas Preview via navegador de inspeção não foi possível nesta sessão. O deployment mais recente estava QUEUED; não houve comprovação visual nem teste de runtime de `/login` e `/investor`.
+
+
+## Atualização 2026-12-04 — restauração atômica
+
+- Migrations adicionais registradas no Supabase: `krypton_investor_atomic_backup_restore` e `krypton_investor_backup_import_visibility`.
+- O RPC público é invoker e só autenticados podem executá-lo; a rotina privilegiada reside em `krypton_private`, fora do schema exposto.
+- A importação cria nova carteira, remapeia ativos e reversões, é transacional e idempotente por usuário/arquivo.
+- A UI valida o JSON e exige confirmação antes de restaurar.
+- A restauração ainda precisa de teste positivo com backup sintético em conta não produtiva. Não declarar validada apenas pela existência do RPC.
