@@ -246,6 +246,27 @@ export function InvestorWorkspace({
     setNotice('Carteira criada e salva no Supabase.'); setPortfolioName(''); router.refresh();
   }
 
+  async function archivePortfolio() {
+    if (!currentPortfolio) return;
+    if (!window.confirm('Arquivar a carteira "' + currentPortfolio.name + '"? Ela sairá da lista ativa, mas o histórico e as operações serão preservados.')) return;
+    setError(''); setNotice('');
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
+    setBusy(true);
+    const { error: archiveError } = await supabase
+      .from('investor_portfolios')
+      .update({ archived_at: new Date().toISOString(), is_default: false })
+      .eq('id', currentPortfolio.id)
+      .eq('user_id', userId);
+    setBusy(false);
+    if (archiveError) return setError(archiveError.message);
+    const remaining = portfolios.filter((item) => item.id !== currentPortfolio.id);
+    setPortfolios(remaining);
+    setActivePortfolioId(remaining.find((item) => item.is_default)?.id ?? remaining[0]?.id ?? '');
+    setNotice('Carteira arquivada. O livro patrimonial e os registros históricos foram preservados.');
+    router.refresh();
+  }
+
   async function createAsset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setNotice('');
     const supabase = createSupabaseBrowserClient(); if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
@@ -495,7 +516,7 @@ export function InvestorWorkspace({
 
       <section className="section-block">
         <div className="section-heading"><div><span className="eyebrow">VISÃO DA CARTEIRA</span><h2>Resumo patrimonial</h2></div>
-          {portfolios.length > 0 && <label>Carteira<select value={activePortfolioId} onChange={(event) => setActivePortfolioId(event.target.value)}>{portfolios.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
+          {portfolios.length > 0 && <div className="section-actions"><label>Carteira<select value={activePortfolioId} onChange={(event) => setActivePortfolioId(event.target.value)}>{portfolios.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><button type="button" className="text-button" onClick={() => void archivePortfolio()} disabled={busy}>Arquivar carteira</button></div>}
         </div>
         <div className="portfolio-summary">
           <article><span>Ativos cadastrados</span><strong>{assets.length}</strong><small>Instrumentos registrados na conta</small></article>
@@ -503,7 +524,7 @@ export function InvestorWorkspace({
           <article><span>Volume movimentado</span><strong>{money(metrics.volume, baseCurrency)}</strong><small>Volume convertido pela taxa registrada em cada operação; não é patrimônio atual</small></article>
           <article><span>Rendimentos lançados</span><strong>{money(metrics.income, baseCurrency)}</strong><small>Rendimentos convertidos para a moeda-base</small></article>
         </div>
-        <p className="tool-legal">O valor de mercado e a rentabilidade consolidada só serão exibidos após integrar cotações e preços históricos validados. Não há estimativas inventadas nesta etapa.</p>
+        <p className="tool-legal">O patrimônio de mercado e a rentabilidade aparecem quando todas as posições e moedas têm cobertura de cotação/câmbio compatível. Valores manuais e cotações de referência são identificados; dados incompletos não são estimados.</p>
       </section>
 
       {portfolios.length === 0 ? (
