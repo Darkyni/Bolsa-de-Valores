@@ -94,3 +94,7 @@ Commit de código validado: `945a7d41a28e08834d92bca24b1211ac117c74f4`.
 - Vercel bloqueou nova publicação com `api-deployments-free-per-day`; retry em 24h. Preview READY antigo não corresponde ao commit validado.
 
 **Conclusão da auditoria:** implementação avançada e CI aprovado; não declarar pronto para produção.
+
+## Atualização de ambientes
+
+As duas variáveis públicas Supabase foram verificadas em Development, Preview e Production na Vercel. Development foi completado nesta rodada com os valores públicos de Preview. Isso não publica uma nova versão nem substitui o teste de login.
