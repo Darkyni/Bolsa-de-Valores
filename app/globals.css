@@ -5757,3 +5757,58 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
   .observed-equities-grid { gap:10px!important; }
   .observed-equity-card { flex-basis:86%!important; width:86%!important; padding:13px!important; }
 }
+
+
+/* KRYPTON · economic indicators as a balanced 2×2 dashboard board */
+.app-frame-content .economic-grid {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(132px,auto);
+  gap:12px!important;
+  align-items:stretch;
+}
+.app-frame-content .economic-card {
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  min-width:0!important;
+  min-height:132px!important;
+  padding:15px!important;
+  border:1px solid var(--line)!important;
+  border-radius:12px!important;
+  background:var(--surface)!important;
+  box-shadow:var(--shadow-card,0 2px 8px rgba(20,25,35,.045))!important;
+}
+.app-frame-content .economic-card-top {
+  align-items:flex-start!important;
+  flex-wrap:wrap!important;
+  row-gap:7px!important;
+}
+.app-frame-content .economic-card>strong {
+  margin:12px 0!important;
+  font-size:clamp(18px,2vw,24px)!important;
+  line-height:1.2!important;
+  overflow-wrap:anywhere!important;
+}
+.app-frame-content .economic-meta {
+  gap:8px!important;
+  flex-wrap:wrap!important;
+  margin-top:auto!important;
+}
+@media(max-width:390px) {
+  .app-frame-content .economic-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  .app-frame-content .economic-card {
+    min-height:126px!important;
+    padding:10px!important;
+  }
+  .app-frame-content .economic-card>strong {
+    font-size:clamp(15px,4.6vw,19px)!important;
+    margin:9px 0!important;
+  }
+  .app-frame-content .economic-card-top {font-size:9px!important;}
+  .app-frame-content .economic-card .freshness {font-size:8px!important;padding:3px 5px!important;}
+  .app-frame-content .economic-meta {font-size:8px!important;}
+}
