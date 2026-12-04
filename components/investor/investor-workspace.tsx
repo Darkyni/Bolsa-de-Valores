@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wallet } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { calculateInvestorLedger } from '@/lib/investor/ledger';
-import { simulateInvestorPlan } from '@/lib/investor/simulation';
 import { calculatePortfolioValuation } from '@/lib/investor/valuation';
 import { calculateInvestorAllocation } from '@/lib/investor/allocation';
 import { calculateSnapshotPerformance } from '@/lib/investor/performance';
@@ -91,12 +90,6 @@ export function InvestorWorkspace({
   const [incomeExDate, setIncomeExDate] = useState('');
   const [incomePaymentDate, setIncomePaymentDate] = useState('');
   const [incomeNotes, setIncomeNotes] = useState('');
-  const [simulationCapital, setSimulationCapital] = useState('0');
-  const [simulationMonthly, setSimulationMonthly] = useState('0');
-  const [simulationReturn, setSimulationReturn] = useState('8');
-  const [simulationInflation, setSimulationInflation] = useState('4.5');
-  const [simulationFee, setSimulationFee] = useState('0');
-  const [simulationYears, setSimulationYears] = useState('10');
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'portfolio' | 'history' | 'projections'>('portfolio');
   const [projectionHorizon, setProjectionHorizon] = useState('1');
@@ -255,23 +248,6 @@ export function InvestorWorkspace({
     return () => { active = false; };
   }, [activePortfolioId, assets, baseCurrency, fxError, fxRates, ledger.cashByCurrency, ledger.incomeBase, ledger.positions, quotes, quotesCheckedAt, quotesLoading, router, snapshots, userId]);
 
-  const simulation = useMemo(() => {
-    try {
-      return {
-        result: simulateInvestorPlan({
-          initialCapital: Number(simulationCapital),
-          monthlyContribution: Number(simulationMonthly),
-          annualReturnPercent: Number(simulationReturn),
-          annualInflationPercent: Number(simulationInflation),
-          annualFeePercent: Number(simulationFee),
-          years: Number(simulationYears),
-        }),
-        error: '',
-      };
-    } catch (simulationError) {
-      return { result: null, error: simulationError instanceof Error ? simulationError.message : 'Revise as premissas informadas.' };
-    }
-  }, [simulationCapital, simulationMonthly, simulationReturn, simulationInflation, simulationFee, simulationYears]);
   const performance = useMemo(
     () => calculateSnapshotPerformance(
       snapshots.filter((item) => item.portfolio_id === activePortfolioId),
@@ -296,7 +272,7 @@ export function InvestorWorkspace({
   const totalReturnPercent = investedCapital > 0 ? totalInvestmentResult / investedCapital * 100 : null;
   const currentMarketValue = portfolioValuation.complete ? portfolioValuation.marketValue : null;
   const selectedPosition = ledger.positions.find((position) => position.assetId === selectedAssetId) ?? null;
-  const selectedAsset = assets.find((asset) => asset.id === selectedAssetId) ?? null;
+  const detailAsset = assets.find((asset) => asset.id === selectedAssetId) ?? null;
   const selectedQuote = selectedAssetId ? quotes[selectedAssetId] : undefined;
 
   useEffect(() => {
@@ -315,7 +291,7 @@ export function InvestorWorkspace({
   const currentYear = new Date().getFullYear();
   const focusMedian = (indicator: string) => {
     const rows = focusExpectations.filter((row) => row.indicator === indicator).sort((a,b) => Number(a.referenceYear)-Number(b.referenceYear));
-    const values = Array.from({length:Math.max(1,Math.ceil(projectionYears))},(_,i) => rows.find((row)=>Number(row.referenceYear)===currentYear+i)?.median ?? rows.filter((row)=>Number(row.referenceYear)<=currentYear+i).at(-1)?.median ?? null).filter((v):v is number=>v!==null&&Number.isFinite(v));
+    const values = Array.from({length:Math.max(1,Math.ceil(projectionYears))},(_,i) => rows.find((row)=>Number(row.referenceYear)===currentYear+i)?.median ?? rows.filter((row)=>Number(row.referenceYear)<=currentYear+i).slice(-1)[0]?.median ?? null).filter((v):v is number=>v!==null&&Number.isFinite(v));
     return values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
   };
   const focusSelic = focusMedian('Selic');
@@ -329,12 +305,6 @@ export function InvestorWorkspace({
     const real = focusIpca === null ? null : nominal/Math.pow(1+focusIpca/100,projectionYears);
     return {...scenario,nominal,real,gain:nominal-currentMarketValue};
   });
-
-  const metrics = useMemo(() => ({
-    operations: visibleTransactions.length,
-    volume: visibleTransactions.reduce((sum, item) => sum + numberValue(item.gross_amount) * numberValue(item.fx_to_base || 1), 0),
-    income: visibleTransactions.filter((item) => ['dividend','jcp','fii_income','interest'].includes(item.transaction_type)).reduce((sum, item) => sum + numberValue(item.gross_amount) * numberValue(item.fx_to_base || 1), 0),
-  }), [visibleTransactions]);
 
   async function createPortfolio(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setNotice('');
@@ -660,7 +630,7 @@ export function InvestorWorkspace({
   }
 
   return (
-    <main className="content">
+    <main className="content krypton-investor-compact">
       <section className="page-heading">
         <div><span className="eyebrow">KRYPTON INVESTOR · AMBIENTE PRIVADO</span><h1>Gestão patrimonial</h1><p>Conta: {email || 'usuário autenticado'} · Registros privados vinculados à sua conta.</p></div>
         <button type="button" className="text-button" onClick={signOut}>Sair da conta</button>
@@ -715,7 +685,7 @@ export function InvestorWorkspace({
               <label>Tipo de operação<select value={operationType} onChange={(event) => setOperationType(event.target.value)}>{Object.entries(transactionLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Ativo {requiredAssetTypes.has(operationType) ? '(obrigatório)' : '(opcional)'}<select value={assetId} onChange={(event) => { const nextId = event.target.value; setAssetId(nextId); const nextAsset = assets.find((item) => item.id === nextId); setFxToBase(!nextAsset || nextAsset.currency === baseCurrency ? '1' : ''); }}><option value="">Selecione um ativo</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.symbol} · {item.name}</option>)}</select></label>
               {quantityBasedTypes.has(operationType) ? <><label>{operationType === 'split' ? 'Fator do desdobramento (ex.: 2 para 2:1)' : operationType === 'bonus' ? 'Quantidade bonificada' : 'Quantidade'}<input required type="number" min="0.00000001" step="any" value={quantity} onChange={(event) => setQuantity(event.target.value)}/></label>{['buy','sell','subscription','redemption'].includes(operationType) && <label>Preço unitário<input required type="number" min="0" step="any" value={unitPrice} onChange={(event) => setUnitPrice(event.target.value)}/></label>}</> : <label>Valor bruto ({operationCurrency})<input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)}/></label>}
-              {requiredAssetTypes.has(operationType) && selectedAsset && selectedAsset.currency !== baseCurrency && <label>Câmbio {selectedAsset.currency} → {baseCurrency}<input required type="number" min="0.00000001" step="any" value={fxToBase} onChange={(event) => setFxToBase(event.target.value)} placeholder="Ex.: 5,20"/></label>}
+              {requiredAssetTypes.has(operationType) && selectedAsset && selectedAsset.currency !== baseCurrency && <label>Câmbio {detailAsset.currency} → {baseCurrency}<input required type="number" min="0.00000001" step="any" value={fxToBase} onChange={(event) => setFxToBase(event.target.value)} placeholder="Ex.: 5,20"/></label>}
               <label>Taxas ({operationCurrency})<input type="number" min="0" step="0.01" value={fees} onChange={(event) => setFees(event.target.value)}/></label>
               <label>Data e hora<input type="datetime-local" required value={operationDate} onChange={(event) => setOperationDate(event.target.value)}/></label>
               <label>Observação (opcional)<input maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Detalhes da operação"/></label>
@@ -727,7 +697,7 @@ export function InvestorWorkspace({
       )}
 
       <section className="section-block" hidden={activeTab !== 'portfolio'}>
-        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><button id="investor-transaction-trigger" type="button" className="text-button" onClick={() => document.querySelector<HTMLDetailsElement>('.ki-tools')?.open ? document.querySelector<HTMLDetailsElement>('.ki-tools')?.scrollIntoView({behavior:'smooth'}) : document.querySelector<HTMLDetailsElement>('.ki-tools')?.scrollIntoView({behavior:'smooth'})}>Gerenciar operações</button><input id="investor-backup-file" type="file" accept="application/json,.json" style={{display:"none"}} onChange={importPortfolioBackup}/><button type="button" className="text-button" onClick={() => document.getElementById("investor-backup-file")?.click()} disabled={busy}>Importar backup JSON</button><button type="button" className="text-button" onClick={exportPortfolioBackup} disabled={busy}>Exportar backup JSON</button><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || (ledger.positions.length === 0 && !Object.values(ledger.cashByCurrency).some((value) => Math.abs(value) > 0.00000001))}>Salvar fotografia</button></div></div>
+        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><button id="investor-transaction-trigger" type="button" className="text-button" onClick={() => { const tools = document.querySelector<HTMLDetailsElement>('.ki-tools'); if (tools) { tools.open = true; tools.scrollIntoView({behavior:'smooth'}); } }}>Gerenciar operações</button><input id="investor-backup-file" type="file" accept="application/json,.json" style={{display:"none"}} onChange={importPortfolioBackup}/><button type="button" className="text-button" onClick={() => document.getElementById("investor-backup-file")?.click()} disabled={busy}>Importar backup JSON</button><button type="button" className="text-button" onClick={exportPortfolioBackup} disabled={busy}>Exportar backup JSON</button><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || (ledger.positions.length === 0 && !Object.values(ledger.cashByCurrency).some((value) => Math.abs(value) > 0.00000001))}>Salvar fotografia</button></div></div>
         {quotesError && <div className="notice" role="status"><div><strong>Algumas cotações não foram atualizadas</strong><p>{quotesError}</p></div></div>}
         {ledger.positions.length === 0 ? <div className="tool-empty"><BriefcaseBusiness size={22}/><strong>Sem posições calculáveis</strong><span>Registre compras, subscrições ou bonificações para consolidar seus ativos.</span></div> : <div className="panel"><div className="portfolio-holdings ki-carousel">{ledger.positions.map((position) => {
           const asset = assets.find((entry) => entry.id === position.assetId);
@@ -883,10 +853,10 @@ export function InvestorWorkspace({
         })}</div></div>}
       </section>
 
-      {selectedAsset && selectedPosition && (
+      {detailAsset && selectedPosition && (
         <div className="ki-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedAssetId(null); }}>
           <section className="ki-modal" role="dialog" aria-modal="true" aria-labelledby="ki-asset-detail-title">
-            <div className="ki-modal-heading"><div><span className="eyebrow">{assetLabels[selectedAsset.asset_class] ?? 'ATIVO'}</span><h2 id="ki-asset-detail-title">{selectedAsset.symbol}</h2><p>{selectedAsset.name}</p></div><button type="button" className="ki-close" onClick={() => setSelectedAssetId(null)} aria-label="Fechar">×</button></div>
+            <div className="ki-modal-heading"><div><span className="eyebrow">{assetLabels[detailAsset.asset_class] ?? 'ATIVO'}</span><h2 id="ki-asset-detail-title">{detailAsset.symbol}</h2><p>{detailAsset.name}</p></div><button type="button" className="ki-close" onClick={() => setSelectedAssetId(null)} aria-label="Fechar">×</button></div>
             <div className="ki-detail-grid">
               <article><span>Quantidade</span><strong>{selectedPosition.quantity.toLocaleString('pt-BR',{maximumFractionDigits:8})}</strong></article>
               <article><span>Preço médio</span><strong>{money(selectedPosition.averageCost,selectedPosition.currency)}</strong></article>
@@ -894,10 +864,10 @@ export function InvestorWorkspace({
               <article><span>Valor da posição</span><strong>{selectedQuote && selectedQuote.currency === selectedPosition.currency ? money(selectedPosition.quantity*selectedQuote.price,selectedPosition.currency) : '—'}</strong></article>
             </div>
             <div className="ki-history-list"><h3>Histórico de movimentações</h3>
-              {visibleTransactions.filter((item)=>item.asset_id===selectedAsset.id).length===0 ? <p className="tool-legal">Nenhuma movimentação vinculada.</p> : visibleTransactions.filter((item)=>item.asset_id===selectedAsset.id).slice(0,25).map((item)=><article className="ki-history-row" key={item.id}><div><strong>{transactionLabels[item.transaction_type]??item.transaction_type}</strong><small>{new Date(item.happened_at).toLocaleString('pt-BR')} · {numberValue(item.quantity).toLocaleString('pt-BR')} unidades</small></div><strong>{money(numberValue(item.gross_amount),item.currency)}</strong></article>)}
+              {visibleTransactions.filter((item)=>item.asset_id===detailAsset.id).length===0 ? <p className="tool-legal">Nenhuma movimentação vinculada.</p> : visibleTransactions.filter((item)=>item.asset_id===selectedAsset.id).slice(0,25).map((item)=><article className="ki-history-row" key={item.id}><div><strong>{transactionLabels[item.transaction_type]??item.transaction_type}</strong><small>{new Date(item.happened_at).toLocaleString('pt-BR')} · {numberValue(item.quantity).toLocaleString('pt-BR')} unidades</small></div><strong>{money(numberValue(item.gross_amount),item.currency)}</strong></article>)}
             </div>
-            {(!selectedQuote || selectedQuote.status === 'manual') && <form className="portfolio-form manual-price-form" onSubmit={(event)=>{event.preventDefault();void saveManualPrice(selectedAsset);}}><label>Preço manual ({selectedAsset.currency})<input required type="number" min="0.00000001" step="any" value={manualPriceInputs[selectedAsset.id]??String(selectedAsset.metadata?.manualPrice??'')} onChange={(event)=>setManualPriceInputs((items)=>({...items,[selectedAsset.id]:event.target.value}))}/></label><button type="submit" className="secondary-tool-button" disabled={busy}>Salvar cotação</button></form>}
-            <div className="ki-modal-actions"><button type="button" className="primary-tool-button" onClick={()=>{setSelectedAssetId(null);setAssetId(selectedAsset.id);setOperationType('buy');document.getElementById('investor-transaction-trigger')?.click();}}>Registrar compra</button><button type="button" className="secondary-tool-button" onClick={()=>{setSelectedAssetId(null);setAssetId(selectedAsset.id);setOperationType('sell');document.getElementById('investor-transaction-trigger')?.click();}}>Registrar venda</button></div>
+            {(!selectedQuote || selectedQuote.status === 'manual') && <form className="portfolio-form manual-price-form" onSubmit={(event)=>{event.preventDefault();void saveManualPrice(detailAsset);}}><label>Preço manual ({selectedAsset.currency})<input required type="number" min="0.00000001" step="any" value={manualPriceInputs[detailAsset.id]??String(detailAsset.metadata?.manualPrice??'')} onChange={(event)=>setManualPriceInputs((items)=>({...items,[detailAsset.id]:event.target.value}))}/></label><button type="submit" className="secondary-tool-button" disabled={busy}>Salvar cotação</button></form>}
+            <div className="ki-modal-actions"><button type="button" className="primary-tool-button" onClick={()=>{setSelectedAssetId(null);setAssetId(detailAsset.id);setOperationType('buy');document.getElementById('investor-transaction-trigger')?.click();}}>Registrar compra</button><button type="button" className="secondary-tool-button" onClick={()=>{setSelectedAssetId(null);setAssetId(selectedAsset.id);setOperationType('sell');document.getElementById('investor-transaction-trigger')?.click();}}>Registrar venda</button></div>
             <p className="tool-legal">Fonte da cotação: {selectedQuote?.source ?? 'não disponível'} · {selectedQuote?.asOf ?? 'data não informada'}.</p>
           </section>
         </div>
