@@ -2,99 +2,70 @@
 
 Data: 2026-12-04  
 Repositório: `Darkyni/Bolsa-de-Valores`  
-Branch: `feature/krypton-investor-foundation`  
-Supabase: `eckyuuwvwaeanrdmrupa` (Bolsa de Valores)
+Branch integrada: `main`  
+Commit de merge: `74b9e35ae567fe0def0f5ff476bb765f1302c74f`  
+PR #17: integrado  
+Supabase: `eckyuuwvwaeanrdmrupa` (Bolsa de Valores)  
+Projeto Vercel: `bolsa-de-valores` (`prj_AeET6Ajy0DLZyLLJheX6q8RtXJEv`)
 
 ## Resumo executivo
 
-A fundação patrimonial está implementada e integrada ao banco Supabase existente. O livro append-only, RLS, cálculos de posição, cotações de referência, alocação, desempenho, metas, calendário manual, simulação e exportação JSON estão presentes. A recuperação de senha foi adicionada nesta rodada.
+O Krypton Investor foi integrado ao código principal da Bolsa de Valores pelo PR #17. A integração usa o mesmo repositório, projeto Vercel e projeto Supabase; não foi criado um segundo banco.
 
-**Não declarar pronto para produção:** autenticação ainda precisa de testes reais de ponta a ponta, restauração de backup não está habilitada, snapshots automáticos não estão ativos, QA visual em navegador não foi concluído e a versão Preview mais recente ainda precisa finalizar build/inspeção.
+O menu global e a página inicial incluem acesso ao Krypton Investor. As rotas privadas `/login` e `/investor` estão presentes no código integrado.
 
-## Infraestrutura verificada
+**Estado: integrado ao GitHub `main`, mas a publicação de produção está bloqueada temporariamente pela quota diária da API de deployments da Vercel. Não declarar o site principal atualizado até existir deployment Production READY no commit de merge.**
 
-- PR #17 aberto, draft, mergeable; sem merge.
-- Head verificado: `f8bf7250b89b9be878778257089f2bde0e604ce6`.
+## Infraestrutura e integração verificadas
+
+- PR #17 foi marcado como pronto para revisão e integrado com sucesso.
+- Commit de merge em `main`: `74b9e35ae567fe0def0f5ff476bb765f1302c74f`.
+- CI do PR #17: sucesso, run #813.
+- CI do commit de merge: sucesso, run #814; TypeScript, testes, ESLint, npm audit e build de produção concluídos.
+- Preview da branch de desenvolvimento: READY no commit `dc2e42ad82087cdf3952b267bf1a1ec66fa37c28`, que é o head integrado pelo merge.
+- A tentativa de criar deployment Production para o commit de merge foi recusada pela Vercel com HTTP 402 `api-deployments-free-per-day`; retry informado em 24 horas.
+- O último deployment Production encontrado ainda usa o commit anterior `d2aca2eadfabf3ea02553a96ef13b81704273c1c`.
+- O projeto Vercel tem os domínios `bolsa-de-valores-henna.vercel.app` e `bolsa-de-valores-orbita-edde.vercel.app`, além do alias da branch principal.
+- Variáveis públicas Supabase foram confirmadas em Development, Preview e Production. Nenhum valor de chave é registrado aqui.
 - Supabase correto: `https://eckyuuwvwaeanrdmrupa.supabase.co`.
-- Oito tabelas privadas com RLS habilitado.
-- Seis migrations registradas: core, integrity fixes, archive integrity, privilege hardening, archive write lock e query performance.
-- Variáveis públicas Supabase confirmadas em Preview e Production; nenhum valor secreto documentado.
-- Preview mais recente para o head `f8bf725` foi criado e estava QUEUED na última consulta.
 
-## Funcionalidades implementadas no código
+## Funcionalidades presentes no código integrado
 
-- Login/cadastro e callback de confirmação de e-mail.
-- Recuperação de senha e tela de definição de nova senha (adicionadas nesta rodada).
-- Rotas privadas e refresh de sessão via middleware.
+- Login/cadastro, callback de confirmação, logout, renovação de sessão e recuperação/redefinição de senha.
+- Proteção de `/investor` e redirecionamento para login.
 - Carteiras, ativos, operações e histórico paginado.
-- Consolidação por média ponderada, posições, caixa e resultado realizado.
-- Cotações de referência para cobertura suportada e preço manual com indicação.
-- Valoração em moeda base com verificação de cobertura de câmbio/cotações.
-- Snapshots sob demanda; bloqueia valoração incompleta.
-- Alocação e concentração quando a cobertura é completa.
-- Retorno histórico Modified Dietz entre snapshots.
+- Livro append-only, idempotência e reversões vinculadas.
+- Consolidação de posições por custo médio, caixa e resultados realizados/não realizados.
+- Cotações de referência para classes/tickers cobertos e fallback manual identificado.
+- Conversão cambial com bloqueio de valoração incompleta.
+- Alocação e concentração por ativo/classe/moeda.
+- Desempenho Modified Dietz entre snapshots.
 - Metas, calendário manual de rendimentos e confirmação idempotente.
-- Simulador com inflação e taxa hipotética.
-- Exportação JSON local versionada.
+- Simulador de 1–20 anos com inflação e custos hipotéticos.
+- Exportação JSON e restauração atômica por RPC autenticada, criando nova carteira sem substituir a existente.
+- Interface responsiva com modo claro/escuro e links de navegação para o módulo na plataforma principal.
 
-## Segurança e banco
+## Banco e segurança
 
-- RLS nas oito tabelas.
-- Relações compostas por proprietário.
-- Livro de operações append-only.
-- Idempotência e reversões vinculadas.
-- Auditoria via trigger restrito.
-- Carteiras arquivadas preservam histórico e bloqueiam novas gravações relacionadas.
-- Migração 009 otimizou predicates RLS e adicionou sete índices de FK.
-- Supabase Security check: concluído, sem issues de segurança na última consulta.
+- Nove tabelas privadas de investidor, incluindo recibos de importação de backup.
+- RLS habilitado e 23 políticas conforme auditoria anterior.
+- Grants de menor privilégio, chaves estrangeiras compostas por proprietário, livro append-only e trilha de auditoria.
+- Migrations 004 a 012 registradas no Supabase.
+- Supabase Security Advisor: sem findings de segurança na consulta de 2026-12-04.
+- Runtime Errors Vercel: nenhum erro encontrado na janela consultada de 24 horas.
+- Advisor de performance: 16 avisos informativos de índices ainda não utilizados; não são vulnerabilidades e não devem ser removidos sem análise de carga e plano de consulta.
 
-## Pendências / riscos remanescentes
+## Pendências que impedem declarar 100% concluído
 
-1. Testes autenticados reais de cadastro, confirmação, login, logout, recuperação e redefinição.
-2. Teste RLS entre duas contas de teste em ambiente não produtivo.
-3. Conferir allowlist de redirects do Supabase Auth para Preview e domínio final.
-4. Importação/restauração atômica foi implementada por RPC restrita e UI; teste positivo de round-trip ainda pendente.
-5. Snapshots automáticos não estão ativos; geração atual é manual e depende de dados de preço/câmbio verificados.
-6. QA visual de navegador, mobile/desktop, temas e WCAG 2.2 AA ainda não comprovado.
-7. A versão Preview do head atual precisa chegar a READY e ser inspecionada; a versão READY anterior não valida o código mais novo.
-8. CI do head atual estava em execução na última consulta.
-9. Testes financeiros com casos reais anonimizados e revisão independente ainda pendentes.
+1. Testes E2E autenticados de cadastro, confirmação, login, logout, recuperação e redefinição com contas não produtivas.
+2. Teste de isolamento RLS entre duas contas de teste independentes, incluindo tentativas diretas de leitura/escrita cruzada.
+3. Teste positivo de round-trip de backup/restauração, idempotência e rollback em ambiente não produtivo.
+4. Confirmar allowlist de redirect URLs do Supabase Auth para os domínios finais e Preview.
+5. Snapshots diários ainda dependem do primeiro acesso completo do usuário; não há worker/Cron server-side independente.
+6. QA visual real em navegador, desktop/mobile, ambos os temas e WCAG 2.2 AA.
+7. Abrir e testar as rotas no deployment de produção do commit de merge depois que a quota Vercel liberar a publicação.
+8. Testes financeiros adicionais com casos sintéticos e revisão independente das metodologias.
 
 ## Decisão
 
-**Estado: implementação avançada, não liberada para produção.** Não houve alteração de Production, merge ou criação de usuário de teste em dados reais.
-
-
-## Atualização 2026-12-04 — restauração atômica
-
-- Migrations adicionais registradas no Supabase: `krypton_investor_atomic_backup_restore` e `krypton_investor_backup_import_visibility`.
-- O RPC público é invoker e só autenticados podem executá-lo; a rotina privilegiada reside em `krypton_private`, fora do schema exposto.
-- A importação cria nova carteira, remapeia ativos e reversões, é transacional e idempotente por usuário/arquivo.
-- A UI valida o JSON e exige confirmação antes de restaurar.
-- A restauração ainda precisa de teste positivo com backup sintético em conta não produtiva. Não declarar validada apenas pela existência do RPC.
-
-## Atualização final — 2026-12-04
-
-Commit de código validado: `945a7d41a28e08834d92bca24b1211ac117c74f4`.
-
-- A autenticação agora inclui recuperação e redefinição de senha; callback e login protegem redirecionamentos.
-- Importação/restauração de backup foi implementada por RPC atômica e autenticada. A UI cria uma carteira nova, sem substituir dados existentes.
-- Todos os conjuntos usados no histórico e backup são paginados.
-- Snapshots diários são gerados automaticamente quando o usuário abre a carteira e há cobertura completa de cotação/câmbio. Um cron server-side independente ainda não está ativo.
-- Banco tem nove tabelas privadas, todas com RLS, 23 policies e migrations até `krypton_investor_restore_payload_validation`.
-- Security Advisor sem findings de segurança.
-- CI #792 passou: npm audit 0 vulnerabilidades, TypeScript, 90 testes/22 arquivos, ESLint e build.
-
-### Pendências de release
-
-- Não existem usuários em `auth.users` para testar signup, confirmação, login/logout, recuperação e isolamento entre duas contas sem criar dados de teste em produção.
-- Teste positivo de restauração precisa de uma conta não produtiva.
-- Confirmar allowlist de redirect URLs do Supabase Auth.
-- Implementar/validar Cron server-side e QA visual real (mobile/desktop, claro/escuro, acessibilidade).
-- Vercel bloqueou nova publicação com `api-deployments-free-per-day`; retry em 24h. Preview READY antigo não corresponde ao commit validado.
-
-**Conclusão da auditoria:** implementação avançada e CI aprovado; não declarar pronto para produção.
-
-## Atualização de ambientes
-
-As duas variáveis públicas Supabase foram verificadas em Development, Preview e Production na Vercel. Development foi completado nesta rodada com os valores públicos de Preview. Isso não publica uma nova versão nem substitui o teste de login.
+A integração de código no `main` foi concluída. A versão de produção ainda não foi atualizada porque a Vercel bloqueou a criação do deployment por quota diária. Os testes automatizados passaram, mas os fluxos E2E e QA visual permanecem pendentes. Não declarar o produto 100% pronto para uso real até fechar esses itens.
