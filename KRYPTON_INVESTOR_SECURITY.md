@@ -1,54 +1,50 @@
 # Krypton Investor — segurança
 
+## Projeto e escopo
+
+- Aplicação: `Darkyni/Bolsa-de-Valores`
+- Supabase correto: `eckyuuwvwaeanrdmrupa`
+- Commit integrado: `74b9e35ae567fe0def0f5ff476bb765f1302c74f`
+- PR #17 integrado em `main`.
+
+Nenhum segundo banco foi criado para o investidor.
+
 ## Controles implementados
 
-- Oito tabelas de investidor com RLS habilitado.
-- Policies de acesso restritas a `authenticated` e propriedade via `auth.uid()`.
-- Foreign keys compostas vinculam registros ao mesmo proprietário.
+- Nove tabelas privadas relacionadas ao módulo, com RLS habilitado.
+- Políticas restritas ao papel autenticado e à propriedade via `auth.uid()`.
+- Foreign keys compostas para impedir vínculos entre registros de proprietários diferentes.
 - Grants explícitos de menor privilégio.
-- Livro de transações sem UPDATE/DELETE para usuário autenticado.
-- Audit log sem INSERT direto de usuários; trigger restrito registra operações.
-- Reversões vinculadas e chave idempotente.
-- Carteiras arquivadas bloqueiam novas operações, snapshots e eventos associados.
-- Chaves privadas não são usadas em variáveis públicas.
-- Migração 009 otimiza avaliação de RLS e cobre sete FKs com índices.
+- Livro de operações append-only; usuário não pode editar/apagar transações existentes diretamente.
+- Idempotência e reversões vinculadas.
+- Audit log sem INSERT direto por usuários; trigger restrito registra operações.
+- Carteiras arquivadas preservam o histórico e bloqueiam gravações relacionadas.
+- Importação de backup autenticada, atômica e isolada em schema privado para a rotina privilegiada.
+- Chaves administrativas permanecem server-side; não usar service-role em componentes cliente ou variáveis `NEXT_PUBLIC_*`.
 
-## Verificação
+## Verificações executadas
 
-Na última verificação:
-- Security checks do Supabase: completos.
-- Issues de segurança: lista vazia.
-- RLS habilitado nas oito tabelas.
-- Nenhuma alteração de dados de produção ou criação de usuários de teste realizada.
+- Migrations 004 a 012 registradas no projeto Supabase correto.
+- Supabase Security Advisor em 2026-12-04: sem findings de segurança.
+- Verificação agregada de issues Supabase: checks de segurança, performance e saúde concluídos.
+- Vercel Runtime Errors na janela de 24h consultada: nenhum erro agregado encontrado.
+- npm audit no GitHub Actions #814: passou no limite configurado; run concluído com sucesso.
 
-## Testes ainda necessários
+## Avisos informativos de performance
 
-- A/B isolation com duas contas não produtivas.
+O advisor retornou 16 avisos INFO de índices ainda não utilizados. Isso não é finding de segurança. Não remover índices de integridade/foreign keys apenas por não haver uso registrado em uma base ainda sem carga; revisar planos e volume real antes de qualquer remoção.
+
+## Testes comportamentais ainda pendentes
+
+- Duas contas não produtivas independentes para testes A/B.
+- Tentativas de leitura, alteração e exclusão cruzada entre usuários.
 - Acesso anônimo versus autenticado.
-- Tentativas diretas de INSERT/UPDATE/DELETE em registros alheios.
-- Tentativa de alterar/apagar o ledger e inserir audit log diretamente.
-- Fluxo de sessão expirada, recuperação de senha e callback de e-mail.
+- Tentativas diretas de alterar/apagar o ledger e inserir audit log.
+- Sessão expirada, callback, confirmação e recuperação de senha.
+- Restauração positiva, repetição idempotente e rollback após falha.
+
+Não foram criadas contas de teste em produção. O projeto Auth estava sem usuários durante a verificação anterior; os testes precisam ocorrer em ambiente não produtivo controlado.
 
 ## Limitações
 
-A lista vazia do Security Advisor não substitui testes comportamentais de RLS nem uma revisão independente. O teste de duas contas ainda não foi realizado. Nunca disponibilizar service-role/secret key no cliente.
-
-
-## Atualização 2026-12-04 — restauração atômica
-
-- Migrations adicionais registradas no Supabase: `krypton_investor_atomic_backup_restore` e `krypton_investor_backup_import_visibility`.
-- O RPC público é invoker e só autenticados podem executá-lo; a rotina privilegiada reside em `krypton_private`, fora do schema exposto.
-- A importação cria nova carteira, remapeia ativos e reversões, é transacional e idempotente por usuário/arquivo.
-- A UI valida o JSON e exige confirmação antes de restaurar.
-- A restauração ainda precisa de teste positivo com backup sintético em conta não produtiva. Não declarar validada apenas pela existência do RPC.
-
-## Atualização de segurança — 2026-12-04
-
-- Nove tabelas privadas com RLS ativo e 23 políticas.
-- Migrations 009–012 otimizam predicates RLS, cobrem FKs compostas, adicionam import receipt privado e RPC de restauração.
-- RPC público é SECURITY INVOKER e apenas authenticated pode executar; implementação privilegiada está em `krypton_private`, schema não exposto, com verificação explícita de `auth.uid()`.
-- Anon não pode executar o RPC nem ler a tabela de recibos; authenticated lê somente os próprios recibos. Sem grants diretos de INSERT/UPDATE/DELETE na tabela de recibos.
-- Restauração remapeia IDs, mantém reversões, grava operações através dos triggers normais e é atômica/idempotente.
-- Supabase Security Advisor sem findings de segurança após as migrations.
-
-Limitações: não há contas Auth para testes A/B; o round-trip positivo de restore precisa de ambiente não produtivo. A ausência de findings não substitui os testes comportamentais.
+Security Advisor sem findings não substitui teste comportamental de RLS, revisão independente ou validação de fluxos reais. Não declarar segurança absoluta. Nenhum segredo deve ser exibido em logs, documentação, código cliente ou resposta ao usuário.
