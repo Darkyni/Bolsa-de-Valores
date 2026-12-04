@@ -52,6 +52,7 @@ export function InvestorWorkspace({
   const [unitPrice, setUnitPrice] = useState('');
   const [amount, setAmount] = useState('');
   const [fees, setFees] = useState('0');
+  const [fxToBase, setFxToBase] = useState('1');
   const [operationDate, setOperationDate] = useState(() => {
     const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,16);
   });
@@ -61,12 +62,15 @@ export function InvestorWorkspace({
   const [notice, setNotice] = useState('');
 
   const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
+  const selectedAsset = assets.find((item) => item.id === assetId);
+  const baseCurrency = currentPortfolio?.base_currency ?? 'BRL';
+  const operationCurrency = selectedAsset?.currency ?? baseCurrency;
   const visibleTransactions = useMemo(() => transactions.filter((item) => item.portfolio_id === activePortfolioId), [transactions, activePortfolioId]);
   const ledger = useMemo(() => calculateInvestorLedger(visibleTransactions, currentPortfolio?.base_currency ?? 'BRL'), [visibleTransactions, currentPortfolio?.base_currency]);
   const metrics = useMemo(() => ({
     operations: visibleTransactions.length,
-    volume: visibleTransactions.reduce((sum, item) => sum + numberValue(item.gross_amount), 0),
-    income: visibleTransactions.filter((item) => ['dividend','jcp','fii_income','interest'].includes(item.transaction_type)).reduce((sum, item) => sum + numberValue(item.gross_amount), 0),
+    volume: visibleTransactions.reduce((sum, item) => sum + numberValue(item.gross_amount) * numberValue(item.fx_to_base || 1), 0),
+    income: visibleTransactions.filter((item) => ['dividend','jcp','fii_income','interest'].includes(item.transaction_type)).reduce((sum, item) => sum + numberValue(item.gross_amount) * numberValue(item.fx_to_base || 1), 0),
   }), [visibleTransactions]);
 
   async function createPortfolio(event: FormEvent<HTMLFormElement>) {
@@ -105,8 +109,10 @@ export function InvestorWorkspace({
     if (!activePortfolioId) return setError('Crie ou selecione uma carteira antes de registrar operações.');
     const qty = Number(quantity || 0); const price = unitPrice === '' ? null : Number(unitPrice);
     const feeValue = Number(fees || 0);
+    const fxValue = operationCurrency === baseCurrency ? 1 : Number(fxToBase);
     const gross = ['buy','sell','subscription','redemption'].includes(operationType) ? qty * (price ?? 0) : ['split','bonus'].includes(operationType) ? 0 : Number(amount || 0);
     if (requiredAssetTypes.has(operationType) && !assetId) return setError('Selecione o ativo desta operação.');
+    if (!Number.isFinite(fxValue) || fxValue <= 0) return setError('Informe uma taxa de câmbio válida para converter o valor à moeda base da carteira.');
     if (!Number.isFinite(gross) || (gross <= 0 && !['split','bonus'].includes(operationType)) || !Number.isFinite(feeValue) || feeValue < 0) return setError('Informe um valor válido e maior que zero.');
     if (quantityBasedTypes.has(operationType) && qty <= 0) return setError('Informe uma quantidade válida e maior que zero.');
     if (['buy','sell','subscription','redemption'].includes(operationType) && (price === null || price < 0)) return setError('Informe um preço unitário válido.');
@@ -114,15 +120,15 @@ export function InvestorWorkspace({
     const { data, error: insertError } = await supabase.from('investor_transactions').insert({
       user_id: userId, portfolio_id: activePortfolioId, asset_id: assetId || null,
       transaction_type: operationType, quantity: qty, unit_price: price,
-      gross_amount: gross, fees: feeValue, taxes: 0, fx_to_base: 1,
-      currency: currentPortfolio?.base_currency ?? 'BRL',
+      gross_amount: gross, fees: feeValue, taxes: 0, fx_to_base: fxValue,
+      currency: operationCurrency,
       happened_at: new Date(operationDate).toISOString(), notes: notes.trim() || null,
       idempotency_key: crypto.randomUUID(),
-    }).select('id,portfolio_id,asset_id,transaction_type,quantity,unit_price,gross_amount,fees,taxes,currency,happened_at,notes').single();
+    }).select('id,portfolio_id,asset_id,transaction_type,quantity,unit_price,gross_amount,fees,taxes,fx_to_base,currency,happened_at,notes').single();
     setBusy(false);
     if (insertError) return setError(insertError.message);
     setTransactions((items) => [data as InvestorTransaction, ...items]);
-    setQuantity(''); setUnitPrice(''); setAmount(''); setFees('0'); setNotes('');
+    setQuantity(''); setUnitPrice(''); setAmount(''); setFees('0'); setFxToBase('1'); setNotes('');
     setNotice('Operação registrada no livro imutável e incluída na trilha de auditoria.'); router.refresh();
   }
 
@@ -149,8 +155,8 @@ export function InvestorWorkspace({
         <div className="portfolio-summary">
           <article><span>Ativos cadastrados</span><strong>{assets.length}</strong><small>Instrumentos registrados na conta</small></article>
           <article><span>Operações registradas</span><strong>{metrics.operations}</strong><small>Livro de movimentações</small></article>
-          <article><span>Volume movimentado</span><strong>{money(metrics.volume, currentPortfolio?.base_currency ?? 'BRL')}</strong><small>Soma bruta das operações exibidas; não é patrimônio atual</small></article>
-          <article><span>Rendimentos lançados</span><strong>{money(metrics.income, currentPortfolio?.base_currency ?? 'BRL')}</strong><small>Dividendos, JCP, FII e juros registrados</small></article>
+          <article><span>Volume movimentado</span><strong>{money(metrics.volume, baseCurrency)}</strong><small>Volume convertido pela taxa registrada em cada operação; não é patrimônio atual</small></article>
+          <article><span>Rendimentos lançados</span><strong>{money(metrics.income, baseCurrency)}</strong><small>Rendimentos convertidos para a moeda-base</small></article>
         </div>
         <p className="tool-legal">O valor de mercado e a rentabilidade consolidada só serão exibidos após integrar cotações e preços históricos validados. Não há estimativas inventadas nesta etapa.</p>
       </section>
@@ -178,9 +184,10 @@ export function InvestorWorkspace({
             <div className="tool-title"><Wallet size={18}/><div><span className="eyebrow">LIVRO DE OPERAÇÕES</span><h2>Registrar movimentação</h2></div></div>
             <form className="portfolio-form" onSubmit={createTransaction}>
               <label>Tipo de operação<select value={operationType} onChange={(event) => setOperationType(event.target.value)}>{Object.entries(transactionLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-              <label>Ativo {requiredAssetTypes.has(operationType) ? '(obrigatório)' : '(opcional)'}<select value={assetId} onChange={(event) => setAssetId(event.target.value)}><option value="">Selecione um ativo</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.symbol} · {item.name}</option>)}</select></label>
+              <label>Ativo {requiredAssetTypes.has(operationType) ? '(obrigatório)' : '(opcional)'}<select value={assetId} onChange={(event) => { const nextId = event.target.value; setAssetId(nextId); const nextAsset = assets.find((item) => item.id === nextId); setFxToBase(!nextAsset || nextAsset.currency === baseCurrency ? '1' : ''); }}><option value="">Selecione um ativo</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.symbol} · {item.name}</option>)}</select></label>
               {quantityBasedTypes.has(operationType) ? <><label>{operationType === 'split' ? 'Fator do desdobramento (ex.: 2 para 2:1)' : operationType === 'bonus' ? 'Quantidade bonificada' : 'Quantidade'}<input required type="number" min="0.00000001" step="any" value={quantity} onChange={(event) => setQuantity(event.target.value)}/></label>{['buy','sell','subscription','redemption'].includes(operationType) && <label>Preço unitário<input required type="number" min="0" step="any" value={unitPrice} onChange={(event) => setUnitPrice(event.target.value)}/></label>}</> : <label>Valor bruto (R$)<input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)}/></label>}
-              <label>Taxas (R$)<input type="number" min="0" step="0.01" value={fees} onChange={(event) => setFees(event.target.value)}/></label>
+              {selectedAsset && selectedAsset.currency !== baseCurrency && <label>Câmbio {selectedAsset.currency} → {baseCurrency}<input required type="number" min="0.00000001" step="any" value={fxToBase} onChange={(event) => setFxToBase(event.target.value)} placeholder="Ex.: 5,20"/></label>}
+              <label>Taxas ({operationCurrency})<input type="number" min="0" step="0.01" value={fees} onChange={(event) => setFees(event.target.value)}/></label>
               <label>Data e hora<input type="datetime-local" required value={operationDate} onChange={(event) => setOperationDate(event.target.value)}/></label>
               <label>Observação (opcional)<input maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Detalhes da operação"/></label>
               <button className="primary-tool-button" disabled={busy}><Plus size={15}/> Registrar no livro</button>
