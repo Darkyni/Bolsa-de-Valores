@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wallet } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
@@ -347,9 +347,9 @@ export function InvestorWorkspace({
       assets: assets.filter((asset) => assetIds.has(asset.id)),
       transactions: visibleTransactions,
       snapshots: snapshots.filter((item) => item.portfolio_id === activePortfolioId),
-      goals: goals.filter((item) => item.portfolio_id === activePortfolioId || item.portfolio_id === null),
+      goals: goals.filter((item) => item.portfolio_id === activePortfolioId),
       incomeEvents: incomeEvents.filter((item) => item.portfolio_id === activePortfolioId),
-      note: 'Exportação de segurança. Este arquivo ainda não possui rotina automática de restauração/importação.',
+      note: 'Backup versionado. A restauração cria uma nova carteira e preserva o livro original.',
     };
     const content = JSON.stringify(backup, null, 2);
     const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
@@ -362,6 +362,45 @@ export function InvestorWorkspace({
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice('Arquivo de segurança exportado. Guarde-o em local privado e protegido.');
+  }
+
+
+  async function importPortfolioBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) return setError('O arquivo excede o limite de 10 MB.');
+    setError(''); setNotice('');
+    let backup: unknown;
+    try {
+      backup = JSON.parse(await file.text());
+    } catch {
+      return setError('O arquivo não contém um JSON válido.');
+    }
+    if (!backup || typeof backup !== 'object') return setError('Estrutura de backup inválida.');
+    const payload = backup as Record<string, unknown>;
+    if (payload.format !== 'krypton-investor-backup' || payload.version !== 1
+      || !payload.portfolio || typeof payload.portfolio !== 'object'
+      || !Array.isArray(payload.assets) || !Array.isArray(payload.transactions)
+      || !Array.isArray(payload.snapshots) || !Array.isArray(payload.goals)
+      || !Array.isArray(payload.incomeEvents)) {
+      return setError('Formato ou versão de backup não reconhecidos.');
+    }
+    const portfolio = payload.portfolio as { name?: string };
+    if (!window.confirm('Restaurar "' + (portfolio.name ?? 'carteira') + '" como uma nova carteira? O arquivo não substituirá nem apagará dados existentes.')) return;
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return setError('Conexão Supabase não configurada neste ambiente.');
+    setBusy(true);
+    const { data, error: restoreError } = await supabase.rpc('investor_restore_portfolio_backup', { p_payload: payload });
+    setBusy(false);
+    if (restoreError) return setError('Restauração cancelada sem gravação parcial: ' + restoreError.message);
+    const result = data as { status?: string; message?: string; counts?: Record<string, number> } | null;
+    if (result?.status === 'already_imported') {
+      setNotice(result.message ?? 'Este backup já foi restaurado nesta conta.');
+      return;
+    }
+    setNotice('Backup restaurado em uma nova carteira. Recarregando os dados…');
+    window.location.assign('/investor');
   }
 
   async function createPortfolioSnapshot() {
@@ -567,7 +606,7 @@ export function InvestorWorkspace({
       )}
 
       <section className="section-block">
-        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><button type="button" className="text-button" onClick={exportPortfolioBackup}>Exportar backup JSON</button><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || ledger.positions.length === 0}>Salvar fotografia</button></div></div>
+        <div className="section-heading"><div><span className="eyebrow">POSIÇÕES CONSOLIDADAS</span><h2>Quantidade, custo e mercado</h2><small>{quotesCheckedAt ? 'Cotações consultadas em ' + quotesCheckedAt : 'Cotações sob consulta'}</small></div><div className="section-actions"><input id="investor-backup-file" type="file" accept="application/json,.json" style={{display:"none"}} onChange={importPortfolioBackup}/><button type="button" className="text-button" onClick={() => document.getElementById("investor-backup-file")?.click()} disabled={busy}>Importar backup JSON</button><button type="button" className="text-button" onClick={exportPortfolioBackup} disabled={busy}>Exportar backup JSON</button><button type="button" className="text-button" onClick={() => setQuoteRefresh((value) => value + 1)} disabled={quotesLoading}>{quotesLoading ? 'Atualizando…' : 'Atualizar cotações'}</button><button type="button" className="secondary-tool-button" onClick={() => void createPortfolioSnapshot()} disabled={busy || quotesLoading || ledger.positions.length === 0}>Salvar fotografia</button></div></div>
         {quotesError && <div className="notice" role="status"><div><strong>Algumas cotações não foram atualizadas</strong><p>{quotesError}</p></div></div>}
         {ledger.positions.length === 0 ? <div className="tool-empty"><BriefcaseBusiness size={22}/><strong>Sem posições calculáveis</strong><span>Registre compras, subscrições ou bonificações para consolidar seus ativos.</span></div> : <div className="panel"><div className="portfolio-holdings">{ledger.positions.map((position) => {
           const asset = assets.find((entry) => entry.id === position.assetId);
