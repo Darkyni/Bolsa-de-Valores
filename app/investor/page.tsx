@@ -26,7 +26,7 @@ export default async function InvestorPage() {
   if (portfolioIds.length > 0) {
     const [assetsResult, transactionsResult] = await Promise.all([
       supabase.from('investor_assets').select('id,asset_class,symbol,name,currency').eq('user_id', user.id).order('symbol'),
-      supabase.from('investor_transactions').select('id,portfolio_id,asset_id,transaction_type,quantity,unit_price,gross_amount,fees,taxes,currency,happened_at,notes').eq('user_id', user.id).in('portfolio_id', portfolioIds).order('happened_at', { ascending: false }).limit(100),
+      supabase.from('investor_transactions').select('id,portfolio_id,asset_id,transaction_type,quantity,unit_price,gross_amount,fees,taxes,fx_to_base,currency,happened_at,notes').eq('user_id', user.id).in('portfolio_id', portfolioIds).order('happened_at', { ascending: false }).limit(100),
     ]);
     assets = (assetsResult.data ?? []) as InvestorAsset[];
     transactions = (transactionsResult.data ?? []) as InvestorTransaction[];
