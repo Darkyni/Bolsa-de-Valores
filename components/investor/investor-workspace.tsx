@@ -293,8 +293,9 @@ export function InvestorWorkspace({
   const focusMedian = (indicator: string) => {
     const rows = focusExpectations.filter((row) => row.indicator === indicator);
     const values = Array.from({length:Math.max(1,Math.ceil(projectionYears))},(_,i) => rows.find((row)=>Number(row.referenceYear)===firstProjectionYear+i)?.median ?? null);
-    if (values.some((value) => value === null || !Number.isFinite(value))) return null;
-    return values.length ? values.reduce((sum,value) => sum + (value ?? 0),0)/values.length : null;
+    const validValues = values.filter((value): value is number => value !== null && Number.isFinite(value));
+    if (validValues.length !== values.length || validValues.length === 0) return null;
+    return validValues.reduce((sum,value) => sum + value,0)/validValues.length;
   };
   const focusSelic = focusMedian('Selic');
   const focusIpca = focusMedian('IPCA');
@@ -731,7 +732,7 @@ export function InvestorWorkspace({
             <article><span>Valor de referência</span><strong>{currentMarketValue === null ? '—' : money(currentMarketValue,baseCurrency)}</strong><small>Patrimônio de mercado atual</small></article>
           </div>
           {currentMarketValue === null ? <div className="tool-empty">A projeção depende de cotações e câmbio completos para todas as posições.</div> : projectionScenarios.length === 0 ? <div className="tool-empty">Não há dados Focus suficientes para este horizonte.</div> : <div className="ki-projection-grid">
-            {projectionScenarios.map((scenario,index) => <article className="ki-projection-card" key={scenario.label}>
+            {projectionScenarios.map((scenario) => <article className="ki-projection-card" key={scenario.label}>
               <span>{scenario.label}</span><strong>{money(scenario.nominal,baseCurrency)}</strong><small>{scenario.rate.toFixed(2)}% a.a. de referência</small>
               <div><span>Variação nominal</span><b>{money(scenario.gain,baseCurrency)}</b></div>
               <div><span>Valor real estimado</span><b>{scenario.real === null ? '—' : money(scenario.real,baseCurrency)}</b></div>
