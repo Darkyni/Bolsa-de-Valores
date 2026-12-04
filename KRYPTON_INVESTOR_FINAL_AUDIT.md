@@ -69,3 +69,18 @@ O menu global e a página inicial incluem acesso ao Krypton Investor. As rotas p
 ## Decisão
 
 A integração de código no `main` foi concluída. A versão de produção ainda não foi atualizada porque a Vercel bloqueou a criação do deployment por quota diária. Os testes automatizados passaram, mas os fluxos E2E e QA visual permanecem pendentes. Não declarar o produto 100% pronto para uso real até fechar esses itens.
+
+ 
+## Atualização — automação diária de snapshots (2026-12-04)
+
+- [x] Adicionado endpoint server-side `/api/cron/investor-snapshots` na branch `feature/krypton-investor-release-hardening`.
+- [x] Endpoint usa Supabase service-role somente no servidor, com autorização Bearer validada por `CRON_SECRET`.
+- [x] A rotina pagina carteiras, ativos e transações, calcula o ledger, consulta as mesmas rotas de cotação/câmbio da aplicação e só grava snapshots com cobertura completa.
+- [x] Escrita idempotente por `portfolio_id,reference_date`; carteiras sem valoração completa são ignoradas e erros são contabilizados sem expor dados pessoais.
+- [x] Adicionado `vercel.json` com execução diária às 23:55 UTC (20:55 em America/Recife).
+- [x] Criado `CRON_SECRET` como variável sensível somente em Production; `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` já estavam presentes em Production.
+- [x] CI #823 da branch de hardening passou: TypeScript, testes, ESLint, npm audit e build.
+- [ ] O endpoint e a agenda ainda não estão ativos em Production: dependem de novo deployment, bloqueado temporariamente pela quota diária da Vercel.
+- [ ] Teste HTTP autenticado do Cron e conferência da primeira execução real permanecem pendentes após o deploy.
+
+A rotina diária de acesso do usuário continua como fallback no frontend; o Cron server-side será o mecanismo independente depois que a configuração for publicada em Production.
