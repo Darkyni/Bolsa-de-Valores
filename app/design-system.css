@@ -288,3 +288,19 @@ button:disabled { cursor:not-allowed; opacity:.58; }
   html { scroll-behavior:auto; }
   *, *::before, *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+/* Final spacing guard for the two top-bar actions; legacy mobile rules used gap:0!important. */
+.app-topbar-actions { gap:12px !important; }
+.investor-entry-link, .investor-login-link {
+  min-height:40px;
+  padding-inline:13px;
+  border-radius:9px;
+}
+@media (max-width:760px) {
+  .app-topbar-actions { gap:9px !important; }
+  .investor-entry-link, .investor-login-link { min-height:38px; padding-inline:10px; }
+}
+@media (max-width:520px) {
+  .app-topbar-actions { gap:8px !important; }
+  .investor-entry-link, .investor-login-link { min-height:38px; padding-inline:9px; }
+}
