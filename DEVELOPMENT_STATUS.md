@@ -353,7 +353,7 @@ Performance calculation hardening:
 - [x] O arquivamento redefine a carteira como não padrão antes de ocultá-la, permitindo criar uma nova carteira padrão quando necessário.
 - [x] O cadastro impede duplicidade de ativo pela combinação classe + ticker normalizado, mantendo a restrição única no banco como última barreira.
 - [x] Corrigido texto de interface que ainda dizia que o valor de mercado e a rentabilidade não eram exibidos.
-- [x] Branch atual: `da7d79cd366146122a0af1eec62ee3dfd563af92`.
+- [x] Código funcional validado no commit `da7d79cd366146122a0af1eec62ee3dfd563af92`; o commit seguinte registra apenas a atualização deste documento.
 - [x] GitHub Actions no push e no PR #17: `npm ci`, auditoria (0 vulnerabilidades), TypeScript, 90 testes em 22 arquivos, ESLint e build de produção aprovados.
 - [x] O build confirmou a geração das rotas privadas `/investor` e `/login`.
 
