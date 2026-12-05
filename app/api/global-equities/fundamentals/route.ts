@@ -27,6 +27,7 @@ const TAGS = {
 };
 
 function annualSeries(data: CompanyFacts, tags: string[], units: string[], instant = false) {
+  const byYear = new Map<number, Fact>();
   for (const tag of tags) {
     const fact = data.facts?.['us-gaap']?.[tag] ?? data.facts?.['ifrs-full']?.[tag] ?? data.facts?.dei?.[tag];
     if (!fact?.units) continue;
@@ -40,15 +41,14 @@ function annualSeries(data: CompanyFacts, tags: string[], units: string[], insta
         const days = (Date.parse(row.end) - Date.parse(row.start)) / 86400000;
         return days >= 300 && days <= 430;
       });
-      const byYear = new Map<number, Fact>();
       for (const row of eligible.sort((a,b) => (b.filed ?? '').localeCompare(a.filed ?? ''))) {
         const year = Number(row.end?.slice(0,4));
+        // Prefer the first standardized tag, but fill missing fiscal years from alternate tags.
         if (Number.isFinite(year) && !byYear.has(year)) byYear.set(year, row);
       }
-      if (byYear.size) return [...byYear.entries()].sort((a,b)=>a[0]-b[0]).slice(-5).map(([year,row])=>({year,value:row.val as number,end:row.end as string,filed:row.filed ?? null}));
     }
   }
-  return [];
+  return [...byYear.entries()].sort((a,b)=>a[0]-b[0]).slice(-5).map(([year,row])=>({year,value:row.val as number,end:row.end as string,filed:row.filed ?? null}));
 }
 
 const latest = (rows: Array<{year:number;value:number}>) => rows.at(-1)?.value ?? null;
