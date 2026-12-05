@@ -99,6 +99,9 @@ export function InvestorWorkspace({
   const [focusStatus, setFocusStatus] = useState<'loading'|'ready'|'unavailable'>('loading');
   const [focusMessage, setFocusMessage] = useState('');
 
+  const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
+  const baseCurrency = currentPortfolio?.base_currency ?? 'BRL';
+
   useEffect(() => {
     if (deepLinkHandled.current) return;
     const params = new URLSearchParams(window.location.search);
@@ -147,9 +150,7 @@ export function InvestorWorkspace({
     return () => { active = false; };
   }, [assetCurrency, baseCurrency]);
 
-  const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
   const selectedAsset = assets.find((item) => item.id === assetId);
-  const baseCurrency = currentPortfolio?.base_currency ?? 'BRL';
   const operationCurrency = requiredAssetTypes.has(operationType) ? selectedAsset?.currency ?? baseCurrency : baseCurrency;
   const visibleTransactions = useMemo(() => transactions.filter((item) => item.portfolio_id === activePortfolioId), [transactions, activePortfolioId]);
   const ledger = useMemo(() => calculateInvestorLedger(visibleTransactions, currentPortfolio?.base_currency ?? 'BRL'), [visibleTransactions, currentPortfolio?.base_currency]);
