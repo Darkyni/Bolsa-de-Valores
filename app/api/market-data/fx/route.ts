@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
-const ALLOWED=["BRL","USD","EUR","GBP","JPY","CHF","CAD","AUD","CNY","ARS","CLP","MXN"] as const;
+const ALLOWED=["BRL","USD","EUR","GBP","JPY","CHF","CAD","AUD","HKD","CNY","TWD","KRW","ARS","CLP","MXN"] as const;
 type Currency=typeof ALLOWED[number];
 
 export async function GET(request:NextRequest){
