@@ -68,7 +68,7 @@ export function GlobalEquitiesResearch({symbol,currency,price}:Props) {
   const buyPrice = Math.max(0,Number(purchasePrice.replace(',','.'))||0);
   const monthlyYield = (dividends?.total12m??0)/12;
   const simulation = useMemo(()=>{
-    let shares=qty; let received=0; const monthlyRate=price>0?monthlyYield/price:0;
+    let shares=qty; let received=0;
     for(let month=0;month<horizon;month++){
       const cash=shares*monthlyYield; received+=cash;
       if(reinvest && price>0) shares += cash/price;
