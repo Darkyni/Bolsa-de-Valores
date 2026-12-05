@@ -40,6 +40,7 @@ export function GlobalEquitiesExperience(){
  const [detailLoading,setDetailLoading]=useState(false);
  const [error,setError]=useState('');
  const [fxError,setFxError]=useState('');
+ const [fxRefreshTick,setFxRefreshTick]=useState(0);
  const [watch,setWatch]=useState<string[]>([]);
  const [watchMessage,setWatchMessage]=useState('');
  const [watchBusy,setWatchBusy]=useState(false);
@@ -76,6 +77,7 @@ export function GlobalEquitiesExperience(){
  },[pageSymbols]);
  useEffect(()=>{void loadPageQuotes();},[loadPageQuotes]);
  useEffect(()=>{const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void loadPageQuotes();},60_000);return()=>window.clearInterval(timer);},[loadPageQuotes]);
+ useEffect(()=>{const timer=window.setInterval(()=>{if(document.visibilityState==='visible')setFxRefreshTick(value=>value+1);},60_000);return()=>window.clearInterval(timer);},[]);
  useEffect(()=>{
   if(!currencies)return;
   let active=true;setFxError('');
@@ -85,7 +87,7 @@ export function GlobalEquitiesExperience(){
    catch{return null;}
   })).then(rows=>{if(!active)return;const next:Record<string,{rate:number;date:string;retrievedAt:string}>={BRL:{rate:1,date:'',retrievedAt:''}};for(const row of rows)if(row)next[row.base]=row.value;setFxRates(current=>({...current,...next}));if(rows.some(row=>row===null))setFxError('Algumas taxas cambiais não foram retornadas; os preços sem câmbio confiável ficam indisponíveis.');});
   return()=>{active=false;};
- },[currencies]);
+ },[currencies,fxRefreshTick]);
  useEffect(()=>{setPage(1);},[search,sector,kind,sort]);
 
  const selectedAsset=assets.find(a=>a.symbol===selected)??null;
