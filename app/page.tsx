@@ -34,8 +34,8 @@ export default function Home() {
       <section className="notice" role="status">
         <div className="notice-icon"><Activity size={18}/></div>
         <div>
-          <strong>Dados macroeconômicos oficiais disponíveis</strong>
-          <p>A seção Economia já consulta séries públicas do Banco Central. Cotações de bolsa, fundos e ativos internacionais dependem de provedores específicos e validação de licenças.</p>
+          <strong>Cobertura e origem dos dados</strong>
+          <p>Indicadores econômicos vêm de séries públicas do Banco Central. Cotações de ativos dependem de provedores identificados e podem ter atraso.</p>
         </div>
         <Link className="notice-tag" href="/economy">VER ECONOMIA</Link>
       </section>
@@ -67,13 +67,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section-block">
-        <div className="section-heading">
-          <div><span className="eyebrow">FONTE OFICIAL · BANCO CENTRAL</span><h2>Indicadores macroeconômicos</h2></div>
-          <Link className="text-button" href="/economy">Abrir economia <ChevronRight size={15}/></Link>
-        </div>
-        <EconomicIndicators/>
-      </section>
+      <section className="section-block"><EconomicIndicators/></section>
 
       <section className="section-block"><MarketOverview/></section>
 

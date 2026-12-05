@@ -19,7 +19,7 @@ type HistoryPayload = { status: string; symbol?: string; points: Array<{ date: s
 type Props = { providerId: string; title: string; eyebrow: string; description: string; coverage: string[]; capabilities: string[]; learningTrack?: string };
 
 const defaults: Record<AssetClass, string> = { equity: 'PETR4,VALE3,ITUB4,MGLU3', fii: 'MXRF11,HGLG11', crypto: 'BTC,ETH,SOL,XRP' };
-const money = (value: number, currency: string) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency, maximumFractionDigits: currency === 'BRL' ? 2 : 4 }).format(value);
+const money = (value: number, currency: string) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
 const dateTime = (value?: string) => value ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : 'Horário não informado';
 
 export function MarketModule({ providerId, title, eyebrow, description, coverage, capabilities, learningTrack }: Props) {
