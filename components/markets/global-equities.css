@@ -65,3 +65,13 @@
 .global-research .global-equities-data-note{margin:0}
 @media(max-width:760px){.global-research-news{grid-template-columns:1fr}.global-research-insights{grid-template-columns:repeat(2,minmax(0,1fr))}.global-research-data-grid,.global-research-dividend-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.global-research-chart{height:250px}}
 @media(max-width:520px){.global-research-heading h3{font-size:17px}.global-research-nav button{padding:8px 9px}.global-research-simulator{grid-template-columns:1fr 1fr}.global-research-simulator .global-research-check{grid-column:1/-1}.global-research-simulation-result{grid-template-columns:1fr}.global-research-simulation-result>div{grid-template-columns:1fr auto;align-items:center}.global-research-chart{height:220px}}
+
+.global-equities-indices{display:grid;gap:8px}
+.global-equities-index-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.global-equities-index-grid article{display:grid;gap:5px;min-width:0;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-raised)}
+.global-equities-index-grid article>span{color:var(--ink);font-size:11px;font-weight:800;line-height:1.35}
+.global-equities-index-grid article small{color:var(--muted);font-size:9px}
+.global-equities-index-grid article strong{color:var(--ink);font-size:13px}
+.global-equities-index-grid article b{font-size:10px}
+@media(max-width:900px){.global-equities-index-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.global-equities-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.global-equities-indices .global-equities-section-head{align-items:flex-start;flex-direction:column}}
