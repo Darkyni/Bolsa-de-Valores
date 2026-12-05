@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wallet } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { calculateInvestorLedger } from '@/lib/investor/ledger';
@@ -45,8 +45,8 @@ export function InvestorWorkspace({
   initialAssets: InvestorAsset[]; initialTransactions: InvestorTransaction[]; initialGoals: InvestorGoal[]; initialIncomeEvents: InvestorIncomeEvent[]; initialSnapshots: InvestorSnapshot[]; loadError: string;
 }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const deepLinkHandled = useRef(false);
+  const prefillDisclosureHandled = useRef(false);
   const autoSnapshotAttempted = useRef<string>('');
   const [portfolios, setPortfolios] = useState(initialPortfolios);
   const [assets, setAssets] = useState(initialAssets);
@@ -101,12 +101,13 @@ export function InvestorWorkspace({
 
   useEffect(() => {
     if (deepLinkHandled.current) return;
-    const incomingSymbol = searchParams.get('symbol')?.trim().toUpperCase();
+    const params = new URLSearchParams(window.location.search);
+    const incomingSymbol = params.get('symbol')?.trim().toUpperCase();
     if (!incomingSymbol) { deepLinkHandled.current = true; return; }
     deepLinkHandled.current = true;
-    const incomingCurrency = (searchParams.get('currency') ?? 'USD').trim().toUpperCase();
-    const incomingName = (searchParams.get('name') ?? incomingSymbol).trim();
-    const incomingPrice = Number(searchParams.get('price') ?? '');
+    const incomingCurrency = (params.get('currency') ?? 'USD').trim().toUpperCase();
+    const incomingName = (params.get('name') ?? incomingSymbol).trim();
+    const incomingPrice = Number(params.get('price') ?? '');
     const existing = assets.find((item) => item.asset_class === 'equity' && item.symbol.toUpperCase() === incomingSymbol);
     setAssetClass('equity');
     setOperationType('buy');
@@ -119,7 +120,17 @@ export function InvestorWorkspace({
     setNotice(existing ? `${incomingSymbol} selecionada para registrar uma operação na carteira.` : `${incomingSymbol} preparada para cadastro na sua carteira. Cadastre o ativo e depois registre a compra.`);
     const details = document.querySelector<HTMLDetailsElement>('.ki-tools');
     if (details) details.open = true;
-  }, [searchParams, assets]);
+  }, [assets]);
+
+  useEffect(() => {
+    if (!deepLinkHandled.current || !portfolios.length || prefillDisclosureHandled.current) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('symbol')) {
+      const details = document.querySelector<HTMLDetailsElement>('.ki-tools');
+      if (details) details.open = true;
+      prefillDisclosureHandled.current = true;
+    }
+  }, [portfolios.length]);
 
   useEffect(() => {
     if (assetCurrency === baseCurrency) { setFxToBase('1'); return; }
@@ -710,7 +721,7 @@ export function InvestorWorkspace({
           <form className="portfolio-form" onSubmit={createPortfolio}><label>Nome da carteira<input required maxLength={80} value={portfolioName} onChange={(event) => setPortfolioName(event.target.value)} placeholder="Ex.: Carteira principal"/></label><button className="primary-tool-button" disabled={busy}><Plus size={15}/> Criar carteira</button></form>
         </section>
       ) : (
-        <details className="ki-tools" open={Boolean(searchParams.get('symbol'))}>
+        <details className="ki-tools">
           <summary>Gerenciar ativos e movimentações <span>Adicionar ativo · Registrar compra ou venda</span></summary>
           <div className="portfolio-grid">
           <section className="finance-tool-panel">
