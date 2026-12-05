@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Activity, BookOpen, CalendarDays, ExternalLink, Newspaper, RefreshCw, TrendingUp } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
+type ResearchTab = 'intelligence'|'history'|'dividends'|'fundamentals'|'financial';
 type Props = { symbol: string; currency: string; price: number; fxRate: number; instrumentType?: string };
 type HistoryPoint = { time: string; open: number|null; high: number|null; low: number|null; close: number; volume: number|null };
 type NewsItem = { title: string; originalTitle: string; description: string; link: string; source: string; publishedAt: string|null; category: string; language: string };
@@ -19,7 +20,7 @@ const horizons = [{months:1,label:'1 mês'},{months:6,label:'6 meses'},{months:1
 export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentType='Ação/ADR'}:Props) {
   const isFund = instrumentType.toLowerCase().includes('etf');
   const moneyBRL = (value:number|null|undefined, sourceCurrency=currency) => value == null ? '—' : money(value * (sourceCurrency === 'BRL' ? 1 : fxRate), 'BRL');
-  const [tab,setTab] = useState<'intelligence'|'history'|'dividends'|'fundamentals'|'financial'>('intelligence');
+  const [tab,setTab] = useState<ResearchTab>('intelligence');
   const [news,setNews] = useState<NewsItem[]>([]);
   const [newsError,setNewsError] = useState('');
   const [newsLoading,setNewsLoading] = useState(false);
@@ -92,7 +93,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
   return <section className="global-research panel">
     <div className="global-research-heading"><div><span className="global-equities-kicker">CENTRO DE ANÁLISE · {symbol}</span><h3>Pesquisa e inteligência</h3><p>Notícias, histórico de mercado, proventos e demonstrações disponíveis para este ativo.</p></div><span className="global-research-currency">BRL · original {currency}</span></div>
     <div className="global-research-nav" role="tablist" aria-label="Análise do ativo">
-      {nav.map(item=>{const Icon=item.icon;return <button key={item.id} type="button" role="tab" aria-selected={tab===item.id} className={tab===item.id?'active':''} onClick={()=>setTab(item.id)}><Icon size={15}/>{item.label}</button>;})}
+      {nav.map(item=>{const Icon=item.icon;return <button key={item.id} type="button" role="tab" aria-selected={tab===item.id} className={tab===item.id?'active':''} onClick={()=>setTab(item.id as ResearchTab)}><Icon size={15}/>{item.label}</button>;})}
     </div>
 
     {tab==='intelligence' && <div className="global-research-content">
