@@ -644,3 +644,102 @@ body { font-size:15px; line-height:1.6; }
   html { scroll-behavior:auto; }
   *, *::before, *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* Mobile topbar overlap fix — keep header height driven by its content. */
+@media (max-width: 760px) {
+  .app-frame .app-topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 40 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-frame .app-topbar .app-breadcrumb {
+    display: none !important;
+  }
+
+  .app-frame .app-topbar .app-topbar-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: none !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+
+  .app-frame .app-topbar .app-topbar-actions > .investor-entry-link,
+  .app-frame .app-topbar .app-topbar-actions > .investor-login-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    max-height: 42px !important;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    border-radius: 10px !important;
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-frame .app-topbar .app-topbar-actions > .investor-entry-link svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex: 0 0 15px !important;
+  }
+
+  .app-frame .app-topbar .app-topbar-actions > .eye-comfort-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    grid-column: auto !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 11px !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-frame .app-topbar .app-topbar-actions > .eye-comfort-toggle svg {
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 19px !important;
+  }
+
+  .app-frame .app-topbar .app-topbar-actions > .app-topbar-status {
+    display: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .app-frame .app-topbar { padding-inline: 9px !important; }
+  .app-frame .app-topbar .app-topbar-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px !important; gap: 6px !important; }
+  .app-frame .app-topbar .app-topbar-actions > .investor-entry-link,
+  .app-frame .app-topbar .app-topbar-actions > .investor-login-link { font-size: 10px !important; padding-inline: 5px !important; }
+  .app-frame .app-topbar .app-topbar-actions > .eye-comfort-toggle { width: 38px !important; min-width: 38px !important; max-width: 38px !important; }
+}
