@@ -107,7 +107,6 @@ export function GlobalEquitiesExperience(){
   catch(e){setWatchMessage(e instanceof Error?e.message:'Não foi possível atualizar a lista.');}
   finally{setWatchBusy(false);}
  };
- const displayPrice=(q:Quote|null|undefined)=>{const value=convert(q);return value==null?'—':money(value,'BRL');};
  const selectedRate=quote?.currency==='BRL'?1:quote?fxRates[quote.currency]?.rate:null;
 
  return <div className="global-equities">
@@ -130,6 +129,7 @@ export function GlobalEquitiesExperience(){
     <button type="button" className="global-equities-refresh" onClick={()=>void loadPageQuotes()} disabled={loadingQuotes}><RefreshCw size={14}/>Atualizar</button>
    </div>
    {error&&<p className="global-equities-error" role="alert">{error}</p>}
+   {fxError&&<p className="global-equities-coverage" role="status">{fxError}</p>}
    {watchMessage&&<p className="global-equities-watch-message" role="status">{watchMessage}</p>}
    <div className="global-equities-table-wrap">
     <div className="global-equities-table-head"><span>Ativo</span><span>Preço em reais</span><span>Variação</span><span>Mercado</span></div>
@@ -157,6 +157,7 @@ export function GlobalEquitiesExperience(){
     </>}
     {detailLoading&&!quote&&<p className="global-equities-state">Consultando cotação…</p>}
     {error&&!quote&&<p className="global-equities-error" role="alert">{error}</p>}
+    {fxRate==null&&quote&&<p className="global-equities-error" role="status">Câmbio não confirmado; o valor convertido em reais não será estimado.</p>}
     <div className="global-equities-data-note"><ShieldCheck size={15}/><span>Fonte: {quote?.source??'Yahoo Finance Chart'}. Referência da cotação: {date(quote?.asOf)}. A atualização automática ocorre a cada 60 segundos enquanto o painel está aberto; a fonte pode atrasar e não é um feed executável em tempo real. A conversão cambial usa taxa de referência do Frankfurter, não câmbio de corretora.</span></div>
     <div className="global-equities-actions"><Link href={quote?('/investor?symbol='+encodeURIComponent(selectedAsset.symbol)+'&currency='+quote.currency+'&name='+encodeURIComponent(selectedAsset.name)+'&price='+quote.price):'/investor'}><Activity size={14}/> Registrar na carteira</Link></div>
     {quote&&fxRate!=null&&<GlobalEquitiesResearch key={selectedAsset.symbol} symbol={selectedAsset.symbol} currency={quote.currency} price={quote.price} fxRate={fxRate} instrumentType={selectedAsset.instrumentType??'Ação/ADR'}/>}
