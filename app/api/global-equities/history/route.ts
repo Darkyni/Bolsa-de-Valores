@@ -30,7 +30,6 @@ export async function GET(request: NextRequest) {
     if (intraday) return NextResponse.json({ message: 'Dados intradiários não estão disponíveis para janelas de três anos ou mais. Selecione 1 dia, 1 semana ou 1 mês.' }, { status: 422 });
     if (!['1d','1wk','1mo'].includes(interval)) interval = '1wk';
     if (period === '3y') range = '5y';
-    note = 'Séries longas usam candles diários, semanais ou mensais conforme a granularidade selecionada. O histórico máximo depende da cobertura do provedor.';
   }
   const maxDays: Record<string, number> = { '1m': 7, '5m': 60, '15m': 60, '30m': 60, '60m': 730 };
   const requestedDays: Record<string, number> = { '1d': 1, '5d': 5, '1mo': 31, '6mo': 183, '1y': 366, '3y': 1096, '5y': 1826, '10y': 3652, 'max': 3652 };
