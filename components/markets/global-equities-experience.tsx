@@ -10,6 +10,7 @@ type Asset = { symbol: string; name: string; sector: string; exchange: string; c
 type Point = { date: string; close: number; volume: number | null };
 type Quote = { symbol: string; name: string; price: number; currency: string; exchange: string; marketState: string; asOf: string | null; previousClose: number | null; changePercent: number | null; dayHigh: number | null; dayLow: number | null; volume: number | null; fiftyTwoWeekHigh: number | null; fiftyTwoWeekLow: number | null; points: Point[]; source: string; sourceUrl: string; quality: string; note: string };
 type Payload = { assets?: Asset[]; coverage?: string; message?: string };
+type IndexQuote = { symbol: string; name: string; region: string; price: number; currency: string; changePercent: number|null; asOf: string|null };
 type Fundamentals = { companyName: string; source: string; sourceUrl: string; checkedAt: string; coverage: string; metrics: Record<string, number | null>; annual: { revenue: Array<{year:number;value:number}>; netIncome: Array<{year:number;value:number}>; dilutedEps: Array<{year:number;value:number}>; operatingCashFlow: Array<{year:number;value:number}> } };
 const money = (value: number | null | undefined, currency = 'USD') => value == null ? '—' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
 const compact = (value: number | null | undefined) => value == null ? '—' : new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
@@ -19,6 +20,8 @@ const date = (value: string | null | undefined) => value ? new Intl.DateTimeForm
 export function GlobalEquitiesExperience() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [coverage, setCoverage] = useState('');
+  const [indices, setIndices] = useState<IndexQuote[]>([]);
+  const [indicesMessage, setIndicesMessage] = useState('Consultando índices internacionais…');
   const [search, setSearch] = useState('');
   const [sector, setSector] = useState('Todos');
   const [selected, setSelected] = useState('NVDA');
@@ -42,6 +45,18 @@ export function GlobalEquitiesExperience() {
       if (!r.ok) throw new Error(p.message || 'Catálogo indisponível');
       setAssets(p.assets ?? []); setCoverage(p.coverage ?? '');
     }).catch((e) => setError(e instanceof Error ? e.message : 'Catálogo indisponível'));
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/global-equities/indices', { cache: 'no-store' })
+      .then(async (response) => {
+        const payload = await response.json() as { indices?: IndexQuote[]; coverage?: string; message?: string };
+        if (!response.ok) throw new Error(payload.message || 'Índices indisponíveis.');
+        if (active) { setIndices(payload.indices ?? []); setIndicesMessage(payload.coverage ?? ''); }
+      })
+      .catch((cause) => { if (active) setIndicesMessage(cause instanceof Error ? cause.message : 'Índices indisponíveis.'); });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -110,6 +125,11 @@ export function GlobalEquitiesExperience() {
     <section className="global-equities-hero">
       <div><span className="global-equities-kicker">KRYPTON · MERCADOS INTERNACIONAIS</span><h2>Acompanhe empresas globais</h2><p>Pesquisa, cotações de referência e comparação inicial de empresas negociadas no exterior.</p></div>
       <div className="global-equities-hero-stat"><GlobeIcon/><strong>{assets.length || '—'}</strong><span>empresas no universo inicial</span></div>
+    </section>
+    <section className="global-equities-indices panel">
+      <div className="global-equities-section-head"><div><span className="global-equities-kicker">TERMÔMETRO GLOBAL</span><h3>Índices internacionais</h3></div><span>{indicesMessage}</span></div>
+      {indices.length ? <div className="global-equities-index-grid">{indices.map((index) => <article key={index.symbol}><span>{index.name}</span><small>{index.region}</small><strong>{money(index.price,index.currency)}</strong><b className={index.changePercent == null ? 'neutral' : index.changePercent >= 0 ? 'positive' : 'negative'}>{index.changePercent == null ? 'Variação indisponível' : pct(index.changePercent)}</b></article>)}</div> : <p className="global-equities-state">{indicesMessage}</p>}
+      <p className="global-equities-coverage">Cotações de referência, sujeitas a atraso e disponibilidade do provedor. Não são índices executáveis.</p>
     </section>
     {watchMessage && <p className="global-equities-watch-message" role="status">{watchMessage}</p>}
     <div className="global-equities-tabs" role="tablist" aria-label="Seções de ações globais">
