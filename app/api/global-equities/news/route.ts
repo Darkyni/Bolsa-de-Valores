@@ -1,0 +1,59 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+type NewsItem = { title: string; originalTitle: string; description: string; link: string; source: string; publishedAt: string | null; category: string; language: string };
+const decode = (value: string) => value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
+const tag = (xml: string, name: string) => decode(xml.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i'))?.[1] ?? '');
+const category = (text: string) => {
+  const value = text.toLowerCase();
+  if (/dividend|payout|distribution/.test(value)) return 'Dividendos';
+  if (/earnings|revenue|quarter|profit|results/.test(value)) return 'Resultados financeiros';
+  if (/artificial intelligence|\bai\b|chip|semiconductor/.test(value)) return 'IA e tecnologia';
+  if (/acquisition|merger|deal|buyout/.test(value)) return 'Aquisições e fusões';
+  if (/lawsuit|regulat|investigation|risk|recall/.test(value)) return 'Riscos e regulação';
+  if (/product|launch|innovation/.test(value)) return 'Produtos e inovação';
+  return 'Mercado e empresa';
+};
+async function translate(text: string) {
+  if (!text) return text;
+  try {
+    const url = new URL('https://translate.googleapis.com/translate_a/single');
+    url.searchParams.set('client','gtx'); url.searchParams.set('sl','auto'); url.searchParams.set('tl','pt'); url.searchParams.set('dt','t'); url.searchParams.set('q',text.slice(0,700));
+    const response = await fetch(url, { next: { revalidate: 21600 }, signal: AbortSignal.timeout(7000) });
+    if (!response.ok) return text;
+    const data = await response.json() as Array<Array<[string]>>;
+    const translated = data[0]?.map((part) => part[0]).join('');
+    return translated || text;
+  } catch { return text; }
+}
+
+export async function GET(request: NextRequest) {
+  const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
+  if (!/^[A-Z0-9.^=-]{1,12}$/.test(symbol)) return NextResponse.json({ message: 'Ticker inválido.' }, { status: 400 });
+  try {
+    const url = new URL('https://feeds.finance.yahoo.com/rss/2.0/headline');
+    url.searchParams.set('s', symbol); url.searchParams.set('region','US'); url.searchParams.set('lang','en-US');
+    const response = await fetch(url, { headers: { Accept: 'application/rss+xml, application/xml, text/xml' }, next: { revalidate: 900 }, signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`Feed de notícias respondeu HTTP ${response.status}`);
+    const xml = await response.text();
+    const entries = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].slice(0,12).map((match) => {
+      const item = match[1];
+      const originalTitle = tag(item,'title');
+      const link = tag(item,'link');
+      const description = tag(item,'description').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,600);
+      const published = Date.parse(tag(item,'pubDate'));
+      let source = tag(item,'source') || 'Yahoo Finance · agregador';
+      try { source = new URL(link).hostname.replace(/^www\./,''); } catch { /* keep provider */ }
+      return { originalTitle, link, description, publishedAt: Number.isFinite(published) ? new Date(published).toISOString() : null, source };
+    }).filter((item) => item.originalTitle && item.link);
+    const translated = await Promise.all(entries.map(async (item) => {
+      const [title, description] = await Promise.all([translate(item.originalTitle), translate(item.description)]);
+      return { title, originalTitle: item.originalTitle, description, link: item.link, source: item.source, publishedAt: item.publishedAt, category: category(item.originalTitle + ' ' + item.description), language: title === item.originalTitle ? 'Original (tradução indisponível)' : 'Tradução automática PT-BR' } satisfies NewsItem;
+    }));
+    return NextResponse.json({ symbol, items: translated, source: 'Yahoo Finance RSS', sourceUrl: 'https://finance.yahoo.com/', checkedAt: new Date().toISOString(), note: 'Títulos e resumos podem receber tradução automática. Confira a publicação original antes de tomar decisões; a cobertura depende do feed.' }, { headers: { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800' } });
+  } catch (error) {
+    return NextResponse.json({ message: error instanceof Error ? error.message : 'Não foi possível consultar notícias.' }, { status: 502 });
+  }
+}

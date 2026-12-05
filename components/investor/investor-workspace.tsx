@@ -45,6 +45,8 @@ export function InvestorWorkspace({
   initialAssets: InvestorAsset[]; initialTransactions: InvestorTransaction[]; initialGoals: InvestorGoal[]; initialIncomeEvents: InvestorIncomeEvent[]; initialSnapshots: InvestorSnapshot[]; loadError: string;
 }) {
   const router = useRouter();
+  const deepLinkHandled = useRef(false);
+  const prefillDisclosureHandled = useRef(false);
   const autoSnapshotAttempted = useRef<string>('');
   const [portfolios, setPortfolios] = useState(initialPortfolios);
   const [assets, setAssets] = useState(initialAssets);
@@ -98,8 +100,65 @@ export function InvestorWorkspace({
   const [focusMessage, setFocusMessage] = useState('');
 
   const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
-  const selectedAsset = assets.find((item) => item.id === assetId);
   const baseCurrency = currentPortfolio?.base_currency ?? 'BRL';
+
+  useEffect(() => {
+    if (deepLinkHandled.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const incomingSymbol = params.get('symbol')?.trim().toUpperCase();
+    if (!incomingSymbol) { deepLinkHandled.current = true; return; }
+    deepLinkHandled.current = true;
+    const incomingCurrency = (params.get('currency') ?? 'USD').trim().toUpperCase();
+    const incomingName = (params.get('name') ?? incomingSymbol).trim();
+    const incomingPrice = Number(params.get('price') ?? '');
+    const existing = assets.find((item) => item.asset_class === 'equity' && item.symbol.toUpperCase() === incomingSymbol);
+    setAssetClass('equity');
+    setOperationType('buy');
+    setAssetCurrency(existing?.currency ?? incomingCurrency);
+    setAssetName(existing?.name ?? incomingName);
+    setSymbol(existing?.symbol ?? incomingSymbol);
+    setAssetId(existing?.id ?? '');
+    if (Number.isFinite(incomingPrice) && incomingPrice > 0) setUnitPrice(String(incomingPrice));
+    setNotes('Preço de referência consultado no módulo Ações Globais. Confirme o preço efetivamente executado antes de registrar.');
+    setNotice(existing ? `${incomingSymbol} selecionada para registrar uma operação na carteira.` : `${incomingSymbol} preparada para cadastro na sua carteira. Cadastre o ativo e depois registre a compra.`);
+    const details = document.querySelector<HTMLDetailsElement>('.ki-tools');
+    if (details) details.open = true;
+  }, [assets]);
+
+  useEffect(() => {
+    if (!deepLinkHandled.current || !portfolios.length || prefillDisclosureHandled.current) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('symbol')) {
+      const details = document.querySelector<HTMLDetailsElement>('.ki-tools');
+      if (details) details.open = true;
+      prefillDisclosureHandled.current = true;
+    }
+  }, [portfolios.length]);
+
+  useEffect(() => {
+    if (assetCurrency === baseCurrency) { setFxToBase('1'); return; }
+    let active = true;
+    const operationDay = operationDate.slice(0, 10);
+    const fromDate = new Date(operationDay + 'T12:00:00');
+    fromDate.setDate(fromDate.getDate() - 7);
+    const params = new URLSearchParams({
+      base: assetCurrency,
+      quotes: baseCurrency,
+      from: fromDate.toISOString().slice(0, 10),
+      to: operationDay,
+    });
+    fetch('/api/market-data/fx?' + params.toString(), { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Câmbio de referência indisponível.');
+        const payload = await response.json() as { results?: Array<{ date: string; base: string; quote: string; rate: number }> };
+        const rate = payload.results?.filter((item) => item.base === assetCurrency && item.quote === baseCurrency && item.date <= operationDay).sort((a,b) => b.date.localeCompare(a.date))[0]?.rate;
+        if (active && rate && Number.isFinite(rate) && rate > 0) setFxToBase(String(rate));
+      })
+      .catch(() => { if (active) setFxToBase(''); });
+    return () => { active = false; };
+  }, [assetCurrency, baseCurrency, operationDate]);
+
+  const selectedAsset = assets.find((item) => item.id === assetId);
   const operationCurrency = requiredAssetTypes.has(operationType) ? selectedAsset?.currency ?? baseCurrency : baseCurrency;
   const visibleTransactions = useMemo(() => transactions.filter((item) => item.portfolio_id === activePortfolioId), [transactions, activePortfolioId]);
   const ledger = useMemo(() => calculateInvestorLedger(visibleTransactions, currentPortfolio?.base_currency ?? 'BRL'), [visibleTransactions, currentPortfolio?.base_currency]);
@@ -680,7 +739,7 @@ export function InvestorWorkspace({
               <label>Classe<select value={assetClass} onChange={(event) => setAssetClass(event.target.value)}>{Object.entries(assetLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Ticker ou identificador<input required maxLength={32} value={symbol} onChange={(event) => setSymbol(event.target.value)} placeholder="Ex.: ITUB4"/></label>
               <label>Nome do ativo<input required maxLength={160} value={assetName} onChange={(event) => setAssetName(event.target.value)} placeholder="Ex.: Itaú Unibanco PN"/></label>
-              <label>Moeda<select value={assetCurrency} onChange={(event) => setAssetCurrency(event.target.value)}><option value="BRL">BRL · Real</option><option value="USD">USD · Dólar</option><option value="EUR">EUR · Euro</option></select></label>
+              <label>Moeda<select value={assetCurrency} onChange={(event) => setAssetCurrency(event.target.value)}><option value="BRL">BRL · Real</option><option value="USD">USD · Dólar</option><option value="EUR">EUR · Euro</option><option value="GBP">GBP · Libra</option><option value="JPY">JPY · Iene</option><option value="CHF">CHF · Franco suíço</option><option value="CAD">CAD · Dólar canadense</option><option value="AUD">AUD · Dólar australiano</option><option value="HKD">HKD · Dólar de Hong Kong</option><option value="CNY">CNY · Yuan</option><option value="TWD">TWD · Dólar taiwanês</option><option value="KRW">KRW · Won sul-coreano</option><option value="MXN">MXN · Peso mexicano</option></select></label>
               <button className="primary-tool-button" disabled={busy}><Plus size={15}/> Salvar ativo</button>
             </form>
           </section>
@@ -691,7 +750,7 @@ export function InvestorWorkspace({
               <label>Tipo de operação<select value={operationType} onChange={(event) => setOperationType(event.target.value)}>{Object.entries(transactionLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Ativo {requiredAssetTypes.has(operationType) ? '(obrigatório)' : '(opcional)'}<select value={assetId} onChange={(event) => { const nextId = event.target.value; setAssetId(nextId); const nextAsset = assets.find((item) => item.id === nextId); setFxToBase(!nextAsset || nextAsset.currency === baseCurrency ? '1' : ''); }}><option value="">Selecione um ativo</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.symbol} · {item.name}</option>)}</select></label>
               {quantityBasedTypes.has(operationType) ? <><label>{operationType === 'split' ? 'Fator do desdobramento (ex.: 2 para 2:1)' : operationType === 'bonus' ? 'Quantidade bonificada' : 'Quantidade'}<input required type="number" min="0.00000001" step="any" value={quantity} onChange={(event) => setQuantity(event.target.value)}/></label>{['buy','sell','subscription','redemption'].includes(operationType) && <label>Preço unitário<input required type="number" min="0" step="any" value={unitPrice} onChange={(event) => setUnitPrice(event.target.value)}/></label>}</> : <label>Valor bruto ({operationCurrency})<input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)}/></label>}
-              {requiredAssetTypes.has(operationType) && selectedAsset && selectedAsset.currency !== baseCurrency && <label>Câmbio {selectedAsset.currency} → {baseCurrency}<input required type="number" min="0.00000001" step="any" value={fxToBase} onChange={(event) => setFxToBase(event.target.value)} placeholder="Ex.: 5,20"/></label>}
+              {requiredAssetTypes.has(operationType) && selectedAsset && selectedAsset.currency !== baseCurrency && <label>Câmbio de referência na data da operação · {selectedAsset.currency} → {baseCurrency}<input required type="number" min="0.00000001" step="any" value={fxToBase} onChange={(event) => setFxToBase(event.target.value)} placeholder="Ex.: 5,20"/></label>}
               <label>Taxas ({operationCurrency})<input type="number" min="0" step="0.01" value={fees} onChange={(event) => setFees(event.target.value)}/></label>
               <label>Data e hora<input type="datetime-local" required value={operationDate} onChange={(event) => setOperationDate(event.target.value)}/></label>
               <label>Observação (opcional)<input maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Detalhes da operação"/></label>

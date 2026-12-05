@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, BookmarkPlus, Building2, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowUpRight, BookmarkPlus, Building2, Search, ShieldCheck } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { GlobalEquitiesResearch } from '@/components/markets/global-equities-research';
 
 type Asset = { symbol: string; name: string; sector: string; exchange: string; country: string; currency: string };
 type Point = { date: string; close: number; volume: number | null };
 type Quote = { symbol: string; name: string; price: number; currency: string; exchange: string; marketState: string; asOf: string | null; previousClose: number | null; changePercent: number | null; dayHigh: number | null; dayLow: number | null; volume: number | null; fiftyTwoWeekHigh: number | null; fiftyTwoWeekLow: number | null; points: Point[]; source: string; sourceUrl: string; quality: string; note: string };
 type Payload = { assets?: Asset[]; coverage?: string; message?: string };
+type IndexQuote = { symbol: string; name: string; region: string; price: number; currency: string; changePercent: number|null; asOf: string|null };
 type Fundamentals = { companyName: string; source: string; sourceUrl: string; checkedAt: string; coverage: string; metrics: Record<string, number | null>; annual: { revenue: Array<{year:number;value:number}>; netIncome: Array<{year:number;value:number}>; dilutedEps: Array<{year:number;value:number}>; operatingCashFlow: Array<{year:number;value:number}> } };
 const money = (value: number | null | undefined, currency = 'USD') => value == null ? '—' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
 const compact = (value: number | null | undefined) => value == null ? '—' : new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
@@ -18,6 +20,8 @@ const date = (value: string | null | undefined) => value ? new Intl.DateTimeForm
 export function GlobalEquitiesExperience() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [coverage, setCoverage] = useState('');
+  const [indices, setIndices] = useState<IndexQuote[]>([]);
+  const [indicesMessage, setIndicesMessage] = useState('Consultando índices internacionais…');
   const [search, setSearch] = useState('');
   const [sector, setSector] = useState('Todos');
   const [selected, setSelected] = useState('NVDA');
@@ -41,6 +45,18 @@ export function GlobalEquitiesExperience() {
       if (!r.ok) throw new Error(p.message || 'Catálogo indisponível');
       setAssets(p.assets ?? []); setCoverage(p.coverage ?? '');
     }).catch((e) => setError(e instanceof Error ? e.message : 'Catálogo indisponível'));
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/global-equities/indices', { cache: 'no-store' })
+      .then(async (response) => {
+        const payload = await response.json() as { indices?: IndexQuote[]; coverage?: string; message?: string };
+        if (!response.ok) throw new Error(payload.message || 'Índices indisponíveis.');
+        if (active) { setIndices(payload.indices ?? []); setIndicesMessage(payload.coverage ?? ''); }
+      })
+      .catch((cause) => { if (active) setIndicesMessage(cause instanceof Error ? cause.message : 'Índices indisponíveis.'); });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -84,7 +100,7 @@ export function GlobalEquitiesExperience() {
   }, []);
 
   const sectors = useMemo(() => ['Todos', ...Array.from(new Set(assets.map((asset) => asset.sector))).sort()], [assets]);
-  const filtered = assets.filter((asset) => (sector === 'Todos' || asset.sector === sector) && (!search || [asset.symbol, asset.name, asset.sector, asset.country].some((value) => value.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))));
+  const filtered = assets.filter((asset) => (sector === 'Todos' || asset.sector === sector) && (!search || [asset.symbol, asset.name, asset.sector, asset.country, asset.exchange].some((value) => value.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))));
   const toggleCompare = (symbol: string) => setCompare((current) => current.includes(symbol) ? current.filter((item) => item !== symbol) : current.length < 5 ? [...current, symbol] : current);
   const toggleWatch = async (asset: Asset) => {
     if (watchBusy) return;
@@ -110,6 +126,11 @@ export function GlobalEquitiesExperience() {
       <div><span className="global-equities-kicker">KRYPTON · MERCADOS INTERNACIONAIS</span><h2>Acompanhe empresas globais</h2><p>Pesquisa, cotações de referência e comparação inicial de empresas negociadas no exterior.</p></div>
       <div className="global-equities-hero-stat"><GlobeIcon/><strong>{assets.length || '—'}</strong><span>empresas no universo inicial</span></div>
     </section>
+    <section className="global-equities-indices panel">
+      <div className="global-equities-section-head"><div><span className="global-equities-kicker">TERMÔMETRO GLOBAL</span><h3>Índices internacionais</h3></div><span>{indicesMessage}</span></div>
+      {indices.length ? <div className="global-equities-index-grid">{indices.map((index) => <article key={index.symbol}><span>{index.name}</span><small>{index.region}</small><strong>{money(index.price,index.currency)}</strong><b className={index.changePercent == null ? 'neutral' : index.changePercent >= 0 ? 'positive' : 'negative'}>{index.changePercent == null ? 'Variação indisponível' : pct(index.changePercent)}</b></article>)}</div> : <p className="global-equities-state">{indicesMessage}</p>}
+      <p className="global-equities-coverage">Cotações de referência, sujeitas a atraso e disponibilidade do provedor. Não são índices executáveis.</p>
+    </section>
     {watchMessage && <p className="global-equities-watch-message" role="status">{watchMessage}</p>}
     <div className="global-equities-tabs" role="tablist" aria-label="Seções de ações globais">
       <button type="button" role="tab" aria-selected={tab === 'overview'} className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>Explorar</button>
@@ -134,7 +155,7 @@ export function GlobalEquitiesExperience() {
           <div className="global-equities-chart">{quote.points.length ? <ResponsiveContainer width="100%" height="100%"><AreaChart data={quote.points}><defs><linearGradient id="globalEquitiesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#9270e8" stopOpacity={0.3}/><stop offset="100%" stopColor="#9270e8" stopOpacity={0.02}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="date" tickFormatter={(v) => new Date(v).toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})} minTickGap={32}/><YAxis domain={['auto','auto']} width={62} tickFormatter={(v) => compact(v)}/><Tooltip labelFormatter={(v) => date(String(v))} formatter={(v) => [money(Number(v),quote.currency),'Preço']}/><Area type="monotone" dataKey="close" stroke="#9270e8" fill="url(#globalEquitiesFill)" strokeWidth={2} dot={false}/></AreaChart></ResponsiveContainer> : <p>Histórico indisponível para o período.</p>}</div>
           <div className="global-equities-metrics"><Metric label="Fechamento anterior" value={money(quote.previousClose, quote.currency)}/><Metric label="Máxima do dia" value={money(quote.dayHigh, quote.currency)}/><Metric label="Mínima do dia" value={money(quote.dayLow, quote.currency)}/><Metric label="Volume" value={compact(quote.volume)}/><Metric label="Máxima 52 semanas" value={money(quote.fiftyTwoWeekHigh, quote.currency)}/><Metric label="Mínima 52 semanas" value={money(quote.fiftyTwoWeekLow, quote.currency)}/></div>
           <div className="global-equities-data-note"><ShieldCheck size={15}/><span>{quote.note} Fonte: <a href={quote.sourceUrl} target="_blank" rel="noreferrer">{quote.source}</a>. Referência: {date(quote.asOf)}.</span></div>
-          <div className="global-equities-actions"><button type="button" onClick={() => toggleCompare(quote.symbol)}>{compare.includes(quote.symbol) ? 'Remover do comparador' : 'Adicionar ao comparador'}</button><Link href={`/investor?symbol=${encodeURIComponent(quote.symbol)}&currency=${quote.currency}`}>Registrar na carteira <Activity size={14}/></Link></div>
+          <div className="global-equities-actions"><button type="button" onClick={() => toggleCompare(quote.symbol)}>{compare.includes(quote.symbol) ? 'Remover do comparador' : 'Adicionar ao comparador'}</button><Link href={`/investor?symbol=${encodeURIComponent(quote.symbol)}&currency=${quote.currency}&name=${encodeURIComponent(quote.name)}&price=${quote.price}`}>Registrar na carteira <Activity size={14}/></Link></div>
           <section className="global-equities-fundamentals">
             <div className="global-equities-section-head"><div><span className="global-equities-kicker">FUNDAMENTOS · SEC EDGAR</span><h4>Análise fundamentalista</h4></div><span className="global-equities-unavailable">Dados reportados</span></div>
             {fundamentalsLoading && <p className="global-equities-state">Consultando demonstrações públicas e fatos XBRL…</p>}
@@ -150,6 +171,7 @@ export function GlobalEquitiesExperience() {
         </>}
       </section>
     </div>}
+    {tab === 'overview' && quote && <GlobalEquitiesResearch symbol={selected} currency={quote.currency} price={quote.price} />}
     {tab === 'compare' && <section className="global-equities-compare panel"><div className="global-equities-section-head"><div><span className="global-equities-kicker">COMPARAÇÃO</span><h3>Empresas selecionadas</h3></div><span>Até 5 ativos</span></div><div className="global-equities-compare-picks">{assets.map((asset) => <button key={asset.symbol} type="button" className={compare.includes(asset.symbol) ? 'active' : ''} onClick={() => toggleCompare(asset.symbol)}>{asset.symbol}</button>)}</div><div className="global-equities-compare-grid">{compare.map((symbol) => { const item = compareData[symbol]; return <article key={symbol}><strong>{symbol}</strong><b>{item ? money(item.price,item.currency) : 'Consultando…'}</b><span>{item ? pct(item.changePercent) : '—'}</span><small>{item?.exchange ?? 'Dados indisponíveis'}</small></article>; })}</div><p className="global-equities-coverage">Comparação inicial de preço e variação. Comparativos fundamentalistas serão liberados quando houver dados financeiros comparáveis e auditáveis.</p></section>}
     {tab === 'sectors' && <section className="global-equities-sectors">{sectors.filter((item) => item !== 'Todos').map((item) => <button key={item} type="button" className="panel" onClick={() => { setSector(item); setTab('overview'); }}><Building2 size={19}/><strong>{item}</strong><span>{assets.filter((a) => a.sector === item).length} empresas acompanhadas</span></button>)}</section>}
     <p className="global-equities-disclaimer">Dados informativos de mercado. A disponibilidade, o atraso e a cobertura variam por ativo e provedor. Este módulo não constitui recomendação de investimento.</p>
