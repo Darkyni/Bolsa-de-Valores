@@ -58,3 +58,27 @@ Nesta alteração, a API passa a informar explicitamente:
 ## Critério de aceite
 
 A paridade integral só poderá ser declarada quando houver uma lista de referência verificável do Nubank e cada item estiver mapeado para o catálogo Krypton com status de cotação e detalhes testados. Até lá, o estado correto é **auditoria pública parcial; catálogo integral do app não verificável publicamente**.
+
+
+## Expansão técnica após a auditoria
+
+O catálogo do Krypton foi reorganizado para exibir preços em BRL, com preço original e taxa cambial apresentados no detalhe. A lista consulta cotações em lotes de até dez ativos e atualiza a página a cada 60 segundos. O câmbio tenta usar a cotação indicativa intradiária do Yahoo Finance e recorre às taxas de referência do Frankfurter quando o feed não responde. Isso **não garante cotação em tempo real ou preço executável**.
+
+Foram incluídos oito BDRs de ETFs que constam no catálogo público da B3, sem declarar disponibilidade no Nubank:
+
+- BIHA39 — iShares Cybersecurity and Tech ETF (lastro IHAK; paridade 1 BDR para 1/3 de cota).
+- BBUG39 — Global X Cybersecurity ETF.
+- BAIQ39 — Global X Artificial Intelligence & Technology ETF.
+- BARY39 — iShares Future AI & Tech ETF.
+- BIET39 — iShares Expanded Tech-Software Sector ETF.
+- BCIR39 — First Trust Nasdaq Cybersecurity ETF.
+- BGNO39 — Global X Genomics & Biotechnology ETF.
+- BGRI39 — First Trust Nasdaq CleanEdge Smart Grid Infrastructure ETF.
+
+Referências de mercado:
+- [Banco B3 — programa do BDR de ETF iShares Cybersecurity and Tech ETF](https://finservices.b3.com.br/documents/823983/1006460/Programa_BRBIHABDR005.pdf): ticker do lastro IHAK, ticker brasileiro BIHA39 e paridade 1:3.
+- [B3 — cotação de ETFs e BDRs de ETFs](https://borainvestir.b3.com.br/cotacoes/etfs/): catálogo público que inclui os códigos acima.
+
+A interface de detalhe agora abre em painel flutuante e reúne cotação em reais, histórico, inteligência, notícias, dividendos e dados financeiros aplicáveis. Para ETFs, a análise não tenta apresentar indicadores empresariais como se fossem dados do fundo; AUM, taxa, composição e distribuições específicas continuam pendentes de fonte confiável por instrumento.
+
+**Importante:** a taxa atual de câmbio é aplicada para apresentar a série histórica em reais; isso não reconstrói o câmbio histórico de cada pregão. O gráfico não deve ser interpretado como retorno total em BRL. O preço de negociação original continua preservado para o lançamento de operações no Krypton Investor.
