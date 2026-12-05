@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, BookOpen, CalendarDays, Clock3, ExternalLink, Newspaper, RefreshCw, TrendingUp } from 'lucide-react';
+import { Activity, BookOpen, CalendarDays, ExternalLink, Newspaper, RefreshCw, TrendingUp } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 type Props = { symbol: string; currency: string; price: number };
@@ -14,7 +14,7 @@ const money = (value:number|null|undefined,currency:string) => value == null ? '
 const fmtDate = (value:string|null) => value ? new Intl.DateTimeFormat('pt-BR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)) : 'Data não informada';
 const periods = [{id:'1d',label:'1D',interval:'1m'},{id:'5d',label:'5D',interval:'5m'},{id:'1mo',label:'1M',interval:'30m'},{id:'6mo',label:'6M',interval:'1d'},{id:'1y',label:'1A',interval:'1d'},{id:'3y',label:'3A',interval:'1wk'},{id:'5y',label:'5A',interval:'1wk'},{id:'10y',label:'10A',interval:'1mo'},{id:'max',label:'MAX',interval:'1mo'}] as const;
 const intervals = ['1m','5m','15m','30m','60m','1d','1wk','1mo'];
-const horizons = [{months:1,label:'1 mês'},{months:6,label:'6 meses'},{months:12,label:'1 ano'},{months:36,label:'3 anos'},{months:60,label:'5 anos'}];
+const horizons = [{months:1,label:'1 mês'},{months:6,label:'6 meses'},{months:12,label:'1 ano'},{months:36,label:'3 anos'},{months:60,label:'5 anos'},{months:120,label:'10 anos'}];
 
 export function GlobalEquitiesResearch({symbol,currency,price}:Props) {
   const [tab,setTab] = useState<'intelligence'|'history'|'dividends'|'fundamentals'|'financial'>('intelligence');
