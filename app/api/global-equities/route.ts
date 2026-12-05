@@ -60,6 +60,8 @@ const UNIVERSE = [
   { symbol: '005930.KS', name: 'Samsung Electronics', sector: 'Tecnologia e semicondutores', exchange: 'Korea Exchange', country: 'Coreia do Sul', currency: 'KRW' },
   { symbol: '000660.KS', name: 'SK Hynix', sector: 'Semicondutores', exchange: 'Korea Exchange', country: 'Coreia do Sul', currency: 'KRW' },
   { symbol: 'ASML.AS', name: 'ASML Holding', sector: 'Semicondutores', exchange: 'Euronext Amsterdam', country: 'Países Baixos', currency: 'EUR' },
+  { symbol: '600519.SS', name: 'Kweichow Moutai', sector: 'Consumo', exchange: 'Shanghai Stock Exchange', country: 'China', currency: 'CNY' },
+  { symbol: '601318.SS', name: 'Ping An Insurance', sector: 'Financeiro', exchange: 'Shanghai Stock Exchange', country: 'China', currency: 'CNY' },
 ];
 
 const RANGES = new Set(['1mo', '3mo', '6mo', '1y', '5y', 'max']);
@@ -112,6 +114,6 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ status: 'unavailable', message: error instanceof Error ? error.message : 'Fonte indisponível.', checkedAt: new Date().toISOString() }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
     }
   }
-  const assets = UNIVERSE.filter((asset) => !search || [asset.symbol, asset.name, asset.sector, asset.country].some((value) => value.toLocaleLowerCase('pt-BR').includes(search)));
+  const assets = UNIVERSE.filter((asset) => !search || [asset.symbol, asset.name, asset.sector, asset.country, asset.exchange].some((value) => value.toLocaleLowerCase('pt-BR').includes(search)));
   return NextResponse.json({ status: 'ok', assets, count: assets.length, coverage: 'Universo inicial acompanhado: 14 empresas listadas nos Estados Unidos, incluindo ADR da TSMC.', source: 'Catálogo curado Krypton', checkedAt: new Date().toISOString() }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
 }
