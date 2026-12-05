@@ -26,7 +26,7 @@ const safeNumber = (value: unknown): number | null => typeof value === 'number' 
 async function quote(symbol: string, range: string) {
   const url = new URL(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}`);
   url.searchParams.set('range', range);
-  url.searchParams.set('interval', range === '1mo' ? '1d' : range === '3mo' || range === '6mo' ? '1d' : '1wk');
+  url.searchParams.set('interval', '1d');
   const response = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 KryptonFinance/1.0' }, cache: 'no-store', signal: AbortSignal.timeout(9000) });
   if (!response.ok) throw new Error(`Provedor respondeu HTTP ${response.status}`);
   const payload = await response.json() as { chart?: { error?: { description?: string } | null; result?: Array<{ meta?: Record<string, unknown>; timestamp?: number[]; indicators?: { quote?: Array<{ close?: Array<number | null>; volume?: Array<number | null> }> } }> | null } };
@@ -43,7 +43,7 @@ async function quote(symbol: string, range: string) {
   });
   const price = safeNumber(meta.regularMarketPrice) ?? points.at(-1)?.close ?? null;
   if (price === null) throw new Error('Cotação indisponível para este ativo.');
-  const previousClose = safeNumber(meta.chartPreviousClose) ?? safeNumber(meta.previousClose);
+  const previousClose = points.length > 1 ? points.at(-2)?.close ?? null : safeNumber(meta.previousClose);
   const change = previousClose && previousClose > 0 ? ((price - previousClose) / previousClose) * 100 : null;
   return {
     symbol, name: String(meta.longName ?? meta.shortName ?? symbol), price,
