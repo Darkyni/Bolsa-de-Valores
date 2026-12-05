@@ -42,7 +42,7 @@ function annualSeries(data: CompanyFacts, tags: string[], units: string[], insta
       });
       const byYear = new Map<number, Fact>();
       for (const row of eligible.sort((a,b) => (b.filed ?? '').localeCompare(a.filed ?? ''))) {
-        const year = row.fy ?? Number(row.end?.slice(0,4));
+        const year = Number(row.end.slice(0,4));
         if (Number.isFinite(year) && !byYear.has(year)) byYear.set(year, row);
       }
       if (byYear.size) return [...byYear.entries()].sort((a,b)=>a[0]-b[0]).slice(-5).map(([year,row])=>({year,value:row.val as number,end:row.end as string,filed:row.filed ?? null}));
@@ -52,6 +52,7 @@ function annualSeries(data: CompanyFacts, tags: string[], units: string[], insta
 }
 
 const latest = (rows: Array<{year:number;value:number}>) => rows.at(-1)?.value ?? null;
+const valueAt = (rows: Array<{year:number;value:number}>, year: number | null) => year === null ? null : rows.find((row) => row.year === year)?.value ?? null;
 const safe = (n: number | null) => n !== null && Number.isFinite(n) ? n : null;
 
 export async function GET(request: NextRequest) {
@@ -86,27 +87,34 @@ export async function GET(request: NextRequest) {
     const quoteResponse = await fetch(yahooUrl,{headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 KryptonFinance/1.0'},next:{revalidate:300},signal:AbortSignal.timeout(9000)});
     const quotePayload = quoteResponse.ok ? await quoteResponse.json() as {chart?:{result?:Array<{meta?:{regularMarketPrice?:number;currency?:string}}>} } : null;
     const price = quotePayload?.chart?.result?.[0]?.meta?.regularMarketPrice ?? null;
-    const lastRevenue = latest(revenue), lastIncome = latest(netIncome), lastEquity = latest(equity), lastEps = latest(eps), shares = latest(sharesOutstanding);
-    const marketCap = price !== null && shares !== null ? price * shares : null;
+    const metricsYear = revenue.at(-1)?.year ?? null;
+    const lastRevenue = latest(revenue);
     const priorRevenue = revenue.length > 1 ? revenue.at(-2)?.value ?? null : null;
+    const lastOperatingIncome = valueAt(operatingIncome, metricsYear);
+    const lastIncome = valueAt(netIncome, metricsYear);
+    const lastEquity = valueAt(equity, metricsYear);
+    const lastLiabilities = valueAt(liabilities, metricsYear);
+    const lastEps = metricsYear === null ? null : eps.filter((row) => row.year <= metricsYear).at(-1)?.value ?? null;
+    const shares = latest(sharesOutstanding);
+    const marketCap = price !== null && shares !== null ? price * shares : null;
     const metrics = {
-      revenueGrowth: priorRevenue && lastRevenue !== null ? ((lastRevenue-priorRevenue)/Math.abs(priorRevenue))*100 : null,
-      operatingMargin: lastRevenue && latest(operatingIncome)!==null ? (latest(operatingIncome)!/lastRevenue)*100 : null,
-      netMargin: lastRevenue && lastIncome!==null ? (lastIncome/lastRevenue)*100 : null,
-      returnOnEquity: lastEquity && lastIncome!==null ? (lastIncome/lastEquity)*100 : null,
-      debtToEquity: lastEquity && latest(liabilities)!==null ? (latest(liabilities)!/lastEquity) : null,
+      revenueGrowth: priorRevenue !== null && priorRevenue !== 0 && lastRevenue !== null ? ((lastRevenue-priorRevenue)/Math.abs(priorRevenue))*100 : null,
+      operatingMargin: lastRevenue !== null && lastRevenue !== 0 && lastOperatingIncome !== null ? (lastOperatingIncome/lastRevenue)*100 : null,
+      netMargin: lastRevenue !== null && lastRevenue !== 0 && lastIncome !== null ? (lastIncome/lastRevenue)*100 : null,
+      returnOnEquity: lastEquity !== null && lastEquity !== 0 && lastIncome !== null ? (lastIncome/lastEquity)*100 : null,
+      debtToEquity: lastEquity !== null && lastEquity !== 0 && lastLiabilities !== null ? (lastLiabilities/lastEquity) : null,
       priceToEarnings: price!==null && lastEps!==null && lastEps>0 ? price/lastEps : null,
-      priceToSales: marketCap!==null && lastRevenue ? marketCap/lastRevenue : null,
-      priceToBook: marketCap!==null && lastEquity ? marketCap/lastEquity : null,
+      priceToSales: marketCap!==null && lastRevenue!==null && lastRevenue>0 ? marketCap/lastRevenue : null,
+      priceToBook: marketCap!==null && lastEquity!==null && lastEquity>0 ? marketCap/lastEquity : null,
     };
     return NextResponse.json({
       symbol, companyName: company.entityName ?? symbol, source: 'SEC EDGAR Company Facts (XBRL)',
       sourceUrl: `https://www.sec.gov/edgar/browse/?CIK=${CIK[symbol]}`,
-      currency: 'USD', checkedAt: new Date().toISOString(), marketPrice: price,
+      currency: 'USD', checkedAt: new Date().toISOString(), metricsYear, marketPrice: price,
       marketPriceSource: 'Yahoo Finance Chart · referência indicativa',
       metrics: Object.fromEntries(Object.entries(metrics).map(([key,value])=>[key,safe(value)])),
       annual: { revenue, operatingIncome, netIncome, assets, liabilities, equity, operatingCashFlow, capex, dilutedEps: eps, dilutedShares, sharesOutstanding },
-      coverage: 'Indicadores calculados somente quando os fatos padronizados estão disponíveis. O último exercício anual pode não representar o trimestre corrente; múltiplos usam preço indicativo e ações em circulação reportadas, quando disponíveis.',
+      coverage: `Indicadores operacionais e de rentabilidade alinhados ao exercício fiscal comum ${metricsYear ?? 'não identificado'} quando os fatos permitem. O último exercício anual pode não representar o trimestre corrente; múltiplos usam preço indicativo e ações em circulação reportadas, quando disponíveis.`,
     }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     return NextResponse.json({ message: error instanceof Error ? error.message : 'Não foi possível consultar os dados da SEC.' }, { status: 502 });
