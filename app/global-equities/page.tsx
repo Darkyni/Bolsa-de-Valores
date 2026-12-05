@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import '@/components/markets/global-equities.css';
 import { ArrowLeft, Globe2 } from 'lucide-react';
 import { GlobalEquitiesExperience } from '@/components/markets/global-equities-experience';
 
