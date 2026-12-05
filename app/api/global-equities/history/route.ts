@@ -29,7 +29,8 @@ export async function GET(request: NextRequest) {
     : 'Dados históricos indicativos fornecidos por Yahoo Finance Chart; cobertura e atraso variam por ativo.';
 
   try {
-    const url = new URL(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}`);
+    const providerSymbol = ['BIHA39','BBUG39','BAIQ39','BARY39','BIET39','BCIR39','BGNO39','BGRI39'].includes(symbol) ? symbol + '.SA' : symbol;
+    const url = new URL(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(providerSymbol)}`);
     url.searchParams.set('range', range);
     url.searchParams.set('interval', interval);
     url.searchParams.set('events', 'div,splits');
