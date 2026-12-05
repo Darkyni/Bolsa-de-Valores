@@ -35,6 +35,7 @@ export function GlobalEquitiesResearch({symbol,currency,price}:Props) {
   const [fundamentalsError,setFundamentalsError] = useState('');
   const [fundamentalsLoading,setFundamentalsLoading] = useState(false);
   const [quantity,setQuantity] = useState('10');
+  const [purchasePrice,setPurchasePrice] = useState(String(price));
   const [horizon,setHorizon] = useState(12);
   const [reinvest,setReinvest] = useState(false);
 
@@ -62,7 +63,9 @@ export function GlobalEquitiesResearch({symbol,currency,price}:Props) {
     return ()=>{active=false;};
   },[symbol]);
 
+  useEffect(() => { setPurchasePrice(String(price)); }, [symbol,price]);
   const qty = Math.max(0,Number(quantity.replace(',','.'))||0);
+  const buyPrice = Math.max(0,Number(purchasePrice.replace(',','.'))||0);
   const monthlyYield = (dividends?.total12m??0)/12;
   const simulation = useMemo(()=>{
     let shares=qty; let received=0; const monthlyRate=price>0?monthlyYield/price:0;
@@ -70,8 +73,8 @@ export function GlobalEquitiesResearch({symbol,currency,price}:Props) {
       const cash=shares*monthlyYield; received+=cash;
       if(reinvest && price>0) shares += cash/price;
     }
-    return {received,shares,invested:qty*price,finalValue:shares*price};
-  },[qty,price,monthlyYield,horizon,reinvest]);
+    return {received,shares,invested:qty*buyPrice,finalValue:shares*price+(reinvest?0:received)};
+  },[qty,buyPrice,price,monthlyYield,horizon,reinvest]);
   const yieldPct = price>0 && dividends ? dividends.total12m/price*100 : null;
   const selectedPeriod = periods.find(p=>p.id===period);
 
@@ -129,10 +132,11 @@ export function GlobalEquitiesResearch({symbol,currency,price}:Props) {
         <div className="global-research-subhead"><div><span className="global-equities-kicker">SIMULADOR</span><h4>Quanto poderia receber?</h4></div></div>
         <div className="global-research-simulator">
           <label>Quantidade de ações<input type="number" min="0" step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
+          <label>Preço de compra considerado<input type="number" min="0.00000001" step="any" value={purchasePrice} onChange={e=>setPurchasePrice(e.target.value)}/></label>
           <label>Horizonte<select value={horizon} onChange={e=>setHorizon(Number(e.target.value))}>{horizons.map(h=><option key={h.months} value={h.months}>{h.label}</option>)}</select></label>
           <label className="global-research-check"><input type="checkbox" checked={reinvest} onChange={e=>setReinvest(e.target.checked)}/> Reinvestir os dividendos</label>
         </div>
-        <div className="global-research-simulation-result"><div><span>Recebimento estimado no período</span><strong>{money(simulation.received,dividends.currency)}</strong></div><div><span>Quantidade final simulada</span><strong>{simulation.shares.toFixed(4)}</strong></div><div><span>Patrimônio estimado ao preço atual</span><strong>{money(simulation.finalValue,dividends.currency)}</strong></div></div>
+        <div className="global-research-simulation-result"><div><span>Capital investido estimado</span><strong>{money(simulation.invested,dividends.currency)}</strong></div><div><span>Recebimento estimado no período</span><strong>{money(simulation.received,dividends.currency)}</strong></div><div><span>Quantidade final simulada</span><strong>{simulation.shares.toFixed(4)}</strong></div><div><span>Patrimônio estimado ao preço atual</span><strong>{money(simulation.finalValue,dividends.currency)}</strong></div></div>
         <p className="global-equities-data-note">Simulação simplificada por taxa mensal equivalente ao total histórico dos últimos 12 meses, sem calendário futuro, crescimento, variação de preço, custos ou impostos. Com reinvestimento, assume preço constante e frações de ações. Não é previsão nem promessa de pagamento.</p>
         <div className="global-research-subhead"><div><span className="global-equities-kicker">PAGAMENTOS REGISTRADOS</span><h4>Histórico disponível ({dividends.events.length})</h4></div></div>
         {dividends.events.length? <div className="global-research-table-wrap"><table><thead><tr><th>Data do evento</th><th>Valor por ação</th><th>Moeda</th></tr></thead><tbody>{[...dividends.events].reverse().slice(0,100).map((event,i)=><tr key={event.timestamp+i}><td>{new Intl.DateTimeFormat('pt-BR',{dateStyle:'medium'}).format(new Date(event.date))}</td><td>{money(event.amount,dividends.currency)}</td><td>{dividends.currency}</td></tr>)}</tbody></table></div>:<div className="global-research-empty"><CalendarDays/><strong>Sem pagamentos no histórico fornecido</strong><span>Isso não confirma que a empresa nunca pagou dividendos.</span></div>}
