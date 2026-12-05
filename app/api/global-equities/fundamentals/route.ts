@@ -28,7 +28,7 @@ const TAGS = {
 
 function annualSeries(data: CompanyFacts, tags: string[], units: string[], instant = false) {
   for (const tag of tags) {
-    const fact = data.facts?.['us-gaap']?.[tag] ?? data.facts?.['ifrs-full']?.[tag];
+    const fact = data.facts?.['us-gaap']?.[tag] ?? data.facts?.['ifrs-full']?.[tag] ?? data.facts?.dei?.[tag];
     if (!fact?.units) continue;
     for (const unit of units) {
       const rows = fact.units[unit];
@@ -79,13 +79,14 @@ export async function GET(request: NextRequest) {
     const capex = annualSeries(company,TAGS.capex,['USD']);
     const eps = annualSeries(company,TAGS.eps,['USD/shares']);
     const dilutedShares = annualSeries(company,TAGS.dilutedShares,['shares']);
+    const sharesOutstanding = annualSeries(company,['EntityCommonStockSharesOutstanding'],['shares'],true);
 
     const yahooUrl = new URL(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}`);
     yahooUrl.searchParams.set('range','1d'); yahooUrl.searchParams.set('interval','1d');
     const quoteResponse = await fetch(yahooUrl,{headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 KryptonFinance/1.0'},next:{revalidate:300},signal:AbortSignal.timeout(9000)});
     const quotePayload = quoteResponse.ok ? await quoteResponse.json() as {chart?:{result?:Array<{meta?:{regularMarketPrice?:number;currency?:string}}>} } : null;
     const price = quotePayload?.chart?.result?.[0]?.meta?.regularMarketPrice ?? null;
-    const lastRevenue = latest(revenue), lastIncome = latest(netIncome), lastEquity = latest(equity), lastEps = latest(eps), shares = latest(dilutedShares);
+    const lastRevenue = latest(revenue), lastIncome = latest(netIncome), lastEquity = latest(equity), lastEps = latest(eps), shares = latest(sharesOutstanding);
     const marketCap = price !== null && shares !== null ? price * shares : null;
     const priorRevenue = revenue.length > 1 ? revenue.at(-2)?.value ?? null : null;
     const metrics = {
@@ -104,8 +105,8 @@ export async function GET(request: NextRequest) {
       currency: 'USD', checkedAt: new Date().toISOString(), marketPrice: price,
       marketPriceSource: 'Yahoo Finance Chart · referência indicativa',
       metrics: Object.fromEntries(Object.entries(metrics).map(([key,value])=>[key,safe(value)])),
-      annual: { revenue, operatingIncome, netIncome, assets, liabilities, equity, operatingCashFlow, capex, dilutedEps: eps, dilutedShares },
-      coverage: 'Indicadores calculados somente quando os fatos padronizados estão disponíveis. O último exercício anual pode não representar o trimestre corrente; múltiplos usam dados anuais e preço indicativo.',
+      annual: { revenue, operatingIncome, netIncome, assets, liabilities, equity, operatingCashFlow, capex, dilutedEps: eps, dilutedShares, sharesOutstanding },
+      coverage: 'Indicadores calculados somente quando os fatos padronizados estão disponíveis. O último exercício anual pode não representar o trimestre corrente; múltiplos usam preço indicativo e ações em circulação reportadas, quando disponíveis.',
     }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     return NextResponse.json({ message: error instanceof Error ? error.message : 'Não foi possível consultar os dados da SEC.' }, { status: 502 });
