@@ -75,3 +75,55 @@
 .global-equities-index-grid article b{font-size:10px}
 @media(max-width:900px){.global-equities-index-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.global-equities-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.global-equities-indices .global-equities-section-head{align-items:flex-start;flex-direction:column}}
+
+
+/* Catálogo global unificado: mesma lógica de lista e painel flutuante das ações brasileiras */
+.global-equities-list{display:grid;gap:12px}
+.global-equities-toolbar{display:grid;grid-template-columns:minmax(220px,1.8fr) repeat(3,minmax(125px,.7fr)) auto;gap:9px;align-items:end}
+.global-equities-select{display:grid;gap:5px;color:var(--muted);font-size:10px;font-weight:700}
+.global-equities-select select{width:100%;min-width:0;height:39px;padding:0 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:11px}
+.global-equities-refresh{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:39px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised);color:var(--ink);font-size:11px;font-weight:750;cursor:pointer}
+.global-equities-refresh:disabled{opacity:.55;cursor:wait}
+.global-equities-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
+.global-equities-table-head,.global-equities-table-row{display:grid;grid-template-columns:minmax(250px,1.8fr) minmax(115px,.8fr) minmax(95px,.65fr) minmax(110px,.7fr);align-items:center;gap:12px}
+.global-equities-table-head{padding:11px 14px;background:var(--surface-raised);color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.global-equities-table-row{width:100%;padding:11px 14px;border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.global-equities-table-row:hover,.global-equities-table-row:focus-visible{background:var(--surface-raised);outline:none}
+.global-equities-row-asset{display:flex;align-items:center;gap:10px;min-width:0}
+.global-equities-row-asset>span:last-child{display:grid;gap:3px;min-width:0}
+.global-equities-row-asset strong{font-size:12px}
+.global-equities-row-asset small{overflow:hidden;color:var(--muted);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.global-equities-row-asset em{color:var(--muted);font-size:9px;font-style:normal}
+.global-equities-row-price{font-size:13px;font-variant-numeric:tabular-nums}
+.global-equities-table-row>span:nth-child(3){font-size:11px;font-weight:750}
+.global-equities-table-row>small:last-child{color:var(--muted);font-size:10px}
+.global-equities-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px}
+.global-equities-pagination>div{display:flex;gap:6px}
+.global-equities-pagination button{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+.global-equities-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.global-equities-native-price{margin-top:-7px;color:var(--muted);font-size:10px;line-height:1.6}
+.global-equities-detail{display:grid;gap:13px;min-width:0}
+.global-equities-detail .global-equities-price{margin:14px 0 7px}
+.global-equities-detail .global-equities-chart{height:260px}
+.global-equities-detail .global-equities-actions a{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--accent-soft,var(--surface-raised));color:var(--ink);font-size:11px;font-weight:750;text-decoration:none}
+.global-equities-detail .global-research{margin-top:4px}
+.global-equities-detail .global-research-chart{height:270px}
+@media(max-width:850px){
+ .global-equities-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .global-equities-toolbar .global-equities-search{grid-column:1/-1}
+ .global-equities-table-head,.global-equities-table-row{grid-template-columns:minmax(220px,1.6fr) minmax(105px,.8fr) minmax(85px,.65fr) minmax(95px,.7fr)}
+}
+@media(max-width:620px){
+ .global-equities-toolbar{grid-template-columns:1fr 1fr}
+ .global-equities-toolbar .global-equities-search{grid-column:1/-1}
+ .global-equities-toolbar .global-equities-refresh{grid-column:1/-1}
+ .global-equities-table-head{display:none}
+ .global-equities-table-row{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:12px}
+ .global-equities-row-asset{grid-row:span 2}
+ .global-equities-table-row>span:nth-child(3){justify-self:end}
+ .global-equities-table-row>small:last-child{grid-column:1/-1;padding-left:42px}
+ .global-equities-row-price{justify-self:end}
+ .global-equities-detail .global-equities-chart{height:215px}
+ .global-equities-detail .global-research-chart{height:230px}
+ .global-equities-pagination{font-size:9px}
+}

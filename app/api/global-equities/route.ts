@@ -3,7 +3,9 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const UNIVERSE = [
+type CatalogAsset = { symbol:string; name:string; sector:string; exchange:string; country:string; currency:string; instrumentType?:string; underlyingSymbol?:string; ratio?:string };
+
+const UNIVERSE: CatalogAsset[] = [
   { symbol: 'NVDA', name: 'NVIDIA', sector: 'Semicondutores', exchange: 'NASDAQ', country: 'Estados Unidos', currency: 'USD' },
   { symbol: 'MSFT', name: 'Microsoft', sector: 'Software e nuvem', exchange: 'NASDAQ', country: 'Estados Unidos', currency: 'USD' },
   { symbol: 'AAPL', name: 'Apple', sector: 'Tecnologia e consumo', exchange: 'NASDAQ', country: 'Estados Unidos', currency: 'USD' },
@@ -28,8 +30,16 @@ const UNIVERSE = [
   { symbol: 'NFLX', name: 'Netflix', sector: 'Mídia e entretenimento', exchange: 'NASDAQ', country: 'Estados Unidos', currency: 'USD' },
   { symbol: 'PANW', name: 'Palo Alto Networks', sector: 'Cibersegurança', exchange: 'NASDAQ', country: 'Estados Unidos', currency: 'USD' },
   { symbol: 'CRWD', name: 'CrowdStrike', sector: 'Cibersegurança', exchange: 'NASDAQ', country: 'Estados Unidos', currency: 'USD' },
-  { symbol: 'IHAK', name: 'iShares Cybersecurity and Tech ETF', sector: 'ETF · Cibersegurança', exchange: 'NYSE Arca', country: 'Estados Unidos', currency: 'USD' },
-  { symbol: 'SMH', name: 'VanEck Semiconductor ETF', sector: 'ETF · Semicondutores', exchange: 'NASDAQ', country: 'Estados Unidos', currency: 'USD' },
+  { symbol: 'IHAK', name: 'iShares Cybersecurity and Tech ETF', sector: 'Cibersegurança', exchange: 'NYSE Arca', country: 'Estados Unidos', currency: 'USD', instrumentType: 'ETF' },
+  { symbol: 'BIHA39', name: 'iShares Cybersecurity and Tech ETF · BDR', sector: 'Cibersegurança', exchange: 'B3', country: 'Brasil · exposição global', currency: 'BRL', instrumentType: 'BDR de ETF', underlyingSymbol: 'IHAK', ratio: '1 BDR representa 1/3 de cota do ETF' },
+  { symbol: 'BBUG39', name: 'Global X Cybersecurity ETF · BDR', sector: 'Cibersegurança', exchange: 'B3', country: 'Brasil · exposição global', currency: 'BRL', instrumentType: 'BDR de ETF' },
+  { symbol: 'BAIQ39', name: 'Global X Artificial Intelligence & Technology ETF · BDR', sector: 'Inteligência artificial', exchange: 'B3', country: 'Brasil · exposição global', currency: 'BRL', instrumentType: 'BDR de ETF' },
+  { symbol: 'BARY39', name: 'iShares Future AI & Tech ETF · BDR', sector: 'Inteligência artificial', exchange: 'B3', country: 'Brasil · exposição global', currency: 'BRL', instrumentType: 'BDR de ETF' },
+  { symbol: 'BIET39', name: 'iShares Expanded Tech-Software Sector ETF · BDR', sector: 'Software e tecnologia', exchange: 'B3', country: 'Brasil · exposição global', currency: 'BRL', instrumentType: 'BDR de ETF' },
+  { symbol: 'BCIR39', name: 'First Trust Nasdaq Cybersecurity ETF · BDR', sector: 'Cibersegurança', exchange: 'B3', country: 'Brasil · exposição global', currency: 'BRL', instrumentType: 'BDR de ETF' },
+  { symbol: 'BGNO39', name: 'Global X Genomics & Biotechnology ETF · BDR', sector: 'Saúde e biotecnologia', exchange: 'B3', country: 'Brasil · exposição global', currency: 'BRL', instrumentType: 'BDR de ETF' },
+  { symbol: 'BGRI39', name: 'First Trust Nasdaq CleanEdge Smart Grid Infrastructure ETF · BDR', sector: 'Infraestrutura e energia', exchange: 'B3', country: 'Brasil · exposição global', currency: 'BRL', instrumentType: 'BDR de ETF' },
+  { symbol: 'SMH', name: 'VanEck Semiconductor ETF', sector: 'Semicondutores', exchange: 'NASDAQ', country: 'Estados Unidos', currency: 'USD', instrumentType: 'ETF' },
   { symbol: 'SHOP.TO', name: 'Shopify', sector: 'Software e comércio', exchange: 'Toronto Stock Exchange', country: 'Canadá', currency: 'CAD' },
   { symbol: 'RY.TO', name: 'Royal Bank of Canada', sector: 'Financeiro', exchange: 'Toronto Stock Exchange', country: 'Canadá', currency: 'CAD' },
   { symbol: 'TD.TO', name: 'Toronto-Dominion Bank', sector: 'Financeiro', exchange: 'Toronto Stock Exchange', country: 'Canadá', currency: 'CAD' },
@@ -68,7 +78,8 @@ const RANGES = new Set(['1mo', '3mo', '6mo', '1y', '5y', 'max']);
 const safeNumber = (value: unknown): number | null => typeof value === 'number' && Number.isFinite(value) ? value : null;
 
 async function quote(symbol: string, range: string) {
-  const url = new URL(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}`);
+  const providerSymbol = ['BIHA39','BBUG39','BAIQ39','BARY39','BIET39','BCIR39','BGNO39','BGRI39'].includes(symbol) ? symbol + '.SA' : symbol;
+  const url = new URL(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(providerSymbol)}`);
   url.searchParams.set('range', range);
   url.searchParams.set('interval', '1d');
   const response = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 KryptonFinance/1.0' }, cache: 'no-store', signal: AbortSignal.timeout(9000) });
@@ -101,10 +112,18 @@ async function quote(symbol: string, range: string) {
 }
 
 export async function GET(request: NextRequest) {
+  const symbolsParam = (request.nextUrl.searchParams.get('symbols') ?? '').trim().toUpperCase();
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
   const search = (request.nextUrl.searchParams.get('search') ?? '').trim().slice(0, 60).toLocaleLowerCase('pt-BR');
   const rangeParam = request.nextUrl.searchParams.get('range') ?? '3mo';
   const range = RANGES.has(rangeParam) ? rangeParam : '3mo';
+  if (symbolsParam) {
+    const symbols = [...new Set(symbolsParam.split(',').map((item) => item.trim()).filter(Boolean))];
+    if (!symbols.length || symbols.length > 10 || symbols.some((item) => !/^[A-Z0-9.^=-]{1,12}$/.test(item))) return NextResponse.json({ message: 'Informe de 1 a 10 tickers válidos.' }, { status: 400 });
+    const settled = await Promise.allSettled(symbols.map((item) => quote(item, range)));
+    const data = settled.flatMap((item) => item.status === 'fulfilled' ? [item.value] : []);
+    return NextResponse.json({ status: data.length ? 'ok' : 'unavailable', data, missingSymbols: symbols.filter((item) => !data.some((row) => row.symbol === item)), checkedAt: new Date().toISOString(), source: 'Yahoo Finance Chart · cotações de referência' }, { headers: { 'Cache-Control': 'no-store' } });
+  }
   if (symbol) {
     if (!/^[A-Z0-9.^=-]{1,12}$/.test(symbol)) return NextResponse.json({ message: 'Ticker inválido.' }, { status: 400 });
     try {
@@ -114,6 +133,6 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ status: 'unavailable', message: error instanceof Error ? error.message : 'Fonte indisponível.', checkedAt: new Date().toISOString() }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
     }
   }
-  const assets = UNIVERSE.filter((asset) => !search || [asset.symbol, asset.name, asset.sector, asset.country, asset.exchange].some((value) => value.toLocaleLowerCase('pt-BR').includes(search)));
-  return NextResponse.json({ status: 'ok', assets, count: assets.length, coverage: 'Universo inicial acompanhado: 14 empresas listadas nos Estados Unidos, incluindo ADR da TSMC.', source: 'Catálogo curado Krypton', checkedAt: new Date().toISOString() }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
+  const assets = UNIVERSE.filter((asset) => !search || [asset.symbol, asset.name, asset.sector, asset.country, asset.exchange].some((value) => value.toLocaleLowerCase('pt-BR').includes(search))).map((asset) => ({ ...asset, instrumentType: asset.instrumentType ?? (['IHAK', 'SMH'].includes(asset.symbol) ? 'ETF' : 'Ação/ADR'), catalogOrigin: asset.exchange === 'B3' ? 'B3 · catálogo público de BDRs de ETFs' : 'Krypton — curadoria própria', nubankAvailability: 'not_publicly_verified' }));
+  return NextResponse.json({ status: 'ok', assets, count: assets.length, coverage: 'Catálogo internacional curado pelo Krypton. O Nubank confirma publicamente as categorias ações, BDRs e ETFs, mas não publica uma relação completa e atualizada de tickers por ativo; portanto, a disponibilidade individual no app não é presumida.', source: 'Catálogo curado Krypton; disponibilidade Nubank não verificada', checkedAt: new Date().toISOString() }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
 }
