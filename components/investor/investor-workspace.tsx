@@ -150,7 +150,7 @@ export function InvestorWorkspace({
     fetch('/api/market-data/fx?' + params.toString(), { cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) throw new Error('Câmbio de referência indisponível.');
-        const payload = await response.json() as { results?: Array<{ base: string; quote: string; rate: number }> };
+        const payload = await response.json() as { results?: Array<{ date: string; base: string; quote: string; rate: number }> };
         const rate = payload.results?.filter((item) => item.base === assetCurrency && item.quote === baseCurrency && item.date <= operationDay).sort((a,b) => b.date.localeCompare(a.date))[0]?.rate;
         if (active && rate && Number.isFinite(rate) && rate > 0) setFxToBase(String(rate));
       })
