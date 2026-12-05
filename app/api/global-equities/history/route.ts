@@ -5,7 +5,6 @@ export const dynamic = 'force-dynamic';
 
 const PERIODS = new Set(['1d','5d','1mo','6mo','1y','3y','5y','10y','max']);
 const INTERVALS = new Set(['1m','5m','15m','30m','60m','1d','1wk','1mo']);
-const MAX_RANGE: Record<string, string> = { '1m':'7d','5m':'60d','15m':'60d','30m':'60d','60m':'730d' };
 const safe = (n: unknown) => typeof n === 'number' && Number.isFinite(n) ? n : null;
 
 export async function GET(request: NextRequest) {
@@ -15,21 +14,10 @@ export async function GET(request: NextRequest) {
   if (!/^[A-Z0-9.^=-]{1,12}$/.test(symbol)) return NextResponse.json({ message: 'Ticker inválido.' }, { status: 400 });
   if (!PERIODS.has(period) || !INTERVALS.has(interval)) return NextResponse.json({ message: 'Período ou granularidade inválidos.' }, { status: 400 });
 
-  let range = period;
+  const range = period;
   const intraday = ['1m','5m','15m','30m','60m'].includes(interval);
-  if (period === '1d' && !intraday) interval = '1m';
-  if (period === '5d' && !intraday) interval = '5m';
-  if (period === '1mo' && !intraday) interval = '30m';
-  if (period === '6mo' || period === '1y') {
-    if (intraday && (interval === '1m' || interval === '5m' || interval === '15m' || interval === '30m')) {
-      return NextResponse.json({ message: 'Para seis meses ou um ano, o provedor não mantém todos os candles intradiários. Selecione 1 hora, 1 dia, 1 semana ou 1 mês.' }, { status: 422 });
-    }
-    if (!intraday) interval = '1d';
-  }
-  if (['3y','5y','10y','max'].includes(period)) {
-    if (intraday) return NextResponse.json({ message: 'Dados intradiários não estão disponíveis para janelas de três anos ou mais. Selecione 1 dia, 1 semana ou 1 mês.' }, { status: 422 });
-    if (!['1d','1wk','1mo'].includes(interval)) interval = '1wk';
-    if (period === '3y') range = '5y';
+  if (['3y','5y','10y','max'].includes(period) && intraday) {
+    return NextResponse.json({ message: 'Dados intradiários não estão disponíveis para janelas de três anos ou mais. Selecione 1 dia, 1 semana ou 1 mês.' }, { status: 422 });
   }
   const maxDays: Record<string, number> = { '1m': 7, '5m': 60, '15m': 60, '30m': 60, '60m': 730 };
   const requestedDays: Record<string, number> = { '1d': 1, '5d': 5, '1mo': 31, '6mo': 183, '1y': 366, '3y': 1096, '5y': 1826, '10y': 3652, 'max': 3652 };
