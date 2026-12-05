@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, BookmarkPlus, Building2, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowUpRight, BookmarkPlus, Building2, Search, ShieldCheck } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { GlobalEquitiesResearch } from '@/components/markets/global-equities-research';
 
