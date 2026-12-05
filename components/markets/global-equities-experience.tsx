@@ -85,7 +85,7 @@ export function GlobalEquitiesExperience() {
   }, []);
 
   const sectors = useMemo(() => ['Todos', ...Array.from(new Set(assets.map((asset) => asset.sector))).sort()], [assets]);
-  const filtered = assets.filter((asset) => (sector === 'Todos' || asset.sector === sector) && (!search || [asset.symbol, asset.name, asset.sector, asset.country].some((value) => value.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))));
+  const filtered = assets.filter((asset) => (sector === 'Todos' || asset.sector === sector) && (!search || [asset.symbol, asset.name, asset.sector, asset.country, asset.exchange].some((value) => value.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))));
   const toggleCompare = (symbol: string) => setCompare((current) => current.includes(symbol) ? current.filter((item) => item !== symbol) : current.length < 5 ? [...current, symbol] : current);
   const toggleWatch = async (asset: Asset) => {
     if (watchBusy) return;
