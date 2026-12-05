@@ -138,17 +138,25 @@ export function InvestorWorkspace({
   useEffect(() => {
     if (assetCurrency === baseCurrency) { setFxToBase('1'); return; }
     let active = true;
-    const params = new URLSearchParams({ base: assetCurrency, quotes: baseCurrency });
+    const operationDay = operationDate.slice(0, 10);
+    const fromDate = new Date(operationDay + 'T12:00:00');
+    fromDate.setDate(fromDate.getDate() - 7);
+    const params = new URLSearchParams({
+      base: assetCurrency,
+      quotes: baseCurrency,
+      from: fromDate.toISOString().slice(0, 10),
+      to: operationDay,
+    });
     fetch('/api/market-data/fx?' + params.toString(), { cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) throw new Error('Câmbio de referência indisponível.');
         const payload = await response.json() as { results?: Array<{ base: string; quote: string; rate: number }> };
-        const rate = payload.results?.find((item) => item.base === assetCurrency && item.quote === baseCurrency)?.rate;
+        const rate = payload.results?.filter((item) => item.base === assetCurrency && item.quote === baseCurrency && item.date <= operationDay).sort((a,b) => b.date.localeCompare(a.date))[0]?.rate;
         if (active && rate && Number.isFinite(rate) && rate > 0) setFxToBase(String(rate));
       })
       .catch(() => { if (active) setFxToBase(''); });
     return () => { active = false; };
-  }, [assetCurrency, baseCurrency]);
+  }, [assetCurrency, baseCurrency, operationDate]);
 
   const selectedAsset = assets.find((item) => item.id === assetId);
   const operationCurrency = requiredAssetTypes.has(operationType) ? selectedAsset?.currency ?? baseCurrency : baseCurrency;
@@ -742,7 +750,7 @@ export function InvestorWorkspace({
               <label>Tipo de operação<select value={operationType} onChange={(event) => setOperationType(event.target.value)}>{Object.entries(transactionLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Ativo {requiredAssetTypes.has(operationType) ? '(obrigatório)' : '(opcional)'}<select value={assetId} onChange={(event) => { const nextId = event.target.value; setAssetId(nextId); const nextAsset = assets.find((item) => item.id === nextId); setFxToBase(!nextAsset || nextAsset.currency === baseCurrency ? '1' : ''); }}><option value="">Selecione um ativo</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.symbol} · {item.name}</option>)}</select></label>
               {quantityBasedTypes.has(operationType) ? <><label>{operationType === 'split' ? 'Fator do desdobramento (ex.: 2 para 2:1)' : operationType === 'bonus' ? 'Quantidade bonificada' : 'Quantidade'}<input required type="number" min="0.00000001" step="any" value={quantity} onChange={(event) => setQuantity(event.target.value)}/></label>{['buy','sell','subscription','redemption'].includes(operationType) && <label>Preço unitário<input required type="number" min="0" step="any" value={unitPrice} onChange={(event) => setUnitPrice(event.target.value)}/></label>}</> : <label>Valor bruto ({operationCurrency})<input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)}/></label>}
-              {requiredAssetTypes.has(operationType) && selectedAsset && selectedAsset.currency !== baseCurrency && <label>Câmbio {selectedAsset.currency} → {baseCurrency}<input required type="number" min="0.00000001" step="any" value={fxToBase} onChange={(event) => setFxToBase(event.target.value)} placeholder="Ex.: 5,20"/></label>}
+              {requiredAssetTypes.has(operationType) && selectedAsset && selectedAsset.currency !== baseCurrency && <label>Câmbio de referência na data da operação · {selectedAsset.currency} → {baseCurrency}<input required type="number" min="0.00000001" step="any" value={fxToBase} onChange={(event) => setFxToBase(event.target.value)} placeholder="Ex.: 5,20"/></label>}
               <label>Taxas ({operationCurrency})<input type="number" min="0" step="0.01" value={fees} onChange={(event) => setFees(event.target.value)}/></label>
               <label>Data e hora<input type="datetime-local" required value={operationDate} onChange={(event) => setOperationDate(event.target.value)}/></label>
               <label>Observação (opcional)<input maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Detalhes da operação"/></label>
