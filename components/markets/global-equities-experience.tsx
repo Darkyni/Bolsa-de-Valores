@@ -9,6 +9,7 @@ type Asset = { symbol: string; name: string; sector: string; exchange: string; c
 type Point = { date: string; close: number; volume: number | null };
 type Quote = { symbol: string; name: string; price: number; currency: string; exchange: string; marketState: string; asOf: string | null; previousClose: number | null; changePercent: number | null; dayHigh: number | null; dayLow: number | null; volume: number | null; fiftyTwoWeekHigh: number | null; fiftyTwoWeekLow: number | null; points: Point[]; source: string; sourceUrl: string; quality: string; note: string };
 type Payload = { assets?: Asset[]; coverage?: string; message?: string };
+type Fundamentals = { companyName: string; source: string; sourceUrl: string; checkedAt: string; coverage: string; metrics: Record<string, number | null>; annual: { revenue: Array<{year:number;value:number}>; netIncome: Array<{year:number;value:number}>; dilutedEps: Array<{year:number;value:number}>; operatingCashFlow: Array<{year:number;value:number}> } };
 const money = (value: number | null | undefined, currency = 'USD') => value == null ? '—' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
 const compact = (value: number | null | undefined) => value == null ? '—' : new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 const pct = (value: number | null | undefined) => value == null ? '—' : `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
@@ -27,6 +28,11 @@ export function GlobalEquitiesExperience() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [watch, setWatch] = useState<string[]>([]);
+  const [watchMessage, setWatchMessage] = useState('');
+  const [watchBusy, setWatchBusy] = useState(false);
+  const [fundamentals, setFundamentals] = useState<Fundamentals | null>(null);
+  const [fundamentalsLoading, setFundamentalsLoading] = useState(false);
+  const [fundamentalsError, setFundamentalsError] = useState('');
   const [tab, setTab] = useState<'overview' | 'compare' | 'sectors'>('overview');
 
   useEffect(() => {
@@ -55,16 +61,56 @@ export function GlobalEquitiesExperience() {
     return () => { active = false; };
   }, [compare]);
 
+  useEffect(() => {
+    let active = true;
+    setFundamentals(null); setFundamentalsLoading(true); setFundamentalsError('');
+    fetch('/api/global-equities/fundamentals?symbol=' + encodeURIComponent(selected), { cache: 'no-store' })
+      .then(async (response) => { const payload = await response.json() as Fundamentals & { message?: string }; if (!response.ok) throw new Error(payload.message || 'Fundamentos indisponíveis.'); if (active) setFundamentals(payload); })
+      .catch((cause) => { if (active) setFundamentalsError(cause instanceof Error ? cause.message : 'Fundamentos indisponíveis.'); })
+      .finally(() => { if (active) setFundamentalsLoading(false); });
+    return () => { active = false; };
+  }, [selected]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/global-equities/watchlist', { cache: 'no-store' })
+      .then(async (response) => {
+        const payload = await response.json() as { items?: Array<{ symbol: string }>; message?: string };
+        if (!response.ok) throw new Error(payload.message || 'Não foi possível carregar sua lista.');
+        if (active) setWatch((payload.items ?? []).map((item) => item.symbol));
+      })
+      .catch((cause) => { if (active) setWatchMessage(cause instanceof Error ? cause.message : 'Entre na sua conta para sincronizar sua lista.'); });
+    return () => { active = false; };
+  }, []);
+
   const sectors = useMemo(() => ['Todos', ...Array.from(new Set(assets.map((asset) => asset.sector))).sort()], [assets]);
   const filtered = assets.filter((asset) => (sector === 'Todos' || asset.sector === sector) && (!search || [asset.symbol, asset.name, asset.sector, asset.country].some((value) => value.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))));
   const toggleCompare = (symbol: string) => setCompare((current) => current.includes(symbol) ? current.filter((item) => item !== symbol) : current.length < 5 ? [...current, symbol] : current);
-  const toggleWatch = (symbol: string) => setWatch((current) => current.includes(symbol) ? current.filter((item) => item !== symbol) : [...current, symbol]);
+  const toggleWatch = async (asset: Asset) => {
+    if (watchBusy) return;
+    setWatchBusy(true); setWatchMessage('');
+    const isSaved = watch.includes(asset.symbol);
+    try {
+      const response = await fetch(isSaved ? `/api/global-equities/watchlist?symbol=${encodeURIComponent(asset.symbol)}` : '/api/global-equities/watchlist', {
+        method: isSaved ? 'DELETE' : 'POST',
+        headers: isSaved ? undefined : { 'Content-Type': 'application/json' },
+        body: isSaved ? undefined : JSON.stringify({ symbol: asset.symbol, companyName: asset.name, exchange: asset.exchange }),
+      });
+      const payload = await response.json() as { message?: string };
+      if (!response.ok) throw new Error(payload.message || 'Não foi possível atualizar sua lista.');
+      setWatch((current) => isSaved ? current.filter((item) => item !== asset.symbol) : [...current, asset.symbol]);
+      setWatchMessage(isSaved ? `${asset.symbol} removida da lista sincronizada.` : `${asset.symbol} salva na sua lista sincronizada.`);
+    } catch (cause) {
+      setWatchMessage(cause instanceof Error ? cause.message : 'Não foi possível atualizar sua lista.');
+    } finally { setWatchBusy(false); }
+  };
 
   return <div className="global-equities">
     <section className="global-equities-hero">
       <div><span className="global-equities-kicker">KRYPTON · MERCADOS INTERNACIONAIS</span><h2>Acompanhe empresas globais</h2><p>Pesquisa, cotações de referência e comparação inicial de empresas negociadas no exterior.</p></div>
       <div className="global-equities-hero-stat"><GlobeIcon/><strong>{assets.length || '—'}</strong><span>empresas no universo inicial</span></div>
     </section>
+    {watchMessage && <p className="global-equities-watch-message" role="status">{watchMessage}</p>}
     <div className="global-equities-tabs" role="tablist" aria-label="Seções de ações globais">
       <button type="button" role="tab" aria-selected={tab === 'overview'} className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>Explorar</button>
       <button type="button" role="tab" aria-selected={tab === 'compare'} className={tab === 'compare' ? 'active' : ''} onClick={() => setTab('compare')}>Comparador <span>{compare.length}</span></button>
@@ -82,14 +128,25 @@ export function GlobalEquitiesExperience() {
         {loading && <p className="global-equities-state">Consultando provedor internacional…</p>}
         {error && <p className="global-equities-error" role="alert">{error}</p>}
         {quote && <>
-          <div className="global-equities-detail-head"><div><span className="global-equities-kicker">{quote.exchange} · {quote.currency}</span><h3>{quote.name}</h3><p>{quote.symbol} · {assets.find((a) => a.symbol === quote.symbol)?.country}</p></div><button type="button" className="global-equities-watch" onClick={() => toggleWatch(quote.symbol)} aria-pressed={watch.includes(quote.symbol)}><BookmarkPlus size={15}/>{watch.includes(quote.symbol) ? 'Observando' : 'Observar'}</button></div>
+          <div className="global-equities-detail-head"><div><span className="global-equities-kicker">{quote.exchange} · {quote.currency}</span><h3>{quote.name}</h3><p>{quote.symbol} · {assets.find((a) => a.symbol === quote.symbol)?.country}</p></div><button type="button" className="global-equities-watch" onClick={() => { const asset = assets.find((item) => item.symbol === quote.symbol); if (asset) void toggleWatch(asset); }} disabled={watchBusy} aria-pressed={watch.includes(quote.symbol)}><BookmarkPlus size={15}/>{watch.includes(quote.symbol) ? 'Observando' : 'Observar'}</button></div>
           <div className="global-equities-price"><strong>{money(quote.price, quote.currency)}</strong><span className={quote.changePercent == null ? 'neutral' : quote.changePercent >= 0 ? 'positive' : 'negative'}>{quote.changePercent == null ? 'Variação indisponível' : <>{quote.changePercent >= 0 ? <ArrowUpRight size={15}/> : <ArrowDownRight size={15}/>} {pct(quote.changePercent)}</>}</span></div>
           <div className="global-equities-chart-head"><span>Histórico de preço</span><div>{[['1mo','1M'],['3mo','3M'],['6mo','6M'],['1y','1A'],['5y','5A'],['max','Máx.']].map(([value,label]) => <button key={value} type="button" className={range === value ? 'active' : ''} onClick={() => setRange(value)}>{label}</button>)}</div></div>
           <div className="global-equities-chart">{quote.points.length ? <ResponsiveContainer width="100%" height="100%"><AreaChart data={quote.points}><defs><linearGradient id="globalEquitiesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#9270e8" stopOpacity={0.3}/><stop offset="100%" stopColor="#9270e8" stopOpacity={0.02}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="date" tickFormatter={(v) => new Date(v).toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})} minTickGap={32}/><YAxis domain={['auto','auto']} width={62} tickFormatter={(v) => compact(v)}/><Tooltip labelFormatter={(v) => date(String(v))} formatter={(v) => [money(Number(v),quote.currency),'Preço']}/><Area type="monotone" dataKey="close" stroke="#9270e8" fill="url(#globalEquitiesFill)" strokeWidth={2} dot={false}/></AreaChart></ResponsiveContainer> : <p>Histórico indisponível para o período.</p>}</div>
           <div className="global-equities-metrics"><Metric label="Fechamento anterior" value={money(quote.previousClose, quote.currency)}/><Metric label="Máxima do dia" value={money(quote.dayHigh, quote.currency)}/><Metric label="Mínima do dia" value={money(quote.dayLow, quote.currency)}/><Metric label="Volume" value={compact(quote.volume)}/><Metric label="Máxima 52 semanas" value={money(quote.fiftyTwoWeekHigh, quote.currency)}/><Metric label="Mínima 52 semanas" value={money(quote.fiftyTwoWeekLow, quote.currency)}/></div>
           <div className="global-equities-data-note"><ShieldCheck size={15}/><span>{quote.note} Fonte: <a href={quote.sourceUrl} target="_blank" rel="noreferrer">{quote.source}</a>. Referência: {date(quote.asOf)}.</span></div>
           <div className="global-equities-actions"><button type="button" onClick={() => toggleCompare(quote.symbol)}>{compare.includes(quote.symbol) ? 'Remover do comparador' : 'Adicionar ao comparador'}</button><Link href={`/investor?symbol=${encodeURIComponent(quote.symbol)}&currency=${quote.currency}`}>Registrar na carteira <Activity size={14}/></Link></div>
-          <section className="global-equities-fundamentals"><div className="global-equities-section-head"><div><span className="global-equities-kicker">FUNDAMENTOS</span><h4>Análise fundamentalista</h4></div><span className="global-equities-unavailable">Integração pendente</span></div><p>Valuation, demonstrações financeiras, dividendos e indicadores de rentabilidade ainda não possuem fonte fundamentalista validada neste módulo. Não exibimos múltiplos estimados ou valores fictícios.</p></section>
+          <section className="global-equities-fundamentals">
+            <div className="global-equities-section-head"><div><span className="global-equities-kicker">FUNDAMENTOS · SEC EDGAR</span><h4>Análise fundamentalista</h4></div><span className="global-equities-unavailable">Dados reportados</span></div>
+            {fundamentalsLoading && <p className="global-equities-state">Consultando demonstrações públicas e fatos XBRL…</p>}
+            {fundamentalsError && <p className="global-equities-error" role="status">{fundamentalsError}</p>}
+            {fundamentals && <>
+              <div className="global-equities-fundamental-grid">
+                {([['Crescimento da receita',fundamentals.metrics.revenueGrowth,'%'],['Margem operacional',fundamentals.metrics.operatingMargin,'%'],['Margem líquida',fundamentals.metrics.netMargin,'%'],['ROE',fundamentals.metrics.returnOnEquity,'%'],['Passivos / patrimônio',fundamentals.metrics.debtToEquity,'x'],['P/L anual',fundamentals.metrics.priceToEarnings,'x'],['P/Vendas',fundamentals.metrics.priceToSales,'x'],['P/Valor patrimonial',fundamentals.metrics.priceToBook,'x']] as Array<[string,number|null,string]>).map(([label,value,unit]) => <Metric key={label} label={label} value={value == null ? '—' : unit === '%' ? `${value.toFixed(2)}%` : `${value.toFixed(2)}x`}/>) }
+              </div>
+              <div className="global-equities-financial-history"><strong>Histórico anual disponível</strong><div className="global-equities-financial-table"><table><thead><tr><th>Exercício</th><th>Receita</th><th>Lucro líquido</th><th>EPS diluído</th></tr></thead><tbody>{fundamentals.annual.revenue.map((row) => { const income=fundamentals.annual.netIncome.find((item)=>item.year===row.year); const eps=fundamentals.annual.dilutedEps.find((item)=>item.year===row.year); return <tr key={row.year}><td>{row.year}</td><td>{money(row.value,'USD')}</td><td>{income?money(income.value,'USD'):'—'}</td><td>{eps?money(eps.value,'USD'):'—'}</td></tr>; })}</tbody></table></div></div>
+              <p className="global-equities-data-note">Fonte: <a href={fundamentals.sourceUrl} target="_blank" rel="noreferrer">{fundamentals.source}</a>. {fundamentals.coverage}</p>
+            </>}
+          </section>
         </>}
       </section>
     </div>}
