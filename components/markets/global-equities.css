@@ -53,7 +53,7 @@
 .global-research-simulator>label{display:grid;gap:7px;color:var(--muted);font-size:10px;font-weight:750}
 .global-research-simulator .global-research-check{display:flex;align-items:center;gap:8px;align-self:end;padding:9px 0}
 .global-research-check input{accent-color:var(--accent)}
-.global-research-simulation-result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.global-research-simulation-result{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .global-research-simulation-result>div{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:11px}
 .global-research-simulation-result span{color:var(--muted);font-size:10px}
 .global-research-simulation-result strong{color:var(--ink);font-size:15px}
