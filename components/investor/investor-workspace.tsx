@@ -106,6 +106,7 @@ export function InvestorWorkspace({
     deepLinkHandled.current = true;
     const incomingCurrency = (searchParams.get('currency') ?? 'USD').trim().toUpperCase();
     const incomingName = (searchParams.get('name') ?? incomingSymbol).trim();
+    const incomingPrice = Number(searchParams.get('price') ?? '');
     const existing = assets.find((item) => item.asset_class === 'equity' && item.symbol.toUpperCase() === incomingSymbol);
     setAssetClass('equity');
     setOperationType('buy');
@@ -113,6 +114,8 @@ export function InvestorWorkspace({
     setAssetName(existing?.name ?? incomingName);
     setSymbol(existing?.symbol ?? incomingSymbol);
     setAssetId(existing?.id ?? '');
+    if (Number.isFinite(incomingPrice) && incomingPrice > 0) setUnitPrice(String(incomingPrice));
+    setNotes('Preço de referência consultado no módulo Ações Globais. Confirme o preço efetivamente executado antes de registrar.');
     setNotice(existing ? `${incomingSymbol} selecionada para registrar uma operação na carteira.` : `${incomingSymbol} preparada para cadastro na sua carteira. Cadastre o ativo e depois registre a compra.`);
     const details = document.querySelector<HTMLDetailsElement>('.ki-tools');
     if (details) details.open = true;
@@ -707,7 +710,7 @@ export function InvestorWorkspace({
           <form className="portfolio-form" onSubmit={createPortfolio}><label>Nome da carteira<input required maxLength={80} value={portfolioName} onChange={(event) => setPortfolioName(event.target.value)} placeholder="Ex.: Carteira principal"/></label><button className="primary-tool-button" disabled={busy}><Plus size={15}/> Criar carteira</button></form>
         </section>
       ) : (
-        <details className="ki-tools">
+        <details className="ki-tools" open={Boolean(searchParams.get('symbol'))}>
           <summary>Gerenciar ativos e movimentações <span>Adicionar ativo · Registrar compra ou venda</span></summary>
           <div className="portfolio-grid">
           <section className="finance-tool-panel">
