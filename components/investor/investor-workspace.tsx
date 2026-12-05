@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowDownLeft, ArrowUpRight, BriefcaseBusiness, Plus, ShieldCheck, Wallet } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { calculateInvestorLedger } from '@/lib/investor/ledger';
@@ -45,6 +45,8 @@ export function InvestorWorkspace({
   initialAssets: InvestorAsset[]; initialTransactions: InvestorTransaction[]; initialGoals: InvestorGoal[]; initialIncomeEvents: InvestorIncomeEvent[]; initialSnapshots: InvestorSnapshot[]; loadError: string;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const deepLinkHandled = useRef(false);
   const autoSnapshotAttempted = useRef<string>('');
   const [portfolios, setPortfolios] = useState(initialPortfolios);
   const [assets, setAssets] = useState(initialAssets);
@@ -96,6 +98,40 @@ export function InvestorWorkspace({
   const [focusExpectations, setFocusExpectations] = useState<Array<{indicator:string;referenceYear:string;median:number;minimum:number|null;maximum:number|null;respondents:number|null;surveyDate:string|null}>>([]);
   const [focusStatus, setFocusStatus] = useState<'loading'|'ready'|'unavailable'>('loading');
   const [focusMessage, setFocusMessage] = useState('');
+
+  useEffect(() => {
+    if (deepLinkHandled.current) return;
+    const incomingSymbol = searchParams.get('symbol')?.trim().toUpperCase();
+    if (!incomingSymbol) { deepLinkHandled.current = true; return; }
+    deepLinkHandled.current = true;
+    const incomingCurrency = (searchParams.get('currency') ?? 'USD').trim().toUpperCase();
+    const incomingName = (searchParams.get('name') ?? incomingSymbol).trim();
+    const existing = assets.find((item) => item.asset_class === 'equity' && item.symbol.toUpperCase() === incomingSymbol);
+    setAssetClass('equity');
+    setOperationType('buy');
+    setAssetCurrency(existing?.currency ?? incomingCurrency);
+    setAssetName(existing?.name ?? incomingName);
+    setSymbol(existing?.symbol ?? incomingSymbol);
+    setAssetId(existing?.id ?? '');
+    setNotice(existing ? `${incomingSymbol} selecionada para registrar uma operação na carteira.` : `${incomingSymbol} preparada para cadastro na sua carteira. Cadastre o ativo e depois registre a compra.`);
+    const details = document.querySelector<HTMLDetailsElement>('.ki-tools');
+    if (details) details.open = true;
+  }, [searchParams, assets]);
+
+  useEffect(() => {
+    if (assetCurrency === baseCurrency) { setFxToBase('1'); return; }
+    let active = true;
+    const params = new URLSearchParams({ base: assetCurrency, quotes: baseCurrency });
+    fetch('/api/market-data/fx?' + params.toString(), { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Câmbio de referência indisponível.');
+        const payload = await response.json() as { results?: Array<{ base: string; quote: string; rate: number }> };
+        const rate = payload.results?.find((item) => item.base === assetCurrency && item.quote === baseCurrency)?.rate;
+        if (active && rate && Number.isFinite(rate) && rate > 0) setFxToBase(String(rate));
+      })
+      .catch(() => { if (active) setFxToBase(''); });
+    return () => { active = false; };
+  }, [assetCurrency, baseCurrency]);
 
   const currentPortfolio = portfolios.find((item) => item.id === activePortfolioId);
   const selectedAsset = assets.find((item) => item.id === assetId);
@@ -680,7 +716,7 @@ export function InvestorWorkspace({
               <label>Classe<select value={assetClass} onChange={(event) => setAssetClass(event.target.value)}>{Object.entries(assetLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Ticker ou identificador<input required maxLength={32} value={symbol} onChange={(event) => setSymbol(event.target.value)} placeholder="Ex.: ITUB4"/></label>
               <label>Nome do ativo<input required maxLength={160} value={assetName} onChange={(event) => setAssetName(event.target.value)} placeholder="Ex.: Itaú Unibanco PN"/></label>
-              <label>Moeda<select value={assetCurrency} onChange={(event) => setAssetCurrency(event.target.value)}><option value="BRL">BRL · Real</option><option value="USD">USD · Dólar</option><option value="EUR">EUR · Euro</option></select></label>
+              <label>Moeda<select value={assetCurrency} onChange={(event) => setAssetCurrency(event.target.value)}><option value="BRL">BRL · Real</option><option value="USD">USD · Dólar</option><option value="EUR">EUR · Euro</option><option value="GBP">GBP · Libra</option><option value="JPY">JPY · Iene</option><option value="CHF">CHF · Franco suíço</option><option value="CAD">CAD · Dólar canadense</option><option value="AUD">AUD · Dólar australiano</option><option value="HKD">HKD · Dólar de Hong Kong</option><option value="CNY">CNY · Yuan</option><option value="TWD">TWD · Dólar taiwanês</option><option value="KRW">KRW · Won sul-coreano</option></select></label>
               <button className="primary-tool-button" disabled={busy}><Plus size={15}/> Salvar ativo</button>
             </form>
           </section>
