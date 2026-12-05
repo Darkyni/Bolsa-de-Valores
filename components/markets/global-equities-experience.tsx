@@ -141,7 +141,7 @@ export function GlobalEquitiesExperience(){
       <span className="global-equities-row-asset"><span className="global-equities-avatar">{asset.symbol.slice(0,1)}</span><span><strong>{asset.symbol}</strong><small>{asset.name}</small><em>{asset.instrumentType??'Ação/ADR'} · {asset.sector}</em></span></span>
       <strong className="global-equities-row-price">{value==null?'—':money(value,'BRL')}</strong>
       <span className={q?.changePercent==null?'neutral':q.changePercent>=0?'positive':'negative'}>{pct(q?.changePercent)}</span>
-      <small>{asset.exchange}</small>
+      <small>{asset.exchange} · {q?.asOf?date(q.asOf):'Sem cotação'}</small>
      </button>;})}
    </div>
    <div className="global-equities-pagination"><span>Página {currentPage} de {pageCount} · {filtered.length} resultados</span><div><button type="button" aria-label="Página anterior" disabled={currentPage<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}><ChevronLeft size={16}/></button><button type="button" aria-label="Próxima página" disabled={currentPage>=pageCount} onClick={()=>setPage(p=>Math.min(pageCount,p+1))}><ChevronRight size={16}/></button></div></div>
