@@ -10,7 +10,7 @@ const safe = (n: unknown) => typeof n === 'number' && Number.isFinite(n) ? n : n
 export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
   const period = request.nextUrl.searchParams.get('period') ?? '1y';
-  let interval = request.nextUrl.searchParams.get('interval') ?? '1d';
+  const interval = request.nextUrl.searchParams.get('interval') ?? '1d';
   if (!/^[A-Z0-9.^=-]{1,12}$/.test(symbol)) return NextResponse.json({ message: 'Ticker inválido.' }, { status: 400 });
   if (!PERIODS.has(period) || !INTERVALS.has(interval)) return NextResponse.json({ message: 'Período ou granularidade inválidos.' }, { status: 400 });
 
