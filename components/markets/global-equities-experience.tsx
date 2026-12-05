@@ -6,7 +6,7 @@ import { Activity, ArrowDownRight, ArrowUpRight, BookmarkPlus, Building2, Search
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { GlobalEquitiesResearch } from '@/components/markets/global-equities-research';
 
-type Asset = { symbol: string; name: string; sector: string; exchange: string; country: string; currency: string };
+type Asset = { symbol: string; name: string; sector: string; exchange: string; country: string; currency: string; instrumentType?: string; catalogOrigin?: string; nubankAvailability?: string };
 type Point = { date: string; close: number; volume: number | null };
 type Quote = { symbol: string; name: string; price: number; currency: string; exchange: string; marketState: string; asOf: string | null; previousClose: number | null; changePercent: number | null; dayHigh: number | null; dayLow: number | null; volume: number | null; fiftyTwoWeekHigh: number | null; fiftyTwoWeekLow: number | null; points: Point[]; source: string; sourceUrl: string; quality: string; note: string };
 type Payload = { assets?: Asset[]; coverage?: string; message?: string };
@@ -123,8 +123,8 @@ export function GlobalEquitiesExperience() {
 
   return <div className="global-equities">
     <section className="global-equities-hero">
-      <div><span className="global-equities-kicker">KRYPTON · MERCADOS INTERNACIONAIS</span><h2>Acompanhe empresas globais</h2><p>Pesquisa, cotações de referência e comparação inicial de empresas negociadas no exterior.</p></div>
-      <div className="global-equities-hero-stat"><GlobeIcon/><strong>{assets.length || '—'}</strong><span>empresas no universo inicial</span></div>
+      <div><span className="global-equities-kicker">KRYPTON · MERCADOS INTERNACIONAIS</span><h2>Acompanhe empresas globais</h2><p>Pesquisa, cotações de referência e comparação de ativos internacionais, incluindo ações e ETFs.</p></div>
+      <div className="global-equities-hero-stat"><GlobeIcon/><strong>{assets.length || '—'}</strong><span>ativos no catálogo curado</span></div>
     </section>
     <section className="global-equities-indices panel">
       <div className="global-equities-section-head"><div><span className="global-equities-kicker">TERMÔMETRO GLOBAL</span><h3>Índices internacionais</h3></div><span>{indicesMessage}</span></div>
@@ -139,11 +139,11 @@ export function GlobalEquitiesExperience() {
     </div>
     {tab === 'overview' && <div className="global-equities-layout">
       <section className="global-equities-list panel">
-        <div className="global-equities-section-head"><div><span className="global-equities-kicker">UNIVERSO ACOMPANHADO</span><h3>Empresas</h3></div><span>{filtered.length} ativos</span></div>
+        <div className="global-equities-section-head"><div><span className="global-equities-kicker">UNIVERSO ACOMPANHADO</span><h3>Ativos globais</h3></div><span>{filtered.length} ativos</span></div>
         <label className="global-equities-search"><Search size={16}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar empresa, ticker ou setor"/></label>
         <div className="global-equities-sector-filter">{sectors.map((item) => <button key={item} type="button" className={sector === item ? 'active' : ''} onClick={() => setSector(item)}>{item}</button>)}</div>
         <div className="global-equities-asset-list">{filtered.map((asset) => <button type="button" key={asset.symbol} className={selected === asset.symbol ? 'selected' : ''} onClick={() => setSelected(asset.symbol)}><span className="global-equities-avatar">{asset.symbol.slice(0, 1)}</span><span className="global-equities-asset-copy"><strong>{asset.symbol}</strong><small>{asset.name}</small></span><span className="global-equities-asset-exchange">{asset.exchange}</span></button>)}</div>
-        <p className="global-equities-coverage">{coverage}</p>
+        <p className="global-equities-coverage">{coverage}</p><p className="global-equities-coverage">A disponibilidade de cada ticker no aplicativo Nubank não é confirmada por este catálogo. Não confunda exposição internacional via BDR/ETF negociado na B3 com compra direta de ações no exterior.</p>
       </section>
       <section className="global-equities-detail panel">
         {loading && <p className="global-equities-state">Consultando provedor internacional…</p>}
