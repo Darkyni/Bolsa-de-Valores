@@ -56,7 +56,8 @@ export async function GET(request: NextRequest) {
     const response = await fetch(url, { headers: { Accept: 'application/rss+xml, application/xml, text/xml' }, next: { revalidate: 900 }, signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error(`Feed de notícias respondeu HTTP ${response.status}`);
     const xml = await response.text();
-    const entries = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].slice(0,12).map((match) => {
+    const terms = [...(COMPANY_TERMS[symbol] ?? []), ...(symbol.includes('.') ? [] : [symbol.toLowerCase()])].filter((term) => term.length >= 3);
+    const entries = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].slice(0,30).map((match) => {
       const item = match[1];
       const originalTitle = tag(item,'title');
       const link = tag(item,'link');
