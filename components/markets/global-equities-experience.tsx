@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, BookmarkPlus, Building2, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { GlobalEquitiesResearch } from '@/components/markets/global-equities-research';
 
 type Asset = { symbol: string; name: string; sector: string; exchange: string; country: string; currency: string };
 type Point = { date: string; close: number; volume: number | null };
@@ -150,6 +151,7 @@ export function GlobalEquitiesExperience() {
         </>}
       </section>
     </div>}
+    {tab === 'overview' && quote && <GlobalEquitiesResearch symbol={selected} currency={quote.currency} price={quote.price} />}
     {tab === 'compare' && <section className="global-equities-compare panel"><div className="global-equities-section-head"><div><span className="global-equities-kicker">COMPARAÇÃO</span><h3>Empresas selecionadas</h3></div><span>Até 5 ativos</span></div><div className="global-equities-compare-picks">{assets.map((asset) => <button key={asset.symbol} type="button" className={compare.includes(asset.symbol) ? 'active' : ''} onClick={() => toggleCompare(asset.symbol)}>{asset.symbol}</button>)}</div><div className="global-equities-compare-grid">{compare.map((symbol) => { const item = compareData[symbol]; return <article key={symbol}><strong>{symbol}</strong><b>{item ? money(item.price,item.currency) : 'Consultando…'}</b><span>{item ? pct(item.changePercent) : '—'}</span><small>{item?.exchange ?? 'Dados indisponíveis'}</small></article>; })}</div><p className="global-equities-coverage">Comparação inicial de preço e variação. Comparativos fundamentalistas serão liberados quando houver dados financeiros comparáveis e auditáveis.</p></section>}
     {tab === 'sectors' && <section className="global-equities-sectors">{sectors.filter((item) => item !== 'Todos').map((item) => <button key={item} type="button" className="panel" onClick={() => { setSector(item); setTab('overview'); }}><Building2 size={19}/><strong>{item}</strong><span>{assets.filter((a) => a.sector === item).length} empresas acompanhadas</span></button>)}</section>}
     <p className="global-equities-disclaimer">Dados informativos de mercado. A disponibilidade, o atraso e a cobertura variam por ativo e provedor. Este módulo não constitui recomendação de investimento.</p>
