@@ -16,18 +16,30 @@ export async function GET(request: NextRequest) {
   if (!PERIODS.has(period) || !INTERVALS.has(interval)) return NextResponse.json({ message: 'Período ou granularidade inválidos.' }, { status: 400 });
 
   let range = period;
-  let note = 'Dados históricos indicativos fornecidos por Yahoo Finance Chart; cobertura e atraso variam por ativo.';
-  if (period === '1d') { range = '1d'; interval = ['1m','5m','15m','30m','60m'].includes(interval) ? interval : '1m'; }
-  if (period === '5d') { range = '5d'; interval = ['1m','5m','15m','30m','60m'].includes(interval) ? interval : '5m'; }
-  if (period === '1mo') { range = '1mo'; interval = ['1m','5m','15m','30m','60m'].includes(interval) ? interval : '30m'; }
-  if (period === '6mo' || period === '1y') { range = period; interval = ['1m','5m','15m','30m','60m'].includes(interval) ? interval : '1d'; }
-  if (['3y','5y','10y','max'].includes(period)) {
-    range = period === '3y' ? '5y' : period;
-    interval = ['1wk','1mo'].includes(interval) ? interval : '1wk';
-    note = 'Para séries longas, o provedor disponibiliza granularidade semanal ou mensal; candles intradiários não são fornecidos para toda a janela.';
+  const intraday = ['1m','5m','15m','30m','60m'].includes(interval);
+  if (period === '1d' && !intraday) interval = '1m';
+  if (period === '5d' && !intraday) interval = '5m';
+  if (period === '1mo' && !intraday) interval = '30m';
+  if (period === '6mo' || period === '1y') {
+    if (intraday && (interval === '1m' || interval === '5m' || interval === '15m' || interval === '30m')) {
+      return NextResponse.json({ message: 'Para seis meses ou um ano, o provedor não mantém todos os candles intradiários. Selecione 1 hora, 1 dia, 1 semana ou 1 mês.' }, { status: 422 });
+    }
+    if (!intraday) interval = '1d';
   }
-  const maxRange = MAX_RANGE[interval];
-  if (maxRange && ['3y','5y','10y','max'].includes(period)) return NextResponse.json({ message: `O intervalo ${interval} não está disponível para ${period}. Selecione 1d, 5d, 1mo, 6mo ou 1y; séries longas usam 1wk ou 1mo.` }, { status: 422 });
+  if (['3y','5y','10y','max'].includes(period)) {
+    if (intraday) return NextResponse.json({ message: 'Dados intradiários não estão disponíveis para janelas de três anos ou mais. Selecione 1 dia, 1 semana ou 1 mês.' }, { status: 422 });
+    if (!['1d','1wk','1mo'].includes(interval)) interval = '1wk';
+    if (period === '3y') range = '5y';
+    note = 'Séries longas usam candles diários, semanais ou mensais conforme a granularidade selecionada. O histórico máximo depende da cobertura do provedor.';
+  }
+  const maxDays: Record<string, number> = { '1m': 7, '5m': 60, '15m': 60, '30m': 60, '60m': 730 };
+  const requestedDays: Record<string, number> = { '1d': 1, '5d': 5, '1mo': 31, '6mo': 183, '1y': 366, '3y': 1096, '5y': 1826, '10y': 3652, 'max': 3652 };
+  if (maxDays[interval] && (requestedDays[period] ?? 3652) > maxDays[interval]!) {
+    return NextResponse.json({ message: `A granularidade ${interval} não está disponível para todo o período ${period} no provedor. Escolha um intervalo diário ou maior, ou reduza a janela histórica.` }, { status: 422 });
+  }
+  const note = period === '1d' || period === '5d' || period === '1mo'
+    ? 'Dados intradiários indicativos. O provedor limita a retenção de candles de minuto e hora.'
+    : 'Dados históricos indicativos fornecidos por Yahoo Finance Chart; cobertura e atraso variam por ativo.';
 
   try {
     const url = new URL(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}`);
