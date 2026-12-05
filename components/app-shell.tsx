@@ -20,6 +20,7 @@ const groups = [
     { label: 'Visão de mercado', href: '/markets', icon: Globe2 },
     { label: 'Melhores oportunidades', href: '/opportunities', icon: Sparkles },
     { label: 'Ações brasileiras', href: '/equities', icon: LineChart },
+    { label: 'Ações globais', href: '/global-equities', icon: Globe2 },
     { label: 'Fundos imobiliários', href: '/fiis', icon: Landmark },
     { label: 'Fundos', href: '/funds', icon: BriefcaseBusiness },
     { label: 'Renda fixa', href: '/fixed-income', icon: CircleDollarSign },

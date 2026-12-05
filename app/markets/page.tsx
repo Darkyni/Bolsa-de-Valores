@@ -3,6 +3,7 @@ import { ArrowLeft, BarChart3, Bitcoin, BriefcaseBusiness, CircleDollarSign, Glo
 
 const modules = [
   { href: '/equities', title: 'Ações brasileiras', description: 'Empresas listadas, preços, eventos corporativos, dividendos e indicadores.' , icon: BarChart3, state: 'brapi.dev · atraso aproximado de 30 min' },
+  { href: '/global-equities', title: 'Ações globais', description: 'Empresas internacionais, cotações de referência, histórico e comparação.', icon: Globe2, state: 'Universo inicial dos EUA · Yahoo Finance Chart' },
   { href: '/fiis', title: 'Fundos imobiliários', description: 'Cotas, rendimentos, patrimônio, vacância, liquidez e documentos.', icon: Landmark, state: 'brapi.dev · cobertura parcial por ticker' },
   { href: '/funds', title: 'Fundos de investimento', description: 'Cadastro CVM, informes diários, cotas e patrimônio quando a base estiver conectada.', icon: BriefcaseBusiness, state: 'CVM depende do Supabase' },
   { href: '/fixed-income', title: 'Renda fixa', description: 'Indexadores, cenários, títulos públicos e risco de crédito.', icon: CircleDollarSign, state: 'Tesouro Direto indicativo · crédito privado pendente' },
