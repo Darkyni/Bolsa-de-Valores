@@ -42,7 +42,7 @@ function annualSeries(data: CompanyFacts, tags: string[], units: string[], insta
       });
       const byYear = new Map<number, Fact>();
       for (const row of eligible.sort((a,b) => (b.filed ?? '').localeCompare(a.filed ?? ''))) {
-        const year = Number(row.end.slice(0,4));
+        const year = Number(row.end?.slice(0,4));
         if (Number.isFinite(year) && !byYear.has(year)) byYear.set(year, row);
       }
       if (byYear.size) return [...byYear.entries()].sort((a,b)=>a[0]-b[0]).slice(-5).map(([year,row])=>({year,value:row.val as number,end:row.end as string,filed:row.filed ?? null}));
