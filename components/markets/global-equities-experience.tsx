@@ -128,7 +128,7 @@ export function GlobalEquitiesExperience() {
     </section>
     <section className="global-equities-indices panel">
       <div className="global-equities-section-head"><div><span className="global-equities-kicker">TERMÔMETRO GLOBAL</span><h3>Índices internacionais</h3></div><span>{indicesMessage}</span></div>
-      {indices.length ? <div className="global-equities-index-grid">{indices.map((index) => <article key={index.symbol}><span>{index.name}</span><small>{index.region}</small><strong>{money(index.price,index.currency)}</strong><b className={index.changePercent == null ? 'neutral' : index.changePercent >= 0 ? 'positive' : 'negative'}>{index.changePercent == null ? 'Variação indisponível' : pct(index.changePercent)}</b></article>)}</div> : <p className="global-equities-state">{indicesMessage}</p>}
+      {indices.length ? <div className="global-equities-index-grid">{indices.map((index) => <article key={index.symbol}><span>{index.name}</span><small>{index.region}</small><strong>{new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(index.price)} pts</strong><b className={index.changePercent == null ? 'neutral' : index.changePercent >= 0 ? 'positive' : 'negative'}>{index.changePercent == null ? 'Variação indisponível' : pct(index.changePercent)}</b></article>)}</div> : <p className="global-equities-state">{indicesMessage}</p>}
       <p className="global-equities-coverage">Cotações de referência, sujeitas a atraso e disponibilidade do provedor. Não são índices executáveis.</p>
     </section>
     {watchMessage && <p className="global-equities-watch-message" role="status">{watchMessage}</p>}
