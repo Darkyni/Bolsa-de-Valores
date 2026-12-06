@@ -33,11 +33,17 @@ export function normalizeHistorySeries(input: RawHistoryPoint[]): NormalizedHist
     if (!Number.isSafeInteger(raw.timestamp) || raw.timestamp <= 0) continue;
     const close = finitePositive(raw.close);
     if (close === null) continue;
-    const open = finitePositive(raw.open);
-    const high = finitePositive(raw.high);
-    const low = finitePositive(raw.low);
-    const adjustedClose = finitePositive(raw.adjustedClose);
-    const volume = typeof raw.volume === "number" && Number.isFinite(raw.volume) && raw.volume >= 0 ? raw.volume : null;
+    const optionalPrice = (value: number | null | undefined) =>
+      value == null ? null : finitePositive(value);
+    const open = optionalPrice(raw.open);
+    const high = optionalPrice(raw.high);
+    const low = optionalPrice(raw.low);
+    const adjustedClose = optionalPrice(raw.adjustedClose);
+    const hasInvalidOptionalPrice = [raw.open, raw.high, raw.low, raw.adjustedClose]
+      .some((value) => value != null && finitePositive(value) === null);
+    const hasInvalidVolume = raw.volume != null && (!Number.isFinite(raw.volume) || raw.volume < 0);
+    if (hasInvalidOptionalPrice || hasInvalidVolume) continue;
+    const volume = raw.volume ?? null;
     if (high !== null && (high < close || (open !== null && high < open) || (low !== null && high < low))) continue;
     if (low !== null && (low > close || (open !== null && low > open))) continue;
     const point: NormalizedHistoryPoint = {
