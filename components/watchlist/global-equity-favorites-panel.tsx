@@ -109,7 +109,7 @@ export function GlobalEquityFavoritesPanel(){
           <strong className="global-account-watch-price">{value==null?'Cotação indisponível':brl(value)}</strong>
           <span className={'global-account-watch-change '+(change==null?'neutral':change>0?'positive':change<0?'negative':'neutral')}>{change==null?'Variação não informada':<>{change>0?<ArrowUpRight size={14}/>:change<0?<ArrowDownRight size={14}/>:null}{percent(change)}</>}</span>
           <div className="global-account-watch-meta"><span>{item.exchange}</span><span>{quote?.asOf?new Date(quote.asOf).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Aguardando cotação'}</span></div>
-          <Link href="/global-equities" className="global-account-watch-link">Abrir análise do ativo <ExternalLink size={12}/></Link>
+          <Link href="/global-equities" className="global-account-watch-link">Abrir ações globais <ExternalLink size={12}/></Link>
         </article>;
       })}</div>}
     {message&&<p className="global-account-watch-message" role="status">{message}</p>}
