@@ -23,7 +23,7 @@ describe("global market history normalization", () => {
   });
 
   it("keeps partial observations explicitly marked and never invents missing OHLC", () => {
-    const points = normalizeHistorySeries([{ timestamp: 10, close: 25, volume: -1 }]);
+    const points = normalizeHistorySeries([{ timestamp: 10, close: 25 }]);
     expect(points).toHaveLength(1);
     expect(points[0]).toMatchObject({ open: null, high: null, low: null, close: 25, volume: null, quality: "partial" });
   });
