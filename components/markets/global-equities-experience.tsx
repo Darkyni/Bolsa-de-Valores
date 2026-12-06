@@ -61,7 +61,7 @@ export function GlobalEquitiesExperience(){
  const filtered=useMemo(()=>{
   const term=search.trim().toLocaleLowerCase('pt-BR');
   const rows=assets.filter(a=>(!watchOnly||watch.includes(a.symbol))&&(sector==='Todos'||sector===a.sector)&&(kind==='Todos'||(a.instrumentType??'Ação/ADR')===kind)&&(!term||[a.symbol,a.name,a.sector,a.country,a.exchange,a.instrumentType??''].some(v=>v.toLocaleLowerCase('pt-BR').includes(term))));
-  return rows.sort((a,b)=>sort==='change'?(quotes[b.symbol]?.changePercent??-Infinity)-(quotes[a.symbol]?.changePercent??-Infinity):sort==='price'?(brlPrice(quotes[b.symbol],fxRates)??-Infinity)-(brlPrice(quotes[a.symbol],fxRates)??-Infinity):a.name.localeCompare(b.name,'pt-BR'));
+  return rows.sort((a,b)=>watchOnly?watch.indexOf(a.symbol)-watch.indexOf(b.symbol):sort==='change'?(quotes[b.symbol]?.changePercent??-Infinity)-(quotes[a.symbol]?.changePercent??-Infinity):sort==='price'?(brlPrice(quotes[b.symbol],fxRates)??-Infinity)-(brlPrice(quotes[a.symbol],fxRates)??-Infinity):a.name.localeCompare(b.name,'pt-BR'));
  },[assets,search,sector,kind,sort,quotes,fxRates,watchOnly,watch]);
  const pageCount=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
  const currentPage=Math.min(page,pageCount);
