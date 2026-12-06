@@ -8,7 +8,7 @@ const PERIODS = new Set(['1d','5d','1mo','6mo','1y','3y','5y','10y','max']);
 const INTERVALS = new Set(['1m','5m','15m','30m','60m','1d','1wk','1mo']);
 const safe = (n: unknown) => typeof n === 'number' && Number.isFinite(n) ? n : null;
 const B3_BDRS = new Set(['BIHA39','BBUG39','BAIQ39','BARY39','BIET39','BCIR39','BGNO39','BGRI39']);
-type YahooChart = { chart?: { error?: { description?: string } | null; result?: Array<{ meta?: { currency?: string; exchangeName?: string; regularMarketPrice?: number; regularMarketTime?: number }; timestamp?: number[]; indicators?: { quote?: Array<{ open?: Array<number|null>; high?: Array<number|null>; low?: Array<number|null>; close?: Array<number|null>; volume?: Array<number|null> }>; adjclose?: Array<{ adjclose?: Array<number|null> }> } }> | null } };
+type YahooChart = { chart?: { error?: { description?: string } | null; result?: Array<{ meta?: { currency?: string; exchangeName?: string; exchangeTimezoneName?: string; regularMarketPrice?: number; regularMarketTime?: number }; timestamp?: number[]; indicators?: { quote?: Array<{ open?: Array<number|null>; high?: Array<number|null>; low?: Array<number|null>; close?: Array<number|null>; volume?: Array<number|null> }>; adjclose?: Array<{ adjclose?: Array<number|null> }> } }> | null } };
 
 export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
@@ -37,13 +37,58 @@ export async function GET(request: NextRequest) {
     const points = normalizeHistorySeries(raw);
     if (!points.length) return NextResponse.json({ message: 'O provedor retornou candles sem preços válidos após a validação.' }, { status: 502 });
     const originalCurrency = result.meta?.currency ?? null;
+    const timezone = result.meta?.exchangeTimezoneName ?? 'UTC';
+    const marketDate = (timestamp: number) => {
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(timestamp * 1000)); }
+      catch { return new Date(timestamp * 1000).toISOString().slice(0, 10); }
+    };
+    let fxNote = originalCurrency === 'BRL' ? 'Ativo negociado em BRL; nenhuma conversão cambial aplicada.' : 'Conversão histórica para BRL não disponível para esta série; os valores permanecem na moeda original.';
+    let fxSource: string | null = null;
+    const pointsWithFx = points.map((point) => ({ ...point, closeBRL: originalCurrency === 'BRL' ? point.close : null as number | null, fxDate: originalCurrency === 'BRL' ? marketDate(point.timestamp) : null as string | null, fxRate: originalCurrency === 'BRL' ? 1 : null as number | null }));
+    if (originalCurrency && originalCurrency !== 'BRL') {
+      try {
+        const dates = points.map((point) => marketDate(point.timestamp));
+        const first = new Date(dates[0] + 'T00:00:00Z');
+        first.setUTCDate(first.getUTCDate() - 7);
+        const from = first.toISOString().slice(0, 10);
+        const to = dates.at(-1)!;
+        const fxUrl = new URL('https://api.frankfurter.dev/v2/rates');
+        fxUrl.searchParams.set('base', originalCurrency);
+        fxUrl.searchParams.set('quotes', 'BRL');
+        fxUrl.searchParams.set('from', from);
+        fxUrl.searchParams.set('to', to);
+        const fxResponse = await fetch(fxUrl, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(10000), headers: { Accept: 'application/json' } });
+        if (fxResponse.ok) {
+          const rows = await fxResponse.json() as Array<{ date: string; base: string; quote: string; rate: number }>;
+          const rates = rows.filter((row) => row.base === originalCurrency && row.quote === 'BRL' && Number.isFinite(row.rate) && row.rate > 0).sort((a, b) => a.date.localeCompare(b.date));
+          if (rates.length) {
+            let cursor = 0;
+            let latest: typeof rates[number] | null = null;
+            for (let index = 0; index < pointsWithFx.length; index++) {
+              const date = dates[index];
+              while (cursor < rates.length && rates[cursor].date <= date) latest = rates[cursor++];
+              if (latest) {
+                pointsWithFx[index].fxRate = latest.rate;
+                pointsWithFx[index].fxDate = latest.date;
+                pointsWithFx[index].closeBRL = pointsWithFx[index].close * latest.rate;
+              }
+            }
+            if (pointsWithFx.every((point) => point.closeBRL !== null)) {
+              fxSource = 'Frankfurter · taxas históricas de referência';
+              fxNote = 'Valores convertidos para BRL com a taxa de referência histórica disponível na data de negociação (ou último dia útil anterior). Fonte: Frankfurter; não representa câmbio executável.';
+            }
+          }
+        }
+      } catch { /* keep original currency; never substitute today's FX for historical rates */ }
+    }
+    const completeBrl = pointsWithFx.every((point) => point.closeBRL !== null);
     return NextResponse.json({
-      symbol,providerSymbol,period,interval,currency:originalCurrency,exchange:result.meta?.exchangeName??null,
+      symbol,providerSymbol,period,interval,currency:originalCurrency,displayCurrency:completeBrl?'BRL':originalCurrency,exchange:result.meta?.exchangeName??null,
       price:safe(result.meta?.regularMarketPrice),asOf:result.meta?.regularMarketTime?new Date(result.meta.regularMarketTime*1000).toISOString():points.at(-1)?.time??null,
-      points,pointCount:points.length,
+      points:pointsWithFx,pointCount:pointsWithFx.length,fxSource,fxNote,
       quality:{complete:points.filter(p=>p.quality==='complete').length,partial:points.filter(p=>p.quality==='partial').length,duplicateTimestampsRemoved:raw.length-points.length},
       source:'Yahoo Finance Chart',sourceUrl:'https://finance.yahoo.com/',
-      note:'Série normalizada de uma única fonte, em moeda nativa do instrumento. Timestamps duplicados e candles inválidos são descartados; lacunas de negociação não são preenchidas. Fechamento ajustado é separado do fechamento bruto. Cotação e histórico são indicativos, sujeitos à cobertura e atraso do provedor.',
+      note:'Série normalizada de uma única fonte. Timestamps duplicados e candles inválidos são descartados; lacunas de negociação não são preenchidas. Fechamento ajustado é separado do fechamento bruto. A conversão histórica para BRL usa taxa de referência por data quando disponível; caso contrário, os valores permanecem na moeda nativa. Cotação e histórico são indicativos, sujeitos à cobertura e atraso do provedor.',
     },{headers:{'Cache-Control':intraday?'public, s-maxage=60, stale-while-revalidate=120':'public, s-maxage=900, stale-while-revalidate=1800'}});
   } catch(error) {
     return NextResponse.json({message:error instanceof Error?error.message:'Não foi possível consultar o histórico.'},{status:502});
