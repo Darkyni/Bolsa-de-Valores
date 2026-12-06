@@ -13,7 +13,7 @@ async function search(query: string): Promise<Article[]> {
   const response = await fetch(url, {
     headers: { Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" },
     next: { revalidate: 900 },
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw new Error("Google Notícias respondeu HTTP " + response.status);
   return parseGlobalFeed(await response.text(), url, "Google Notícias", "Busca contextual", 15);
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
 
   const institutionQuery = institution.length >= 2 && institution.toLowerCase() !== asset.toLowerCase() ? institution : "";
   const nameQuery = name.length >= 2 && name.toLowerCase() !== asset.toLowerCase() ? name : "";
-  const officialTerm = nameQuery || asset;
+  const officialTerm = nameQuery ? '"' + asset + '" OR "' + nameQuery + '"' : asset;
   const tasks = await Promise.allSettled([
     search(asset),
     nameQuery ? search(nameQuery) : Promise.resolve([] as Article[]),
