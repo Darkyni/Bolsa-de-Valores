@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { EconomicIndicators } from '@/components/economic-indicators';
 import { MarketOverview } from '@/components/markets/market-overview';
 import { ObservedEquitiesPanel } from '@/components/watchlist/observed-equities-panel';
+import { GlobalEquityFavoritesPanel } from '@/components/watchlist/global-equity-favorites-panel';
+import '@/components/watchlist/global-equity-favorites.css';
 import { Activity, ArrowUpRight, BookOpen, ChevronRight } from 'lucide-react';
 
 export default function Home() {
@@ -30,6 +32,7 @@ export default function Home() {
       </section>
 
       <section className="section-block observed-equities-section"><ObservedEquitiesPanel/></section>
+      <section className="section-block"><GlobalEquityFavoritesPanel/></section>
 
       <section className="notice" role="status">
         <div className="notice-icon"><Activity size={18}/></div>
