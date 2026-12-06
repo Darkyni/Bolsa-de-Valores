@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Activity, ArrowDownRight, ArrowUpRight, BookmarkPlus, ChevronLeft, ChevronRight, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowUpRight, Bookmark, BookmarkCheck, BookmarkPlus, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { DetailDrawer } from '@/components/ui/detail-drawer';
 import { GlobalEquitiesResearch } from '@/components/markets/global-equities-research';
@@ -42,6 +42,7 @@ export function GlobalEquitiesExperience(){
  const [fxError,setFxError]=useState('');
  const [fxRefreshTick,setFxRefreshTick]=useState(0);
  const [watch,setWatch]=useState<string[]>([]);
+ const [watchOnly,setWatchOnly]=useState(false);
  const [watchMessage,setWatchMessage]=useState('');
  const [watchBusy,setWatchBusy]=useState(false);
 
@@ -53,15 +54,15 @@ export function GlobalEquitiesExperience(){
  },[]);
  useEffect(()=>{void loadCatalog();},[loadCatalog]);
  useEffect(()=>{let active=true;fetch('/api/global-equities/indices',{cache:'no-store'}).then(async r=>{const p=await r.json() as {indices?:IndexQuote[];coverage?:string;message?:string};if(!r.ok)throw new Error(p.message||'Índices indisponíveis');if(active){setIndices(p.indices??[]);setIndicesMessage(p.coverage??'');}}).catch(e=>{if(active)setIndicesMessage(e instanceof Error?e.message:'Índices indisponíveis');});return()=>{active=false;};},[]);
- useEffect(()=>{fetch('/api/global-equities/watchlist',{cache:'no-store'}).then(async r=>{const p=await r.json() as {items?:Array<{symbol:string}>};if(r.ok)setWatch((p.items??[]).map(x=>x.symbol));}).catch(()=>undefined);},[]);
+ useEffect(()=>{fetch('/api/global-equities/watchlist',{cache:'no-store'}).then(async r=>{const p=await r.json() as {items?:Array<{symbol:string;display_order?:number}>};if(r.ok)setWatch((p.items??[]).sort((a,b)=>(a.display_order??0)-(b.display_order??0)).map(x=>x.symbol));}).catch(()=>undefined);},[]);
 
  const sectors=useMemo(()=>['Todos',...Array.from(new Set(assets.map(a=>a.sector))).sort((a,b)=>a.localeCompare(b,'pt-BR'))],[assets]);
  const kinds=useMemo(()=>['Todos',...Array.from(new Set(assets.map(a=>a.instrumentType??'Ação/ADR'))).sort()],[assets]);
  const filtered=useMemo(()=>{
   const term=search.trim().toLocaleLowerCase('pt-BR');
-  const rows=assets.filter(a=>(sector==='Todos'||a.sector===sector)&&(kind==='Todos'||(a.instrumentType??'Ação/ADR')===kind)&&(!term||[a.symbol,a.name,a.sector,a.country,a.exchange,a.instrumentType??''].some(v=>v.toLocaleLowerCase('pt-BR').includes(term))));
+  const rows=assets.filter(a=>(!watchOnly||watch.includes(a.symbol))&&(sector==='Todos'||sector===a.sector)&&(kind==='Todos'||(a.instrumentType??'Ação/ADR')===kind)&&(!term||[a.symbol,a.name,a.sector,a.country,a.exchange,a.instrumentType??''].some(v=>v.toLocaleLowerCase('pt-BR').includes(term))));
   return rows.sort((a,b)=>sort==='change'?(quotes[b.symbol]?.changePercent??-Infinity)-(quotes[a.symbol]?.changePercent??-Infinity):sort==='price'?(brlPrice(quotes[b.symbol],fxRates)??-Infinity)-(brlPrice(quotes[a.symbol],fxRates)??-Infinity):a.name.localeCompare(b.name,'pt-BR'));
- },[assets,search,sector,kind,sort,quotes,fxRates]);
+ },[assets,search,sector,kind,sort,quotes,fxRates,watchOnly,watch]);
  const pageCount=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
  const currentPage=Math.min(page,pageCount);
  const pageAssets=useMemo(()=>filtered.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE),[filtered,currentPage]);
@@ -102,6 +103,7 @@ export function GlobalEquitiesExperience(){
  },[]);
  useEffect(()=>{if(drawerOpen&&selected)void refreshSelected(selected,range);},[drawerOpen,selected,range,refreshSelected]);
  useEffect(()=>{if(!drawerOpen||!selected)return;const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void refreshSelected(selected,'1d');},60_000);return()=>window.clearInterval(timer);},[drawerOpen,selected,refreshSelected]);
+ const reorderWatch=async(symbol:string,direction:-1|1)=>{const index=watch.indexOf(symbol);const nextIndex=index+direction;if(index<0||nextIndex<0||nextIndex>=watch.length)return;const next=[...watch];[next[index],next[nextIndex]]=[next[nextIndex],next[index]];setWatch(next);try{const response=await fetch('/api/global-equities/watchlist',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({symbols:next})});if(!response.ok)throw new Error('Não foi possível salvar a ordem dos favoritos.');}catch(e){setWatch(watch);setWatchMessage(e instanceof Error?e.message:'Falha ao ordenar favoritos.');}};
  const toggleWatch=async(asset:Asset)=>{
   if(watchBusy)return;setWatchBusy(true);setWatchMessage('');
   const saved=watch.includes(asset.symbol);
@@ -122,7 +124,7 @@ export function GlobalEquitiesExperience(){
    <p className="global-equities-coverage">Índices exibidos em pontos. Cotações de referência, sujeitas a atraso e à disponibilidade dos provedores.</p>
   </section>
   <section className="global-equities-list panel">
-   <div className="global-equities-section-head"><div><span className="global-equities-kicker">CATÁLOGO INTERNACIONAL</span><h3>Ativos globais</h3></div><span>{filtered.length.toLocaleString('pt-BR')} ativos</span></div>
+   <div className="global-equities-section-head"><div><span className="global-equities-kicker">CATÁLOGO INTERNACIONAL</span><h3>{watchOnly?'Minha observação':'Ativos globais'}</h3></div><div className="global-equities-list-actions"><button type="button" className={'global-equities-watch-filter'+(watchOnly?' active':'')} onClick={()=>{setWatchOnly(value=>!value);setPage(1);}}><BookmarkCheck size={14}/> Minha observação <span>{watch.length}</span></button><span>{filtered.length.toLocaleString('pt-BR')} ativos</span></div></div>
    <div className="global-equities-toolbar">
     <label className="global-equities-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar nome, ticker, bolsa, país ou setor"/></label>
     <label className="global-equities-select"><span>Setor</span><select value={sector} onChange={e=>setSector(e.target.value)}>{sectors.map(s=><option key={s}>{s}</option>)}</select></label>
@@ -134,15 +136,15 @@ export function GlobalEquitiesExperience(){
    {fxError&&<p className="global-equities-coverage" role="status">{fxError}</p>}
    {watchMessage&&<p className="global-equities-watch-message" role="status">{watchMessage}</p>}
    <div className="global-equities-table-wrap">
-    <div className="global-equities-table-head"><span>Ativo</span><span>Preço em reais</span><span>Variação</span><span>Mercado</span></div>
+    <div className="global-equities-table-head"><span>Ativo</span><span>Preço em reais</span><span>Variação</span><span>Mercado</span><span aria-label="Favorito"/></div>
     {loadingCatalog&&<p className="global-equities-state">Carregando catálogo…</p>}
     {!loadingCatalog&&!filtered.length&&<p className="global-equities-state">Nenhum ativo encontrado para os filtros atuais.</p>}
-    {pageAssets.map(asset=>{const q=quotes[asset.symbol];const value=convert(q);return <button key={asset.symbol} type="button" className="global-equities-table-row" onClick={()=>openAsset(asset)}>
+    {pageAssets.map(asset=>{const q=quotes[asset.symbol];const value=convert(q);const isWatched=watch.includes(asset.symbol);const watchIndex=watch.indexOf(asset.symbol);return <div key={asset.symbol} className="global-equities-table-row-wrap"><button type="button" className="global-equities-table-row" onClick={()=>openAsset(asset)}>
       <span className="global-equities-row-asset"><span className="global-equities-avatar">{asset.symbol.slice(0,1)}</span><span><strong>{asset.symbol}</strong><small>{asset.name}</small><em>{asset.instrumentType??'Ação/ADR'} · {asset.sector}</em></span></span>
       <strong className="global-equities-row-price">{value==null?'—':money(value,'BRL')}</strong>
       <span className={q?.changePercent==null?'neutral':q.changePercent>=0?'positive':'negative'}>{pct(q?.changePercent)}</span>
       <small>{asset.exchange} · {q?.asOf?date(q.asOf):'Sem cotação'}</small>
-     </button>;})}
+     </button><div className="global-equities-row-tools"><button type="button" title={isWatched?'Remover dos favoritos':'Adicionar aos favoritos'} aria-label={isWatched?'Remover '+asset.symbol+' dos favoritos':'Adicionar '+asset.symbol+' aos favoritos'} aria-pressed={isWatched} disabled={watchBusy} onClick={()=>void toggleWatch(asset)}>{isWatched?<BookmarkCheck size={17}/>:<Bookmark size={17}/>}</button>{watchOnly&&<><button type="button" title="Mover para cima" aria-label="Mover favorito para cima" disabled={watchIndex<=0||watchBusy} onClick={()=>void reorderWatch(asset.symbol,-1)}><ChevronUp size={15}/></button><button type="button" title="Mover para baixo" aria-label="Mover favorito para baixo" disabled={watchIndex===watch.length-1||watchBusy} onClick={()=>void reorderWatch(asset.symbol,1)}><ChevronDown size={15}/></button></>}</div></div>;})}
    </div>
    <div className="global-equities-pagination"><span>Página {currentPage} de {pageCount} · {filtered.length} resultados</span><div><button type="button" aria-label="Página anterior" disabled={currentPage<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}><ChevronLeft size={16}/></button><button type="button" aria-label="Próxima página" disabled={currentPage>=pageCount} onClick={()=>setPage(p=>Math.min(pageCount,p+1))}><ChevronRight size={16}/></button></div></div>
    <p className="global-equities-coverage">{coverage}</p>
