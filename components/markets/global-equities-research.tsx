@@ -24,6 +24,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
   const [tab,setTab] = useState<ResearchTab>('intelligence');
   const [news,setNews] = useState<NewsItem[]>([]);
   const [newsError,setNewsError] = useState('');
+  const [newsNote,setNewsNote] = useState('');
   const [newsLoading,setNewsLoading] = useState(false);
   const [history,setHistory] = useState<HistoryPoint[]>([]);
   const [historyError,setHistoryError] = useState('');
@@ -47,7 +48,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
 
   useEffect(() => {
     let active = true; setNewsLoading(true); setNewsError('');
-    fetch('/api/global-equities/news?symbol='+encodeURIComponent(symbol)).then(async r => { const p=await r.json(); if(!r.ok) throw new Error(p.message||'Notícias indisponíveis'); if(active) setNews(p.items??[]); }).catch(e=>{if(active)setNewsError(e instanceof Error?e.message:'Notícias indisponíveis');}).finally(()=>{if(active)setNewsLoading(false);});
+    fetch('/api/global-equities/news?symbol='+encodeURIComponent(symbol)).then(async r => { const p=await r.json(); if(!r.ok) throw new Error(p.message||'Notícias indisponíveis'); if(active) { setNews(p.items??[]); setNewsNote(p.note??''); } }).catch(e=>{if(active)setNewsError(e instanceof Error?e.message:'Notícias indisponíveis');}).finally(()=>{if(active)setNewsLoading(false);});
     return ()=>{active=false;};
   },[symbol]);
 
@@ -103,12 +104,12 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
     </div>
 
     {tab==='intelligence' && <div className="global-research-content">
-      <div className="global-research-subhead"><div><span className="global-equities-kicker">NOTÍCIAS DA EMPRESA</span><h4>Inteligência em português</h4></div><button type="button" onClick={()=>{setNewsError('');setNewsLoading(true);fetch('/api/global-equities/news?symbol='+encodeURIComponent(symbol)).then(async r=>{const p=await r.json();if(!r.ok)throw new Error(p.message);setNews(p.items??[]);}).catch(e=>setNewsError(e instanceof Error?e.message:'Falha ao atualizar')).finally(()=>setNewsLoading(false));}}><RefreshCw size={13}/> Atualizar</button></div>
+      <div className="global-research-subhead"><div><span className="global-equities-kicker">NOTÍCIAS DA EMPRESA</span><h4>Inteligência em português</h4></div><button type="button" onClick={()=>{setNewsError('');setNewsNote('');setNewsLoading(true);fetch('/api/global-equities/news?symbol='+encodeURIComponent(symbol)).then(async r=>{const p=await r.json();if(!r.ok)throw new Error(p.message||'Provedores de notícias indisponíveis');setNews(p.items??[]);setNewsNote(p.note??'');}).catch(e=>setNewsError(e instanceof Error?e.message:'Falha ao atualizar')).finally(()=>setNewsLoading(false));}}><RefreshCw size={13}/> Atualizar</button></div>
       {newsLoading&&<p className="global-equities-state">Buscando notícias e preparando traduções…</p>}
       {newsError&&<p className="global-equities-error" role="status">{newsError}</p>}
       {!newsLoading&&!newsError&&!news.length&&<div className="global-research-empty"><Newspaper/><strong>Nenhuma notícia diretamente relacionada encontrada</strong><span>As fontes consultadas não encontraram matérias com correspondência suficiente para {symbol}. A busca inclui, quando configurados, gestora, composição e setor; isso não significa ausência de acontecimentos.</span></div>}
       <div className="global-research-news">{news.map((item,i)=><article key={item.link+i} className="global-research-news-item"><div className="global-research-news-meta"><span>{item.category} · {relationLabel(item.relationshipType)}</span><time>{fmtDate(item.publishedAt)}</time></div><h5>{item.title}</h5>{item.title!==item.originalTitle&&<p className="global-research-original">Original: {item.originalTitle}</p>}<p>{item.description||'Resumo não fornecido pela fonte.'}</p><div className="global-research-news-footer"><span>{item.source} · {item.language}</span><a href={item.link} target="_blank" rel="noreferrer">Abrir fonte <ExternalLink size={12}/></a></div></article>)}</div>
-      <p className="global-equities-data-note">Tradução automática quando disponível. Fonte agregadora: Yahoo Finance RSS. Confirme informações relevantes na publicação original. Notícias podem ter atraso ou não cobrir todos os acontecimentos.</p>
+      <p className="global-equities-data-note">{newsNote} Tradução automática quando disponível. Confirme informações relevantes na publicação original. Notícias podem ter atraso ou não cobrir todos os acontecimentos.</p>
       <div className="global-research-analysis"><div className="global-research-subhead"><div><span className="global-equities-kicker">LEITURA DE INDICADORES</span><h4>Análise contextual disponível</h4></div></div>
         {fundamentalsLoading&&<p>Consultando fatos financeiros reportados…</p>}
         {fundamentalsError&&<p className="global-equities-state">A análise fundamentalista ainda não está disponível para este ticker: {fundamentalsError}</p>}
