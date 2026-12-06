@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
     const quote = result.indicators?.quote?.[0]; const adjusted = result.indicators?.adjclose?.[0]?.adjclose ?? [];
     const raw: RawHistoryPoint[] = result.timestamp.map((timestamp,index)=>({ timestamp,open:quote?.open?.[index],high:quote?.high?.[index],low:quote?.low?.[index],close:quote?.close?.[index],adjustedClose:adjusted[index],volume:quote?.volume?.[index] }));
     const points = normalizeHistorySeries(raw);
+    const uniqueTimestampCount = new Set(raw.filter((point) => Number.isSafeInteger(point.timestamp) && point.timestamp > 0).map((point) => point.timestamp)).size;
     if (!points.length) return NextResponse.json({ message: 'O provedor retornou candles sem preços válidos após a validação.' }, { status: 502 });
     const originalCurrency = result.meta?.currency ?? null;
     const timezone = result.meta?.exchangeTimezoneName ?? 'UTC';
@@ -86,7 +87,7 @@ export async function GET(request: NextRequest) {
       symbol,providerSymbol,period,interval,currency:originalCurrency,displayCurrency:completeBrl?'BRL':originalCurrency,exchange:result.meta?.exchangeName??null,
       price:safe(result.meta?.regularMarketPrice),asOf:result.meta?.regularMarketTime?new Date(result.meta.regularMarketTime*1000).toISOString():points.at(-1)?.time??null,
       points:pointsWithFx,pointCount:pointsWithFx.length,fxSource,fxNote,
-      quality:{complete:points.filter(p=>p.quality==='complete').length,partial:points.filter(p=>p.quality==='partial').length,duplicateTimestampsRemoved:raw.length-points.length},
+      quality:{complete:points.filter(p=>p.quality==='complete').length,partial:points.filter(p=>p.quality==='partial').length,duplicateTimestampsRemoved:raw.length-uniqueTimestampCount,invalidObservationsRemoved:uniqueTimestampCount-points.length},
       source:'Yahoo Finance Chart',sourceUrl:'https://finance.yahoo.com/',
       note:'Série normalizada de uma única fonte. Timestamps duplicados e candles inválidos são descartados; lacunas de negociação não são preenchidas. Fechamento ajustado é separado do fechamento bruto. A conversão histórica para BRL usa taxa de referência por data quando disponível; caso contrário, os valores permanecem na moeda nativa. Cotação e histórico são indicativos, sujeitos à cobertura e atraso do provedor.',
     },{headers:{'Cache-Control':intraday?'public, s-maxage=60, stale-while-revalidate=120':'public, s-maxage=900, stale-while-revalidate=1800'}});
