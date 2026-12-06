@@ -127,3 +127,19 @@
  .global-equities-detail .global-research-chart{height:230px}
  .global-equities-pagination{font-size:9px}
 }
+
+/* Favoritos pessoais das ações globais */
+.global-equities-list-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.global-equities-watch-filter{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer}
+.global-equities-watch-filter.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft,var(--surface-raised))}
+.global-equities-watch-filter span{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:999px;background:var(--surface);color:var(--ink);font-size:10px}
+.global-equities-table-row-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border-bottom:1px solid var(--line);min-width:0}
+.global-equities-table-row-wrap .global-equities-table-row{border-bottom:0;min-width:0}
+.global-equities-row-tools{display:flex;align-items:center;gap:3px;padding:0 9px}
+.global-equities-row-tools button{display:grid;place-items:center;width:30px;height:30px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.global-equities-row-tools button:hover,.global-equities-row-tools button[aria-pressed=true]{border-color:var(--line);background:var(--surface-raised);color:var(--accent)}
+.global-equities-row-tools button:disabled{opacity:.35;cursor:not-allowed}
+.global-equities-list .global-equities-table-head{grid-template-columns:minmax(220px,2fr) minmax(105px,.8fr) minmax(75px,.6fr) minmax(150px,1fr) 110px}
+.global-equities-table-row-wrap .global-equities-table-row{width:100%;grid-template-columns:minmax(220px,2fr) minmax(105px,.8fr) minmax(75px,.6fr) minmax(150px,1fr);text-align:left}
+@media(max-width:760px){.global-equities-list .global-equities-table-head{grid-template-columns:minmax(150px,1.5fr) minmax(95px,.9fr) minmax(65px,.6fr) 92px}.global-equities-table-row-wrap .global-equities-table-row{grid-template-columns:minmax(150px,1.5fr) minmax(95px,.9fr) minmax(65px,.6fr) 92px}.global-equities-row-tools{padding:0 4px;gap:0}.global-equities-row-tools button{width:27px;height:28px}}
+@media(max-width:520px){.global-equities-list-actions{width:100%;justify-content:space-between}.global-equities-list .global-equities-table-head{grid-template-columns:minmax(120px,1.4fr) minmax(88px,.9fr) minmax(62px,.6fr) 70px}.global-equities-table-row-wrap .global-equities-table-row{grid-template-columns:minmax(120px,1.4fr) minmax(88px,.9fr) minmax(62px,.6fr) 70px}.global-equities-table-row-wrap .global-equities-table-row>small{font-size:9px}.global-equities-row-tools button{width:24px;height:27px}}
