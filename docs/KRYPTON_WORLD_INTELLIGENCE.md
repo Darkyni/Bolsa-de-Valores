@@ -13,11 +13,12 @@
 - Authenticated Research Agent workbench with RAG, evidence identifiers, source manifests, citation audit and research-run history.
 - Optional News Intelligence Agent: summary, language, entities, topics and claim-type extraction (factual claim, opinion, forecast).
 - All articles remain `unverified`; extraction is not fact-checking.
-- Eight specialist roles are registered. Research is enabled; News Intelligence is enabled only when a model provider is explicitly configured. The other roles are not yet executable agents.
+- Eight specialist roles are registered. Research has a retrieval path without a model; News Intelligence and Hypothesis generation require an explicitly configured model provider. The remaining five roles are not yet executable agents.
 
 ## Supported initial feeds
 
-- Agência Brasil (official RSS): `https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml`
+- Agência Brasil — Economia: `https://agenciabrasil.ebc.com.br/rss/economia/feed.xml`
+- Agência Brasil — Últimas notícias: `https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml`
 - BBC World: `https://feeds.bbci.co.uk/news/world/rss.xml`
 - Deutsche Welle: `https://rss.dw.com/rdf/rss-en-all`
 - The Guardian World: `https://www.theguardian.com/world/rss`
