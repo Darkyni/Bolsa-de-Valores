@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     await db.from('krypton_ai_audit_events').insert({
       workspace_id: article.workspace_id, owner_user_id: article.owner_user_id,
       event_type: 'news.article_analyzed', entity_type: 'news_article', entity_id: article.id,
-      details: { model: generated.model, claims: analysis.claims.length, entities: analysis.entities.length, verification: 'not_performed' },
+      details: { model: generated.model, usage: generated.usage, claims: analysis.claims.length, entities: analysis.entities.length, verification: 'not_performed' },
     });
     return NextResponse.json({ status: 'analyzed', processed: 1, articleId: article.id, model: generated.model });
   } catch (error) {
