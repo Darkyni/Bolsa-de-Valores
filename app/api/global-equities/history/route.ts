@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     };
     let fxNote = originalCurrency === 'BRL' ? 'Ativo negociado em BRL; nenhuma conversão cambial aplicada.' : 'Conversão histórica para BRL não disponível para esta série; os valores permanecem na moeda original.';
     let fxSource: string | null = null;
-    const pointsWithFx = points.map((point) => ({ ...point, closeBRL: originalCurrency === 'BRL' ? point.close : null as number | null, fxDate: originalCurrency === 'BRL' ? marketDate(point.timestamp) : null as string | null, fxRate: originalCurrency === 'BRL' ? 1 : null as number | null }));
+    const pointsWithFx = points.map((point) => ({ ...point, assetId: symbol, ticker: symbol, currency: originalCurrency, source: 'Yahoo Finance Chart', interval, closeBRL: originalCurrency === 'BRL' ? point.close : null as number | null, fxDate: originalCurrency === 'BRL' ? marketDate(point.timestamp) : null as string | null, fxRate: originalCurrency === 'BRL' ? 1 : null as number | null }));
     if (originalCurrency && originalCurrency !== 'BRL') {
       try {
         const dates = points.map((point) => marketDate(point.timestamp));
