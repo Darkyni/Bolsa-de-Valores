@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 const B3_BDRS = new Set(['BIHA39','BBUG39','BAIQ39','BARY39','BIET39','BCIR39','BGNO39','BGRI39']);
 const finite = (value: unknown): number | null => typeof value === 'number' && Number.isFinite(value) ? value : null;
-type Series = { points: Array<{ date: string; close: number }>; currency: string; source: string; sourceUrl: string; methodology: string };
+type Series = { points: Array<{ date: string; close: number }>; currency: string; source: string; sourceUrl: string; methodology: string; priceBasis: 'adjusted_close' | 'close' };
 
 function timestampOf(value: unknown): number | null {
   if (typeof value === 'number' || (typeof value === 'string' && /^\d+(\.\d+)?$/.test(value))) {
@@ -23,7 +23,7 @@ function timestampOf(value: unknown): number | null {
   return null;
 }
 
-async function fetchYahooSeries(symbol: string, range: '5y' | '1y' | '3mo', b3Listing = false): Promise<{ points: ReturnType<typeof normalizeHistorySeries>; currency: string; timezone: string }> {
+async function fetchYahooSeries(symbol: string, range: '5y' | '1y' | '3mo', b3Listing = false): Promise<{ points: ReturnType<typeof normalizeHistorySeries>; currency: string; timezone: string; priceBasis: 'adjusted_close' | 'close' }> {
   const providerSymbol = B3_BDRS.has(symbol) || b3Listing ? (symbol.endsWith('.SA') ? symbol : symbol + '.SA') : symbol;
   const url = new URL('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(providerSymbol));
   url.searchParams.set('range', range);
@@ -154,7 +154,7 @@ async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchY
     let fxCursor=0; let latestFx: typeof yahooFx.rates[number] | null=null;
     const converted=native.map(point=>{
       while(fxCursor<yahooFx.rates.length&&yahooFx.rates[fxCursor].date<=point.date)latestFx=yahooFx.rates[fxCursor++];
-      return latestFx?{date:point.date,close:point.close*latestFx.rate}:null;
+      const ageDays = latestFx ? (Date.parse(point.date + 'T00:00:00Z') - Date.parse(latestFx.date + 'T00:00:00Z')) / 86400000 : Infinity;\n      return latestFx && ageDays >= 0 && ageDays <= 7 ? {date:point.date,close:point.close*latestFx.rate}:null;
     });
     if(converted.every((point):point is {date:string;close:number}=>point!==null)) return {points:converted,currency:'BRL',fxNote:'Fechamentos ajustados convertidos para BRL com série histórica diária '+base+'/BRL do Yahoo Finance. Câmbio indicativo, não executável.'};
   }
@@ -188,7 +188,7 @@ async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchY
     let latest: typeof rates[number] | null=null;
     const converted = native.map(point=>{
       while(rateCursor<rates.length&&rates[rateCursor].date<=point.date) latest=rates[rateCursor++];
-      return latest ? {date:point.date,close:point.close*latest.rate} : null;
+      const ageDays = latest ? (Date.parse(point.date + 'T00:00:00Z') - Date.parse(latest.date + 'T00:00:00Z')) / 86400000 : Infinity;\n      return latest && ageDays >= 0 && ageDays <= 7 ? {date:point.date,close:point.close*latest.rate} : null;
     });
     if (converted.every((point):point is {date:string;close:number}=>point!==null)) {
       return {points:converted,currency:'BRL',fxNote:'Fechamentos ajustados convertidos para BRL com taxas históricas diárias do Frankfurter em blocos de até 330 dias (último dia útil anterior quando necessário). Não representa câmbio executável.'};
@@ -228,7 +228,7 @@ export async function GET(request: NextRequest) {
     if (points.length < 20) {
       return NextResponse.json({status:'insufficient_data',symbol,message:'São necessárias pelo menos 20 observações válidas; a fonte retornou apenas '+points.length+'.',analysis:null},{headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=600'}});
     }
-    const analysis=calculateQuantitativeAnalysis({symbol,points,source,sourceUrl,methodology});
+    const analysis=calculateQuantitativeAnalysis({symbol,points,source,sourceUrl,methodology,priceBasis});
     return NextResponse.json({status:'ok',analysis:{...analysis,analysisCurrency:currency}},{headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=600'}});
   } catch(error) {
     return NextResponse.json({status:'provider_unavailable',message:error instanceof Error?error.message:'Falha ao consultar fontes históricas.',analysis:null},{status:502,headers:{'Cache-Control':'no-store'}});
