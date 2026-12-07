@@ -74,6 +74,7 @@ async function generateWithGemini(config: Extract<ProviderConfig, { provider: 'g
     output_text?: string;
     usage?: { total_input_tokens?: unknown; total_output_tokens?: unknown; total_tokens?: unknown };
   };
+  if (payload.status && payload.status !== 'completed') throw new Error('MODEL_INCOMPLETE_RESPONSE');
   const outputText = payload.output_text || (payload.steps || [])
     .filter((step) => step.type === 'model_output')
     .flatMap((step) => step.content || [])
