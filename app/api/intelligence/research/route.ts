@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
       answer = 'A pesquisa foi registrada e a recuperação de memória foi executada. Não foi gerada uma resposta por IA nesta execução. Consulte as evidências recuperadas abaixo e configure um provedor compatível para habilitar síntese generativa.';
     }
     const allowedIds = new Set(sources.map(source => source.id));
-    const citedIds = [...new Set(Array.from(answer.matchAll(/\\[([MN]\\d+)\\]/g), match => match[1]))];
+    const citedIds = [...new Set(Array.from(answer.matchAll(/\[([MN]\d+)\]/g), match => match[1]))];
     const invalidCitations = citedIds.filter(id => !allowedIds.has(id));
     if (invalidCitations.length) limitations.push('A resposta contém identificadores de evidência inexistentes; as citações precisam de revisão.');
     if (provider.configured && sources.length && citedIds.length === 0) limitations.push('A resposta não apresentou citações explícitas às evidências recuperadas.');
