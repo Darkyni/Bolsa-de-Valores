@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isAuthorizedCronRequest } from '@/lib/intelligence/cron-auth';
 import { generateKryptonText, getKryptonProviderStatus } from '@/lib/intelligence/provider';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 10;
@@ -36,7 +37,7 @@ function parseAnalysis(raw: string) {
   return { summary, claims, entities, topics, language };
 }
 export async function POST(req: NextRequest) {
-  if (!authorized(req)) return NextResponse.json({ message: 'Não autorizado.' }, { status: 401 });
+  if (!isAuthorizedCronRequest(req.headers.get('authorization'), process.env.KRYPTON_CRON_SECRET)) return NextResponse.json({ message: 'Não autorizado.' }, { status: 401 });
   if (!getKryptonProviderStatus().configured) return NextResponse.json({ status: 'waiting_for_model', processed: 0 });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
