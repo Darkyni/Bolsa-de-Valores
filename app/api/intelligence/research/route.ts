@@ -58,8 +58,8 @@ export async function POST(req: NextRequest) {
       date?: string | null;
       excerpt: string;
     }> = [
-      ...memory.map((item, index) => ({ id: `M${index + 1}`, type: 'memory', title: item.title, verification: item.verification_status, refs: item.source_refs, date: item.observed_at, excerpt: item.content.slice(0, 1800) })),
-      ...news.map((item, index) => ({ id: `N${index + 1}`, type: 'news', title: item.title, url: item.url, publisher: item.publisher, verification: item.verification_status, date: item.published_at, excerpt: (item.description || '').slice(0, 1800) })),
+      ...memory.map((item, index) => ({ id: `M${index + 1}`, type: 'memory' as const, title: item.title, verification: item.verification_status, refs: item.source_refs, date: item.observed_at, excerpt: item.content.slice(0, 1800) })),
+      ...news.map((item, index) => ({ id: `N${index + 1}`, type: 'news' as const, title: item.title, url: item.url, publisher: item.publisher, verification: item.verification_status, date: item.published_at, excerpt: (item.description || '').slice(0, 1800) })),
     ];
     const provider = getKryptonProviderStatus();
     let answer = '';
