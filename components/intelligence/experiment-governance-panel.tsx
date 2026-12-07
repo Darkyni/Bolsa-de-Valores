@@ -16,7 +16,7 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
   const [datasetVersion, setDatasetVersion] = useState('');
   const [datasetReference, setDatasetReference] = useState('');
   const [experiment, setExperiment] = useState<Experiment | null>(null);
-  const [observations, setObservations] = useState('[\n  { "caseId": "case-001", "baselineScore": 0.70, "candidateScore": 0.75 },\n  { "caseId": "case-002", "baselineScore": 0.65, "candidateScore": 0.68 }\n]');
+  const [observations, setObservations] = useState('[]');
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -84,7 +84,7 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
     {experiment ? <div style={{ borderTop: '1px solid var(--border)', marginTop: 14, paddingTop: 14 }}>
       <strong>Protocolo registrado · {experiment.name}</strong>
       <p><small>ID: {experiment.id} · Estado: {experiment.status} · mínimo estatístico: 30 casos</small></p>
-      <label>Resultados pareados em JSON (mesmos casos para baseline e candidato; notas entre 0 e 1)</label>
+      <label>Resultados pareados em JSON — mínimo de 30 casos distintos, mesmos casos no baseline e candidato; notas entre 0 e 1</label>
       <textarea rows={9} value={observations} onChange={e => setObservations(e.target.value)} style={{ width: '100%', fontFamily: 'monospace' }}/>
       <button className="secondary-button" type="button" disabled={busy} onClick={submitResults}>{busy ? 'Avaliando…' : 'Registrar resultados e avaliar'}</button>
     </div> : null}
