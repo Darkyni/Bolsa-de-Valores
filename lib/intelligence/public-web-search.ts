@@ -29,8 +29,13 @@ function tag(block: string, name: string): string | null {
   return match?.[1] ? decodeXml(match[1]) : null;
 }
 
-/** Free public Google News RSS search. Results are leads, not independently verified facts. */
+/** Free public web retrieval: Wikipedia for general background and Google News RSS for current coverage. */
 export async function searchPublicWeb(query: string, limit = 8): Promise<PublicWebResult[]> {
+  const [encyclopedia, news] = await Promise.all([searchWikipedia(query).catch(() => []), searchGoogleNews(query, limit).catch(() => [])]);
+  return [...encyclopedia, ...news].slice(0, Math.max(1, Math.min(limit, 12))).map((item, index) => ({ ...item, id: (item.id.startsWith('E') ? 'E' : 'W') + (index + 1) }));
+}
+
+async function searchGoogleNews(query: string, limit: number): Promise<PublicWebResult[]> {
   const url = new URL('https://news.google.com/rss/search');
   url.searchParams.set('q', query.slice(0, 180));
   url.searchParams.set('hl', 'pt-BR');
