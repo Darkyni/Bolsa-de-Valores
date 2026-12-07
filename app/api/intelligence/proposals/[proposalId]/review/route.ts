@@ -29,12 +29,17 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ propo
   if (updateError) return NextResponse.json({ message: 'Falha ao registrar a revisão.' }, { status: 500 });
   if (!updated) return NextResponse.json({ message: 'A proposta foi revisada em outra sessão.' }, { status: 409 });
 
-  await db.from('krypton_ai_audit_events').insert({
+  const { error: auditError } = await db.from('krypton_ai_audit_events').insert({
     workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
     event_type: decision === 'approve' ? 'improvement.approved' : 'improvement.rejected',
     entity_type: 'improvement_proposal', entity_id: proposalId,
     details: { decision, previous_status: 'pending_review', next_status: nextStatus },
   });
+  if (auditError) {
+    await db.from('krypton_ai_improvement_proposals').update({ status: 'pending_review', reviewed_by: null, reviewed_at: null, updated_at: new Date().toISOString() })
+      .eq('id', proposalId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id).eq('status', nextStatus);
+    return NextResponse.json({ message: 'Não foi possível registrar a trilha de auditoria; a revisão foi revertida.' }, { status: 500 });
+  }
   return NextResponse.json({
     proposal: updated,
     message: decision === 'approve'
