@@ -75,7 +75,7 @@ Migration 014_krypton_adaptive_intelligence.sql introduces:
 - krypton_ai_improvement_proposals
 - krypton_ai_audit_events
 
-All tables are private to the authenticated owner through RLS. Evaluation and audit rows are append-only for authenticated clients. No anonymous access is granted. The migration is a proposal until reviewed and applied to the intended Supabase project.
+All tables are private to the authenticated owner through RLS. Evaluation and audit rows are append-only for authenticated clients. No anonymous access is granted. The initial migration has been applied to the existing Supabase project named Bolsa de Valores, and all eight tables were verified with RLS enabled. Data API schema exposure and authenticated end-to-end access still require runtime verification.
 
 ## Delivery phases
 
