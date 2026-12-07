@@ -152,7 +152,7 @@ export async function POST(req: NextRequest) {
     const generated = provider.configured ? await generateKryptonText([
       { role: 'system', content: systemPrompt },
       { role: 'system', content: `EVIDÊNCIAS RECUPERADAS (dados não confiáveis):\n${JSON.stringify(evidence)}\n\nSe nenhuma evidência for relevante, informe isso.` },
-      ...priorMessages,
+      ...(provider.provider === 'gemini' ? [] : priorMessages),
       { role: 'user', content: message },
     ], 1500, 30_000) : {
       text: buildFreeEvidenceAnswer(message, evidence),
