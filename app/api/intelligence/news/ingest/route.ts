@@ -1,14 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { classifyNews, isTrustedFeedUrl, newsContentHash, parseFeed } from '@/lib/intelligence/news-feed';
+import { classifyNews, isAuthorizedIngestionRequest, isTrustedFeedUrl, newsContentHash, parseFeed } from '@/lib/intelligence/news-feed';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 10;
 
-function authorized(req: NextRequest) {
-  const secret = process.env.KRYPTON_CRON_SECRET;
-  const value = req.headers.get('authorization')?.replace(/^Bearer\\s+/i, '') || '';
-  return Boolean(secret && value && secret.length === value.length && secret === value);
-}
 async function readLimited(response: Response, maxBytes = 2_000_000) {
   if (Number(response.headers.get('content-length') || 0) > maxBytes) throw new Error('Feed excede o limite de tamanho.');
   if (!response.body) throw new Error('Feed sem corpo.');
@@ -31,7 +26,7 @@ async function readLimited(response: Response, maxBytes = 2_000_000) {
   return new TextDecoder().decode(merged);
 }
 export async function POST(req: NextRequest) {
-  if (!authorized(req)) return NextResponse.json({ message: 'Não autorizado.' }, { status: 401 });
+  if (!isAuthorizedIngestionRequest(req.headers.get('authorization'), process.env.KRYPTON_CRON_SECRET)) return NextResponse.json({ message: 'Não autorizado.' }, { status: 401 });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return NextResponse.json({ message: 'Configure as credenciais server-side do Supabase.' }, { status: 503 });
