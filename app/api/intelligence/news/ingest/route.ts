@@ -5,11 +5,6 @@ import { classifyNews, isTrustedFeedUrl, newsContentHash, parseFeed } from '@/li
 export const dynamic = 'force-dynamic';
 export const maxDuration = 10;
 
-function authorized(req: NextRequest) {
-  const secret = process.env.KRYPTON_CRON_SECRET;
-  const value = req.headers.get('authorization')?.replace(/^Bearer\\s+/i, '') || '';
-  return Boolean(secret && value && secret.length === value.length && secret === value);
-}
 async function readLimited(response: Response, maxBytes = 2_000_000) {
   if (Number(response.headers.get('content-length') || 0) > maxBytes) throw new Error('Feed excede o limite de tamanho.');
   if (!response.body) throw new Error('Feed sem corpo.');
