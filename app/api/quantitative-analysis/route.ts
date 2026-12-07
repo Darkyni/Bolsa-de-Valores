@@ -23,8 +23,8 @@ function timestampOf(value: unknown): number | null {
   return null;
 }
 
-async function fetchYahooSeries(symbol: string, range: '1y' | '3mo'): Promise<{ points: ReturnType<typeof normalizeHistorySeries>; currency: string; timezone: string }> {
-  const providerSymbol = B3_BDRS.has(symbol) ? symbol + '.SA' : symbol.endsWith('.SA') ? symbol : symbol + '.SA';
+async function fetchYahooSeries(symbol: string, range: '1y' | '3mo', b3Listing = false): Promise<{ points: ReturnType<typeof normalizeHistorySeries>; currency: string; timezone: string }> {
+  const providerSymbol = B3_BDRS.has(symbol) || b3Listing ? (symbol.endsWith('.SA') ? symbol : symbol + '.SA') : symbol;
   const url = new URL('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(providerSymbol));
   url.searchParams.set('range', range);
   url.searchParams.set('interval', '1d');
@@ -111,7 +111,7 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
   } catch (error) {
     brapiError = error instanceof Error ? error.message : 'Falha na brapi.dev.';
   }
-  const fallback = await fetchYahooSeries(symbol, '3mo');
+  const fallback = await fetchYahooSeries(symbol, '3mo', true);
   return {
     points: fallback.points.map(point => ({ date: point.time.slice(0,10), close: point.adjustedClose ?? point.close })),
     currency: fallback.currency,
