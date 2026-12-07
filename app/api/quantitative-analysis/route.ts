@@ -127,7 +127,7 @@ async function fetchYahooFxSeries(base: string): Promise<{base:string;rates:Arra
   const url = new URL('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(symbol));
   url.searchParams.set('range','5y');
   url.searchParams.set('interval','1d');
-  const response = await fetch(url,{headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 KryptonFinance/1.0'},cache:'no-store',signal:AbortSignal.timeout(3500)});
+  const response = await fetch(url,{headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 KryptonFinance/1.0'},cache:'no-store',signal:AbortSignal.timeout(2500)});
   if (!response.ok) throw new Error('Yahoo FX respondeu HTTP ' + response.status);
   const payload = await response.json() as {chart?:{error?:{description?:string}|null;result?:Array<{meta?:{exchangeTimezoneName?:string};timestamp?:number[];indicators?:{quote?:Array<{close?:Array<number|null>}>}}> | null}};
   if (payload.chart?.error) throw new Error(payload.chart.error.description ?? 'Yahoo FX indisponível.');
