@@ -5,6 +5,7 @@ import { normalizeProviderCurrency, scaleProviderPrice } from '@/lib/market-data
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 const B3_BDRS = new Set(['BIHA39','BBUG39','BAIQ39','BARY39','BIET39','BCIR39','BGNO39','BGRI39']);
 const finite = (value: unknown): number | null => typeof value === 'number' && Number.isFinite(value) ? value : null;
