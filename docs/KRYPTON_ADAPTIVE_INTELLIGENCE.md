@@ -188,3 +188,8 @@ The proposal remains `pending_review`; this transaction does not approve or exec
 - Chat, research, hypothesis generation and news-analysis audit events persist the reported usage alongside the model identifier.
 - Authenticated `GET /api/intelligence/usage?workspaceId=...` aggregates the last 30 days of owner-scoped model events and token counts. The Intelligence hub displays requests, input/output tokens and per-model totals.
 - Providers that omit usage metadata are counted as unmetered requests. The dashboard intentionally does not estimate USD cost because pricing differs by provider, model, cache tier and token type; no price is fabricated.
+
+
+## Zero-cost operating mode
+
+When no external model provider is configured, the authenticated chat remains available in `free_evidence` mode. It performs owner-scoped PostgreSQL full-text retrieval over the user's existing memory and news records, then displays the retrieved source excerpts and identifiers. It does not generate a semantic synthesis, browse the live web, or claim model reasoning. This mode requires no model API key and creates no model-provider usage charges; it still consumes the existing Supabase database quota. If a model provider is later enabled, it is an optional enhancement and must remain explicitly configured by an administrator. No paid provider, gateway, credit purchase, or subscription is required for the free mode.
