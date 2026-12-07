@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const FII_SYMBOLS = [
   'MXRF11','HGLG11','KNRI11','XPML11','VISC11','HGBS11','XPLG11','BTLG11','LVBI11','BRCO11',
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
   const tasks = [
     { id: 'economic-indicators', path: '/api/economic-indicators' },
     { id: 'exchange-rates', path: '/api/market-data/fx?base=USD&quotes=BRL,EUR,GBP,JPY' },
-    { id: 'equities', path: '/api/market-data/equities?limit=120&sortBy=volume&sortOrder=desc' },
+    { id: 'equities', path: '/api/market-data/equities?limit=40&sortBy=volume&sortOrder=desc' },
     { id: 'fii-catalog', path: '/api/market-data/catalog?class=fii&page=1' },
     { id: 'fii-indicators', path: '/api/market-data/fii/indicators?symbols=' + FII_SYMBOLS.join(',') },
     { id: 'crypto-quotes', path: '/api/market-data/quotes?class=crypto&symbols=' + CRYPTO_SYMBOLS.join(',') },
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
       const response = await fetch(new URL(task.path, origin), {
         headers: { Accept: 'application/json', 'User-Agent': 'FinanceIntelligence-CacheWarmer/1.0' },
         cache: 'no-store',
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.timeout(55_000),
       });
       return {
         id: task.id,
@@ -71,10 +72,10 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     status: succeeded === checks.length ? 'ok' : succeeded > 0 ? 'partial' : 'error',
     generatedAt: new Date().toISOString(),
-    scheduler: 'GitHub Actions · intervalo programado de 5 minutos',
+    scheduler: 'Vercel Cron · execução diária no plano gratuito',
     summary: { total: checks.length, succeeded, failed: checks.length - succeeded },
     checks,
-    note: 'A execução prepara caches e verifica a disponibilidade das fontes. A frequência real de cada indicador continua limitada à publicação do respectivo provedor.',
+    note: 'A execução diária prepara caches e verifica a disponibilidade das fontes. Não representa monitoramento em tempo real; a frequência real de cada indicador continua limitada à publicação do respectivo provedor.',
   }, {
     status: succeeded > 0 ? 200 : 503,
     headers: { 'Cache-Control': 'no-store' },

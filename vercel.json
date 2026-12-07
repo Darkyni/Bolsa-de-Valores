@@ -3,6 +3,14 @@
     {
       "path": "/api/cron/investor-snapshots",
       "schedule": "55 23 * * *"
+    },
+    {
+      "path": "/api/cron/krypton-world-news",
+      "schedule": "10 7 * * *"
+    },
+    {
+      "path": "/api/refresh",
+      "schedule": "10 6 * * *"
     }
   ]
 }

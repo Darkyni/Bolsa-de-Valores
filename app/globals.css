@@ -6131,3 +6131,14 @@ body { font-family:var(--sans,"DM Sans",sans-serif)!important; font-size:14px; }
 :root[data-theme="night"] .ki-detail-grid article,
 :root[data-theme="night"] .ki-projection-card { background:#292033; border-color:#493854; }
 :root[data-theme="night"] .ki-history-row { border-color:#493854; }
+
+
+/* Krypton Adaptive Intelligence */
+.intelligence-metrics-grid,.intelligence-module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.intelligence-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.intelligence-status{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid var(--line);color:var(--muted);font-size:10px;letter-spacing:.04em}
+.intelligence-input{width:100%;max-width:420px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);padding:11px 12px;font:12px var(--sans)}
+.intelligence-primary-button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--surface);font:600 11px var(--sans);cursor:pointer}
+.intelligence-primary-button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:900px){.intelligence-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.intelligence-metrics-grid,.intelligence-module-grid{grid-template-columns:1fr}.intelligence-status{white-space:normal}}
