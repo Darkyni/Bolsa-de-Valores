@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyNews, isTrustedFeedUrl, newsContentHash, parseFeed } from '../lib/intelligence/news-feed';
+import { classifyNews, detectNewsLanguage, isTrustedFeedUrl, newsContentHash, parseFeed } from '../lib/intelligence/news-feed';
 
 describe('Krypton news feed utilities',()=>{
   it('only accepts HTTPS feeds from approved publishers',()=>{
@@ -19,6 +19,11 @@ describe('Krypton news feed utilities',()=>{
   });
   it('rejects XML with a document type declaration',()=>{
     expect(parseFeed('<!DOCTYPE rss [<!ENTITY x "x">]><rss/>','https://feeds.bbci.co.uk/news/world/rss.xml')).toEqual([]);
+  });
+  it('detects common languages conservatively and leaves ambiguous text unknown',()=>{
+    expect(detectNewsLanguage('The government says the market is changing',null)).toBe('en');
+    expect(detectNewsLanguage('O governo brasileiro anuncia nova política para a economia',null)).toBe('pt');
+    expect(detectNewsLanguage('zzqxx 123',null)).toBe('und');
   });
   it('classifies topical news and creates stable URL fingerprints',()=>{
     expect(classifyNews('Banco Central mantém juros',null)).toContain('economia');
