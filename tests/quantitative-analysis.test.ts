@@ -33,8 +33,26 @@ describe('quantitative analysis engine', () => {
     expect(result.indicators.macd).not.toBeNull();
     expect(result.scenarios.map(item => item.horizon)).toEqual(['1 mês', '3 meses', '6 meses', '1 ano']);
     expect(result.dataScore).toBeNull();
+    expect(result.technicalScore).toBeGreaterThanOrEqual(0);
+    expect(result.technicalScore).toBeLessThanOrEqual(100);
+    expect(result.technicalScoreLabel).toBe('Muito altista');
+    expect(result.technicalScoreCoverage).toBe(100);
     expect(result.historyStart).toBe('2025-01-01');
     expect(result.historyEnd).toBe(series(260, index => 100 + index).at(-1)?.date);
+  });
+
+  it('calculates a bearish technical score for a sustained declining series', () => {
+    const result = analyze(series(260, index => 500 - index * 0.8));
+    expect(result.technicalScore).not.toBeNull();
+    expect(result.technicalScore!).toBeLessThan(50);
+    expect(result.technicalScoreLabel).toMatch(/baixista/i);
+    expect(result.technicalScoreReason).toContain('não é nota fundamentalista');
+  });
+
+  it('does not invent a technical score when the sample is too short', () => {
+    const result = analyze(series(25, index => 50 + index));
+    expect(result.technicalScore).toBeNull();
+    expect(result.technicalScoreLabel).toBe('Amostra insuficiente');
   });
 
   it('does not manufacture long moving averages or scenarios for short histories', () => {
