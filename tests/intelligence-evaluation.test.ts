@@ -12,6 +12,25 @@ describe('paired intelligence benchmark evaluation', () => {
     expect(result.decision).toBe('candidate_better');
     expect(result.sampleSize).toBe(40);
     expect(result.confidenceInterval95.lower).toBeGreaterThan(0.01);
+    expect(result.confidenceIntervalMethod).toBe('student_t_95_paired');
+  });
+
+  it('uses the two-sided 95% Student-t critical value at 29 degrees of freedom', () => {
+    const observations = Array.from({ length: 30 }, (_, index) => ({
+      caseId: `case-${index}`,
+      baselineScore: 0.5,
+      candidateScore: 0.5 + (index % 2 === 0 ? 0.1 : -0.1),
+    }));
+    expect(evaluatePairedBenchmark(observations).confidenceCriticalValue95).toBeCloseTo(2.045, 3);
+  });
+
+  it('approaches the normal critical value as the sample grows', () => {
+    const observations = Array.from({ length: 10000 }, (_, index) => ({
+      caseId: `case-${index}`,
+      baselineScore: 0.5,
+      candidateScore: 0.5 + (index % 2 === 0 ? 0.1 : -0.1),
+    }));
+    expect(evaluatePairedBenchmark(observations).confidenceCriticalValue95).toBeCloseTo(1.96, 2);
   });
 
   it('does not promote a candidate when the sample is too small', () => {
