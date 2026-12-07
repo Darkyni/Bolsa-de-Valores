@@ -4,7 +4,7 @@ import { isAuthorizedCronRequest } from '@/lib/intelligence/cron-auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { classifyNews, detectNewsLanguage, isTrustedFeedUrl, newsContentHash, parseFeed } from '@/lib/intelligence/news-feed';
 export const dynamic = 'force-dynamic';
-export const maxDuration = 10;
+export const maxDuration = 60;
 
 async function readLimited(response: Response, maxBytes = 2_000_000) {
   if (Number(response.headers.get('content-length') || 0) > maxBytes) throw new Error('Feed excede o limite de tamanho.');
@@ -28,7 +28,7 @@ async function readLimited(response: Response, maxBytes = 2_000_000) {
   return new TextDecoder().decode(merged);
 }
 export async function POST(req: NextRequest) {
-  const isCron = isAuthorizedCronRequest(req.headers.get('authorization'), process.env.KRYPTON_CRON_SECRET);
+  const isCron = isAuthorizedCronRequest(req.headers.get('authorization'), process.env.KRYPTON_CRON_SECRET || process.env.CRON_SECRET);
   let manualUserId: string | null = null;
   let manualSourceId: string | null = null;
   if (!isCron) {
@@ -63,11 +63,13 @@ export async function POST(req: NextRequest) {
     if ((count || 0) >= 5) return NextResponse.json({ message: 'Limite de 5 coletas manuais a cada 10 minutos.' }, { status: 429 });
   }
   const nowMs = Date.now();
-  const selectedSource = manualUserId
-    ? sources?.[0]
-    : (sources || []).find(item => !item.last_fetched_at || nowMs - new Date(item.last_fetched_at).getTime() >= item.poll_interval_minutes * 60_000);
+  const selectedSources = manualUserId
+    ? (sources?.[0] ? [sources[0]] : [])
+    : (sources || []).filter(item =>
+        !item.last_fetched_at || nowMs - new Date(item.last_fetched_at).getTime() >= item.poll_interval_minutes * 60_000,
+      ).slice(0, 5);
   const results: Array<{ sourceId: string; fetched: number; inserted: number; memoryRecords: number; error?: string }> = [];
-  for (const source of selectedSource ? [selectedSource] : []) {
+  for (const source of selectedSources) {
     let fetched = 0;
     let inserted = 0;
     let memoryRecords = 0;
