@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/krypton-world-news",
       "schedule": "10 7 * * *"
+    },
+    {
+      "path": "/api/refresh",
+      "schedule": "10 6 * * *"
     }
   ]
 }
