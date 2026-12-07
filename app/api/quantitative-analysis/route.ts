@@ -123,30 +123,48 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
 
 async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchYahooSeries>>): Promise<{ points: Array<{date:string;close:number}>; currency:string; fxNote:string }> {
   const base = series.currency;
-  const native = series.points.map(point => ({ date: new Intl.DateTimeFormat('en-CA',{timeZone:series.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(point.timestamp * 1000)), close: point.adjustedClose ?? point.close }));
+  const native = series.points.map(point => ({
+    date: new Intl.DateTimeFormat('en-CA',{timeZone:series.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(point.timestamp * 1000)),
+    close: point.adjustedClose ?? point.close,
+  }));
   if (base === 'BRL') return { points: native, currency: 'BRL', fxNote: 'Ativo negociado em BRL; sem conversão cambial.' };
   const first = new Date(native[0].date + 'T00:00:00Z');
   first.setUTCDate(first.getUTCDate() - 7);
-  const fxUrl = new URL('https://api.frankfurter.dev/v2/rates');
-  fxUrl.searchParams.set('base', base);
-  fxUrl.searchParams.set('quotes', 'BRL');
-  fxUrl.searchParams.set('from', first.toISOString().slice(0,10));
-  fxUrl.searchParams.set('to', native.at(-1)!.date);
+  const lastDate = native.at(-1)!.date;
+  const ranges: Array<{from:string;to:string}> = [];
+  let cursor = new Date(first);
+  const end = new Date(lastDate + 'T00:00:00Z');
+  while (cursor <= end) {
+    const chunkEnd = new Date(cursor);
+    chunkEnd.setUTCDate(chunkEnd.getUTCDate() + 330);
+    if (chunkEnd > end) chunkEnd.setTime(end.getTime());
+    ranges.push({from:cursor.toISOString().slice(0,10),to:chunkEnd.toISOString().slice(0,10)});
+    cursor = new Date(chunkEnd);
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
   try {
-    const response = await fetch(fxUrl, { headers:{Accept:'application/json'}, cache:'no-store', signal:AbortSignal.timeout(3500) });
-    if (!response.ok) throw new Error('Frankfurter respondeu HTTP ' + response.status);
-    const rows = await response.json() as Array<{date:string;base:string;quote:string;rate:number}>;
-    const rates = rows.filter(row=>row.base===base&&row.quote==='BRL'&&Number.isFinite(row.rate)&&row.rate>0).sort((a,b)=>a.date.localeCompare(b.date));
-    let cursor=0; let latest: typeof rates[number] | null=null;
+    const chunks = await Promise.all(ranges.map(async range => {
+      const fxUrl = new URL('https://api.frankfurter.dev/v2/rates');
+      fxUrl.searchParams.set('base', base);
+      fxUrl.searchParams.set('quotes', 'BRL');
+      fxUrl.searchParams.set('from', range.from);
+      fxUrl.searchParams.set('to', range.to);
+      const response = await fetch(fxUrl, {headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(3500)});
+      if (!response.ok) throw new Error('Frankfurter respondeu HTTP ' + response.status);
+      return await response.json() as Array<{date:string;base:string;quote:string;rate:number}>;
+    }));
+    const rates = chunks.flat().filter(row=>row.base===base&&row.quote==='BRL'&&Number.isFinite(row.rate)&&row.rate>0).sort((a,b)=>a.date.localeCompare(b.date));
+    let rateCursor=0;
+    let latest: typeof rates[number] | null=null;
     const converted = native.map(point=>{
-      while(cursor<rates.length&&rates[cursor].date<=point.date) latest=rates[cursor++];
+      while(rateCursor<rates.length&&rates[rateCursor].date<=point.date) latest=rates[rateCursor++];
       return latest ? {date:point.date,close:point.close*latest.rate} : null;
     });
     if (converted.every((point):point is {date:string;close:number}=>point!==null)) {
-      return {points:converted,currency:'BRL',fxNote:'Fechamentos ajustados convertidos para BRL com taxa histórica diária do Frankfurter (último dia útil anterior quando necessário). Não representa câmbio executável.'};
+      return {points:converted,currency:'BRL',fxNote:'Fechamentos ajustados convertidos para BRL com taxas históricas diárias do Frankfurter em blocos de até 330 dias (último dia útil anterior quando necessário). Não representa câmbio executável.'};
     }
-  } catch { /* Keep the complete series in its native currency; never substitute today's FX. */ }
-  return {points:native,currency:base,fxNote:'Conversão histórica para BRL indisponível; análise mantida na moeda original para evitar aplicar câmbio atual ao passado.'};
+  } catch { /* Never substitute today's FX for missing historical rates. */ }
+  return {points:native,currency:base,fxNote:'Conversão histórica para BRL indisponível em toda a janela; análise mantida na moeda original para evitar aplicar câmbio atual ao passado.'};
 }
 
 export async function GET(request: NextRequest) {
