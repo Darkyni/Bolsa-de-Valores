@@ -108,7 +108,7 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 - Isolated execution workers, quotas, timeouts and dataset snapshots.
 - Benchmark and evaluation harness with versioned baselines.
 
-### Phase 4 — controlled adaptation
+### Phase 5 — controlled adaptation
 - Error taxonomy, regression analysis and improvement proposals.
 - Human approval, staged rollout, monitoring and rollback.
 - Optional fine-tuning only if justified by evaluation.
