@@ -19,9 +19,18 @@ export async function POST(req: NextRequest) {
   const metricName = typeof body?.metricName === 'string' ? body.metricName.trim().slice(0, 120) : '';
   const baselineVersion = typeof body?.baselineVersion === 'string' ? body.baselineVersion.trim().slice(0, 120) : '';
   const candidateVersion = typeof body?.candidateVersion === 'string' ? body.candidateVersion.trim().slice(0, 120) : '';
-  const datasetManifest = Array.isArray(body?.datasetManifest) ? body.datasetManifest.slice(0, 20) : [];
+  const rawManifest = Array.isArray(body?.datasetManifest) ? body.datasetManifest.slice(0, 20) : [];
+  const datasetManifest = rawManifest.flatMap((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return [];
+    const value = item as Record<string, unknown>;
+    if (typeof value.name !== 'string' || typeof value.version !== 'string' || typeof value.reference !== 'string') return [];
+    const name = value.name.trim().slice(0, 160);
+    const version = value.version.trim().slice(0, 80);
+    const reference = value.reference.trim().slice(0, 500);
+    return name && version && reference ? [{ name, version, reference }] : [];
+  });
   const approved = body?.humanApproved === true;
-  if (!workspaceId || !hypothesisId || name.length < 4 || !TYPES.includes(experimentType as typeof TYPES[number]) || !metricName || !baselineVersion || !candidateVersion || !datasetManifest.length || !approved) {
+  if (!workspaceId || !hypothesisId || name.length < 4 || !TYPES.includes(experimentType as typeof TYPES[number]) || !metricName || !baselineVersion || !candidateVersion || baselineVersion === candidateVersion || !datasetManifest.length || datasetManifest.length !== rawManifest.length || !approved) {
     return NextResponse.json({ message: 'Informe hipótese, nome, tipo, métrica, versões, dataset e confirme a aprovação humana.' }, { status: 400 });
   }
   const { data: hypothesis, error: hypothesisError } = await db.from('krypton_ai_hypotheses')
@@ -43,16 +52,22 @@ export async function POST(req: NextRequest) {
     execution_mode: 'manual_result_submission',
     note: 'No code is executed by this API. Results must come from a controlled, reproducible external run.',
   };
+  const { data: claimed, error: updateError } = await db.from('krypton_ai_hypotheses')
+    .update({ status: 'testing', updated_at: new Date().toISOString() })
+    .eq('id', hypothesisId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id).eq('status', 'proposed')
+    .select('id').maybeSingle();
+  if (updateError) return NextResponse.json({ message: 'Falha ao aprovar hipótese.' }, { status: 500 });
+  if (!claimed) return NextResponse.json({ message: 'A hipótese já foi aprovada ou mudou de estado.' }, { status: 409 });
+
   const { data: experiment, error: insertError } = await db.from('krypton_ai_experiments').insert({
     workspace_id: workspaceId, owner_user_id: user.id, hypothesis_id: hypothesisId,
     name, experiment_type: experimentType, protocol, dataset_manifest: datasetManifest, status: 'planned',
   }).select('id,name,experiment_type,protocol,dataset_manifest,status,created_at').single();
-  if (insertError || !experiment) return NextResponse.json({ message: 'Não foi possível criar o protocolo.' }, { status: 500 });
-
-  const { error: updateError } = await db.from('krypton_ai_hypotheses')
-    .update({ status: 'testing', updated_at: new Date().toISOString() })
-    .eq('id', hypothesisId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id).eq('status', 'proposed');
-  if (updateError) return NextResponse.json({ message: 'Protocolo criado, mas a atualização da hipótese falhou. Contate o administrador.' }, { status: 500 });
+  if (insertError || !experiment) {
+    await db.from('krypton_ai_hypotheses').update({ status: 'proposed', updated_at: new Date().toISOString() })
+      .eq('id', hypothesisId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id).eq('status', 'testing');
+    return NextResponse.json({ message: 'Não foi possível criar o protocolo.' }, { status: 500 });
+  }
 
   await db.from('krypton_ai_audit_events').insert({
     workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
