@@ -4,6 +4,7 @@ import { BrainCircuit, Database, FlaskConical, Lightbulb, SearchCheck, ShieldChe
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { IntelligenceWorkspaceSetup } from '@/components/intelligence/intelligence-workspace-setup';
 import { ResearchWorkbench } from '@/components/intelligence/research-workbench';
+import { ChatInterface } from '@/components/intelligence/chat-interface';
 import { ImprovementProposalInbox } from '@/components/intelligence/improvement-proposal-inbox';
 
 export const dynamic = 'force-dynamic';
@@ -101,6 +102,7 @@ export default async function IntelligencePage() {
               </article>
             ))}
           </section>
+          <ChatInterface workspaceId={workspace.id}/>
           <ResearchWorkbench workspaceId={workspace.id}/>
           <ImprovementProposalInbox workspaceId={workspace.id} initialProposals={proposals ?? []}/>
           <section className="panel" style={{ padding: 20, marginBottom: 20 }}>
