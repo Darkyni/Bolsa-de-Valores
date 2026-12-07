@@ -65,7 +65,7 @@ The loop may improve prompts, retrieval, tool selection, routing and evaluation 
 
 ## Initial persistence model
 
-Migration 014_krypton_adaptive_intelligence.sql introduces:
+Migrations 014_krypton_adaptive_intelligence.sql and 015_krypton_adaptive_intelligence_fk_hardening.sql introduce and harden:
 - krypton_ai_workspaces
 - krypton_ai_memory_items
 - krypton_ai_research_runs
@@ -75,7 +75,7 @@ Migration 014_krypton_adaptive_intelligence.sql introduces:
 - krypton_ai_improvement_proposals
 - krypton_ai_audit_events
 
-All tables are private to the authenticated owner through RLS. Evaluation and audit rows are append-only for authenticated clients. No anonymous access is granted. The initial migration has been applied to the existing Supabase project named Bolsa de Valores, and all eight tables were verified with RLS enabled. Data API schema exposure and authenticated end-to-end access still require runtime verification.
+All tables are private to the authenticated owner through RLS. Evaluation and audit rows are append-only for authenticated clients. No anonymous access is granted. Both migrations have been applied to the existing Supabase project named Bolsa de Valores. All eight tables were verified with RLS enabled; anonymous SELECT privileges are absent, authenticated SELECT privileges are present, and the composite foreign-key delete actions were verified. Data API schema exposure and authenticated end-to-end access still require runtime verification.
 
 ## Delivery phases
 
