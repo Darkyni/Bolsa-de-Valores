@@ -3,7 +3,7 @@
 ## What is implemented
 
 - RSS/Atom source registry scoped to the authenticated user's Krypton workspace.
-- Initial allowlist: BBC, Deutsche Welle, The Guardian and NPR feed hosts.
+- Initial allowlist: Agência Brasil, BBC, Deutsche Welle, The Guardian and NPR feed hosts.
 - Scheduled ingestion endpoint at `POST /api/intelligence/news/ingest`.
 - Feed metadata extraction, basic topic classification, URL deduplication and source/run audit.
 - New publications are copied into the existing Krypton memory as unverified `source_note` records with source references.
@@ -35,7 +35,8 @@ The workflow `.github/workflows/krypton-world-news.yml` requests a run every fiv
 
 ## Initial supported feeds
 
-- Agência Brasil (feed oficial): `https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml`\n- BBC World: `https://feeds.bbci.co.uk/news/world/rss.xml`
+- Agência Brasil — Economia: `https://agenciabrasil.ebc.com.br/rss/economia/feed.xml`
+- Agência Brasil — Últimas notícias: `https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml`\n- BBC World: `https://feeds.bbci.co.uk/news/world/rss.xml`
 - Deutsche Welle: `https://rss.dw.com/rdf/rss-en-all`
 - The Guardian World: `https://www.theguardian.com/world/rss`
 - NPR News: `https://feeds.npr.org/1001/rss.xml`
@@ -79,3 +80,8 @@ The scheduled workflow also calls `POST /api/intelligence/news/analyze` after in
 
 
 Each source has a configurable polling interval from 5 minutes to 24 hours. The scheduler checks the due time and skips sources that have not reached their configured interval. Only one due source is collected per scheduled invocation to remain within serverless free-tier execution limits.
+
+
+## Database access hardening
+
+Migrations 018, 020 and 021 link each archived item to its memory note, store source polling intervals, and restrict the news tables to their intended roles. RLS remains enabled and owner-scoped. Anonymous access is revoked; authenticated users can manage their own source registry but can only read archived articles and ingestion runs. The service role is used only by server-side workers.
