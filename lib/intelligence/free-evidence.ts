@@ -4,6 +4,8 @@ export type FreeEvidenceItem = {
   publisher?: unknown;
   verification?: unknown;
   excerpt?: unknown;
+  url?: unknown;
+  type?: unknown;
 };
 
 export function buildFreeEvidenceAnswer(message: string, evidence: readonly FreeEvidenceItem[]): string {
@@ -19,6 +21,8 @@ export function buildFreeEvidenceAnswer(message: string, evidence: readonly Free
     const title = String(item.title || 'Fonte sem título');
     const excerpt = String(item.excerpt || '').trim().slice(0, 900);
     const publisher = item.publisher ? ` — ${String(item.publisher)}` : '';
+    const url = typeof item.url === 'string' && /^https:\\/\\//i.test(item.url) ? `\\nLink: ${item.url}` : '';
+    const origin = item.type === 'live_web' ? 'Pesquisa web ao vivo' : 'Acervo privado';
     const verification = item.verification
       ? `Status: ${String(item.verification)}.`
       : 'Status de verificação não informado.';
@@ -26,10 +30,16 @@ export function buildFreeEvidenceAnswer(message: string, evidence: readonly Free
   });
 
   return [
-    'Modo gratuito de evidências — esta resposta não foi gerada por um modelo de linguagem.',
+    evidence.some((item) => item.type === 'live_web')
+      ? 'Pesquisa web ao vivo concluída — esta resposta foi montada a partir de resultados e trechos recuperados, sem um modelo de linguagem generativo. Os resultados externos ainda não foram verificados independentemente.'
+      : 'Modo gratuito de evidências — esta resposta não foi gerada por um modelo de linguagem.',
     `Pergunta recebida: “${message.slice(0, 500)}”`,
-    'Encontrei os seguintes registros no seu acervo. Abaixo estão os trechos recuperados; leia-os como evidências, não como uma conclusão automática:',
+    evidence.some((item) => item.type === 'live_web')
+      ? 'Encontrei os seguintes resultados na pesquisa externa e no seu acervo. Leia os trechos como pistas documentais, abra os links originais e confira a publicação antes de tomar decisões:'
+      : 'Encontrei os seguintes registros no seu acervo. Abaixo estão os trechos recuperados; leia-os como evidências, não como uma conclusão automática:',
     ...sections,
-    'Limite: a busca consulta apenas notícias e memória já armazenadas no seu espaço privado. Não há pesquisa externa em tempo real, interpretação semântica ou validação independente nesta resposta.',
+    evidence.some((item) => item.type === 'live_web')
+      ? 'Limite: sem um provedor de modelo generativo, o Krypton ainda não consegue produzir uma síntese analítica livre. A pesquisa externa traz resultados e trechos; os links e alegações devem ser verificados na fonte original.'
+      : 'Limite: a resposta consulta apenas registros da memória privada; não há síntese generativa nesta execução.',
   ].join('\n\n');
 }
