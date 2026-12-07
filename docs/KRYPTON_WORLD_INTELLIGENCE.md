@@ -5,7 +5,7 @@
 - RSS/Atom source registry scoped to the authenticated user's Krypton workspace.
 - Exact HTTPS host allowlist including Agência Brasil, BBC, Deutsche Welle, The Guardian and NPR, with additional reviewed hosts in code.
 - Custom source registration, pause/resume controls and per-source polling intervals from 5 minutes to 24 hours.
-- Scheduled ingestion endpoint at `POST /api/intelligence/news/ingest`.
+- Scheduled ingestion endpoint at `GET /api/cron/krypton-world-news`, which invokes the authenticated ingestion worker.
 - Bounded feed reader: 2 MB maximum payload, short timeout, redirects blocked, exact hostname validation, HTTPS-only and 40 items maximum per feed.
 - Metadata extraction, conservative language detection, basic topic classification, URL deduplication and source/run audit.
 - New publications are copied into the existing Krypton memory as unverified `source_note` records, with a unique link back to their news article.
@@ -27,9 +27,7 @@ Agência Brasil publishes an official RSS directory. The Krypton collector store
 
 ## Scheduling and throughput
 
-The GitHub Actions workflow `.github/workflows/krypton-world-news.yml` checks every five minutes on a best-effort schedule. GitHub may delay scheduled jobs, and scheduled workflows run from the repository's default branch. Automatic scheduling therefore begins only after the PR is merged into the default branch. A manual `workflow_dispatch` run can be used on a selected branch once secrets are configured.
-
-Each scheduled invocation collects at most one due source and analyzes at most one pending article. The collector selects sources whose configured polling interval has elapsed. With many sources, the actual refresh time for each source depends on the number of due feeds and the scheduler's execution availability. This is not a guarantee of minute-by-minute or universal global-news coverage.
+The free Vercel Hobby scheduler is used instead of a five-minute GitHub Actions loop, avoiding a workflow that could consume a large portion of the free Actions allowance. The native cron `/api/cron/krypton-world-news` runs once per day at the configured UTC hour (Hobby timing is best-effort within the hour). Each scheduled run collects up to five due feeds; users can still trigger an individual source manually when needed. This is daily collection, not minute-by-minute coverage or a guarantee of global-news completeness.
 
 ## Required server configuration
 
@@ -37,12 +35,7 @@ Configure in Vercel (Production and Preview separately when both environments ar
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY` — server-only; never prefix with `NEXT_PUBLIC_`.
-- `KRYPTON_CRON_SECRET` — random secret of at least 32 characters for scheduled jobs.
-
-Add GitHub Actions repository secrets:
-
-- `KRYPTON_INGEST_URL` = deployed URL ending in `/api/intelligence/news/ingest`.
-- `KRYPTON_CRON_SECRET` = exactly the same secret configured in Vercel.
+- `CRON_SECRET` — existing server-only bearer secret (minimum 32 characters), shared with the existing Investor snapshot cron. The production Vercel project already has this variable and the Supabase service-role credential configured. Krypton also accepts `KRYPTON_CRON_SECRET` as an optional override.
 
 The scheduled collector uses the service role only on the server. Do not expose it to browser code.
 
@@ -65,7 +58,7 @@ The adapter calls `/chat/completions`, caps output tokens and enforces request t
 
 ## Cost controls and limitations
 
-The feed collector, Postgres persistence, full-text indexing, GitHub Actions scheduling and dashboard can operate without a paid LLM API. Free hosting and database quotas still apply. Model calls are capped at five research runs per ten minutes, twenty research runs per workspace per 24 hours, one article analysis per scheduled run, and 48 successful article analyses per rolling 24 hours. Provider-side free-tier quotas still apply.
+The feed collector, Postgres persistence, full-text indexing, daily Vercel Hobby scheduling and dashboard can operate without a paid LLM API. Free hosting and database quotas still apply. Model calls are capped at five research runs per ten minutes, twenty research runs per workspace per 24 hours, one article analysis per scheduled run, and 48 successful article analyses per rolling 24 hours. Provider-side free-tier quotas still apply.
 
 Semantic embeddings/vector search, broad external web search, cross-source fact verification, automatic contradiction resolution, model-weight training, and execution pipelines for the other seven specialist roles are not implemented yet. Do not describe memory updates as model training or claim that Krypton reads every article published worldwide.
 
@@ -81,6 +74,6 @@ Semantic embeddings/vector search, broad external web search, cross-source fact 
 ## Environment audit — 2026-12-07
 
 - Vercel Production has `SUPABASE_SERVICE_ROLE_KEY`; Preview does not. The production key was deliberately not copied into Preview, avoiding unnecessary exposure of a production service-role credential. Manual ingestion in Preview therefore remains unavailable until a separately approved non-production credential strategy exists.
-- `KRYPTON_CRON_SECRET` is not present in the Vercel project, and the corresponding GitHub Actions secrets could not be configured through the available integration. Scheduled ingestion is therefore blocked; authenticated manual ingestion is the supported path in Production for now.
+- The existing production `CRON_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` are configured server-side. The Krypton daily cron reuses the existing bearer secret; no additional secret or paid scheduling provider is required. Daily scheduling only becomes active after this branch is merged and deployed to Production.
 - `KRYPTON_LLM_ENABLED`, `KRYPTON_LLM_BASE_URL`, `KRYPTON_LLM_MODEL` and `KRYPTON_LLM_API_KEY` are not configured. Generative analysis and hypothesis generation remain disabled until a real provider and budget are selected.
 - The Vercel preview deployment API is currently over its free daily limit (more than 100 deployments); the provider reports a 24-hour retry window. No plan or deployment-protection settings were changed.
