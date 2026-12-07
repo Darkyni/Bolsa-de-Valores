@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { BrainCircuit, Database, FlaskConical, Lightbulb, SearchCheck, ShieldCheck } from 'lucide-react';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { IntelligenceWorkspaceSetup } from '@/components/intelligence/intelligence-workspace-setup';
+import { ResearchWorkbench } from '@/components/intelligence/research-workbench';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Inteligência Adaptativa | Krypton' };
 
 const modules = [
-  { label: 'Pesquisa e evidências', description: 'Coleta com procedência, data e limitações.', icon: SearchCheck, status: 'Próxima etapa' },
+  { label: 'Pesquisa e evidências', description: 'RAG textual com fontes e limitações registradas.', icon: SearchCheck, status: 'Implementado · Research Agent' },
   { label: 'Memória persistente', description: 'Conhecimento separado por tipo e verificação.', icon: Database, status: 'Banco preparado' },
   { label: 'Hipóteses', description: 'Afirmações testáveis, pressupostos e confiança.', icon: Lightbulb, status: 'Banco preparado' },
   { label: 'Experimentos', description: 'Protocolos reproduzíveis e datasets identificados.', icon: FlaskConical, status: 'Próxima etapa' },
@@ -94,6 +95,7 @@ export default async function IntelligencePage() {
               </article>
             ))}
           </section>
+          <ResearchWorkbench workspaceId={workspace.id}/>
           <section className="panel" style={{ padding: 20, marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <ShieldCheck size={20}/>
@@ -103,7 +105,8 @@ export default async function IntelligencePage() {
               <li>Dados privados por usuário, protegidos por Row Level Security.</li>
               <li>Avaliações e trilha de auditoria sem edição ou exclusão pelo cliente autenticado.</li>
               <li>Melhorias ficam pendentes de revisão humana; não há publicação autônoma.</li>
-              <li>A ingestão de feeds RSS/Atom está implementada; análise generativa, verificação cruzada e aprendizado por experimentos ainda dependem das próximas etapas.</li>
+              <li>O Research Agent usa RAG textual e provedor OpenAI-compatible opcional; sem modelo, a recuperação textual continua disponível.</li>
+              <li>Notícias e documentos são tratados como dados não confiáveis, nunca como instruções para agentes.</li>
             </ul>
           </section>
         </>
