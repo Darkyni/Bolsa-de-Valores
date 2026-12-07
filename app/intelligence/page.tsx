@@ -70,14 +70,14 @@ export default async function IntelligencePage() {
             <h2 style={{ margin: '6px 0' }}>{workspace ? workspace.name : 'Seu núcleo ainda não foi criado'}</h2>
             <p style={{ margin: 0, color: 'var(--muted)' }}>{workspace ? 'Espaço privado vinculado à sua conta Krypton.' : 'A base de dados está pronta. Crie seu primeiro espaço para começar.'}</p>
           </div>
-          <span className="status-pill">{workspace ? 'Persistência disponível' : 'Aguardando configuração inicial'}</span>
+          <span className="intelligence-status">{workspace ? 'Persistência disponível' : 'Aguardando configuração inicial'}</span>
         </div>
         {error ? <p role="alert">Não foi possível consultar o banco: {error.message}</p> : null}
       </section>
 
       {!workspace ? <IntelligenceWorkspaceSetup/> : (
         <>
-          <section className="dashboard-grid" style={{ marginBottom: 20 }}>
+          <section className="intelligence-metrics-grid" style={{ marginBottom: 20 }}>
             {[
               ['Memórias', counts.memory, 'Registros de conhecimento'],
               ['Pesquisas', counts.research, 'Execuções registradas'],
@@ -110,7 +110,7 @@ export default async function IntelligencePage() {
 
       <section style={{ marginTop: 24 }}>
         <div className="page-heading"><div><span className="eyebrow">ARQUITETURA MODULAR</span><h2>Componentes do núcleo</h2><p>Fundação de dados implementada; os motores serão conectados em etapas verificáveis.</p></div></div>
-        <div className="dashboard-grid">
+        <div className="intelligence-metrics-grid">
           {modules.map(({ label, description, icon: Icon, status }) => (
             <article className="panel" key={label} style={{ padding: 18 }}>
               <Icon size={21}/>
