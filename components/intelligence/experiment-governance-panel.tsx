@@ -5,6 +5,7 @@ import { useState } from 'react';
 type Hypothesis = { id: string; statement: string; status: string };
 type Experiment = { id: string; name: string; status: string };
 type Evaluation = { id: string; metric_name: string; sample_size: number; passed: boolean | null; findings: Record<string, unknown> };
+type ImprovementProposal = { id: string; title: string; rationale: string; change_scope: string; expected_benefit: string; risk_assessment: string; status: string };
 
 export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspaceId: string; hypotheses: Hypothesis[] }) {
   const [selected, setSelected] = useState(hypotheses[0]?.id || '');
@@ -20,6 +21,7 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
   const [scoreRunId, setScoreRunId] = useState<string | null>(null);
   const [benchmarkCases, setBenchmarkCases] = useState('[\n  {\n    "caseId": "case-001",\n    "allowedEvidenceIds": ["M1", "N1"],\n    "baselineOutput": "Fatos nas fontes [M1]. Inferências. Hipóteses. Lacunas e limitações.",\n    "candidateOutput": "Fatos nas fontes [M1] [N1]. Inferências. Hipóteses. Lacunas e limitações."\n  }\n]');
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+  const [improvementProposal, setImprovementProposal] = useState<ImprovementProposal | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -74,7 +76,8 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Não foi possível avaliar os resultados.');
       setEvaluation(data.evaluation);
-      setMessage('Resultados registrados. A classificação depende do critério estatístico e do tamanho da amostra.');
+      setImprovementProposal(data.improvementProposal || null);
+      setMessage(data.proposalWarning || (data.improvementProposal ? 'Resultados registrados. Uma proposta de melhoria foi criada e aguarda sua revisão.' : 'Resultados registrados. Nenhuma lacuna estrutural foi identificada nesta tarefa.'));
     } catch (e) { setError(e instanceof Error ? e.message : 'JSON de observações inválido.'); }
     finally { setBusy(false); }
   }
@@ -121,6 +124,15 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
       <p>Baseline: {String(evaluation.findings.mean_baseline)} · Candidato: {String(evaluation.findings.mean_candidate)}</p>
       <p>IC 95% da diferença: {JSON.stringify(evaluation.findings.confidence_interval_95)}</p>
       <small>Uma avaliação positiva não promove automaticamente modelos ou alterações para produção.</small>
+    </article> : null}
+    {improvementProposal ? <article style={{ border: '1px solid var(--border)', padding: 12, marginTop: 10 }}>
+      <span className="eyebrow">PROPOSTA DE MELHORIA · REVISÃO HUMANA</span>
+      <strong>{improvementProposal.title}</strong>
+      <p>{improvementProposal.rationale}</p>
+      <p><small>Escopo: {improvementProposal.change_scope} · Estado: {improvementProposal.status}</small></p>
+      <p>{improvementProposal.expected_benefit}</p>
+      <small>Risco: {improvementProposal.risk_assessment}</small>
+      <p><small>ID: {improvementProposal.id}. Nenhuma alteração foi aplicada automaticamente.</small></p>
     </article> : null}
   </section>;
 }
