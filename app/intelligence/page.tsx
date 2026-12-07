@@ -12,9 +12,9 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Inteligência Adaptativa | Krypton' };
 
 const modules = [
-  { label: 'Chat conversacional', description: 'Histórico persistente, contexto multi-turno e recuperação privada de evidências.', icon: BrainCircuit, status: 'Implementado · geração depende do provedor' },
-  { label: 'Pesquisa e evidências', description: 'RAG textual com fontes e limitações registradas.', icon: SearchCheck, status: 'Implementado · Research Agent' },
-  { label: 'Memória persistente', description: 'Conhecimento separado por tipo e verificação.', icon: Database, status: 'Banco preparado' },
+  { label: 'Chat conversacional', description: 'Pesquisa automática na web a cada pergunta, histórico persistente e memória privada de fontes.', icon: BrainCircuit, status: 'Pesquisa web ativa · síntese generativa depende do provedor' },
+  { label: 'Pesquisa e evidências', description: 'Pesquisa web em DuckDuckGo, Google Notícias e Bing Notícias, com links, trechos e procedência.', icon: SearchCheck, status: 'Busca ao vivo + acervo persistente' },
+  { label: 'Memória persistente', description: 'Resultados relevantes são arquivados automaticamente e recuperados em perguntas futuras.', icon: Database, status: 'Memória automática de fontes' },
   { label: 'Hipóteses', description: 'Geração fundamentada a partir de pesquisas, previsões e confiança inicial.', icon: Lightbulb, status: 'Implementado · Hypothesis Agent' },
   { label: 'Experimentos', description: 'Protocolos reproduzíveis e datasets identificados.', icon: FlaskConical, status: 'Implementado · protocolo e avaliação pareada' },
 ];
@@ -117,7 +117,7 @@ export default async function IntelligencePage() {
               <li>Dados privados por usuário, protegidos por Row Level Security.</li>
               <li>Avaliações e trilha de auditoria sem edição ou exclusão pelo cliente autenticado.</li>
               <li>Melhorias ficam pendentes de revisão humana; não há publicação autônoma.</li>
-              <li>O Research Agent usa RAG textual e provedor OpenAI-compatible opcional; sem modelo, a recuperação textual continua disponível.</li>
+              <li>O chat pesquisa a web em cada pergunta e arquiva fontes úteis; sem provedor generativo, apresenta resultados estruturados, não raciocínio livre.</li>
               <li>Notícias e documentos são tratados como dados não confiáveis, nunca como instruções para agentes.</li>
             </ul>
           </section>
@@ -126,12 +126,12 @@ export default async function IntelligencePage() {
 
       <section className="panel" style={{ padding: 20, marginTop: 24, marginBottom: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-          <div><span className="eyebrow">WORLD INTELLIGENCE</span><h2 style={{ margin: '6px 0' }}>Monitoramento de notícias</h2><p style={{ color: 'var(--muted)', margin: 0 }}>Cadastre fontes abertas, acompanhe coletas e consulte publicações arquivadas.</p></div>
+          <div><span className="eyebrow">WORLD INTELLIGENCE</span><h2 style={{ margin: '6px 0' }}>Monitoramento de notícias</h2><p style={{ color: 'var(--muted)', margin: 0 }}>O Krypton já pesquisa a web a cada pergunta. O monitor também acompanha feeds abertos e arquiva publicações automaticamente.</p></div>
           <Link href="/intelligence/news" className="primary-button" style={{ textDecoration: 'none', padding: '10px 16px' }}>Abrir monitor de notícias</Link>
         </div>
       </section>
       <section style={{ marginTop: 24 }}>
-        <div className="page-heading"><div><span className="eyebrow">ARQUITETURA MODULAR</span><h2>Componentes do núcleo</h2><p>Fundação de dados implementada; os motores serão conectados em etapas verificáveis.</p></div></div>
+        <div className="page-heading"><div><span className="eyebrow">ARQUITETURA MODULAR</span><h2>Componentes do núcleo</h2><p>Pesquisa externa, memória de fontes e governança de evidências integradas; síntese generativa depende de um provedor configurado.</p></div></div>
         <div className="intelligence-metrics-grid">
           {modules.map(({ label, description, icon: Icon, status }) => (
             <article className="panel" key={label} style={{ padding: 18 }}>

@@ -6,6 +6,7 @@ import { ArrowUp, Bot, LoaderCircle, MessageSquare, ShieldCheck, Sparkles } from
 
 type Evidence = { id: string; type: string; title: string; url?: string; publisher?: string; verification?: string; date?: string | null };
 type ChatEntry = {
+  webSearch?: { providers?: string[]; failures?: string[]; checkedAt?: string; results?: number; archived?: number };
   id: string;
   userMessage: string;
   answer: string;
@@ -81,7 +82,7 @@ export function ChatInterface({ workspaceId }: { workspaceId: string }) {
           <div style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', borderRadius: 12, background: 'var(--surface-muted, rgba(120,140,160,.12))' }}><Bot size={22}/></div>
           <div><span className="eyebrow">KRYPTON ADAPTIVE INTELLIGENCE</span><h2 style={{ margin: '4px 0 0' }}>Converse com o Krypton</h2></div>
         </div>
-        <span className="intelligence-status">{provider?.configured ? provider.model || 'Modelo conectado' : provider?.freeMode ? 'Modo gratuito · evidências' : 'Indisponível'}</span>
+        <span className="intelligence-status">{provider?.configured ? provider.model || 'Modelo conectado' : provider?.freeMode ? 'Web ao vivo · modo gratuito' : 'Indisponível'}</span>
       </header>
 
       <div aria-live="polite" style={{ minHeight: 220, maxHeight: 620, overflowY: 'auto', padding: 18, display: 'grid', gap: 18 }}>
@@ -90,7 +91,7 @@ export function ChatInterface({ workspaceId }: { workspaceId: string }) {
           <div style={{ textAlign: 'center', maxWidth: 520, margin: 'auto', padding: '22px 10px' }}>
             <Sparkles size={28} style={{ margin: '0 auto 10px' }}/>
             <h3 style={{ margin: '0 0 8px' }}>Sua central de pesquisa</h3>
-            <p style={{ color: 'var(--muted)', margin: 0 }}>Faça perguntas, investigue informações e conecte respostas às evidências arquivadas no seu espaço privado.</p>
+            <p style={{ color: 'var(--muted)', margin: 0 }}>Faça perguntas sobre empresas, ativos, economia, tecnologia ou acontecimentos. O Krypton pesquisa a web a cada pergunta e guarda referências úteis na sua memória privada.</p>
           </div>
         ) : null}
         {messages.map((entry) => (
@@ -103,6 +104,7 @@ export function ChatInterface({ workspaceId }: { workspaceId: string }) {
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
                   <small style={{ color: 'var(--muted)' }}>{entry.model || 'Modelo não identificado'} · {entry.status === 'partial' ? 'Resposta parcial' : 'Resposta registrada'}</small>
                   {entry.evidence?.length ? <small style={{ color: 'var(--muted)' }}>· {entry.evidence.length} evidências</small> : null}
+                  {entry.webSearch ? <small style={{ color: 'var(--muted)' }}>· Pesquisa web: {entry.webSearch.results || 0} resultados · {entry.webSearch.providers?.join(', ') || 'fontes indisponíveis'} · {entry.webSearch.archived || 0} arquivados</small> : null}
                 </div>
                 {entry.evidence?.length ? <details style={{ marginTop: 9 }}>
                   <summary style={{ cursor: 'pointer', color: 'var(--muted)', fontSize: 13 }}>Ver evidências utilizadas</summary>
@@ -125,12 +127,12 @@ export function ChatInterface({ workspaceId }: { workspaceId: string }) {
 
       <div style={{ borderTop: '1px solid var(--border)', padding: 16 }}>
         {provider?.freeMode ? <div role="status" style={{ display: 'flex', gap: 9, alignItems: 'flex-start', color: 'var(--muted)', marginBottom: 12 }}>
-          <ShieldCheck size={18}/><span>O modo gratuito está ativo: o Krypton pesquisa o acervo privado e apresenta os trechos encontrados com referências. Não usa modelo generativo nem consulta a internet em tempo real.</span>
+          <ShieldCheck size={18}/><span>Pesquisa automática na web a cada pergunta (DuckDuckGo, Google Notícias e Bing Notícias, quando disponíveis), com links e trechos. Resultados úteis são arquivados na memória privada. Sem um provedor generativo, o modo gratuito apresenta evidências estruturadas, mas ainda não faz síntese analítica livre.</span>
         </div> : null}
         {error ? <p role="alert" style={{ color: 'var(--danger, #d66)', margin: '0 0 10px' }}>{error}</p> : null}
         <form onSubmit={send} style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
           <label htmlFor="krypton-chat-message" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }}>Mensagem para o Krypton</label>
-          <textarea id="krypton-chat-message" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000} rows={2} placeholder={provider?.configured || provider?.freeMode ? 'Pergunte sobre notícias e informações do seu acervo...' : 'Chat indisponível no momento...'} disabled={!(provider?.configured || provider?.freeMode) || loading} style={{ flex: 1, resize: 'vertical', minHeight: 52, maxHeight: 160, border: '1px solid var(--border)', borderRadius: 12, padding: '12px 13px', background: 'var(--background, transparent)', color: 'inherit', font: 'inherit' }}/>
+          <textarea id="krypton-chat-message" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000} rows={2} placeholder={provider?.configured || provider?.freeMode ? 'Pergunte sobre qualquer assunto. O Krypton pesquisará na internet...' : 'Chat indisponível no momento...'} disabled={!(provider?.configured || provider?.freeMode) || loading} style={{ flex: 1, resize: 'vertical', minHeight: 52, maxHeight: 160, border: '1px solid var(--border)', borderRadius: 12, padding: '12px 13px', background: 'var(--background, transparent)', color: 'inherit', font: 'inherit' }}/>
           <button type="submit" className="primary-button" aria-label="Enviar mensagem" disabled={!(provider?.configured || provider?.freeMode) || loading || draft.trim().length < 2} style={{ width: 48, height: 48, display: 'grid', placeItems: 'center', padding: 0 }}><ArrowUp size={19}/></button>
         </form>
         <small style={{ color: 'var(--muted)', display: 'flex', gap: 6, alignItems: 'center', marginTop: 9 }}><MessageSquare size={13}/> Histórico privado · <ShieldCheck size={13}/> Dados protegidos por RLS</small>

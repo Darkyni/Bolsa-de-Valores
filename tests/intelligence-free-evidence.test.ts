@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { buildFreeEvidenceAnswer } from '../lib/intelligence/free-evidence';
 
 describe('Krypton free evidence response', () => {
-  it('does not invent an answer when the private archive has no match', () => {
+  it('does not invent an answer when web search and private memory have no match', () => {
     const answer = buildFreeEvidenceAnswer('Qual a notícia de hoje?', []);
-    expect(answer).toContain('Não encontrei notícias ou registros arquivados');
-    expect(answer).toContain('Não consultei a internet em tempo real');
+    expect(answer).toContain('Não encontrei resultados utilizáveis nas fontes abertas');
+    expect(answer).toContain('Pesquisa em tempo real realizada');
     expect(answer).not.toContain('[N1]');
   });
 
@@ -18,10 +18,25 @@ describe('Krypton free evidence response', () => {
       excerpt: 'Trecho documental.',
     }]);
     expect(answer).toContain('[N1] Notícia de exemplo — Fonte pública');
-    expect(answer).toContain('Status: unverified.');
+    expect(answer).toContain('Origem: Acervo privado. Status: unverified.');
     expect(answer).toContain('Trecho documental.');
-    expect(answer).toContain('Notícia de exemplo — Fonte pública\nStatus: unverified.');
     expect(answer).toContain('não foi gerada por um modelo de linguagem');
+  });
+
+  it('shows live web source links and their unverified status', () => {
+    const answer = buildFreeEvidenceAnswer('O que aconteceu com a Cloudflare?', [{
+      id: 'W1',
+      type: 'live_web',
+      title: 'Cloudflare reports quarterly results',
+      publisher: 'Example News',
+      verification: 'unverified',
+      excerpt: 'Revenue increased during the quarter.',
+      url: 'https://example.com/news/cloudflare',
+    }]);
+    expect(answer).toContain('[W1] Cloudflare reports quarterly results');
+    expect(answer).toContain('Origem: Pesquisa web ao vivo. Status: unverified.');
+    expect(answer).toContain('Link: https://example.com/news/cloudflare');
+    expect(answer).toContain('não foram verificados independentemente');
   });
 
   it('limits the number and length of displayed source excerpts', () => {

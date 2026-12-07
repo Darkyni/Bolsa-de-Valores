@@ -40,7 +40,7 @@ export function parseFeed(xml: string, feedUrl: string): FeedItem[] {
         title,
         url: resolved.toString().slice(0, 2048),
         description: getTag(block, ['description', 'summary', 'content']),
-        author: getTag(block, ['author', 'creator']),
+        author: getTag(block, ['author', 'creator', 'source']),
         publishedAt: date && !Number.isNaN(date.getTime()) ? date.toISOString() : null,
       }];
     } catch {
