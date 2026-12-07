@@ -2,6 +2,7 @@ export type ProposalStatus = 'pending_review' | 'approved' | 'rejected' | 'imple
 export type ProposalLifecycleAction = 'mark_implemented' | 'mark_rolled_back';
 
 export function validateImplementationReference(value: string): boolean {
+  if (!value || value.length > 300) return false;
   try {
     const url = new URL(value);
     if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.username || url.password) return false;
