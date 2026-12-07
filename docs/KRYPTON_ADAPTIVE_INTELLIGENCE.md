@@ -180,3 +180,11 @@ The proposal remains `pending_review`; this transaction does not approve or exec
 
 - The Vercel project contains the Supabase URL/key for Production and Preview, but does not contain `KRYPTON_LLM_ENABLED`, `KRYPTON_LLM_BASE_URL`, `KRYPTON_LLM_MODEL` or `KRYPTON_LLM_API_KEY`. Generation, hypothesis creation and AI news analysis remain unavailable until a provider is selected and configured with server-only credentials.
 - Preview deployment protection currently blocks automated runtime inspection with a Vercel SSO redirect. Do not disable deployment protection to bypass this; use an authenticated session or approved Vercel trusted-source workflow.
+
+
+## Model usage telemetry (added 2026-12-07)
+
+- The OpenAI-compatible provider adapter extracts prompt, completion and total token counts when the upstream provider returns standard usage metadata.
+- Chat, research, hypothesis generation and news-analysis audit events persist the reported usage alongside the model identifier.
+- Authenticated `GET /api/intelligence/usage?workspaceId=...` aggregates the last 30 days of owner-scoped model events and token counts. The Intelligence hub displays requests, input/output tokens and per-model totals.
+- Providers that omit usage metadata are counted as unmetered requests. The dashboard intentionally does not estimate USD cost because pricing differs by provider, model, cache tier and token type; no price is fabricated.
