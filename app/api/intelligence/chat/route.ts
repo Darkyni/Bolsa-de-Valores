@@ -12,6 +12,7 @@ type StoredChat = {
   model?: string | null;
   generated_at?: string;
   user_message?: string;
+  web_search?: { providers?: string[]; failures?: string[]; checkedAt?: string; results?: number; archived?: number };
 };
 
 function getChatPayload(findings: unknown): StoredChat | null {
@@ -53,6 +54,7 @@ export async function GET() {
       model: chat.model || null,
       status: run.status,
       createdAt: run.created_at,
+      webSearch: chat.web_search,
     }];
   }).reverse();
   return NextResponse.json({ messages }, { headers: { 'Cache-Control': 'private, no-store' } });
@@ -169,11 +171,13 @@ export async function POST(req: NextRequest) {
     if (!evidence.length) limitations.push('Nenhuma evidência correspondente foi encontrada no acervo privado ou na pesquisa externa.');
     if (!provider.configured) limitations.push('Modo gratuito sem modelo generativo: pesquisa externa em tempo real realizada, mas a síntese é limitada à apresentação estruturada das evidências; não há modelo de linguagem configurado para raciocínio livre.');
     if (invalidCitations.length) limitations.push('A resposta contém referências que não correspondem às evidências recuperadas.');
-    const status = invalidCitations.length ? 'partial' : 'succeeded';
+    const status = invalidCitations.length || !liveSearch.results.length ? 'partial' : 'succeeded';
     const completedAt = new Date().toISOString();
     const findings = [{
       kind: 'chat_message', user_message: message, answer: generated.text, evidence,
-      model: generated.model, usage: generated.usage, citedIds, invalidCitations, limitations, generated_at: completedAt,
+      model: generated.model, usage: generated.usage, citedIds, invalidCitations, limitations,
+      web_search: { providers: liveSearch.providers, failures: liveSearch.failures, checkedAt: liveSearch.checkedAt, results: liveSearch.results.length, archived: archiveResult.archived },
+      generated_at: completedAt,
     }];
     const { error: updateError } = await db.from('krypton_ai_research_runs').update({
       status, findings, source_manifest: evidence, limitations, completed_at: completedAt, updated_at: completedAt,
