@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, Newspaper, RefreshCw, ShieldCheck, CalendarClock, Building2 } from "lucide-react";
 
-type Article = { title: string; url: string; publishedAt: string | null; summary: string | null; source: string; region: string; eventType?: string };
+type Article = { title: string; url: string; publishedAt: string | null; summary: string | null; source: string; region: string; eventType?: string; relationshipType?: 'ticker' | 'company' | 'institution' };
 type Payload = {
   status: string;
   asset: { query: string; articles: Article[] };
@@ -44,6 +44,7 @@ export function AssetNewsPanel({ assetName, institutionName, assetSymbol, assetT
     setError("");
     try {
       const params = new URLSearchParams({ asset: assetSymbol?.trim() || assetName });
+      if (assetSymbol?.trim()) params.set("name", assetName.trim());
       if (institutionName?.trim()) params.set("institution", institutionName.trim());
       const response = await fetch("/api/news/asset/intelligence?" + params.toString(), { cache: "no-store" });
       const result = await response.json() as Payload;
@@ -83,7 +84,7 @@ export function AssetNewsPanel({ assetName, institutionName, assetSymbol, assetT
       {!loading && payload && articles.length === 0 && <div className="asset-news-state"><Newspaper size={17}/><span>{tab === "institution" && !hasInstitution ? "Não há instituição identificada no cadastro deste ativo." : tab === "official" ? "Nenhuma publicação encontrada nos domínios oficiais monitorados (CVM, B3 e governo)." : tab === "events" ? "Nenhum acontecimento com os termos monitorados foi localizado." : "Nenhuma notícia recente encontrada para este termo."}</span></div>}
       {articles.length > 0 && <div className="asset-news-list">
         {articles.map((article) => <article className="asset-news-item" key={article.url}>
-          <div className="asset-news-meta"><span>{tab === "official" ? "Fonte oficial · " : ""}{article.source}{article.eventType ? " · " + article.eventType : ""}</span><time>{dateLabel(article.publishedAt)}</time></div>
+          <div className="asset-news-meta"><span>{tab === "official" ? "Fonte oficial · " : ""}{article.relationshipType === 'ticker' ? 'Ticker · ' : article.relationshipType === 'company' ? 'Empresa · ' : article.relationshipType === 'institution' ? 'Instituição · ' : ''}{article.source}{article.eventType ? " · " + article.eventType : ""}</span><time>{dateLabel(article.publishedAt)}</time></div>
           <a href={article.url} target="_blank" rel="noreferrer">{article.title}<ExternalLink size={13}/></a>
           {article.summary && <p>{article.summary}</p>}
           {tab === "events" && <p className="asset-news-context"><strong>Por que observar:</strong> {contextFor(article.title, article.eventType)}</p>}

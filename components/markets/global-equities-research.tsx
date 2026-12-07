@@ -6,13 +6,14 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 
 type ResearchTab = 'intelligence'|'history'|'dividends'|'fundamentals'|'financial';
 type Props = { symbol: string; currency: string; price: number; fxRate: number; instrumentType?: string };
-type HistoryPoint = { time: string; open: number|null; high: number|null; low: number|null; close: number; volume: number|null };
-type NewsItem = { title: string; originalTitle: string; description: string; link: string; source: string; publishedAt: string|null; category: string; language: string };
+type HistoryPoint = { time: string; timestamp?: number; open: number|null; high: number|null; low: number|null; close: number; closeBRL?: number|null; fxDate?: string|null; fxRate?: number|null; volume: number|null };
+type NewsItem = { title: string; originalTitle: string; description: string; link: string; source: string; publishedAt: string|null; category: string; language: string; relationshipType?: 'ticker'|'company'|'fund'|'manager'|'holdings'|'sector'; relevance?: number };
 type Dividend = { amount: number; date: string; timestamp: number };
 type DividendPayload = { currency: string; events: Dividend[]; total12m: number; payments12m: number; dividendGrowth: number|null; source: string; sourceUrl: string; note: string };
 type Fundamentals = { metrics: Record<string, number|null>; annual: { revenue: Array<{year:number;value:number}>; operatingIncome: Array<{year:number;value:number}>; netIncome: Array<{year:number;value:number}>; assets: Array<{year:number;value:number}>; liabilities: Array<{year:number;value:number}>; equity: Array<{year:number;value:number}>; operatingCashFlow: Array<{year:number;value:number}>; capex: Array<{year:number;value:number}>; dilutedEps: Array<{year:number;value:number}> }; source: string; sourceUrl: string; coverage: string };
 const money = (value:number|null|undefined,currency:string) => value == null ? '—' : new Intl.NumberFormat('pt-BR',{style:'currency',currency,maximumFractionDigits:2}).format(value);
 const fmtDate = (value:string|null) => value ? new Intl.DateTimeFormat('pt-BR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)) : 'Data não informada';
+const relationLabel = (value: NewsItem['relationshipType']) => ({ticker:'Menção ao ticker',company:'Empresa',fund:'Fundo/ETF',manager:'Gestora',holdings:'Empresa da carteira',sector:'Setor'})[value ?? 'company'];
 const periods = [{id:'1d',label:'1D',interval:'1m'},{id:'5d',label:'5D',interval:'5m'},{id:'1mo',label:'1M',interval:'30m'},{id:'6mo',label:'6M',interval:'1d'},{id:'1y',label:'1A',interval:'1d'},{id:'3y',label:'3A',interval:'1wk'},{id:'5y',label:'5A',interval:'1wk'},{id:'10y',label:'10A',interval:'1mo'},{id:'max',label:'MAX',interval:'1mo'}] as const;
 const intervals = ['1m','5m','15m','30m','60m','1d','1wk','1mo'];
 const horizons = [{months:1,label:'1 mês'},{months:6,label:'6 meses'},{months:12,label:'1 ano'},{months:36,label:'3 anos'},{months:60,label:'5 anos'},{months:120,label:'10 anos'}];
@@ -23,6 +24,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
   const [tab,setTab] = useState<ResearchTab>('intelligence');
   const [news,setNews] = useState<NewsItem[]>([]);
   const [newsError,setNewsError] = useState('');
+  const [newsNote,setNewsNote] = useState('');
   const [newsLoading,setNewsLoading] = useState(false);
   const [history,setHistory] = useState<HistoryPoint[]>([]);
   const [historyError,setHistoryError] = useState('');
@@ -31,6 +33,8 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
   const [interval,setInterval] = useState('1d');
   const [historyNote,setHistoryNote] = useState('');
   const [historyAsOf,setHistoryAsOf] = useState<string|null>(null);
+  const [historyCurrency,setHistoryCurrency] = useState(currency);
+  const [historyFxNote,setHistoryFxNote] = useState('');
   const [dividends,setDividends] = useState<DividendPayload|null>(null);
   const [dividendError,setDividendError] = useState('');
   const [dividendLoading,setDividendLoading] = useState(false);
@@ -43,16 +47,16 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
   const [reinvest,setReinvest] = useState(false);
 
   useEffect(() => {
-    let active = true; setNewsLoading(true); setNewsError('');
-    fetch('/api/global-equities/news?symbol='+encodeURIComponent(symbol)).then(async r => { const p=await r.json(); if(!r.ok) throw new Error(p.message||'Notícias indisponíveis'); if(active) setNews(p.items??[]); }).catch(e=>{if(active)setNewsError(e instanceof Error?e.message:'Notícias indisponíveis');}).finally(()=>{if(active)setNewsLoading(false);});
+    let active = true; setNewsLoading(true); setNewsError(''); setNewsNote('');
+    fetch('/api/global-equities/news?symbol='+encodeURIComponent(symbol)).then(async r => { const p=await r.json(); if(!r.ok) throw new Error(p.message||'Notícias indisponíveis'); if(active) { setNews(p.items??[]); setNewsNote(p.note??''); } }).catch(e=>{if(active)setNewsError(e instanceof Error?e.message:'Notícias indisponíveis');}).finally(()=>{if(active)setNewsLoading(false);});
     return ()=>{active=false;};
   },[symbol]);
 
   useEffect(() => {
     let active = true; setHistoryLoading(true); setHistoryError(''); setHistory([]);
-    fetch('/api/global-equities/history?symbol='+encodeURIComponent(symbol)+'&period='+period+'&interval='+interval).then(async r=>{const p=await r.json();if(!r.ok)throw new Error(p.message||'Histórico indisponível');if(active){setHistory(p.points??[]);setHistoryNote(p.note??'');setHistoryAsOf(p.asOf??null);}}).catch(e=>{if(active)setHistoryError(e instanceof Error?e.message:'Histórico indisponível');}).finally(()=>{if(active)setHistoryLoading(false);});
+    fetch('/api/global-equities/history?symbol='+encodeURIComponent(symbol)+'&period='+period+'&interval='+interval).then(async r=>{const p=await r.json();if(!r.ok)throw new Error(p.message||'Histórico indisponível');if(active){setHistory(p.points??[]);setHistoryNote(p.note??'');setHistoryAsOf(p.asOf??null);setHistoryCurrency(p.displayCurrency??p.currency??currency);setHistoryFxNote(p.fxNote??'');}}).catch(e=>{if(active)setHistoryError(e instanceof Error?e.message:'Histórico indisponível');}).finally(()=>{if(active)setHistoryLoading(false);});
     return ()=>{active=false;};
-  },[symbol,period,interval]);
+  },[symbol,period,interval,currency]);
 
   useEffect(() => {
     let active=true;setDividendLoading(true);setDividendError('');setDividends(null);
@@ -82,6 +86,9 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
   },[qty,buyPrice,priceBRL,monthlyYield,horizon,reinvest]);
   const yieldPct = price>0 && dividends ? dividends.total12m/price*100 : null;
   const selectedPeriod = periods.find(p=>p.id===period);
+  const historyUsesBrl = history.length>0 && history.every(point=>point.closeBRL!=null);
+  const historyDisplayCurrency = historyUsesBrl ? 'BRL' : historyCurrency;
+  const historyValues = history.map(point=>historyUsesBrl ? point.closeBRL! : point.close);
 
   const nav = [
     {id:'intelligence',label:'Inteligência',icon:Newspaper},
@@ -97,12 +104,12 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
     </div>
 
     {tab==='intelligence' && <div className="global-research-content">
-      <div className="global-research-subhead"><div><span className="global-equities-kicker">NOTÍCIAS DA EMPRESA</span><h4>Inteligência em português</h4></div><button type="button" onClick={()=>{setNewsError('');setNewsLoading(true);fetch('/api/global-equities/news?symbol='+encodeURIComponent(symbol)).then(async r=>{const p=await r.json();if(!r.ok)throw new Error(p.message);setNews(p.items??[]);}).catch(e=>setNewsError(e instanceof Error?e.message:'Falha ao atualizar')).finally(()=>setNewsLoading(false));}}><RefreshCw size={13}/> Atualizar</button></div>
+      <div className="global-research-subhead"><div><span className="global-equities-kicker">NOTÍCIAS DA EMPRESA</span><h4>Inteligência em português</h4></div><button type="button" onClick={()=>{setNewsError('');setNewsNote('');setNewsLoading(true);fetch('/api/global-equities/news?symbol='+encodeURIComponent(symbol)).then(async r=>{const p=await r.json();if(!r.ok)throw new Error(p.message||'Provedores de notícias indisponíveis');setNews(p.items??[]);setNewsNote(p.note??'');}).catch(e=>setNewsError(e instanceof Error?e.message:'Falha ao atualizar')).finally(()=>setNewsLoading(false));}}><RefreshCw size={13}/> Atualizar</button></div>
       {newsLoading&&<p className="global-equities-state">Buscando notícias e preparando traduções…</p>}
       {newsError&&<p className="global-equities-error" role="status">{newsError}</p>}
-      {!newsLoading&&!newsError&&!news.length&&<div className="global-research-empty"><Newspaper/><strong>Nenhuma notícia diretamente relacionada encontrada</strong><span>O feed não retornou publicações que mencionem {symbol} ou o nome da empresa. Isso não significa ausência de acontecimentos.</span></div>}
-      <div className="global-research-news">{news.map((item,i)=><article key={item.link+i} className="global-research-news-item"><div className="global-research-news-meta"><span>{item.category}</span><time>{fmtDate(item.publishedAt)}</time></div><h5>{item.title}</h5>{item.title!==item.originalTitle&&<p className="global-research-original">Original: {item.originalTitle}</p>}<p>{item.description||'Resumo não fornecido pela fonte.'}</p><div className="global-research-news-footer"><span>{item.source} · {item.language}</span><a href={item.link} target="_blank" rel="noreferrer">Abrir fonte <ExternalLink size={12}/></a></div></article>)}</div>
-      <p className="global-equities-data-note">Tradução automática quando disponível. Fonte agregadora: Yahoo Finance RSS. Confirme informações relevantes na publicação original. Notícias podem ter atraso ou não cobrir todos os acontecimentos.</p>
+      {!newsLoading&&!newsError&&!news.length&&<div className="global-research-empty"><Newspaper/><strong>Nenhuma notícia diretamente relacionada encontrada</strong><span>As fontes consultadas não encontraram matérias com correspondência suficiente para {symbol}. A busca inclui, quando configurados, gestora, composição e setor; isso não significa ausência de acontecimentos.</span></div>}
+      <div className="global-research-news">{news.map((item,i)=><article key={item.link+i} className="global-research-news-item"><div className="global-research-news-meta"><span>{item.category} · {relationLabel(item.relationshipType)}</span><time>{fmtDate(item.publishedAt)}</time></div><h5>{item.title}</h5>{item.title!==item.originalTitle&&<p className="global-research-original">Original: {item.originalTitle}</p>}<p>{item.description||'Resumo não fornecido pela fonte.'}</p><div className="global-research-news-footer"><span>{item.source} · {item.language}</span><a href={item.link} target="_blank" rel="noreferrer">Abrir fonte <ExternalLink size={12}/></a></div></article>)}</div>
+      <p className="global-equities-data-note">{newsNote} Tradução automática quando disponível. Confirme informações relevantes na publicação original. Notícias podem ter atraso ou não cobrir todos os acontecimentos.</p>
       <div className="global-research-analysis"><div className="global-research-subhead"><div><span className="global-equities-kicker">LEITURA DE INDICADORES</span><h4>Análise contextual disponível</h4></div></div>
         {fundamentalsLoading&&<p>Consultando fatos financeiros reportados…</p>}
         {fundamentalsError&&<p className="global-equities-state">A análise fundamentalista ainda não está disponível para este ticker: {fundamentalsError}</p>}
@@ -122,9 +129,9 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
       <div className="global-research-intervals"><label>Granularidade <select value={interval} onChange={e=>setInterval(e.target.value)}>{intervals.map(v=><option key={v} value={v}>{v==='60m'?'1 hora':v==='1d'?'1 dia':v==='1wk'?'1 semana':v==='1mo'?'1 mês':v}</option>)}</select></label><span>{selectedPeriod?.label} · candles {interval==='60m'?'de 1 hora':interval}</span></div>
       {historyLoading&&<p className="global-equities-state">Carregando série histórica…</p>}
       {historyError&&<p className="global-equities-error" role="status">{historyError}</p>}
-      {!historyLoading&&!historyError&&history.length>0&&<div className="global-research-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={history.map(point=>({...point,close:point.close*fxRate}))}><defs><linearGradient id="researchFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#9270e8" stopOpacity={0.28}/><stop offset="100%" stopColor="#9270e8" stopOpacity={0.02}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="time" minTickGap={40} tickFormatter={v=>new Date(v).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:period==='1d'||period==='5d'?undefined:'2-digit'})}/><YAxis width={66} domain={['auto','auto']} tickFormatter={v=>money(Number(v),'BRL')}/><Tooltip labelFormatter={v=>fmtDate(String(v))} formatter={v=>[money(Number(v),'BRL'),'Fechamento · R$']}/><Area type="monotone" dataKey="close" stroke="#9270e8" fill="url(#researchFill)" strokeWidth={2} dot={false}/></AreaChart></ResponsiveContainer></div>}
-      <div className="global-research-data-grid"><Data label="Pontos retornados" value={String(history.length)}/><Data label="Último fechamento" value={history.length?moneyBRL(history.at(-1)?.close):'—'}/><Data label="Maior máxima" value={history.length?moneyBRL(Math.max(...history.map(p=>p.high??p.close))):'—'}/><Data label="Menor mínima" value={history.length?moneyBRL(Math.min(...history.map(p=>p.low??p.close))):'—'}/></div>
-      <p className="global-equities-data-note">{historyNote} Valores convertidos para reais pela taxa de referência atual ({fxRate.toFixed(4)} BRL por {currency}); a série histórica não representa o retorno cambial histórico em BRL. Granularidade intradiária depende dos limites do provedor.</p>
+      {!historyLoading&&!historyError&&history.length>0&&<div className="global-research-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={history.map(point=>({...point,close:historyUsesBrl ? point.closeBRL! : point.close}))}><defs><linearGradient id="researchFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#9270e8" stopOpacity={0.28}/><stop offset="100%" stopColor="#9270e8" stopOpacity={0.02}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="time" minTickGap={40} tickFormatter={v=>new Date(v).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:period==='1d'||period==='5d'?undefined:'2-digit'})}/><YAxis width={66} domain={['auto','auto']} tickFormatter={v=>money(Number(v),historyDisplayCurrency)}/><Tooltip labelFormatter={v=>fmtDate(String(v))} formatter={v=>[money(Number(v),historyDisplayCurrency),'Fechamento · '+historyDisplayCurrency]}/><Area type="monotone" dataKey="close" stroke="#9270e8" fill="url(#researchFill)" strokeWidth={2} dot={false}/></AreaChart></ResponsiveContainer></div>}
+      <div className="global-research-data-grid"><Data label="Pontos retornados" value={String(history.length)}/><Data label="Último fechamento" value={history.length?money(historyValues.at(-1)??null,historyDisplayCurrency):'—'}/><Data label="Maior máxima" value={history.length?money(Math.max(...history.map(p=>{const value=p.high??p.close;return historyUsesBrl?value*(p.fxRate??1):value;})),historyDisplayCurrency):'—'}/><Data label="Menor mínima" value={history.length?money(Math.min(...history.map(p=>{const value=p.low??p.close;return historyUsesBrl?value*(p.fxRate??1):value;})),historyDisplayCurrency):'—'}/></div>
+      <p className="global-equities-data-note">{historyNote} {historyFxNote} Granularidade intradiária depende dos limites do provedor.</p>
     </div>}
 
     {tab==='dividends' && <div className="global-research-content">
