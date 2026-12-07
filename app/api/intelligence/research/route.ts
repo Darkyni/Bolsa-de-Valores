@@ -23,6 +23,10 @@ export async function POST(req: NextRequest) {
     .eq('owner_user_id', user.id).eq('workspace_id', workspaceId).gte('created_at', cutoff);
   if (rateError) return NextResponse.json({ message: 'Não foi possível validar o limite de pesquisas.' }, { status: 500 });
   if ((count || 0) >= 5) return NextResponse.json({ message: 'Limite de 5 pesquisas por espaço a cada 10 minutos.' }, { status: 429 });
+  const dailyCutoff = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
+  const { count: dailyCount, error: dailyError } = await db.from('krypton_ai_research_runs').select('id', { count: 'exact', head: true }).eq('owner_user_id', user.id).eq('workspace_id', workspaceId).gte('created_at', dailyCutoff);
+  if (dailyError) return NextResponse.json({ message: 'Não foi possível validar o limite diário.' }, { status: 500 });
+  if ((dailyCount || 0) >= 20) return NextResponse.json({ message: 'Limite de 20 pesquisas por espaço em 24 horas.' }, { status: 429 });
   const { data: workspace } = await db.from('krypton_ai_workspaces').select('id').eq('id', workspaceId).eq('owner_user_id', user.id).maybeSingle();
   if (!workspace) return NextResponse.json({ message: 'Espaço não encontrado.' }, { status: 404 });
   const startedAt = new Date().toISOString();
