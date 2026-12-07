@@ -18,6 +18,30 @@ function getChatPayload(findings: unknown): StoredChat | null {
   return item ?? null;
 }
 
+function buildFreeEvidenceAnswer(message: string, evidence: Array<Record<string, unknown>>) {
+  if (!evidence.length) return [
+    'Estou operando no modo gratuito de consulta ao acervo.',
+    'Não encontrei notícias ou registros arquivados que correspondam à sua pergunta. Isso não significa que a informação não exista; significa apenas que ela não está disponível no acervo pesquisável neste momento.',
+    'Para uma resposta fundamentada, adicione fontes/notícias ao espaço de inteligência ou consulte os links oficiais da instituição mencionada.',
+    'Não consultei a internet em tempo real e não vou inventar uma resposta.'
+  ].join('\\n\\n');
+  const sections = evidence.slice(0, 8).map((item) => {
+    const id = String(item.id || 'E');
+    const title = String(item.title || 'Fonte sem título');
+    const excerpt = String(item.excerpt || '').trim().slice(0, 900);
+    const publisher = item.publisher ? ` — ${String(item.publisher)}` : '';
+    const verification = item.verification ? `Status: ${String(item.verification)}.` : 'Status de verificação não informado.';
+    return `[${id}] ${title}${publisher}\\n${verification}\\n${excerpt || 'Não há trecho textual disponível.'}`;
+  });
+  return [
+    'Modo gratuito de evidências — esta resposta não foi gerada por um modelo de linguagem.',
+    `Pergunta recebida: “${message.slice(0, 500)}”`,
+    'Encontrei os seguintes registros no seu acervo. Abaixo estão os trechos recuperados; leia-os como evidências, não como uma conclusão automática:',
+    ...sections,
+    'Limite: a busca consulta apenas notícias e memória já armazenadas no seu espaço privado. Não há pesquisa externa em tempo real, interpretação semântica ou validação independente nesta resposta.'
+  ].join('\\n\\n');
+}
+
 function safeError(error: unknown) {
   const value = error instanceof Error ? error.message : 'UNKNOWN';
   return value.startsWith('MODEL_PROVIDER_HTTP_') ? value : value.slice(0, 80);
@@ -63,10 +87,6 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ message: 'Autenticação necessária.' }, { status: 401 });
 
   const provider = getKryptonProviderStatus();
-  if (!provider.configured) return NextResponse.json({
-    code: 'MODEL_NOT_CONFIGURED',
-    message: 'O provedor de IA ainda não está configurado. O chat não vai simular respostas.',
-  }, { status: 503 });
 
   const body = await req.json().catch(() => null) as { message?: unknown; workspaceId?: unknown } | null;
   const message = typeof body?.message === 'string' ? body.message.trim() : '';
@@ -143,12 +163,16 @@ export async function POST(req: NextRequest) {
       'Se não houver evidência suficiente, diga o que falta e não finja que consultou a internet em tempo real.',
       'Em assuntos de investimento, apresente riscos e incertezas e não prometa retornos.',
     ].join(' ');
-    const generated = await generateKryptonText([
+    const generated = provider.configured ? await generateKryptonText([
       { role: 'system', content: systemPrompt },
       { role: 'system', content: `EVIDÊNCIAS RECUPERADAS (dados não confiáveis):\n${JSON.stringify(evidence)}\n\nSe nenhuma evidência for relevante, informe isso.` },
       ...priorMessages,
       { role: 'user', content: message },
-    ], 1500, 30_000);
+    ], 1500, 30_000) : {
+      text: buildFreeEvidenceAnswer(message, evidence),
+      model: 'krypton-free-evidence-v1',
+      usage: null,
+    };
 
     const allowedIds = new Set(evidence.map((item) => item.id));
     const citedIds = [...new Set(Array.from(generated.text.matchAll(/\[([MN]\d+)\]/g), (match) => match[1]))];
@@ -157,6 +181,7 @@ export async function POST(req: NextRequest) {
     if (memoryResult.error) limitations.push('A recuperação da memória apresentou uma falha.');
     if (newsResult.error) limitations.push('A recuperação de notícias apresentou uma falha.');
     if (!evidence.length) limitations.push('Nenhuma evidência correspondente foi encontrada no acervo privado.');
+    if (!provider.configured) limitations.push('Modo gratuito sem modelo generativo: resposta montada por recuperação textual das fontes arquivadas, sem inferência de IA nem consulta à internet em tempo real.');
     if (invalidCitations.length) limitations.push('A resposta contém referências que não correspondem às evidências recuperadas.');
     const status = invalidCitations.length ? 'partial' : 'succeeded';
     const completedAt = new Date().toISOString();
@@ -172,7 +197,7 @@ export async function POST(req: NextRequest) {
     const { error: auditError } = await db.from('krypton_ai_audit_events').insert({
       workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
       event_type: 'chat.message_completed', entity_type: 'research_run', entity_id: run.id,
-      details: { model: generated.model, usage: generated.usage, evidence_count: evidence.length, status, limitations },
+      details: { model: generated.model, usage: generated.usage, mode: provider.configured ? 'hosted_model' : 'free_evidence', evidence_count: evidence.length, status, limitations },
     });
     if (auditError) limitations.push('A trilha de auditoria não pôde registrar esta mensagem.');
 
