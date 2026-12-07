@@ -139,11 +139,14 @@ export function calculateQuantitativeAnalysis(input: {
   const rsi14 = (() => {
     if (prices.length < 15) return null;
     const deltas = prices.slice(1).map((value, i) => value - prices[i]);
-    const recent = deltas.slice(-14);
-    const gains = mean(recent.map(value => Math.max(value, 0))) ?? 0;
-    const lossesAvg = mean(recent.map(value => Math.max(-value, 0))) ?? 0;
-    if (lossesAvg === 0) return gains === 0 ? 50 : 100;
-    return 100 - (100 / (1 + gains / lossesAvg));
+    let averageGain = mean(deltas.slice(0, 14).map(value => Math.max(value, 0))) ?? 0;
+    let averageLoss = mean(deltas.slice(0, 14).map(value => Math.max(-value, 0))) ?? 0;
+    for (let i = 14; i < deltas.length; i++) {
+      averageGain = (averageGain * 13 + Math.max(deltas[i], 0)) / 14;
+      averageLoss = (averageLoss * 13 + Math.max(-deltas[i], 0)) / 14;
+    }
+    if (averageLoss === 0) return averageGain === 0 ? 50 : 100;
+    return 100 - (100 / (1 + averageGain / averageLoss));
   })();
   const middle = sma(prices, 20);
   const deviation = prices.length >= 20 ? sampleStd(prices.slice(-20)) : null;
@@ -177,6 +180,7 @@ export function calculateQuantitativeAnalysis(input: {
   if (prices.length < 200) warnings.push('Histórico inferior a 200 observações: SMA 200 indisponível.');
   if (returns.length < 30) warnings.push('Menos de 30 retornos válidos: simulação Monte Carlo indisponível.');
   if (input.source.toLowerCase().includes('yahoo')) warnings.push('Histórico obtido de endpoint público não oficial; cobertura, ajustes e disponibilidade podem variar.');
+  if (prices.length < 252) warnings.push('A série contém menos de um ano completo de pregões; cenários de 3 e 5 anos extrapolam uma amostra curta e têm incerteza elevada.');
   if (prices.length < 60) warnings.push('A amostra é curta para inferências de longo prazo; cenários extensos são altamente incertos.');
   return {
     symbol: input.symbol, source: input.source, sourceUrl: input.sourceUrl, methodology: input.methodology,
