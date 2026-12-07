@@ -1,3 +1,4 @@
+import '@/components/markets/global-equities.css';
 import Link from 'next/link';
 import { ArrowLeft, Building2 } from 'lucide-react';
 import { ListedAssetsExperience } from '@/components/markets/listed-assets-experience';
