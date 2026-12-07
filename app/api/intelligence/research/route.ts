@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { generateKryptonText, getKryptonProviderStatus } from '@/lib/intelligence/provider';
 import { buildFreeEvidenceAnswer } from '@/lib/intelligence/free-evidence';
+import { searchPublicWeb } from '@/lib/intelligence/public-web-search';
 export const dynamic = 'force-dynamic';
 const MAX_OBJECTIVE = 1500;
 function safeError(error: unknown) {
@@ -33,21 +34,23 @@ export async function POST(req: NextRequest) {
   const startedAt = new Date().toISOString();
   const { data: run, error: insertError } = await db.from('krypton_ai_research_runs').insert({
     workspace_id: workspaceId, owner_user_id: user.id, objective, status: 'running',
-    started_at: startedAt, query_plan: { strategy: 'postgres_full_text_rag_v1', max_memory_hits: 10, max_news_hits: 10 },
+    started_at: startedAt, query_plan: { strategy: 'public_web_first_plus_private_context_v1', max_memory_hits: 10, max_news_hits: 10 },
   }).select('id').single();
   if (insertError || !run) return NextResponse.json({ message: 'Não foi possível iniciar a pesquisa.' }, { status: 500 });
   try {
-    const [memoryResult, newsResult] = await Promise.all([
+    const [webResult, memoryResult, newsResult] = await Promise.all([
+      searchPublicWeb(objective, 10).then(data => ({ data, error: null })).catch(error => ({ data: [], error })),
       db.from('krypton_ai_memory_items').select('id,title,content,source_refs,verification_status,confidence,observed_at')
         .eq('workspace_id', workspaceId).eq('owner_user_id', user.id)
-        .textSearch('search_document', objective, { config: 'simple', type: 'websearch' }).limit(10),
+        .textSearch('search_document', objective, { config: 'simple', type: 'websearch' }).limit(5),
       db.from('krypton_ai_news_articles').select('id,title,url,publisher,description,verification_status,published_at')
         .eq('workspace_id', workspaceId).eq('owner_user_id', user.id)
-        .textSearch('search_document', objective, { config: 'simple', type: 'websearch' }).order('published_at', { ascending: false, nullsFirst: false }).limit(10),
+        .textSearch('search_document', objective, { config: 'simple', type: 'websearch' }).order('published_at', { ascending: false, nullsFirst: false }).limit(5),
     ]);
     const memory = memoryResult.data || [];
     const news = newsResult.data || [];
     const sources = [
+      ...webResult.data.map(item => ({ id: item.id, type: 'web', title: item.title, url: item.url, publisher: item.publisher, verification: item.verification, date: item.publishedAt, excerpt: item.excerpt })),
       ...memory.map((item, index) => ({ id: `M${index + 1}`, type: 'memory', title: item.title, verification: item.verification_status, refs: item.source_refs, date: item.observed_at, excerpt: item.content.slice(0, 1800) })),
       ...news.map((item, index) => ({ id: `N${index + 1}`, type: 'news', title: item.title, url: item.url, publisher: item.publisher, verification: item.verification_status, date: item.published_at, excerpt: (item.description || '').slice(0, 1800) })),
     ];
@@ -58,8 +61,10 @@ export async function POST(req: NextRequest) {
     let usage: { promptTokens: number | null; completionTokens: number | null; totalTokens: number | null } | null = null;
     const limitations: string[] = [];
     if (memoryResult.error) limitations.push('Falha na recuperação da memória.');
-    if (newsResult.error) limitations.push('Falha na recuperação das notícias.');
-    if (!sources.length) limitations.push('Nenhuma evidência relevante foi encontrada na memória textual.');
+    if (newsResult.error) limitations.push('Falha na recuperação das notícias arquivadas.');
+    if (webResult.error) limitations.push('Falha na busca pública da internet.');
+    if (!webResult.data.length) limitations.push('A busca pública não retornou resultados nesta tentativa.');
+    if (!sources.length) limitations.push('Nenhuma evidência relevante foi encontrada na internet ou no contexto privado.');
     if (provider.configured && sources.length) {
       const promptData = JSON.stringify(sources);
       const generated = await generateKryptonText([
