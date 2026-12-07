@@ -32,7 +32,7 @@ export type FundamentalScore = {
   methodologyVersion: '1.0';
 };
 
-type Factor = { key: keyof FundamentalMetrics; label: string; weight: number; score: (value: number) => number };
+type Factor = { key: keyof FundamentalMetrics; label: string; weight: number; score: (value: number) => number; valid?: (value: number) => boolean };
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const clamp = (value: number, min = 0, max = 100) => Math.max(min, Math.min(max, value));
@@ -44,19 +44,19 @@ const EQUITY_FACTORS: Factor[] = [
   { key: 'operatingMarginPct', label: 'Margem operacional', weight: 15, score: v => linear(v, -5, 25) },
   { key: 'netMarginPct', label: 'Margem líquida', weight: 10, score: v => linear(v, -10, 20) },
   { key: 'returnOnEquityPct', label: 'Retorno sobre patrimônio (ROE)', weight: 15, score: v => linear(v, -5, 25) },
-  { key: 'debtToEquity', label: 'Alavancagem dívida/patrimônio', weight: 15, score: v => inverse(v, 0, 3) },
+  { key: 'debtToEquity', label: 'Alavancagem dívida/patrimônio', weight: 15, valid: v => v >= 0, score: v => inverse(v, 0, 3) },
   { key: 'freeCashFlowMarginPct', label: 'Margem de fluxo de caixa livre', weight: 15, score: v => linear(v, -10, 20) },
-  { key: 'priceToEarnings', label: 'Valuation P/L', weight: 15, score: v => v <= 0 ? 0 : v <= 18 ? linear(v, 5, 18) : inverse(v, 18, 45) },
+  { key: 'priceToEarnings', label: 'Valuation P/L', weight: 15, valid: v => v > 0, score: v => v <= 18 ? linear(v, 5, 18) : inverse(v, 18, 45) },
 ];
 
 const FII_FACTORS: Factor[] = [
-  { key: 'priceToNav', label: 'Preço/valor patrimonial', weight: 20, score: v => v <= 0 ? 0 : v <= 1 ? linear(v, 0.65, 1) : inverse(v, 1, 1.6) },
-  { key: 'dividendYield12mPct', label: 'Dividend yield de 12 meses', weight: 15, score: v => linear(v, 2, 12) },
-  { key: 'equityToAssetsPct', label: 'Patrimônio líquido/ativos', weight: 15, score: v => linear(v, 10, 90) },
-  { key: 'debtToAssetsPct', label: 'Dívida/ativos', weight: 15, score: v => inverse(v, 0, 60) },
-  { key: 'vacancyRatePct', label: 'Vacância', weight: 15, score: v => inverse(v, 0, 30) },
-  { key: 'distributionCoveragePct', label: 'Cobertura das distribuições', weight: 10, score: v => linear(v, 70, 130) },
-  { key: 'dividendYield1mPct', label: 'Rendimento do último mês', weight: 10, score: v => linear(v, 0, 1.2) },
+  { key: 'priceToNav', label: 'Preço/valor patrimonial', weight: 20, valid: v => v > 0, score: v => v <= 1 ? linear(v, 0.65, 1) : inverse(v, 1, 1.6) },
+  { key: 'dividendYield12mPct', label: 'Dividend yield de 12 meses', weight: 15, valid: v => v >= 0, score: v => linear(v, 2, 12) },
+  { key: 'equityToAssetsPct', label: 'Patrimônio líquido/ativos', weight: 15, valid: v => v >= 0 && v <= 100, score: v => linear(v, 10, 90) },
+  { key: 'debtToAssetsPct', label: 'Dívida/ativos', weight: 15, valid: v => v >= 0 && v <= 100, score: v => inverse(v, 0, 60) },
+  { key: 'vacancyRatePct', label: 'Vacância', weight: 15, valid: v => v >= 0 && v <= 100, score: v => inverse(v, 0, 30) },
+  { key: 'distributionCoveragePct', label: 'Cobertura das distribuições', weight: 10, valid: v => v >= 0, score: v => linear(v, 70, 130) },
+  { key: 'dividendYield1mPct', label: 'Rendimento do último mês', weight: 10, valid: v => v >= 0, score: v => linear(v, 0, 1.2) },
 ];
 
 function unsupported(assetClass: FundamentalAssetClass, source: string | null, asOf: string | null, reason: string): FundamentalScore {
@@ -92,13 +92,13 @@ export function calculateFundamentalScore(input: {
   const factors = input.assetClass === 'equity' ? EQUITY_FACTORS : FII_FACTORS;
   const available = factors.flatMap(factor => {
     const value = input.metrics[factor.key];
-    return finite(value) ? [{ ...factor, value, result: factor.score(value) }] : [];
+    return finite(value) && (factor.valid?.(value) ?? true) ? [{ ...factor, value, result: factor.score(value) }] : [];
   });
   const weight = available.reduce((sum, factor) => sum + factor.weight, 0);
   const coveragePct = Math.round(weight);
   const minimumCoverage = input.assetClass === 'equity' ? 60 : 60;
   const minimumFactors = input.assetClass === 'equity' ? 4 : 4;
-  const missingFactors = factors.filter(factor => !finite(input.metrics[factor.key])).map(factor => factor.label);
+  const missingFactors = factors.filter(factor => { const value = input.metrics[factor.key]; return !finite(value) || !(factor.valid?.(value) ?? true); }).map(factor => factor.label);
   const availableFactors = available.map(factor => factor.label);
   if (weight < minimumCoverage || available.length < minimumFactors) {
     return {
