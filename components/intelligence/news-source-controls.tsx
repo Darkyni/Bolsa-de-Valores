@@ -33,7 +33,7 @@ export function NewsSourceControls({sourceId,enabled,pollIntervalMinutes}:{sourc
   return <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginTop:8}}>
     <select aria-label="Intervalo mínimo entre coletas" value={interval} disabled={busy||!active} onChange={e=>{const value=Number(e.target.value);setInterval(value);void save({pollIntervalMinutes:value});}} style={{minHeight:34,padding:'4px 8px',borderRadius:8,border:'1px solid var(--border)',background:'var(--surface)',color:'var(--foreground)'}}>{intervals.map(value=><option key={value} value={value}>{value<60?`${value} min`:value===60?'1 hora':value===1440?'24 horas':`${value/60} horas`}</option>)}</select>
     <button type="button" disabled={busy||!active} onClick={()=>void collectNow()} style={{minHeight:34,padding:"4px 10px",borderRadius:8,border:"1px solid var(--border)",background:"var(--surface)",color:"var(--foreground)"}}>Coletar agora</button>
-    <button type="button" disabled={busy} onClick={()=>void save({enabled:!active}) style={{minHeight:34,padding:'4px 10px',borderRadius:8,border:'1px solid var(--border)',background:'var(--surface)',color:'var(--foreground)'}}>{busy?'Salvando…':active?'Pausar fonte':'Reativar fonte'}</button>
+    <button type="button" disabled={busy} onClick={()=>void save({enabled:!active})} style={{minHeight:34,padding:'4px 10px',borderRadius:8,border:'1px solid var(--border)',background:'var(--surface)',color:'var(--foreground)'}}>{busy?'Salvando…':active?'Pausar fonte':'Reativar fonte'}</button>
     {message?<small role="status" style={{color:'var(--muted)'}}>{message}</small>:null}
   </div>;
 }
