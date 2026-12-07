@@ -36,11 +36,12 @@ export default async function KryptonNewsPage(){
         ['PUBLICAÇÕES ARQUIVADAS',total||0],
         ['INDEXADAS NA MEMÓRIA',processed||0],
         ['PENDENTES DE INDEXAÇÃO',pending||0],
-        ['ANALISADAS POR IA',analyzed||0],
-        ['PENDENTES DE ANÁLISE',analysisPending||0],
+        ['ANÁLISES POR MODELO (OPCIONAL)',analyzed||0],
+        ['AGUARDANDO MODELO',analysisPending||0],
         ['FALHAS DE COLETA',failed||0],
       ].map(([label,value])=><article className="panel" key={String(label)} style={{padding:18}}><span className="eyebrow">{label}</span><strong style={{display:'block',fontSize:28,margin:'8px 0'}}>{value}</strong></article>)}
     </section>
+    <p style={{color:'var(--muted)',fontSize:13}}>Modo gratuito: coleta automática diária e até cinco fontes por execução. As publicações permanecem não verificadas; resumo por modelo é opcional e fica desativado sem provedor.</p>
     <p style={{color:'var(--muted)',fontSize:13}}>Última coleta bem-sucedida: {lastUpdated?new Date(lastUpdated).toLocaleString('pt-BR'):'Nenhuma coleta confirmada'}</p>
     <section className="panel" style={{padding:20,marginBottom:20}}>
       <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:14}}><RadioTower size={20}/><h2 style={{margin:0}}>Adicionar fontes abertas</h2></div>
