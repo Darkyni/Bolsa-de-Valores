@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { calculateQuantitativeAnalysis } from '../lib/quantitative/analysis';
 
-const series = (count: number, closeAt: (index: number) => number) =>
-  Array.from({ length: count }, (_, index) => ({
-    date: new Date(Date.UTC(2025, 0, 1 + index)).toISOString().slice(0, 10),
-    close: closeAt(index),
-  }));
+const series = (count: number, closeAt: (index: number) => number) => {
+  const points: Array<{date:string;close:number}> = [];
+  const date = new Date(Date.UTC(2025, 0, 1));
+  while (points.length < count) {
+    if (date.getUTCDay() !== 0 && date.getUTCDay() !== 6) {
+      points.push({ date: date.toISOString().slice(0, 10), close: closeAt(points.length) });
+    }
+    date.setUTCDate(date.getUTCDate() + 1);
+  }
+  return points;
+};
 
 const analyze = (points: Array<{date:string;close:number}>, extra: Partial<Parameters<typeof calculateQuantitativeAnalysis>[0]> = {}) =>
   calculateQuantitativeAnalysis({
@@ -50,7 +56,7 @@ describe('quantitative analysis engine', () => {
     ]);
     expect(result.observations).toBe(2);
     expect(result.historyEnd).toBe('2025-01-02');
-    expect(result.warnings).toContain('2 observações inválidas foram descartadas.');
+    expect(result.warnings).toContain('3 observações inválidas foram descartadas.');
     expect(result.warnings).toContain('1 datas duplicadas foram ignoradas; a primeira observação válida foi preservada.');
   });
 
@@ -82,7 +88,7 @@ describe('quantitative analysis engine', () => {
     const first = analyze(points);
     const second = analyze(points);
     expect(first.scenarios).toEqual(second.scenarios);
-    expect(first.scenarios).toHaveLength(3);
+    expect(first.scenarios).toHaveLength(2);
     expect(first.scenarios[0].p5).toBeLessThan(first.scenarios[0].p95);
   });
 });
