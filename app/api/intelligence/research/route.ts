@@ -47,7 +47,17 @@ export async function POST(req: NextRequest) {
     ]);
     const memory = memoryResult.data || [];
     const news = newsResult.data || [];
-    const sources = [
+    const sources: Array<{
+      id: string;
+      type: 'memory' | 'news';
+      title: string;
+      url?: string;
+      publisher?: string;
+      verification: string;
+      refs?: unknown;
+      date?: string | null;
+      excerpt: string;
+    }> = [
       ...memory.map((item, index) => ({ id: `M${index + 1}`, type: 'memory', title: item.title, verification: item.verification_status, refs: item.source_refs, date: item.observed_at, excerpt: item.content.slice(0, 1800) })),
       ...news.map((item, index) => ({ id: `N${index + 1}`, type: 'news', title: item.title, url: item.url, publisher: item.publisher, verification: item.verification_status, date: item.published_at, excerpt: (item.description || '').slice(0, 1800) })),
     ];
