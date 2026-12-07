@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-type Evidence = { id:string; type:string; title:string; url?:string; publisher?:string; verification:string; date?:string|null };
+type Evidence = { id:string; type:string; title:string; url?:string; publisher?:string; verification:string; date?:string|null; refs?:Array<{url:string;publisher?:string}> };
 type Result = { researchId:string; status:'succeeded'|'partial'; answer:string; evidence:Evidence[]; limitations:string[]; model:string|null };
 type Provider = { configured:boolean; provider:string; model:string|null; endpointHost:string|null; supportsGeneration:boolean };
 export function ResearchWorkbench({ workspaceId }: { workspaceId:string }) {
@@ -39,7 +39,7 @@ export function ResearchWorkbench({ workspaceId }: { workspaceId:string }) {
       <div style={{display:'flex',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}><strong>Resultado da pesquisa</strong><small>{result.status==='succeeded'?'Síntese gerada':'Resultado parcial'} · {result.model||'sem modelo'}</small></div>
       <div style={{whiteSpace:'pre-wrap',lineHeight:1.65,marginTop:12}}>{result.answer}</div>
       {result.limitations.length?<div style={{marginTop:14}}><strong>Limitações</strong><ul>{result.limitations.map((item,i)=><li key={i}>{item}</li>)}</ul></div>:null}
-      <div style={{marginTop:14}}><strong>Evidências recuperadas ({result.evidence.length})</strong>{result.evidence.length?<div style={{display:'grid',gap:10,marginTop:8}}>{result.evidence.map(item=><article key={item.id} style={{borderTop:'1px solid var(--border)',paddingTop:10}}><small style={{color:'var(--muted)'}}>{item.id} · {item.type} · {item.verification}</small><p style={{margin:'4px 0'}}>{item.url?<a href={item.url} target="_blank" rel="noreferrer">{item.title}</a>:item.title}</p></article>)}</div>:<p style={{color:'var(--muted)'}}>Nenhuma evidência correspondente foi encontrada.</p>}</div>
+      <div style={{marginTop:14}}><strong>Evidências recuperadas ({result.evidence.length})</strong>{result.evidence.length?<div style={{display:'grid',gap:10,marginTop:8}}>{result.evidence.map(item=><article key={item.id} style={{borderTop:'1px solid var(--border)',paddingTop:10}}><small style={{color:'var(--muted)'}}>{item.id} · {item.type} · {item.verification}</small><p style={{margin:'4px 0'}}>{item.url?<a href={item.url} target="_blank" rel="noreferrer">{item.title}</a>:item.title}</p>{item.refs?.filter(ref=>ref.url).map((ref,index)=><small key={index} style={{display:'block'}}><a href={ref.url} target="_blank" rel="noreferrer">{ref.publisher||'Abrir fonte'}</a></small>)}</article>)}</div>:<p style={{color:'var(--muted)'}}>Nenhuma evidência correspondente foi encontrada.</p>}</div>
       <small style={{display:'block',marginTop:12,color:'var(--muted)'}}>Registro: {result.researchId}</small>
     </div>:null}
   </section>;
