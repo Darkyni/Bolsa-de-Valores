@@ -41,7 +41,7 @@ export function IntelligenceWorkspaceSetup() {
       </label>
       <div>
         <button type="button" className="intelligence-primary-button" onClick={createWorkspace} disabled={loading || !name.trim()}>
-          {loading ? <LoaderCircle size={16} className="spin"/> : <Plus size={16}/>}
+          {loading ? <Loader2 size={16} className="spin"/> : <Plus size={16}/>}
           {loading ? 'Criando...' : 'Criar espaço'}
         </button>
       </div>
