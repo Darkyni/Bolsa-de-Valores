@@ -27,10 +27,10 @@ This checklist distinguishes code readiness from live runtime verification. A gr
 
 ## Validation evidence
 
-- [x] Quality gates passed on workflow #1507 at code commit `53c00febb5c60ee3fc94d31907f1d5cefc032691`: TypeScript, unit tests, ESLint, dependency security threshold and production build.
-- [x] The final runtime-limit adjustments for the daily market-data warmer were included in the same tested code commit.
-- [ ] Create a fresh Preview deployment for the final head and run authenticated smoke tests. Recent preview builds were blocked by Vercel's daily deployment API limit; the available deployment is also protected by SSO.
-- [ ] Verify the daily Krypton Cron is registered after the Production deployment and run one authenticated collection cycle.
+- [x] Latest GitHub Quality gates run #1510 passed against PR head `93439c513a45cd65f30e1870b268593a88e223f2`: TypeScript, unit tests, ESLint, dependency security threshold and production build.
+- [x] The production build step in run #1510 completed successfully; the earlier successful run #1507 also validated the implementation before the final documentation-only update.
+- [ ] Create a fresh Preview deployment for the PR head and run authenticated smoke tests. Vercel currently rejects new deployments because the Hobby daily deployment quota (100/day) has been exceeded; Preview is also protected by SSO.
+- [ ] Verify the daily Krypton Cron is registered after a Production deployment and run one authenticated collection cycle.
 - [ ] Verify login, logout, password reset, Investor CRUD, portfolio valuation, export/import and news collection in a real authenticated browser session.
 
 ## Required external release gates
@@ -56,4 +56,4 @@ This checklist distinguishes code readiness from live runtime verification. A gr
 
 ## Release decision
 
-The branch can be considered code-ready only after the final CI run passes. It is not production-release-ready until the external gates above are completed. No production merge, migration with destructive effects, plan upgrade or paid service activation is authorized by this checklist.
+The branch is code-ready according to the current automated checks, but it is not production-release-ready until the external gates above are completed. No production merge, migration with destructive effects, plan upgrade or paid service activation is authorized by this checklist.
