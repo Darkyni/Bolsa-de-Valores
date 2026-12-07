@@ -19,7 +19,8 @@ describe('quantitative analysis engine', () => {
     expect(result.indicators.rsi14).toBe(100);
     expect(result.indicators.macd).not.toBeNull();
     expect(result.scenarios).toHaveLength(4);
-    expect(result.dataScore).toBeNull();
+    expect(result.dataScore).not.toBeNull();
+    expect(result.dataScoreReason).toContain('Pontuação técnica provisória');
   });
 
   it('does not manufacture long moving averages or Monte Carlo output for short histories', () => {
