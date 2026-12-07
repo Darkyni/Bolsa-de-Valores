@@ -25,7 +25,7 @@ function decodeXml(value: string): string {
 }
 
 function tag(block: string, name: string): string | null {
-  const match = block.match(new RegExp('<' + name + '\\b[^>]*>([\\s\\S]*?)<\\/' + name + '\\s*>', 'i'));
+  const match = block.match(new RegExp('<' + name + '\\b[^>]*>([\s\S]*?)<\/' + name + '\s*>', 'i'));
   return match?.[1] ? decodeXml(match[1]) : null;
 }
 
@@ -84,7 +84,7 @@ async function searchDuckDuckGo(query: string, limit: number): Promise<PublicWeb
   if (html.length > 3_000_000) throw new Error('Resposta de pesquisa excedeu o limite permitido.');
   const results: PublicWebResult[] = [];
   const seen = new Set<string>();
-  const anchors = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>/gi)];
+  const anchors = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
   for (const anchor of anchors) {
     let target: URL;
     try { target = new URL(decodeXml(anchor[1]), 'https://duckduckgo.com'); } catch { continue; }
@@ -97,12 +97,12 @@ async function searchDuckDuckGo(query: string, limit: number): Promise<PublicWeb
     seen.add(target.toString());
     const index = anchor.index;
     const after = html.slice(index + anchor[0].length, index + anchor[0].length + 1800);
-    const snippetMatch = after.match(/class="result__snippet"[^>]*>([\\s\\S]*?)<\\/[^>]+>/i);
+    const snippetMatch = after.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/[^>]+>/i);
     results.push({
       id: 'D' + (results.length + 1),
       title: decodeXml(anchor[2]).slice(0, 260),
       url: target.toString(),
-      publisher: target.hostname.replace(/^www\\./, ''),
+      publisher: target.hostname.replace(/^www\./, ''),
       publishedAt: null,
       excerpt: snippetMatch ? decodeXml(snippetMatch[1]).slice(0, 1200) : decodeXml(anchor[2]).slice(0, 500),
       verification: 'web_search_unverified',
