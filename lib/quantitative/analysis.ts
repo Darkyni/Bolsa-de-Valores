@@ -26,7 +26,7 @@ export type QuantitativeAnalysis = {
   };
   trend: { direction: 'positive' | 'negative' | 'sideways' | 'insufficient'; slope: number | null; rSquared: number | null };
   scenarios: Array<{ horizon: string; days: number; p5: number; p25: number; median: number; p75: number; p95: number; probabilityOfLoss: number }>;
-  dataScore: null;
+  dataScore: number | null;
   dataScoreReason: string;
   warnings: string[];
 };
@@ -179,6 +179,17 @@ export function calculateQuantitativeAnalysis(input: {
     }
   }
   const warnings: string[] = [];
+  // A transparent technical score can be computed from the price history alone.
+  // It is deliberately not presented as a fundamental/valuation score.
+  const scoreInputs: Array<{ value: number; weight: number }> = [];
+  if (trend.direction !== 'insufficient') scoreInputs.push({ value: trend.direction === 'positive' ? 75 : trend.direction === 'negative' ? 25 : 55, weight: 20 });
+  if (rsi14 !== null) scoreInputs.push({ value: Math.max(0, Math.min(100, 100 - Math.abs(rsi14 - 50) * 2)), weight: 20 });
+  if (annualizedVolatility !== null) scoreInputs.push({ value: Math.max(0, Math.min(100, 100 - annualizedVolatility * 1.5)), weight: 20 });
+  if (maxDrawdown !== null) scoreInputs.push({ value: Math.max(0, Math.min(100, 100 + maxDrawdown * 1.5)), weight: 20 });
+  if (sharpe !== null) scoreInputs.push({ value: Math.max(0, Math.min(100, 50 + sharpe * 15)), weight: 20 });
+  const dataScore = scoreInputs.length >= 3
+    ? Math.round(scoreInputs.reduce((sum, item) => sum + item.value * item.weight, 0) / scoreInputs.reduce((sum, item) => sum + item.weight, 0))
+    : null;
   if (prices.length < 200) warnings.push('Histórico inferior a 200 observações: SMA 200 indisponível.');
   if (returns.length < 30) warnings.push('Menos de 30 retornos válidos: simulação Monte Carlo indisponível.');
   if (input.source.toLowerCase().includes('yahoo')) warnings.push('Histórico obtido de endpoint público não oficial; cobertura, ajustes e disponibilidade podem variar.');
@@ -195,8 +206,10 @@ export function calculateQuantitativeAnalysis(input: {
       bollinger: { middle, upper, lower, position: bollingerPosition },
     },
     risk: { annualizedVolatility, maxDrawdown, sharpe, sortino, historicalVaR95: historicalVaR95 === null ? null : historicalVaR95 * 100, historicalCVaR95: historicalCVaR95 === null ? null : historicalCVaR95 * 100 },
-    trend, scenarios, dataScore: null,
-    dataScoreReason: 'Score geral indisponível: ainda faltam dados fundamentalistas, valuation e expectativas comparáveis para este instrumento. A plataforma não converte apenas indicadores técnicos em uma nota global.',
+    trend, scenarios, dataScore,
+    dataScoreReason: dataScore === null
+      ? 'Pontuação técnica indisponível: são necessários ao menos três indicadores calculáveis. A avaliação fundamentalista e o valuation permanecem separados e exigem dados contábeis confiáveis.'
+      : 'Pontuação técnica provisória de 0 a 100, calculada com tendência, RSI, volatilidade, drawdown e Sharpe disponíveis. Não representa qualidade fundamentalista, valuation ou recomendação de investimento.',
     warnings,
   };
 }
