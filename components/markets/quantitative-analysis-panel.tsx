@@ -23,7 +23,7 @@ export function QuantitativeAnalysisPanel({symbol,assetClass='global',currency='
   const [refresh,setRefresh]=useState(0);
   useEffect(()=>{
     let active=true;setLoading(true);setMessage('');setAnalysis(null);
-    fetch('/api/quantitative-analysis?symbol='+encodeURIComponent(symbol)+'&class='+assetClass,{cache:'no-store'})
+    fetch('/api/quantitative-analysis?symbol='+encodeURIComponent(symbol)+'&class='+assetClass+'&currency='+encodeURIComponent(currency),{cache:'no-store'})
       .then(async response=>{const payload=await response.json();if(!response.ok)throw new Error(payload.message||'Análise indisponível');if(payload.status!=='ok'||!payload.analysis)throw new Error(payload.message||'Dados insuficientes para calcular a análise.');if(active)setAnalysis(payload.analysis as Analysis);})
       .catch(error=>{if(active)setMessage(error instanceof Error?error.message:'Não foi possível calcular a análise.');})
       .finally(()=>{if(active)setLoading(false);});
