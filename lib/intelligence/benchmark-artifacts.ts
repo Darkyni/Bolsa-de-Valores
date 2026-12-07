@@ -40,3 +40,21 @@ export function hashDatasetManifest(items: BenchmarkDatasetReference[]): string 
 export function hashBenchmarkObservations(items: BenchmarkObservation[]): string {
   return sha256(JSON.stringify(normalizeBenchmarkObservations(items)));
 }
+
+export type BenchmarkScoreArtifact = {
+  task_id?: string;
+  dataset_manifest_sha256?: string;
+  observations_sha256?: string;
+  observations?: BenchmarkObservation[];
+};
+
+export function verifyBenchmarkScoreArtifact(
+  artifact: BenchmarkScoreArtifact,
+  expected: { taskId: string; datasetManifestSha256: string; observations: BenchmarkObservation[] },
+): boolean {
+  const expectedHash = hashBenchmarkObservations(expected.observations);
+  return artifact.task_id === expected.taskId
+    && artifact.dataset_manifest_sha256 === expected.datasetManifestSha256
+    && artifact.observations_sha256 === expectedHash
+    && artifact.observations_sha256 === hashBenchmarkObservations(artifact.observations || []);
+}
