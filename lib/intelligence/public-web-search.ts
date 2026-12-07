@@ -73,10 +73,18 @@ async function searchWikipedia(query: string): Promise<PublicWebResult[]> {
 
 /** Free public web retrieval: Wikipedia for general background and Google News RSS for current coverage. */
 export async function searchPublicWeb(query: string, limit = 8): Promise<PublicWebResult[]> {
-  const [encyclopedia, news] = await Promise.all([
-    searchWikipedia(query).catch(() => []),
-    searchGoogleNews(query, limit).catch(() => []),
+  const [encyclopediaResult, newsResult] = await Promise.allSettled([
+    searchWikipedia(query),
+    searchGoogleNews(query, limit),
   ]);
+  if (encyclopediaResult.status === 'rejected' && newsResult.status === 'rejected') {
+    throw new Error('As duas fontes públicas falharam. Wikipédia: ' +
+      (encyclopediaResult.reason instanceof Error ? encyclopediaResult.reason.message : 'indisponível') +
+      '. Google News: ' +
+      (newsResult.reason instanceof Error ? newsResult.reason.message : 'indisponível') + '.');
+  }
+  const encyclopedia = encyclopediaResult.status === 'fulfilled' ? encyclopediaResult.value : [];
+  const news = newsResult.status === 'fulfilled' ? newsResult.value : [];
   return [...encyclopedia, ...news].slice(0, Math.max(1, Math.min(limit, 12))).map((item, index) => ({
     ...item,
     id: (item.id.startsWith('E') ? 'E' : 'W') + (index + 1),
