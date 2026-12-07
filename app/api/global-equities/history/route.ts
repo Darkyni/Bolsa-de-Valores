@@ -87,7 +87,7 @@ export async function GET(request: NextRequest) {
             }
             if (pointsWithFx.every((point) => point.closeBRL !== null)) {
               fxSource = 'Frankfurter · taxas históricas de referência';
-              fxNote = 'Valores convertidos para BRL com a taxa de referência histórica disponível na data de negociação (ou último dia útil anterior). Fonte: Frankfurter; não representa câmbio executável.';
+              fxNote = (currencyUnit.unit === 'pence' ? 'Cotação original em pence normalizada para GBP. ' : '') + 'Valores convertidos para BRL com a taxa de referência histórica disponível na data de negociação (ou último dia útil anterior). Fonte: Frankfurter; não representa câmbio executável.';
             }
           }
         }
