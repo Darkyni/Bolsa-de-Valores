@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { generateKryptonText, getKryptonProviderStatus } from '@/lib/intelligence/provider';
+import { buildFreeEvidenceAnswer } from '@/lib/intelligence/free-evidence';
 export const dynamic = 'force-dynamic';
 const MAX_OBJECTIVE = 1500;
 function safeError(error: unknown) {
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
       status = 'succeeded';
     } else {
       limitations.push(provider.configured ? 'Não foram encontradas evidências para gerar uma síntese fundamentada.' : 'Nenhum modelo de linguagem foi configurado. A recuperação textual continua disponível; síntese generativa está desativada.');
-      answer = 'A pesquisa foi registrada e a recuperação de memória foi executada. Não foi gerada uma resposta por IA nesta execução. Consulte as evidências recuperadas abaixo e configure um provedor compatível para habilitar síntese generativa.';
+      answer = buildFreeEvidenceAnswer(objective, sources);
     }
     const allowedIds = new Set(sources.map(source => source.id));
     const citedIds = [...new Set(Array.from(answer.matchAll(/\[([MN]\d+)\]/g), match => match[1]))];
