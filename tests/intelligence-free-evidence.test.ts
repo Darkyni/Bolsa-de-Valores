@@ -18,10 +18,25 @@ describe('Krypton free evidence response', () => {
       excerpt: 'Trecho documental.',
     }]);
     expect(answer).toContain('[N1] Notícia de exemplo — Fonte pública');
-    expect(answer).toContain('Status: unverified.');
+    expect(answer).toContain('Origem: Acervo privado. Status: unverified.');
     expect(answer).toContain('Trecho documental.');
-    expect(answer).toContain('Notícia de exemplo — Fonte pública\nStatus: unverified.');
     expect(answer).toContain('não foi gerada por um modelo de linguagem');
+  });
+
+  it('shows live web source links and their unverified status', () => {
+    const answer = buildFreeEvidenceAnswer('O que aconteceu com a Cloudflare?', [{
+      id: 'W1',
+      type: 'live_web',
+      title: 'Cloudflare reports quarterly results',
+      publisher: 'Example News',
+      verification: 'unverified',
+      excerpt: 'Revenue increased during the quarter.',
+      url: 'https://example.com/news/cloudflare',
+    }]);
+    expect(answer).toContain('[W1] Cloudflare reports quarterly results');
+    expect(answer).toContain('Origem: Pesquisa web ao vivo. Status: unverified.');
+    expect(answer).toContain('Link: https://example.com/news/cloudflare');
+    expect(answer).toContain('não foram verificados independentemente');
   });
 
   it('limits the number and length of displayed source excerpts', () => {
