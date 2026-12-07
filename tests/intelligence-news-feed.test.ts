@@ -5,6 +5,7 @@ describe('Krypton news feed utilities',()=>{
   it('only accepts HTTPS feeds from approved publishers',()=>{
     expect(isTrustedFeedUrl('https://feeds.bbci.co.uk/news/world/rss.xml')).toBe(true);
     expect(isTrustedFeedUrl('https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml')).toBe(true);
+    expect(isTrustedFeedUrl('https://agenciabrasil.ebc.com.br/rss/economia/feed.xml')).toBe(true);
     expect(isTrustedFeedUrl('http://feeds.bbci.co.uk/news/world/rss.xml')).toBe(false);
     expect(isTrustedFeedUrl('https://127.0.0.1/feed')).toBe(false);
     expect(isTrustedFeedUrl('https://example.com/feed')).toBe(false);
