@@ -48,7 +48,7 @@ export function buildBenchmarkImprovementDraft(input: {
   if (candidateOverall + 0.000001 < baselineOverall) actions.push('Executar análise de regressão por caso antes de aceitar qualquer alteração.');
   if (!actions.length && !regressions.length) return null;
 
-  const scope = candidateCitation < candidateCoverage ? 'retrieval' : candidateCoverage < 0.999999 ? 'prompt' : 'evaluation';
+  const scope = candidateCitation < 0.999999 ? 'retrieval' : candidateCoverage < 0.999999 ? 'prompt' : 'evaluation';
   const regressionText = regressions.length ? 'Regressões observadas: ' + regressions.join(', ') + '.' : 'Há lacunas de conformidade no resultado candidato.';
   return {
     title: regressions.length ? 'Investigar regressão no benchmark de pesquisa' : 'Melhorar conformidade estrutural da pesquisa',
