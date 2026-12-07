@@ -94,56 +94,50 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
     artifact_integrity: 'sha256_canonical_json_v1',
     observations: normalizedObservations,
   };
-  const { data: saved, error: saveError } = await db.from('krypton_ai_evaluations').insert({
-    workspace_id: workspaceId, owner_user_id: user.id, experiment_id: experimentId,
-    evaluator_version: evaluatorVersion, metric_name: protocol.metric?.name || 'unspecified',
-    metric_value: evaluation.meanCandidate, baseline_value: evaluation.meanBaseline,
-    sample_size: evaluation.sampleSize, passed, findings, limitations: evaluation.limitations,
-  }).select('id,evaluator_version,metric_name,metric_value,baseline_value,sample_size,passed,findings,evaluated_at').single();
-  if (saveError || !saved) {
-    await db.from('krypton_ai_experiments').update({ status: 'planned', started_at: null, updated_at: new Date().toISOString() })
-      .eq('id', experimentId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id).eq('status', 'running');
-    return NextResponse.json({ message: 'Não foi possível salvar a avaliação.' }, { status: 500 });
-  }
-
-  await db.from('krypton_ai_experiments').update({ status: 'completed', started_at: now, completed_at: now, updated_at: now })
-    .eq('id', experimentId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id);
-  if (experiment.hypothesis_id) {
-    const hypothesisStatus = evaluation.decision === 'candidate_better' ? 'supported'
-      : evaluation.decision === 'baseline_better' ? 'rejected' : 'inconclusive';
-    await db.from('krypton_ai_hypotheses').update({ status: hypothesisStatus, updated_at: now })
-      .eq('id', experiment.hypothesis_id).eq('workspace_id', workspaceId).eq('owner_user_id', user.id);
-  }
-  await db.from('krypton_ai_audit_events').insert({
-    workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
-    event_type: 'experiment.evaluated', entity_type: 'experiment', entity_id: experimentId,
-    details: { evaluation_id: saved.id, decision: evaluation.decision, sample_size: evaluation.sampleSize, score_run_id: verifiedScoreRunId },
-  });
-
-  let improvementProposal: Record<string, unknown> | null = null;
-  let proposalWarning: string | null = null;
+  let proposalDraft: ReturnType<typeof buildBenchmarkImprovementDraft> = null;
   if (verifiedScoreRunId && verifiedScoreArtifactSha256) {
-    const draft = buildBenchmarkImprovementDraft({
+    proposalDraft = buildBenchmarkImprovementDraft({
       taskId, scoreRunId: verifiedScoreRunId, scoreArtifactSha256: verifiedScoreArtifactSha256, cases: verifiedScoreDetails,
     });
-    if (draft) {
-      const { data: proposal, error: proposalError } = await db.from('krypton_ai_improvement_proposals').insert({
-        workspace_id: workspaceId, owner_user_id: user.id, experiment_id: experimentId,
-        title: draft.title, rationale: draft.rationale, change_scope: draft.changeScope,
-        proposed_change: draft.proposedChange, expected_benefit: draft.expectedBenefit,
-        risk_assessment: draft.riskAssessment, status: 'pending_review',
-      }).select('id,title,rationale,change_scope,expected_benefit,risk_assessment,status,created_at').single();
-      if (proposalError || !proposal) {
-        proposalWarning = 'A avaliação foi salva, mas a proposta automática de melhoria não pôde ser registrada.';
-      } else {
-        improvementProposal = proposal;
-        await db.from('krypton_ai_audit_events').insert({
-          workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
-          event_type: 'improvement.proposed', entity_type: 'improvement_proposal', entity_id: proposal.id,
-          details: { experiment_id: experimentId, evaluation_id: saved.id, score_run_id: verifiedScoreRunId, change_scope: draft.changeScope },
-        });
-      }
-    }
   }
+
+  const evaluationPayload = {
+    metric_value: evaluation.meanCandidate,
+    baseline_value: evaluation.meanBaseline,
+    sample_size: evaluation.sampleSize,
+    passed,
+    decision: evaluation.decision,
+    findings,
+    limitations: evaluation.limitations,
+  };
+  const proposalPayload = proposalDraft ? {
+    title: proposalDraft.title,
+    rationale: proposalDraft.rationale,
+    change_scope: proposalDraft.changeScope,
+    proposed_change: proposalDraft.proposedChange,
+    expected_benefit: proposalDraft.expectedBenefit,
+    risk_assessment: proposalDraft.riskAssessment,
+  } : null;
+
+  const { data: finalized, error: finalizeError } = await db.rpc('krypton_finalize_benchmark_evaluation', {
+    p_experiment_id: experimentId,
+    p_workspace_id: workspaceId,
+    p_owner_user_id: user.id,
+    p_evaluator_version: evaluatorVersion,
+    p_metric_name: protocol.metric?.name || 'unspecified',
+    p_evaluation: evaluationPayload,
+    p_proposal: proposalPayload,
+    p_score_run_id: verifiedScoreRunId,
+  });
+
+  if (finalizeError || !finalized?.evaluation) {
+    await db.from('krypton_ai_experiments').update({ status: 'planned', started_at: null, updated_at: new Date().toISOString() })
+      .eq('id', experimentId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id).eq('status', 'running');
+    return NextResponse.json({ message: 'A transação de finalização falhou; nenhuma avaliação parcial foi mantida.' }, { status: 500 });
+  }
+
+  const saved = finalized.evaluation;
+  const improvementProposal = finalized.improvement_proposal ?? null;
+  const proposalWarning = null;
   return NextResponse.json({ evaluation: saved, improvementProposal, proposalWarning }, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });
 }
