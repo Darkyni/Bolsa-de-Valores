@@ -3,6 +3,10 @@ import { createHash } from 'node:crypto';
 export type BenchmarkDatasetReference = { name: string; version: string; reference: string };
 export type BenchmarkObservation = { caseId: string; baselineScore: number; candidateScore: number };
 
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 function sha256(value: string): string {
   return createHash('sha256').update(value, 'utf8').digest('hex');
 }
@@ -13,7 +17,7 @@ export function normalizeDatasetManifest(items: BenchmarkDatasetReference[]): Be
     version: item.version.trim(),
     reference: item.reference.trim(),
   })).sort((a, b) =>
-    a.name.localeCompare(b.name) || a.version.localeCompare(b.version) || a.reference.localeCompare(b.reference),
+    compareText(a.name, b.name) || compareText(a.version, b.version) || compareText(a.reference, b.reference),
   );
 }
 
@@ -26,7 +30,7 @@ export function normalizeBenchmarkObservations(items: BenchmarkObservation[]): B
     if (item.baselineScore < 0 || item.baselineScore > 1 || item.candidateScore < 0 || item.candidateScore > 1) return [];
     seen.add(caseId);
     return [{ caseId, baselineScore: item.baselineScore, candidateScore: item.candidateScore }];
-  }).sort((a, b) => a.caseId.localeCompare(b.caseId));
+  }).sort((a, b) => compareText(a.caseId, b.caseId));
 }
 
 export function hashDatasetManifest(items: BenchmarkDatasetReference[]): string {
