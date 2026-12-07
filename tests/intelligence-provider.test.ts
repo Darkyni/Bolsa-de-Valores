@@ -4,6 +4,7 @@ import { KRYPTON_AGENTS } from '../lib/intelligence/agents';
 afterEach(() => vi.unstubAllEnvs());
 describe('Krypton model provider', () => {
   it('reports no provider when endpoint or model is missing', () => {
+    vi.stubEnv('KRYPTON_LLM_ENABLED', 'false');
     vi.stubEnv('KRYPTON_LLM_BASE_URL', '');
     vi.stubEnv('KRYPTON_LLM_MODEL', '');
     expect(getKryptonProviderStatus()).toMatchObject({ configured:false, provider:'none', supportsGeneration:false });
