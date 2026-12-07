@@ -4,6 +4,7 @@ import { BrainCircuit, Database, FlaskConical, Lightbulb, SearchCheck, ShieldChe
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { IntelligenceWorkspaceSetup } from '@/components/intelligence/intelligence-workspace-setup';
 import { ResearchWorkbench } from '@/components/intelligence/research-workbench';
+import { ImprovementProposalInbox } from '@/components/intelligence/improvement-proposal-inbox';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Inteligência Adaptativa | Krypton' };
@@ -32,6 +33,11 @@ export default async function IntelligencePage() {
     .limit(10);
 
   const workspace = workspaces?.[0] ?? null;
+  const { data: proposals } = workspace ? await supabase
+    .from('krypton_ai_improvement_proposals')
+    .select('id,title,rationale,change_scope,expected_benefit,risk_assessment,status,created_at,reviewed_at')
+    .eq('workspace_id', workspace.id).eq('owner_user_id', user.id)
+    .order('created_at', { ascending: false }).limit(12) : { data: [] };
   const countTables = [
     ['krypton_ai_memory_items', 'memory'],
     ['krypton_ai_research_runs', 'research'],
@@ -96,6 +102,7 @@ export default async function IntelligencePage() {
             ))}
           </section>
           <ResearchWorkbench workspaceId={workspace.id}/>
+          <ImprovementProposalInbox workspaceId={workspace.id} initialProposals={proposals ?? []}/>
           <section className="panel" style={{ padding: 20, marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <ShieldCheck size={20}/>
