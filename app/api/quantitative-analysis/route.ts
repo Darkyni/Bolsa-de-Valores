@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { calculateQuantitativeAnalysis } from '@/lib/quantitative/analysis';
 import { normalizeHistorySeries, type RawHistoryPoint } from '@/lib/market-data/normalize-history';
 import { normalizeProviderCurrency, scaleProviderPrice } from '@/lib/market-data/currency-units';
+import { convertPricesWithHistoricalFx } from '@/lib/market-data/historical-fx';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -156,13 +157,8 @@ async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchY
   }));
   if (base === 'BRL') return { points: native, currency: 'BRL', fxNote: 'Ativo negociado em BRL; sem conversão cambial.' };
   if (yahooFx && yahooFx.base === base && yahooFx.rates.length) {
-    let fxCursor=0; let latestFx: typeof yahooFx.rates[number] | null=null;
-    const converted=native.map(point=>{
-      while(fxCursor<yahooFx.rates.length&&yahooFx.rates[fxCursor].date<=point.date)latestFx=yahooFx.rates[fxCursor++];
-      const ageDays = latestFx ? (Date.parse(point.date + 'T00:00:00Z') - Date.parse(latestFx.date + 'T00:00:00Z')) / 86400000 : Infinity;
-      return latestFx && ageDays >= 0 && ageDays <= 7 ? {date:point.date,close:point.close*latestFx.rate}:null;
-    });
-    if(converted.every((point):point is {date:string;close:number}=>point!==null)) return {points:converted,currency:'BRL',fxNote:'Fechamentos ajustados convertidos para BRL com série histórica diária '+base+'/BRL do Yahoo Finance. Câmbio indicativo, não executável.'};
+    const converted = convertPricesWithHistoricalFx(native, yahooFx.rates);
+    if (converted) return {points:converted,currency:'BRL',fxNote:'Fechamentos convertidos para BRL com série histórica diária '+base+'/BRL do Yahoo Finance; taxas anteriores com mais de sete dias são rejeitadas. Câmbio indicativo, não executável.'};
   }
   const first = new Date(native[0].date + 'T00:00:00Z');
   first.setUTCDate(first.getUTCDate() - 7);
@@ -190,15 +186,9 @@ async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchY
       return await response.json() as Array<{date:string;base:string;quote:string;rate:number}>;
     }));
     const rates = chunks.flat().filter(row=>row.base===base&&row.quote==='BRL'&&Number.isFinite(row.rate)&&row.rate>0).sort((a,b)=>a.date.localeCompare(b.date));
-    let rateCursor=0;
-    let latest: typeof rates[number] | null=null;
-    const converted = native.map(point=>{
-      while(rateCursor<rates.length&&rates[rateCursor].date<=point.date) latest=rates[rateCursor++];
-      const ageDays = latest ? (Date.parse(point.date + 'T00:00:00Z') - Date.parse(latest.date + 'T00:00:00Z')) / 86400000 : Infinity;
-      return latest && ageDays >= 0 && ageDays <= 7 ? {date:point.date,close:point.close*latest.rate} : null;
-    });
-    if (converted.every((point):point is {date:string;close:number}=>point!==null)) {
-      return {points:converted,currency:'BRL',fxNote:'Fechamentos ajustados convertidos para BRL com taxas históricas diárias do Frankfurter em blocos de até 330 dias (último dia útil anterior quando necessário). Não representa câmbio executável.'};
+    const converted = convertPricesWithHistoricalFx(native, rates.map(row => ({date:row.date,rate:row.rate})));
+    if (converted) {
+      return {points:converted,currency:'BRL',fxNote:'Fechamentos convertidos para BRL com taxas históricas diárias do Frankfurter em blocos de até 330 dias; taxas anteriores com mais de sete dias são rejeitadas. Não representa câmbio executável.'};
     }
   } catch { /* Never substitute today's FX for missing historical rates. */ }
   return {points:native,currency:base,fxNote:'Conversão histórica para BRL indisponível em toda a janela; análise mantida na moeda original para evitar aplicar câmbio atual ao passado.'};
