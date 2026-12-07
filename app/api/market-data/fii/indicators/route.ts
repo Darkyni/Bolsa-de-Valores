@@ -4,6 +4,7 @@ import { fetchBrapiPublicQuote } from '@/lib/market-data/brapi-public';
 
 export const runtime = 'nodejs';
 export const revalidate = 300;
+export const maxDuration = 60;
 const SYMBOL = /^[A-Z0-9]{5,6}$/;
 
 export async function GET(request: NextRequest) {
