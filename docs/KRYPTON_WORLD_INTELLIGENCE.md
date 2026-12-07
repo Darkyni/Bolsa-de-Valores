@@ -68,3 +68,11 @@ The adapter calls `/chat/completions`, caps output tokens and enforces request t
 The feed collector, Postgres persistence, full-text indexing, GitHub Actions scheduling and dashboard can operate without a paid LLM API. Free hosting and database quotas still apply. Model calls are capped at five research runs per ten minutes, twenty research runs per workspace per 24 hours, one article analysis per scheduled run, and 48 successful article analyses per rolling 24 hours. Provider-side free-tier quotas still apply.
 
 Semantic embeddings/vector search, broad external web search, cross-source fact verification, automatic contradiction resolution, model-weight training, and execution pipelines for the other seven specialist roles are not implemented yet. Do not describe memory updates as model training or claim that Krypton reads every article published worldwide.
+
+
+## Manual collection and access controls
+
+- Manual `POST /api/intelligence/news/ingest` requires an authenticated Supabase session and a UUID source ID.
+- The server verifies that the requested enabled source belongs to the signed-in user before using the server-only service-role client to collect exactly one feed.
+- Manual collection is rate-limited to five runs per user per ten minutes. It does not require the cron secret; scheduled collection remains separately authenticated.
+- Migration `021_krypton_news_access_hardening.sql` explicitly revokes broad default privileges on news sources, articles and ingest runs. Authenticated users can manage their own source registry and read news/archive runs; service role is restricted to server-side worker usage. RLS remains enabled and owner-scoped.
