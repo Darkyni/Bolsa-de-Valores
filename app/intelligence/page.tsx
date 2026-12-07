@@ -35,7 +35,7 @@ export default async function IntelligencePage() {
   const workspace = workspaces?.[0] ?? null;
   const { data: proposals } = workspace ? await supabase
     .from('krypton_ai_improvement_proposals')
-    .select('id,title,rationale,change_scope,expected_benefit,risk_assessment,status,created_at,reviewed_at')
+    .select('id,title,rationale,change_scope,expected_benefit,risk_assessment,status,created_at,reviewed_at,implementation_ref')
     .eq('workspace_id', workspace.id).eq('owner_user_id', user.id)
     .order('created_at', { ascending: false }).limit(12) : { data: [] };
   const countTables = [
