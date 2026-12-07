@@ -47,7 +47,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
   const [reinvest,setReinvest] = useState(false);
 
   useEffect(() => {
-    let active = true; setNewsLoading(true); setNewsError('');
+    let active = true; setNewsLoading(true); setNewsError(''); setNewsNote('');
     fetch('/api/global-equities/news?symbol='+encodeURIComponent(symbol)).then(async r => { const p=await r.json(); if(!r.ok) throw new Error(p.message||'Notícias indisponíveis'); if(active) { setNews(p.items??[]); setNewsNote(p.note??''); } }).catch(e=>{if(active)setNewsError(e instanceof Error?e.message:'Notícias indisponíveis');}).finally(()=>{if(active)setNewsLoading(false);});
     return ()=>{active=false;};
   },[symbol]);
@@ -56,7 +56,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
     let active = true; setHistoryLoading(true); setHistoryError(''); setHistory([]);
     fetch('/api/global-equities/history?symbol='+encodeURIComponent(symbol)+'&period='+period+'&interval='+interval).then(async r=>{const p=await r.json();if(!r.ok)throw new Error(p.message||'Histórico indisponível');if(active){setHistory(p.points??[]);setHistoryNote(p.note??'');setHistoryAsOf(p.asOf??null);setHistoryCurrency(p.displayCurrency??p.currency??currency);setHistoryFxNote(p.fxNote??'');}}).catch(e=>{if(active)setHistoryError(e instanceof Error?e.message:'Histórico indisponível');}).finally(()=>{if(active)setHistoryLoading(false);});
     return ()=>{active=false;};
-  },[symbol,period,interval]);
+  },[symbol,period,interval,currency]);
 
   useEffect(() => {
     let active=true;setDividendLoading(true);setDividendError('');setDividends(null);
