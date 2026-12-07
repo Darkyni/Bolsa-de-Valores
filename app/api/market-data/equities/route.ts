@@ -3,6 +3,7 @@ import { fetchYahooMarketData } from '@/lib/market-data/yahoo-chart';
 
 export const runtime = 'nodejs';
 export const revalidate = 60;
+export const maxDuration = 60;
 
 const SORT_FIELDS = new Set(['name', 'close', 'change', 'change_abs', 'volume', 'market_cap_basic']);
 const EQUITY_UNIVERSE = [
