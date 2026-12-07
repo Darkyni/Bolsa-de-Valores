@@ -6,6 +6,7 @@ export type KryptonProviderStatus = {
   supportsGeneration: boolean;
 };
 export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
+export type ProviderUsage = { promptTokens: number | null; completionTokens: number | null; totalTokens: number | null };
 
 function providerConfig() {
   if (process.env.KRYPTON_LLM_ENABLED !== 'true') return null;
@@ -23,7 +24,7 @@ export function getKryptonProviderStatus(): KryptonProviderStatus {
   const config = providerConfig();
   return { configured: Boolean(config), provider: config ? 'openai-compatible' : 'none', model: config?.model || null, endpointHost: config?.host || null, supportsGeneration: Boolean(config) };
 }
-export async function generateKryptonText(messages: ChatMessage[], maxTokens = 1400, timeoutMs = 45_000): Promise<{ text: string; model: string }> {
+export async function generateKryptonText(messages: ChatMessage[], maxTokens = 1400, timeoutMs = 45_000): Promise<{ text: string; model: string; usage: ProviderUsage | null }> {
   const config = providerConfig();
   if (!config) throw new Error('MODEL_NOT_CONFIGURED');
   const headers: Record<string,string> = { 'Content-Type': 'application/json' };
@@ -34,9 +35,15 @@ export async function generateKryptonText(messages: ChatMessage[], maxTokens = 1
     signal: AbortSignal.timeout(Math.min(Math.max(timeoutMs, 1000), 45_000)), cache: 'no-store',
   });
   if (!response.ok) throw new Error(`MODEL_PROVIDER_HTTP_${response.status}`);
-  const payload = await response.json() as { choices?: Array<{ message?: { content?: string | Array<{type?:string;text?:string}> } }> };
+  const payload = await response.json() as { choices?: Array<{ message?: { content?: string | Array<{type?:string;text?:string}> } }>; usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; total_tokens?: unknown } };
   const content = payload.choices?.[0]?.message?.content;
   const text = typeof content === 'string' ? content : Array.isArray(content) ? content.map(part => part.text || '').join('\n') : '';
   if (!text.trim()) throw new Error('MODEL_EMPTY_RESPONSE');
-  return { text: text.slice(0, 30_000), model: config.model };
+  const safeCount = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : null;
+  const usage = payload.usage ? {
+    promptTokens: safeCount(payload.usage.prompt_tokens),
+    completionTokens: safeCount(payload.usage.completion_tokens),
+    totalTokens: safeCount(payload.usage.total_tokens),
+  } : null;
+  return { text: text.slice(0, 30_000), model: config.model, usage };
 }
