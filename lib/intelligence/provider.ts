@@ -5,7 +5,7 @@ export type KryptonProviderStatus = {
   endpointHost: string | null;
   supportsGeneration: boolean;
 };
-export type ChatMessage = { role: 'system' | 'user'; content: string };
+export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 
 function providerConfig() {
   if (process.env.KRYPTON_LLM_ENABLED !== 'true') return null;
