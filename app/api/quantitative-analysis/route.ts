@@ -197,7 +197,6 @@ async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchY
 export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
   const assetClass = request.nextUrl.searchParams.get('class') ?? 'global';
-  const requestedCurrency = (request.nextUrl.searchParams.get('currency') ?? '').trim().toUpperCase();
   if (!/^[A-Z0-9.^=-]{1,15}$/.test(symbol) || !['global','equity','fii'].includes(assetClass)) {
     return NextResponse.json({status:'invalid_request',message:'Ticker ou classe inválidos.'},{status:400});
   }
