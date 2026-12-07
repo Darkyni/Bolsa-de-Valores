@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { hashDatasetManifest } from '@/lib/intelligence/benchmark-artifacts';
+import { hashBenchmarkObservations, hashDatasetManifest } from '@/lib/intelligence/benchmark-artifacts';
 import { KRYPTON_BENCHMARK_TASKS, scoreResearchComplianceCase, type ResearchComplianceCase } from '@/lib/intelligence/benchmark-catalog';
 
 export const dynamic = 'force-dynamic';
@@ -13,6 +13,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
   if (!user) return NextResponse.json({ message: 'Autenticação necessária.' }, { status: 401 });
   const { experimentId } = await context.params;
   const body = await req.json().catch(() => null) as { workspaceId?: unknown; taskId?: unknown; cases?: unknown } | null;
+  if (body && JSON.stringify(body).length > 1_000_000) return NextResponse.json({ message: 'O lote excede o limite de 1 MB.' }, { status: 413 });
   const workspaceId = typeof body?.workspaceId === 'string' ? body.workspaceId : '';
   if (!workspaceId || body?.taskId !== TASK_ID || !Array.isArray(body?.cases) || body.cases.length < 1 || body.cases.length > 100) {
     return NextResponse.json({ message: 'Informe workspace, tarefa suportada e de 1 a 100 casos.' }, { status: 400 });
@@ -49,10 +50,23 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
   }
   const scored = cases.map(scoreResearchComplianceCase);
   const observations = scored.map(({ caseId, baselineScore, candidateScore }) => ({ caseId, baselineScore, candidateScore }));
+  const observationsSha256 = hashBenchmarkObservations(observations);
+  const { data: audit, error: auditError } = await db.from('krypton_ai_audit_events').insert({
+    workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
+    event_type: 'experiment.benchmark_scored', entity_type: 'experiment', entity_id: experimentId,
+    details: {
+      task_id: TASK_ID, task_version: KRYPTON_BENCHMARK_TASKS[TASK_ID].version,
+      dataset_manifest_sha256: manifestHash, observations_sha256: observationsSha256,
+      sample_size: observations.length, observations, score_details: scored,
+      artifact_integrity: 'sha256_canonical_json_v1',
+    },
+  }).select('id,created_at').single();
+  if (auditError || !audit) return NextResponse.json({ message: 'Não foi possível registrar o artefato de pontuação no histórico de auditoria.' }, { status: 500 });
   return NextResponse.json({
-    task: KRYPTON_BENCHMARK_TASKS[TASK_ID], experimentId, datasetManifestSha256: manifestHash,
+    task: KRYPTON_BENCHMARK_TASKS[TASK_ID], experimentId, scoreRunId: audit.id,
+    datasetManifestSha256: manifestHash, observationsSha256,
     sampleSize: observations.length, observations, scoreDetails: scored,
-    nextStep: 'Envie observations para a rota /results do mesmo experimento após completar pelo menos 30 casos distintos.',
+    nextStep: 'Revise o artefato registrado e envie exatamente estas observações para /results. São necessários pelo menos 30 casos distintos.',
     limitations: [
       'Este avaliador mede apenas conformidade estrutural e precisão de identificadores de citação permitidos.',
       'Não determina se as afirmações são verdadeiras, relevantes ou semanticamente sustentadas pela fonte.',
