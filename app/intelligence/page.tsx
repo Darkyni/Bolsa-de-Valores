@@ -72,10 +72,10 @@ export default async function IntelligencePage() {
           </div>
           <span className="intelligence-status">{workspace ? 'Persistência disponível' : 'Aguardando configuração inicial'}</span>
         </div>
-        {error ? <p role="alert">Não foi possível consultar o banco: {error.message}</p> : null}
+        {error ? <p role="alert">Não foi possível consultar o banco: {error.message}. Confirme a exposição do schema public à Data API e as permissões autenticadas.</p> : null}
       </section>
 
-      {!workspace ? <IntelligenceWorkspaceSetup/> : (
+      {error ? null : !workspace ? <IntelligenceWorkspaceSetup/> : (
         <>
           <section className="intelligence-metrics-grid" style={{ marginBottom: 20 }}>
             {[
