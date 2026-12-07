@@ -37,10 +37,10 @@ export function IntelligenceWorkspaceSetup() {
       </div>
       <label style={{ display: 'grid', gap: 6, maxWidth: 420 }}>
         <span>Nome do espaço</span>
-        <input value={name} maxLength={100} onChange={(event) => setName(event.target.value)} className="form-input" />
+        <input value={name} maxLength={100} onChange={(event) => setName(event.target.value)} className="intelligence-input" />
       </label>
       <div>
-        <button type="button" className="primary-button" onClick={createWorkspace} disabled={loading || !name.trim()}>
+        <button type="button" className="intelligence-primary-button" onClick={createWorkspace} disabled={loading || !name.trim()}>
           {loading ? <LoaderCircle size={16} className="spin"/> : <Plus size={16}/>}
           {loading ? 'Criando...' : 'Criar espaço'}
         </button>
