@@ -24,18 +24,30 @@ function timestampOf(value: unknown): number | null {
 }
 
 async function fetchYahooSeries(symbol: string, range: '5y' | '1y' | '3mo', b3Listing = false): Promise<{ points: ReturnType<typeof normalizeHistorySeries>; currency: string; timezone: string }> {
-  const providerSymbol = B3_BDRS.has(symbol) || b3Listing ? (symbol.endsWith('.SA') ? symbol : symbol + '.SA') : symbol;
-  const url = new URL('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(providerSymbol));
-  url.searchParams.set('range', range);
-  url.searchParams.set('interval', '1d');
-  url.searchParams.set('events', 'div,splits');
-  url.searchParams.set('includeAdjustedClose', 'true');
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 KryptonFinance/1.0' },
-    cache: 'no-store',
-    signal: AbortSignal.timeout(6000),
-  });
-  if (!response.ok) throw new Error('Yahoo Finance respondeu HTTP ' + response.status);
+  // Yahoo exige o sufixo .SA para a maior parte dos tickers negociados na B3.
+  const isB3Ticker = /^[A-Z]{4}\\d{1,2}$/.test(symbol);
+  const providerSymbol = B3_BDRS.has(symbol) || b3Listing || isB3Ticker ? (symbol.endsWith('.SA') ? symbol : symbol + '.SA') : symbol;
+  let response: Response | null = null;
+  let providerErrors: string[] = [];
+  for (const host of ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']) {
+    try {
+      const url = new URL('https://' + host + '/v8/finance/chart/' + encodeURIComponent(providerSymbol));
+      url.searchParams.set('range', range);
+      url.searchParams.set('interval', '1d');
+      url.searchParams.set('events', 'div,splits');
+      url.searchParams.set('includeAdjustedClose', 'true');
+      const candidate = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 KryptonFinance/1.0' },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(6000),
+      });
+      if (candidate.ok) { response = candidate; break; }
+      providerErrors.push(host + ' HTTP ' + candidate.status);
+    } catch (error) {
+      providerErrors.push(host + ': ' + (error instanceof Error ? error.message : 'falha de rede'));
+    }
+  }
+  if (!response) throw new Error('Yahoo Finance indisponível para ' + providerSymbol + ' (' + providerErrors.join('; ') + ').');
   const payload = await response.json() as {
     chart?: { error?: { description?: string } | null; result?: Array<{
       meta?: { currency?: string; exchangeTimezoneName?: string };
