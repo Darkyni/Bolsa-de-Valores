@@ -5,7 +5,11 @@ export type QuantitativeAnalysis = {
   sourceUrl: string;
   methodology: string;
   asOf: string;
+  historyStart: string | null;
+  historyEnd: string | null;
+  sampleYears: number;
   observations: number;
+  priceBasis: 'adjusted_close' | 'close';
   indicators: {
     sma: Record<string, number | null>;
     ema12: number | null;
@@ -69,6 +73,12 @@ const hash = (value: string) => {
   return result >>> 0;
 };
 
+function validIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00.000Z');
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 export function calculateQuantitativeAnalysis(input: {
   symbol: string;
   points: PricePoint[];
@@ -77,11 +87,22 @@ export function calculateQuantitativeAnalysis(input: {
   methodology: string;
   currentPrice?: number | null;
   simulations?: number;
+  priceBasis?: 'adjusted_close' | 'close';
 }): QuantitativeAnalysis {
   const unique = new Map<string, number>();
+  let invalidObservations = 0;
+  let duplicateObservations = 0;
   for (const point of input.points) {
     const close = Number(point.close);
-    if (point.date && Number.isFinite(Date.parse(point.date)) && Number.isFinite(close) && close > 0) unique.set(point.date, close);
+    if (!validIsoDate(point.date) || !Number.isFinite(close) || close <= 0) {
+      invalidObservations++;
+      continue;
+    }
+    if (unique.has(point.date)) {
+      duplicateObservations++;
+      continue;
+    }
+    unique.set(point.date, close);
   }
   const series = [...unique.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   const prices = series.map(([, close]) => close);
@@ -101,25 +122,38 @@ export function calculateQuantitativeAnalysis(input: {
   const maxDrawdown = peakAndDrawdowns.length ? Math.min(...peakAndDrawdowns) * 100 : null;
   const arithmeticMean = mean(returns);
   const downsideDeviation = returns.length ? Math.sqrt(returns.reduce((sum, value) => sum + Math.min(value, 0) ** 2, 0) / returns.length) : null;
-  const sharpe = arithmeticMean !== null && dailyVol && dailyVol > 0 ? (arithmeticMean / dailyVol) * Math.sqrt(252) : null;
-  const sortino = arithmeticMean !== null && downsideDeviation && downsideDeviation > 0 ? (arithmeticMean / downsideDeviation) * Math.sqrt(252) : null;
+  // These ratios deliberately use a zero risk-free-rate assumption; it is disclosed in the UI.
+  const sharpe = arithmeticMean !== null && dailyVol !== null && dailyVol > 0 ? (arithmeticMean / dailyVol) * Math.sqrt(252) : null;
+  const sortino = arithmeticMean !== null && downsideDeviation !== null && downsideDeviation > 0 ? (arithmeticMean / downsideDeviation) * Math.sqrt(252) : null;
   const losses = returns.map(value => -value);
   const historicalVaR95 = percentile(losses, 0.95);
   const tailLosses = losses.filter(value => historicalVaR95 !== null && value >= historicalVaR95);
   const historicalCVaR95 = mean(tailLosses);
+
+  // Regress log-prices rather than nominal prices so trend direction is scale-independent.
   const trend = (() => {
     if (prices.length < 20) return { direction: 'insufficient' as const, slope: null, rSquared: null };
-    const xMean = (prices.length - 1) / 2;
-    const yMean = mean(prices)!;
-    let numerator = 0; let denominator = 0;
-    for (let i = 0; i < prices.length; i++) { numerator += (i - xMean) * (prices[i] - yMean); denominator += (i - xMean) ** 2; }
+    const logPrices = prices.map(Math.log);
+    const xMean = (logPrices.length - 1) / 2;
+    const yMean = mean(logPrices)!;
+    let numerator = 0;
+    let denominator = 0;
+    for (let i = 0; i < logPrices.length; i++) {
+      numerator += (i - xMean) * (logPrices[i] - yMean);
+      denominator += (i - xMean) ** 2;
+    }
     const slope = denominator ? numerator / denominator : 0;
     const intercept = yMean - slope * xMean;
-    const ssTotal = prices.reduce((sum, value) => sum + (value - yMean) ** 2, 0);
-    const ssResidual = prices.reduce((sum, value, i) => sum + (value - (intercept + slope * i)) ** 2, 0);
+    const ssTotal = logPrices.reduce((sum, value) => sum + (value - yMean) ** 2, 0);
+    const ssResidual = logPrices.reduce((sum, value, i) => sum + (value - (intercept + slope * i)) ** 2, 0);
     const rSquared = ssTotal > 0 ? Math.max(0, Math.min(1, 1 - ssResidual / ssTotal)) : 0;
-    return { direction: slope / Math.max(yMean, 1e-12) > 0.0002 ? 'positive' as const : slope / Math.max(yMean, 1e-12) < -0.0002 ? 'negative' as const : 'sideways' as const, slope, rSquared };
+    return {
+      direction: slope > 0.0002 ? 'positive' as const : slope < -0.0002 ? 'negative' as const : 'sideways' as const,
+      slope,
+      rSquared,
+    };
   })();
+
   const ema12 = emaSeries(prices, 12);
   const ema26 = emaSeries(prices, 26);
   const macdSeries: number[] = [];
@@ -153,49 +187,98 @@ export function calculateQuantitativeAnalysis(input: {
   const upper = middle !== null && deviation !== null ? middle + 2 * deviation : null;
   const lower = middle !== null && deviation !== null ? middle - 2 * deviation : null;
   const bollingerPosition = last !== null && upper !== null && lower !== null && upper !== lower ? (last - lower) / (upper - lower) : null;
-  const horizons = [{ days: 21, horizon: '1 mês', minimumObservations: 30 }, { days: 63, horizon: '3 meses', minimumObservations: 63 }, { days: 126, horizon: '6 meses', minimumObservations: 126 }, { days: 252, horizon: '1 ano', minimumObservations: 252 }, { days: 756, horizon: '3 anos', minimumObservations: 504 }, { days: 1260, horizon: '5 anos', minimumObservations: 756 }];
+
+  // Long horizons require a materially longer observed history; no 3y/5y labels from short samples.
+  const horizons = [
+    { days: 21, horizon: '1 mês', minimumObservations: 30 },
+    { days: 63, horizon: '3 meses', minimumObservations: 63 },
+    { days: 126, horizon: '6 meses', minimumObservations: 126 },
+    { days: 252, horizon: '1 ano', minimumObservations: 252 },
+    { days: 756, horizon: '3 anos', minimumObservations: 756 },
+    { days: 1260, horizon: '5 anos', minimumObservations: 1000 },
+  ];
   const scenarios: QuantitativeAnalysis['scenarios'] = [];
   const simulations = Math.max(1000, Math.min(10000, input.simulations ?? 5000));
-  if (last !== null && returns.length >= 30 && dailyVol !== null && arithmeticMean !== null) {
+  if (last !== null && returns.length >= 30) {
     const random = seededRandom(hash(input.symbol + series.at(-1)?.[0] + prices.length));
     const checkpoints = new Set(horizons.map(item => item.days));
     const paths = new Map<number, number[]>();
-    for (const item of horizons) if (prices.length >= item.minimumObservations) paths.set(item.days, []);
+    for (const item of horizons) {
+      if (prices.length >= item.minimumObservations) paths.set(item.days, []);
+    }
     const maxHorizon = Math.max(...paths.keys());
+    // Historical bootstrap samples observed daily log-returns, retaining skew and fat-tail observations.
     for (let path = 0; path < simulations; path++) {
-      let value = last;
+      let cumulativeLogReturn = 0;
       for (let day = 1; day <= maxHorizon; day++) {
-        const u1 = Math.max(random(), 1e-12);
-        const u2 = random();
-        const normal = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-        value *= Math.exp(arithmeticMean + dailyVol * normal);
-        if (checkpoints.has(day) && paths.has(day)) paths.get(day)!.push(value);
+        const sampledReturn = returns[Math.floor(random() * returns.length)];
+        cumulativeLogReturn += sampledReturn;
+        if (checkpoints.has(day) && paths.has(day)) {
+          const projected = last * Math.exp(cumulativeLogReturn);
+          if (Number.isFinite(projected) && projected > 0) paths.get(day)!.push(projected);
+        }
       }
     }
     for (const item of horizons) {
-      if (!paths.has(item.days)) continue;
-      const values = paths.get(item.days)!;
-      scenarios.push({ horizon: item.horizon, days: item.days, p5: percentile(values, .05)!, p25: percentile(values, .25)!, median: percentile(values, .5)!, p75: percentile(values, .75)!, p95: percentile(values, .95)!, probabilityOfLoss: values.filter(value => value < last).length / values.length * 100 });
+      const values = paths.get(item.days);
+      if (!values || values.length < simulations * 0.95) continue;
+      scenarios.push({
+        horizon: item.horizon,
+        days: item.days,
+        p5: percentile(values, 0.05)!,
+        p25: percentile(values, 0.25)!,
+        median: percentile(values, 0.5)!,
+        p75: percentile(values, 0.75)!,
+        p95: percentile(values, 0.95)!,
+        probabilityOfLoss: values.filter(value => value < last).length / values.length * 100,
+      });
     }
   }
+
+  const historyStart = series[0]?.[0] ?? null;
+  const historyEnd = series.at(-1)?.[0] ?? null;
+  const sampleYears = historyStart && historyEnd
+    ? Math.max(0, (Date.parse(historyEnd + 'T00:00:00Z') - Date.parse(historyStart + 'T00:00:00Z')) / (365.2425 * 86400_000))
+    : 0;
   const warnings: string[] = [];
+  if (invalidObservations) warnings.push(`${invalidObservations} observações inválidas foram descartadas.`);
+  if (duplicateObservations) warnings.push(`${duplicateObservations} datas duplicadas foram ignoradas; a primeira observação válida foi preservada.`);
+  if (prices.length < 20) warnings.push('Menos de 20 observações válidas: vários indicadores não são calculáveis.');
   if (prices.length < 200) warnings.push('Histórico inferior a 200 observações: SMA 200 indisponível.');
-  if (returns.length < 30) warnings.push('Menos de 30 retornos válidos: simulação Monte Carlo indisponível.');
+  if (returns.length < 30) warnings.push('Menos de 30 retornos válidos: cenários estatísticos indisponíveis.');
+  if (prices.length < 252) warnings.push('A série contém menos de um ano de pregões; o cenário de 1 ano não é exibido.');
+  if (prices.length < 756) warnings.push('Histórico inferior a aproximadamente 3 anos de pregões: cenário de 3 anos indisponível.');
+  if (prices.length < 1000) warnings.push('Histórico inferior a aproximadamente 4 anos de pregões: cenário de 5 anos indisponível.');
+  if (prices.length < 60) warnings.push('A amostra é curta para inferências de longo prazo; resultados estatísticos são especialmente incertos.');
   if (input.source.toLowerCase().includes('yahoo')) warnings.push('Histórico obtido de endpoint público não oficial; cobertura, ajustes e disponibilidade podem variar.');
-  if (prices.length < 252) warnings.push('A série contém menos de um ano completo de pregões; o cenário de 1 ano ainda não é exibido.');
-  if (prices.length < 504) warnings.push('Histórico inferior a 2 anos: cenário de 3 anos indisponível.');
-  if (prices.length < 756) warnings.push('Histórico inferior a 3 anos: cenário de 5 anos indisponível.');
-  if (prices.length < 60) warnings.push('A amostra é curta para inferências de longo prazo; cenários extensos são altamente incertos.');
+  if (input.priceBasis === 'close') warnings.push('A fonte não forneceu uma série completa de fechamentos ajustados; os cálculos usam fechamentos não ajustados e podem não refletir dividendos e eventos corporativos.');
   return {
-    symbol: input.symbol, source: input.source, sourceUrl: input.sourceUrl, methodology: input.methodology,
-    asOf: series.at(-1)?.[0] ?? new Date().toISOString(), observations: prices.length,
+    symbol: input.symbol,
+    source: input.source,
+    sourceUrl: input.sourceUrl,
+    methodology: input.methodology,
+    asOf: historyEnd ?? new Date().toISOString(),
+    historyStart,
+    historyEnd,
+    sampleYears,
+    observations: prices.length,
+    priceBasis: input.priceBasis ?? 'adjusted_close',
     indicators: {
       sma: { '20': sma(prices, 20), '50': sma(prices, 50), '100': sma(prices, 100), '200': sma(prices, 200) },
       ema12, ema26, rsi14, macd, macdSignal, macdHistogram: macd !== null && macdSignal !== null ? macd - macdSignal : null,
       bollinger: { middle, upper, lower, position: bollingerPosition },
     },
-    risk: { annualizedVolatility, maxDrawdown, sharpe, sortino, historicalVaR95: historicalVaR95 === null ? null : historicalVaR95 * 100, historicalCVaR95: historicalCVaR95 === null ? null : historicalCVaR95 * 100 },
-    trend, scenarios, dataScore: null,
+    risk: {
+      annualizedVolatility,
+      maxDrawdown,
+      sharpe,
+      sortino,
+      historicalVaR95: historicalVaR95 === null ? null : historicalVaR95 * 100,
+      historicalCVaR95: historicalCVaR95 === null ? null : historicalCVaR95 * 100,
+    },
+    trend,
+    scenarios,
+    dataScore: null,
     dataScoreReason: 'Score geral indisponível: ainda faltam dados fundamentalistas, valuation e expectativas comparáveis para este instrumento. A plataforma não converte apenas indicadores técnicos em uma nota global.',
     warnings,
   };
