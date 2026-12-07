@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     if (!user) return NextResponse.json({ message: 'Autenticação necessária.' }, { status: 401 });
     const body = await req.json().catch(() => null) as { sourceId?: unknown } | null;
     const sourceId = typeof body?.sourceId === 'string' ? body.sourceId.trim() : '';
-    if (!sourceId || sourceId.length > 100) return NextResponse.json({ message: 'Informe uma fonte válida.' }, { status: 400 });
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sourceId)) return NextResponse.json({ message: 'Informe uma fonte válida.' }, { status: 400 });
     manualUserId = user.id;
     manualSourceId = sourceId;
   }
@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
       if (sourceUpdateError) throw new Error('Falha ao atualizar o estado da fonte.');
       if (run?.id) await db.from('krypton_ai_news_ingest_runs').update({
         status: 'succeeded', fetched_count: fetched, inserted_count: inserted, completed_at: now,
-        details: { parser: 'rss-atom-v1', memoryRecords, learningMode: 'source_note_unverified' },
+        details: { parser: 'rss-atom-v1', memoryRecords, mode: manualUserId ? 'manual' : 'scheduled', learningMode: 'source_note_unverified' },
       }).eq('id', run.id);
       results.push({ sourceId: source.id, fetched, inserted, memoryRecords });
     } catch (error) {
