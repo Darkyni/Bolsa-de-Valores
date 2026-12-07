@@ -40,7 +40,7 @@ Convert uncertain claims into testable hypotheses with explicit predictions, ass
 Run bounded benchmarks, backtests, simulations and retrieval/model evaluations in isolated execution. Each experiment records a versioned protocol, immutable dataset manifest, code/model/prompt versions, random seed where applicable and execution status. Untrusted generated code must never execute in the Next.js request process or with production secrets.
 
 ### 6. Evaluation and error analysis
-Use task-specific metrics and a held-out evaluation set. Track baseline versus candidate, sample size, confidence intervals where appropriate, regressions, data leakage checks and known limitations. LLM self-critique is diagnostic input, not proof of correctness.
+Use task-specific metrics and a held-out evaluation set. Track baseline versus candidate, sample size, confidence intervals where appropriate, regressions, data leakage checks and known limitations. The first paired benchmark evaluator computes mean score difference, win rate and an approximate 95% confidence interval, and returns insufficient/inconclusive states instead of manufacturing a winner. LLM self-critique is diagnostic input, not proof of correctness.
 
 ### 7. Improvement governance
 The system may generate proposals for prompt, retrieval, tool configuration, evaluation, model configuration or code changes. Proposals remain pending until human review. Production deployment, database migrations, security-policy changes, permission changes, purchases and external side effects require explicit approval. Every promotion is versioned, tested and reversible.
