@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { GLOBAL_EQUITY_NEWS_CATALOG } from '@/lib/global-equities/news-catalog';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -48,9 +49,12 @@ const canonicalUrl=(value:string)=>{try{const url=new URL(value);url.hash='';for
 export async function GET(request:NextRequest){
   const symbol=(request.nextUrl.searchParams.get('symbol')??'').trim().toUpperCase();
   if(!/^[A-Z0-9.^=-]{1,12}$/.test(symbol))return NextResponse.json({message:'Ticker inválido.'},{status:400});
-  // Unknown catalog symbols still get a ticker-only search; narrower coverage is disclosed.
-  const profile=PROFILES[symbol] ?? {name:symbol,aliases:[symbol],sector:[]};
-  const profileConfigured=Boolean(PROFILES[symbol]);
+  const catalogProfile=GLOBAL_EQUITY_NEWS_CATALOG[symbol];
+  // Every catalog symbol gets a name + sector profile; specialized entries add fund manager/holdings metadata.
+  const profile=PROFILES[symbol] ?? (catalogProfile
+    ? {name:catalogProfile.name,aliases:[catalogProfile.name,symbol],sector:[catalogProfile.sector],manager:catalogProfile.manager,isEtf:catalogProfile.isEtf}
+    : {name:symbol,aliases:[symbol],sector:[]});
+  const profileConfigured=Boolean(PROFILES[symbol]||catalogProfile);
   const terms=[profile.name,...profile.aliases.slice(0,2),...(profile.manager??[]).slice(0,1),...profile.sector.slice(0,1)];
   const queries=[...new Set(terms)].slice(0,5);
   const jobs=[
