@@ -75,6 +75,37 @@ async function fetchYahooSeries(symbol: string, range: '5y' | '1y' | '3mo', b3Li
   return { points, currency: unit.currency ?? 'USD', timezone: result.meta?.exchangeTimezoneName ?? 'UTC' };
 }
 
+async function fetchStooqSeries(symbol: string, suffix: 'br'|'us'): Promise<Series> {
+  const clean = symbol.replace(/\\.SA$/i, '').toLowerCase();
+  const stooqSymbol = clean + '.' + suffix;
+  const url = new URL('https://stooq.com/q/d/l/');
+  url.searchParams.set('s', stooqSymbol);
+  url.searchParams.set('i', 'd');
+  const response = await fetch(url, {
+    headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0 KryptonFinance/1.0' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!response.ok) throw new Error('Stooq respondeu HTTP ' + response.status);
+  const csv = await response.text();
+  const rows = csv.trim().split(/\\r?\\n/).slice(1);
+  const points = rows.flatMap(row => {
+    const columns = row.split(',');
+    const date = columns[0];
+    const close = Number(columns[4]);
+    if (!date || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !Number.isFinite(close) || close <= 0) return [];
+    return [{ date, close }];
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+  if (points.length < 20) throw new Error('Stooq não retornou 20 observações válidas para ' + stooqSymbol + '.');
+  return {
+    points,
+    currency: suffix === 'br' ? 'BRL' : 'USD',
+    source: 'Stooq · fonte alternativa',
+    sourceUrl: 'https://stooq.com/q/?s=' + encodeURIComponent(stooqSymbol),
+    methodology: 'Série histórica diária CSV da Stooq. Fonte alternativa gratuita; disponibilidade e cobertura variam por ativo. Fechamentos não devem ser tratados como cotações em tempo real.',
+  };
+}
+
 async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Promise<Series> {
   const days = 1825;
   const startDate = new Date(Date.now() - days * 86400_000).toISOString().slice(0, 10);
@@ -123,14 +154,23 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
   } catch (error) {
     brapiError = error instanceof Error ? error.message : 'Falha na brapi.dev.';
   }
-  const fallback = await fetchYahooSeries(symbol, '5y', true);
-  return {
-    points: fallback.points.map(point => ({ date: point.time.slice(0,10), close: point.adjustedClose ?? point.close })),
-    currency: fallback.currency,
-    source: 'Yahoo Finance Chart · fonte alternativa',
-    sourceUrl: 'https://finance.yahoo.com/',
-    methodology: 'Histórico diário obtido pelo endpoint público não oficial do Yahoo Finance após indisponibilidade da brapi.dev (' + brapiError + '). Usa fechamento ajustado quando disponível; a cotação pode atrasar e não é feed oficial da B3.',
-  };
+  try {
+    const fallback = await fetchYahooSeries(symbol, '5y', true);
+    return {
+      points: fallback.points.map(point => ({ date: point.time.slice(0,10), close: point.adjustedClose ?? point.close })),
+      currency: fallback.currency,
+      source: 'Yahoo Finance Chart · fonte alternativa',
+      sourceUrl: 'https://finance.yahoo.com/',
+      methodology: 'Histórico diário obtido pelo endpoint público não oficial do Yahoo Finance após indisponibilidade da brapi.dev (' + brapiError + '). Usa fechamento ajustado quando disponível; a cotação pode atrasar e não é feed oficial da B3.',
+    };
+  } catch (yahooError) {
+    try {
+      const stooq = await fetchStooqSeries(symbol, 'br');
+      return { ...stooq, methodology: stooq.methodology + ' brapi.dev: ' + brapiError + '. Yahoo Finance: ' + (yahooError instanceof Error ? yahooError.message : 'indisponível') + '.' };
+    } catch (stooqError) {
+      throw new Error('Nenhuma fonte gratuita retornou histórico para ' + symbol + '. brapi.dev: ' + brapiError + '. Yahoo Finance: ' + (yahooError instanceof Error ? yahooError.message : 'indisponível') + '. Stooq: ' + (stooqError instanceof Error ? stooqError.message : 'indisponível') + '.');
+    }
+  }
 }
 
 async function fetchYahooFxSeries(base: string): Promise<{base:string;rates:Array<{date:string;rate:number}>;timezone:string}|null> {
@@ -223,16 +263,27 @@ export async function GET(request: NextRequest) {
     let sourceUrl: string;
     let methodology: string;
     if (assetClass === 'global') {
-      const [series, yahooFx] = await Promise.all([
-        fetchYahooSeries(symbol,'5y'),
-        requestedCurrency && requestedCurrency !== 'BRL' ? fetchYahooFxSeries(normalizeProviderCurrency(requestedCurrency).currency ?? requestedCurrency).catch(() => null) : Promise.resolve(null),
-      ]);
-      const converted = await convertGlobalSeriesToBrl(series,yahooFx);
-      points = converted.points;
-      currency = converted.currency;
-      source = 'Yahoo Finance Chart';
-      sourceUrl = 'https://finance.yahoo.com/';
-      methodology = 'Série diária normalizada de uma única fonte. ' + converted.fxNote + ' Usa fechamento ajustado quando disponível; lacunas de negociação não são preenchidas.';
+      let series: Awaited<ReturnType<typeof fetchYahooSeries>> | null = null;
+      let yahooError: unknown = null;
+      try { series = await fetchYahooSeries(symbol,'5y'); } catch (error) { yahooError = error; }
+      if (series) {
+        const yahooFx = requestedCurrency && requestedCurrency !== 'BRL'
+          ? await fetchYahooFxSeries(normalizeProviderCurrency(requestedCurrency).currency ?? requestedCurrency).catch(() => null)
+          : null;
+        const converted = await convertGlobalSeriesToBrl(series,yahooFx);
+        points = converted.points;
+        currency = converted.currency;
+        source = 'Yahoo Finance Chart';
+        sourceUrl = 'https://finance.yahoo.com/';
+        methodology = 'Série diária normalizada de uma única fonte. ' + converted.fxNote + ' Usa fechamento ajustado quando disponível; lacunas de negociação não são preenchidas.';
+      } else {
+        const stooq = await fetchStooqSeries(symbol, 'us');
+        points = stooq.points;
+        currency = stooq.currency;
+        source = stooq.source;
+        sourceUrl = stooq.sourceUrl;
+        methodology = stooq.methodology + ' Yahoo Finance: ' + (yahooError instanceof Error ? yahooError.message : 'indisponível') + '.';
+      }
     } else {
       const series = await fetchBrazilSeries(symbol,assetClass as 'equity'|'fii');
       points = series.points; currency=series.currency; source=series.source; sourceUrl=series.sourceUrl; methodology=series.methodology;
