@@ -60,7 +60,7 @@ The collector archives RSS/Atom entries as source notes, not as verified facts. 
 
 Set server-only Vercel environment variables:
 
-- `KRYPTON_LLM_BASE_URL` — trusted HTTPS base URL ending in `/v1` for an OpenAI-compatible service.
+- `KRYPTON_LLM_ENABLED=true` — explicit opt-in to model generation; without this flag, no model calls occur.\n- `KRYPTON_LLM_BASE_URL` — trusted HTTPS base URL ending in `/v1` for an OpenAI-compatible service.
 - `KRYPTON_LLM_MODEL` — exact model identifier supported by that service.
 - `KRYPTON_LLM_API_KEY` — optional for local Ollama; required by most hosted endpoints.
 
@@ -79,3 +79,6 @@ The scheduled workflow also calls `POST /api/intelligence/news/analyze` after in
 
 
 Each source has a configurable polling interval from 5 minutes to 24 hours. The scheduler checks the due time and skips sources that have not reached their configured interval. Only one due source is collected per scheduled invocation to remain within serverless free-tier execution limits.
+
+
+Generation is deliberately capped: five research runs per ten minutes and twenty per workspace per 24 hours; the news analyzer processes at most one article per scheduler run and caps successful analyses at 48 per rolling 24 hours. Output tokens are capped per request. These safeguards reduce quota exhaustion and accidental spending; provider-side free-tier limits still apply.
