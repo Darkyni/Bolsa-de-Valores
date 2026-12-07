@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const FII_SYMBOLS = [
   'MXRF11','HGLG11','KNRI11','XPML11','VISC11','HGBS11','XPLG11','BTLG11','LVBI11','BRCO11',
@@ -71,10 +72,10 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     status: succeeded === checks.length ? 'ok' : succeeded > 0 ? 'partial' : 'error',
     generatedAt: new Date().toISOString(),
-    scheduler: 'GitHub Actions · intervalo programado de 5 minutos',
+    scheduler: 'Vercel Cron · execução diária no plano gratuito',
     summary: { total: checks.length, succeeded, failed: checks.length - succeeded },
     checks,
-    note: 'A execução prepara caches e verifica a disponibilidade das fontes. A frequência real de cada indicador continua limitada à publicação do respectivo provedor.',
+    note: 'A execução diária prepara caches e verifica a disponibilidade das fontes. Não representa monitoramento em tempo real; a frequência real de cada indicador continua limitada à publicação do respectivo provedor.',
   }, {
     status: succeeded > 0 ? 200 : 503,
     headers: { 'Cache-Control': 'no-store' },
