@@ -25,7 +25,7 @@ function timestampOf(value: unknown): number | null {
 
 async function fetchYahooSeries(symbol: string, range: '5y' | '1y' | '3mo', b3Listing = false): Promise<{ points: ReturnType<typeof normalizeHistorySeries>; currency: string; timezone: string }> {
   // Yahoo exige o sufixo .SA para a maior parte dos tickers negociados na B3.
-  const isB3Ticker = /^[A-Z]{4}\\d{1,2}$/.test(symbol);
+  const isB3Ticker = /^[A-Z]{4}\d{1,2}$/.test(symbol);
   const providerSymbol = B3_BDRS.has(symbol) || b3Listing || isB3Ticker ? (symbol.endsWith('.SA') ? symbol : symbol + '.SA') : symbol;
   let response: Response | null = null;
   let providerErrors: string[] = [];
@@ -76,7 +76,7 @@ async function fetchYahooSeries(symbol: string, range: '5y' | '1y' | '3mo', b3Li
 }
 
 async function fetchStooqSeries(symbol: string, suffix: 'br'|'us'): Promise<Series> {
-  const clean = symbol.replace(/\\.SA$/i, '').toLowerCase();
+  const clean = symbol.replace(/\.SA$/i, '').toLowerCase();
   const stooqSymbol = clean + '.' + suffix;
   const url = new URL('https://stooq.com/q/d/l/');
   url.searchParams.set('s', stooqSymbol);
@@ -88,12 +88,12 @@ async function fetchStooqSeries(symbol: string, suffix: 'br'|'us'): Promise<Seri
   });
   if (!response.ok) throw new Error('Stooq respondeu HTTP ' + response.status);
   const csv = await response.text();
-  const rows = csv.trim().split(/\\r?\\n/).slice(1);
+  const rows = csv.trim().split(/\r?\n/).slice(1);
   const points = rows.flatMap(row => {
     const columns = row.split(',');
     const date = columns[0];
     const close = Number(columns[4]);
-    if (!date || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !Number.isFinite(close) || close <= 0) return [];
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(close) || close <= 0) return [];
     return [{ date, close }];
   }).sort((a,b)=>a.date.localeCompare(b.date));
   if (points.length < 20) throw new Error('Stooq não retornou 20 observações válidas para ' + stooqSymbol + '.');
