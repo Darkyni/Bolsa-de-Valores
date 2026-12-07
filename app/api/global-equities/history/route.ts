@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { normalizeHistorySeries, type RawHistoryPoint } from '@/lib/market-data/normalize-history';
+import { normalizeProviderCurrency, scaleProviderPrice } from '@/lib/market-data/currency-units';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,15 +38,25 @@ export async function GET(request: NextRequest) {
     const points = normalizeHistorySeries(raw);
     const uniqueTimestampCount = new Set(raw.filter((point) => Number.isSafeInteger(point.timestamp) && point.timestamp > 0).map((point) => point.timestamp)).size;
     if (!points.length) return NextResponse.json({ message: 'O provedor retornou candles sem preços válidos após a validação.' }, { status: 502 });
-    const originalCurrency = result.meta?.currency ?? null;
+    const currencyUnit = normalizeProviderCurrency(result.meta?.currency);
+    const originalCurrency = currencyUnit.currency;
+    const normalizedPoints = points.map((point) => ({
+      ...point,
+      open: scaleProviderPrice(point.open, currencyUnit.priceScale),
+      high: scaleProviderPrice(point.high, currencyUnit.priceScale),
+      low: scaleProviderPrice(point.low, currencyUnit.priceScale),
+      close: scaleProviderPrice(point.close, currencyUnit.priceScale)!,
+      adjustedClose: scaleProviderPrice(point.adjustedClose, currencyUnit.priceScale),
+    }));
     const timezone = result.meta?.exchangeTimezoneName ?? 'UTC';
     const marketDate = (timestamp: number) => {
       try { return new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(timestamp * 1000)); }
       catch { return new Date(timestamp * 1000).toISOString().slice(0, 10); }
     };
     let fxNote = originalCurrency === 'BRL' ? 'Ativo negociado em BRL; nenhuma conversão cambial aplicada.' : 'Conversão histórica para BRL não disponível para esta série; os valores permanecem na moeda original.';
+    if (currencyUnit.unit === 'pence') fxNote = 'Cotação original em pence normalizada para GBP antes da conversão cambial.';
     let fxSource: string | null = null;
-    const pointsWithFx = points.map((point) => ({ ...point, assetId: symbol, ticker: symbol, currency: originalCurrency, source: 'Yahoo Finance Chart', interval, closeBRL: originalCurrency === 'BRL' ? point.close : null as number | null, fxDate: originalCurrency === 'BRL' ? marketDate(point.timestamp) : null as string | null, fxRate: originalCurrency === 'BRL' ? 1 : null as number | null }));
+    const pointsWithFx = normalizedPoints.map((point) => ({ ...point, assetId: symbol, ticker: symbol, currency: originalCurrency, source: 'Yahoo Finance Chart', interval, closeBRL: originalCurrency === 'BRL' ? point.close : null as number | null, fxDate: originalCurrency === 'BRL' ? marketDate(point.timestamp) : null as string | null, fxRate: originalCurrency === 'BRL' ? 1 : null as number | null }));
     if (originalCurrency && originalCurrency !== 'BRL') {
       try {
         const dates = points.map((point) => marketDate(point.timestamp));
@@ -85,7 +96,8 @@ export async function GET(request: NextRequest) {
     const completeBrl = pointsWithFx.every((point) => point.closeBRL !== null);
     return NextResponse.json({
       symbol,providerSymbol,period,interval,currency:originalCurrency,displayCurrency:completeBrl?'BRL':originalCurrency,exchange:result.meta?.exchangeName??null,
-      price:safe(result.meta?.regularMarketPrice),asOf:result.meta?.regularMarketTime?new Date(result.meta.regularMarketTime*1000).toISOString():points.at(-1)?.time??null,
+      providerCurrency:currencyUnit.providerCurrency,priceUnit:currencyUnit.unit,
+      price:scaleProviderPrice(safe(result.meta?.regularMarketPrice),currencyUnit.priceScale),asOf:result.meta?.regularMarketTime?new Date(result.meta.regularMarketTime*1000).toISOString():points.at(-1)?.time??null,
       points:pointsWithFx,pointCount:pointsWithFx.length,fxSource,fxNote,
       quality:{complete:points.filter(p=>p.quality==='complete').length,partial:points.filter(p=>p.quality==='partial').length,duplicateTimestampsRemoved:raw.length-uniqueTimestampCount,invalidObservationsRemoved:uniqueTimestampCount-points.length},
       source:'Yahoo Finance Chart',sourceUrl:'https://finance.yahoo.com/',
