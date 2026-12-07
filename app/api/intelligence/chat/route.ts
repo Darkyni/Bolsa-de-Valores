@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { generateKryptonText, getKryptonProviderStatus } from '@/lib/intelligence/provider';
+import { buildFreeEvidenceAnswer } from '@/lib/intelligence/free-evidence';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,30 +17,6 @@ function getChatPayload(findings: unknown): StoredChat | null {
   if (!Array.isArray(findings)) return null;
   const item = findings.find((entry) => entry && typeof entry === 'object' && (entry as Record<string, unknown>).kind === 'chat_message') as StoredChat | undefined;
   return item ?? null;
-}
-
-function buildFreeEvidenceAnswer(message: string, evidence: Array<Record<string, unknown>>) {
-  if (!evidence.length) return [
-    'Estou operando no modo gratuito de consulta ao acervo.',
-    'Não encontrei notícias ou registros arquivados que correspondam à sua pergunta. Isso não significa que a informação não exista; significa apenas que ela não está disponível no acervo pesquisável neste momento.',
-    'Para uma resposta fundamentada, adicione fontes/notícias ao espaço de inteligência ou consulte os links oficiais da instituição mencionada.',
-    'Não consultei a internet em tempo real e não vou inventar uma resposta.'
-  ].join('\n\n');
-  const sections = evidence.slice(0, 8).map((item) => {
-    const id = String(item.id || 'E');
-    const title = String(item.title || 'Fonte sem título');
-    const excerpt = String(item.excerpt || '').trim().slice(0, 900);
-    const publisher = item.publisher ? ` — ${String(item.publisher)}` : '';
-    const verification = item.verification ? `Status: ${String(item.verification)}.` : 'Status de verificação não informado.';
-    return `[${id}] ${title}${publisher}\n${verification}\n${excerpt || 'Não há trecho textual disponível.'}`;
-  });
-  return [
-    'Modo gratuito de evidências — esta resposta não foi gerada por um modelo de linguagem.',
-    `Pergunta recebida: “${message.slice(0, 500)}”`,
-    'Encontrei os seguintes registros no seu acervo. Abaixo estão os trechos recuperados; leia-os como evidências, não como uma conclusão automática:',
-    ...sections,
-    'Limite: a busca consulta apenas notícias e memória já armazenadas no seu espaço privado. Não há pesquisa externa em tempo real, interpretação semântica ou validação independente nesta resposta.'
-  ].join('\n\n');
 }
 
 function safeError(error: unknown) {
