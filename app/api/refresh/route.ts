@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   const tasks = [
     { id: 'economic-indicators', path: '/api/economic-indicators' },
     { id: 'exchange-rates', path: '/api/market-data/fx?base=USD&quotes=BRL,EUR,GBP,JPY' },
-    { id: 'equities', path: '/api/market-data/equities?limit=120&sortBy=volume&sortOrder=desc' },
+    { id: 'equities', path: '/api/market-data/equities?limit=40&sortBy=volume&sortOrder=desc' },
     { id: 'fii-catalog', path: '/api/market-data/catalog?class=fii&page=1' },
     { id: 'fii-indicators', path: '/api/market-data/fii/indicators?symbols=' + FII_SYMBOLS.join(',') },
     { id: 'crypto-quotes', path: '/api/market-data/quotes?class=crypto&symbols=' + CRYPTO_SYMBOLS.join(',') },
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
       const response = await fetch(new URL(task.path, origin), {
         headers: { Accept: 'application/json', 'User-Agent': 'FinanceIntelligence-CacheWarmer/1.0' },
         cache: 'no-store',
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.timeout(55_000),
       });
       return {
         id: task.id,
