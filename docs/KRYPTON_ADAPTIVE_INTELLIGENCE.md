@@ -126,3 +126,8 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 - No model provider secret or service-role key appears in browser bundles or logs.
 - Unit, integration, RLS and build checks pass.
 - No production deployment or migration is claimed until verified.
+
+
+## News data access hardening
+
+The existing private news tables retain RLS and owner-scoped policies. Migration 018 links archived news to memory notes with a composite workspace/owner foreign key and a unique source-record index. Migration 019 removes inherited `PUBLIC`/`anon` privileges and narrows authenticated grants: users can manage their own source registry, while archived articles and ingestion runs are read-only to authenticated clients. The service role remains server-side only.
