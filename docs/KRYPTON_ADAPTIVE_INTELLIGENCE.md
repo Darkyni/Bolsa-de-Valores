@@ -37,7 +37,7 @@ Initial database search uses PostgreSQL full-text indexing. News entries are lin
 Convert uncertain claims into testable hypotheses with explicit predictions, assumptions, confidence before testing and a status. Distinguish observation, inference, hypothesis and recommendation.
 
 ### 5. Experiment runner
-Implemented first slice: a human-approved, preregistered benchmark protocol records the hypothesis, metric, baseline/candidate versions and dataset reference. Results are submitted after an external controlled run and evaluated as paired observations. Minimum sample size is 30 distinct cases. This API does not execute code, launch jobs or claim dataset integrity. Remaining: isolated execution workers, signed/immutable dataset manifests, run artifacts, random seeds and richer experiment types. Untrusted generated code must never execute in the Next.js request process or with production secrets.
+Implemented first slice: a human-approved, preregistered benchmark protocol records the hypothesis, metric, baseline/candidate versions and dataset reference. Results are submitted after an external controlled run and evaluated as paired observations. Minimum sample size is 30 distinct cases. The preregistered dataset manifest receives a canonical SHA-256 digest; result records retain the normalized paired observations and their own SHA-256 digest, so later changes to the stored manifest or submitted scores are detectable. These hashes provide artifact integrity checks, not proof that an external dataset is authentic or that the external run followed the protocol. This API does not execute code or launch jobs. Remaining: isolated execution workers, signed/immutable dataset manifests, run artifacts, random seeds and richer experiment types. Untrusted generated code must never execute in the Next.js request process or with production secrets.
 
 ### 6. Evaluation and error analysis
 Use task-specific metrics and a held-out evaluation set. Track baseline versus candidate, sample size, confidence intervals where appropriate, regressions, data leakage checks and known limitations. The first paired benchmark evaluator computes mean score difference, win rate and an approximate 95% confidence interval, and returns insufficient/inconclusive states instead of manufacturing a winner. LLM self-critique is diagnostic input, not proof of correctness.
@@ -100,7 +100,7 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 ### Phase 3 — hypothesis and experiment governance (first slice implemented)
 - Hypothesis Agent creates up to five proposed, evidence-linked hypotheses from a completed research run.
 - Human approval moves a proposed hypothesis to testing and creates a preregistered benchmark protocol with metric, baseline/candidate versions and dataset reference.
-- Paired results are submitted manually; evaluator requires at least 30 distinct cases, stores the confidence interval and win rate, and classifies candidate better / baseline better / inconclusive.
+- Paired results are submitted manually; evaluator requires at least 30 distinct cases, stores the normalized observations, canonical SHA-256 digests for the preregistered dataset manifest and result artifact, confidence interval and win rate, and classifies candidate better / baseline better / inconclusive. Hashes detect later artifact changes but do not authenticate external dataset provenance.
 - No arbitrary code execution, autonomous experiment launch or automatic promotion is enabled.
 
 ### Phase 4 — isolated tool use and execution (pending)
