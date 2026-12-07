@@ -29,7 +29,7 @@ async function fetchYahooSeries(symbol: string, range: '5y' | '1y' | '3mo', b3Li
   const isB3Ticker = /^[A-Z]{4}\d{1,2}$/.test(symbol);
   const providerSymbol = B3_BDRS.has(symbol) || b3Listing || isB3Ticker ? (symbol.endsWith('.SA') ? symbol : symbol + '.SA') : symbol;
   let response: Response | null = null;
-  let providerErrors: string[] = [];
+  const providerErrors: string[] = [];
   for (const host of ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']) {
     try {
       const url = new URL('https://' + host + '/v8/finance/chart/' + encodeURIComponent(providerSymbol));
