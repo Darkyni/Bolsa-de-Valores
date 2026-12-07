@@ -5,7 +5,7 @@ export type PublicWebResult = {
   publisher: string | null;
   publishedAt: string | null;
   excerpt: string;
-  verification: 'publisher_feed_unverified' | 'encyclopedia_secondary_source';
+  verification: 'publisher_feed_unverified' | 'encyclopedia_secondary_source' | 'web_search_unverified';
 };
 
 function decodeXml(value: string): string {
@@ -71,23 +71,67 @@ async function searchWikipedia(query: string): Promise<PublicWebResult[]> {
   return pages.filter((item): item is NonNullable<typeof item> => item !== null);
 }
 
+async function searchDuckDuckGo(query: string, limit: number): Promise<PublicWebResult[]> {
+  const url = new URL('https://html.duckduckgo.com/html/');
+  url.searchParams.set('q', query.slice(0, 180));
+  const response = await fetch(url, {
+    headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 (compatible; KryptonResearch/1.0)' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error('DuckDuckGo respondeu HTTP ' + response.status);
+  const html = await response.text();
+  if (html.length > 3_000_000) throw new Error('Resposta de pesquisa excedeu o limite permitido.');
+  const results: PublicWebResult[] = [];
+  const seen = new Set<string>();
+  const anchors = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>/gi)];
+  for (const anchor of anchors) {
+    let target: URL;
+    try { target = new URL(decodeXml(anchor[1]), 'https://duckduckgo.com'); } catch { continue; }
+    if (target.hostname === 'duckduckgo.com' && target.pathname.startsWith('/l/')) {
+      const destination = target.searchParams.get('uddg');
+      if (!destination) continue;
+      try { target = new URL(destination); } catch { continue; }
+    }
+    if (target.protocol !== 'https:' || target.hostname.endsWith('duckduckgo.com') || seen.has(target.toString())) continue;
+    seen.add(target.toString());
+    const index = anchor.index;
+    const after = html.slice(index + anchor[0].length, index + anchor[0].length + 1800);
+    const snippetMatch = after.match(/class="result__snippet"[^>]*>([\\s\\S]*?)<\\/[^>]+>/i);
+    results.push({
+      id: 'D' + (results.length + 1),
+      title: decodeXml(anchor[2]).slice(0, 260),
+      url: target.toString(),
+      publisher: target.hostname.replace(/^www\\./, ''),
+      publishedAt: null,
+      excerpt: snippetMatch ? decodeXml(snippetMatch[1]).slice(0, 1200) : decodeXml(anchor[2]).slice(0, 500),
+      verification: 'web_search_unverified',
+    });
+    if (results.length >= Math.max(1, Math.min(limit, 8))) break;
+  }
+  return results;
+}
+
 /** Free public web retrieval: Wikipedia for general background and Google News RSS for current coverage. */
 export async function searchPublicWeb(query: string, limit = 8): Promise<PublicWebResult[]> {
-  const [encyclopediaResult, newsResult] = await Promise.allSettled([
+  const [encyclopediaResult, newsResult, webResult] = await Promise.allSettled([
     searchWikipedia(query),
     searchGoogleNews(query, limit),
+    searchDuckDuckGo(query, limit),
   ]);
-  if (encyclopediaResult.status === 'rejected' && newsResult.status === 'rejected') {
-    throw new Error('As duas fontes públicas falharam. Wikipédia: ' +
-      (encyclopediaResult.reason instanceof Error ? encyclopediaResult.reason.message : 'indisponível') +
-      '. Google News: ' +
-      (newsResult.reason instanceof Error ? newsResult.reason.message : 'indisponível') + '.');
+  if ([encyclopediaResult, newsResult, webResult].every(result => result.status === 'rejected')) {
+    throw new Error('Todas as fontes públicas falharam nesta consulta. ' +
+      [encyclopediaResult, newsResult, webResult].map((result, index) =>
+        ['Wikipédia', 'Google News', 'DuckDuckGo'][index] + ': ' +
+        (result.status === 'rejected' && result.reason instanceof Error ? result.reason.message : 'indisponível')
+      ).join(' | '));
   }
   const encyclopedia = encyclopediaResult.status === 'fulfilled' ? encyclopediaResult.value : [];
   const news = newsResult.status === 'fulfilled' ? newsResult.value : [];
-  return [...encyclopedia, ...news].slice(0, Math.max(1, Math.min(limit, 12))).map((item, index) => ({
+  const web = webResult.status === 'fulfilled' ? webResult.value : [];
+  return [...web, ...encyclopedia, ...news].slice(0, Math.max(1, Math.min(limit, 12))).map((item, index) => ({
     ...item,
-    id: (item.id.startsWith('E') ? 'E' : 'W') + (index + 1),
+    id: (item.id.startsWith('E') ? 'E' : item.id.startsWith('D') ? 'D' : 'W') + (index + 1),
   }));
 }
 
