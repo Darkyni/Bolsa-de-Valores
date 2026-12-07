@@ -162,7 +162,7 @@ export async function POST(req: NextRequest) {
     const completedAt = new Date().toISOString();
     const findings = [{
       kind: 'chat_message', user_message: message, answer: generated.text, evidence,
-      model: generated.model, citedIds, invalidCitations, limitations, generated_at: completedAt,
+      model: generated.model, usage: generated.usage, citedIds, invalidCitations, limitations, generated_at: completedAt,
     }];
     const { error: updateError } = await db.from('krypton_ai_research_runs').update({
       status, findings, source_manifest: evidence, limitations, completed_at: completedAt, updated_at: completedAt,
@@ -172,7 +172,7 @@ export async function POST(req: NextRequest) {
     const { error: auditError } = await db.from('krypton_ai_audit_events').insert({
       workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
       event_type: 'chat.message_completed', entity_type: 'research_run', entity_id: run.id,
-      details: { model: generated.model, evidence_count: evidence.length, status, limitations },
+      details: { model: generated.model, usage: generated.usage, evidence_count: evidence.length, status, limitations },
     });
     if (auditError) limitations.push('A trilha de auditoria não pôde registrar esta mensagem.');
 
