@@ -101,7 +101,7 @@ export function calculateQuantitativeAnalysis(input: {
   const maxDrawdown = peakAndDrawdowns.length ? Math.min(...peakAndDrawdowns) * 100 : null;
   const arithmeticMean = mean(returns);
   const downside = returns.filter(value => value < 0);
-  const downsideDeviation = sampleStd(downside.length ? downside : [0, 0]);
+  const downsideDeviation = returns.length ? Math.sqrt(returns.reduce((sum, value) => sum + Math.min(value, 0) ** 2, 0) / returns.length) : null;
   const sharpe = arithmeticMean !== null && dailyVol && dailyVol > 0 ? (arithmeticMean / dailyVol) * Math.sqrt(252) : null;
   const sortino = arithmeticMean !== null && downsideDeviation && downsideDeviation > 0 ? (arithmeticMean / downsideDeviation) * Math.sqrt(252) : null;
   const losses = returns.map(value => -value);
@@ -109,7 +109,6 @@ export function calculateQuantitativeAnalysis(input: {
   const tailLosses = losses.filter(value => historicalVaR95 !== null && value >= historicalVaR95);
   const historicalCVaR95 = mean(tailLosses);
   const changes = prices.slice(1).map((price, index) => price / prices[index] - 1);
-  const avgChange = mean(changes);
   const trend = (() => {
     if (prices.length < 20) return { direction: 'insufficient' as const, slope: null, rSquared: null };
     const xMean = (prices.length - 1) / 2;
@@ -129,6 +128,8 @@ export function calculateQuantitativeAnalysis(input: {
   if (prices.length >= 26) {
     let fast = mean(prices.slice(0, 12))!;
     let slow = mean(prices.slice(0, 26))!;
+    for (let i = 12; i < 26; i++) fast = prices[i] * (2 / 13) + fast * (11 / 13);
+    macdSeries.push(fast - slow);
     for (let i = 26; i < prices.length; i++) {
       fast = prices[i] * (2 / 13) + fast * (11 / 13);
       slow = prices[i] * (2 / 27) + slow * (25 / 27);
@@ -165,7 +166,7 @@ export function calculateQuantitativeAnalysis(input: {
         const u1 = Math.max(random(), 1e-12);
         const u2 = random();
         const normal = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-        value *= Math.exp(arithmeticMean - (dailyVol * dailyVol) / 2 + dailyVol * normal);
+        value *= Math.exp(arithmeticMean + dailyVol * normal);
         if (checkpoints.has(day)) paths.get(day)!.push(value);
       }
     }
