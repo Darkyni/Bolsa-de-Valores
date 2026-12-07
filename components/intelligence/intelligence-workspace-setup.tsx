@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BrainCircuit, Plus, LoaderCircle } from 'lucide-react';
+import { BrainCircuit, Plus, Loader2 } from 'lucide-react';
 
 export function IntelligenceWorkspaceSetup() {
   const router = useRouter();
