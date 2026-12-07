@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowLeft, Newspaper, RadioTower } from 'lucide-react';
+import { Newspaper, RadioTower } from 'lucide-react';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { NewsSourceForm } from '@/components/intelligence/news-source-form';
 
