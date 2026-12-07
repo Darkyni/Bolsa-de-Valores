@@ -14,7 +14,7 @@
 - Optional OpenAI-compatible model adapter; it stays disabled until a server-side endpoint and model are configured.
 - Specialist agent registry for the eight planned roles; only the research entrypoint is currently enabled.
 
-The collector stores RSS/Atom metadata and feed descriptions only. It does not bypass paywalls, scrape full articles, verify factual truth, summarize with an LLM, or train model weights. All imported publications start as `unverified`.
+The collector stores RSS/Atom metadata and feed descriptions only. It does not bypass paywalls or scrape full articles. When a model provider is configured, a separate bounded analyzer can summarize feed descriptions and extract claim types and entities; this does not verify factual truth or train model weights. All imported publications start as `unverified`.
 
 ## Required server environment
 
@@ -71,3 +71,8 @@ The application calls `/chat/completions`, with a short timeout and capped outpu
 `POST /api/intelligence/research` is authenticated, scoped to the user's workspace, and limited to five runs per ten minutes. It retrieves matching memory notes and news articles using PostgreSQL full-text search, then optionally synthesizes the retrieved evidence with the configured model. The model receives external content as untrusted data and is instructed to ignore embedded instructions. Findings cite evidence IDs and preserve source manifests. If no model is configured or no evidence is found, the run is recorded as partial rather than inventing an answer.
 
 The eight specialist roles are registered as a permission-scoped roadmap; only the Research Agent currently has an enabled execution path. No agent can call arbitrary tools, run code, change permissions, or deploy software.
+
+
+## Optional news analysis
+
+The scheduled workflow also calls `POST /api/intelligence/news/analyze` after ingestion. It processes one pending article per invocation, only when a model provider is configured. The output contains a summary, detected language, named entities, and extracted claim types (factual claim, opinion, or forecast). It does not mark claims as true; all articles remain `unverified` until corroboration workflows are implemented. If no provider is configured, the endpoint reports `waiting_for_model` and ingestion/indexing continue normally.
