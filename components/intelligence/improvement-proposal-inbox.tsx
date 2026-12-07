@@ -12,6 +12,7 @@ type Proposal = {
   status: string;
   created_at: string;
   reviewed_at: string | null;
+  implementation_ref: string | null;
 };
 
 export function ImprovementProposalInbox({ workspaceId, initialProposals }: { workspaceId: string; initialProposals: Proposal[] }) {
@@ -19,6 +20,7 @@ export function ImprovementProposalInbox({ workspaceId, initialProposals }: { wo
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [references, setReferences] = useState<Record<string, string>>({});
 
   async function review(proposalId: string, decision: 'approve' | 'reject') {
     setBusyId(proposalId); setError(''); setMessage('');
@@ -34,6 +36,26 @@ export function ImprovementProposalInbox({ workspaceId, initialProposals }: { wo
       setMessage(data.message);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha inesperada ao revisar proposta.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function recordLifecycle(proposalId: string, action: 'mark_implemented' | 'mark_rolled_back') {
+    const implementationRef = (references[proposalId] ?? proposals.find(item => item.id === proposalId)?.implementation_ref ?? '').trim();
+    if (!implementationRef) { setError('Informe o link do PR ou commit do repositório.'); return; }
+    setBusyId(proposalId); setError(''); setMessage('');
+    try {
+      const response = await fetch('/api/intelligence/proposals/' + proposalId + '/lifecycle', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workspaceId, action, implementationRef }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Não foi possível atualizar o ciclo de vida.');
+      setProposals(current => current.map(item => item.id === proposalId ? { ...item, ...data.proposal } : item));
+      setMessage(data.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha inesperada ao atualizar o ciclo de vida.');
     } finally {
       setBusyId(null);
     }
@@ -65,7 +87,13 @@ export function ImprovementProposalInbox({ workspaceId, initialProposals }: { wo
             {proposal.status === 'pending_review' ? <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button className="primary-button" type="button" disabled={busyId !== null} onClick={() => review(proposal.id, 'approve')}>{busyId === proposal.id ? 'Registrando…' : 'Aprovar'}</button>
               <button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => review(proposal.id, 'reject')}>Rejeitar</button>
-            </div> : <small style={{ color: 'var(--muted)' }}>Revisada em {proposal.reviewed_at ? new Date(proposal.reviewed_at).toLocaleString('pt-BR') : 'data indisponível'} · nenhuma alteração técnica foi aplicada automaticamente</small>}
+            </div> : <small style={{ color: 'var(--muted)' }}>Revisada em {proposal.reviewed_at ? new Date(proposal.reviewed_at).toLocaleString('pt-BR') : 'data indisponível'}</small>}
+            {proposal.status === 'approved' || proposal.status === 'implemented' ? <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+              <label htmlFor={'proposal-reference-' + proposal.id}>{proposal.status === 'approved' ? 'Link do PR/commit que implementou a proposta' : 'Link do commit que reverteu a implementação'}</label>
+              <input id={'proposal-reference-' + proposal.id} value={references[proposal.id] ?? proposal.implementation_ref ?? ''} onChange={event => setReferences(current => ({ ...current, [proposal.id]: event.target.value }))} placeholder="https://github.com/Darkyni/Bolsa-de-Valores/pull/123" />
+              <button className={proposal.status === 'approved' ? 'primary-button' : 'secondary-button'} type="button" disabled={busyId !== null || !(references[proposal.id] ?? proposal.implementation_ref ?? '').trim()} onClick={() => recordLifecycle(proposal.id, proposal.status === 'approved' ? 'mark_implemented' : 'mark_rolled_back')}>{busyId === proposal.id ? 'Registrando…' : proposal.status === 'approved' ? 'Registrar implementação' : 'Registrar rollback'}</button>
+            </div> : null}
+            {proposal.status === 'rolled_back' ? <small style={{ color: 'var(--muted)' }}>Reversão registrada · {proposal.implementation_ref || 'referência não disponível'} · nenhuma ação foi executada automaticamente</small> : null}
           </article>
         ))}
       </div>
