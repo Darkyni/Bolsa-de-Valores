@@ -77,7 +77,7 @@ create table if not exists public.krypton_ai_hypotheses (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (workspace_id, owner_user_id) references public.krypton_ai_workspaces(id, owner_user_id) on delete cascade,
-  foreign key (research_run_id, workspace_id, owner_user_id) references public.krypton_ai_research_runs(id, workspace_id, owner_user_id) on delete set null,
+  foreign key (research_run_id, workspace_id, owner_user_id) references public.krypton_ai_research_runs(id, workspace_id, owner_user_id) on delete restrict,
   unique (id, workspace_id, owner_user_id)
 );
 create index if not exists krypton_ai_hypotheses_workspace_status_idx on public.krypton_ai_hypotheses(workspace_id, status, created_at desc);
@@ -97,7 +97,7 @@ create table if not exists public.krypton_ai_experiments (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (workspace_id, owner_user_id) references public.krypton_ai_workspaces(id, owner_user_id) on delete cascade,
-  foreign key (hypothesis_id, workspace_id, owner_user_id) references public.krypton_ai_hypotheses(id, workspace_id, owner_user_id) on delete set null,
+  foreign key (hypothesis_id, workspace_id, owner_user_id) references public.krypton_ai_hypotheses(id, workspace_id, owner_user_id) on delete restrict,
   unique (id, workspace_id, owner_user_id),
   check (completed_at is null or started_at is null or completed_at >= started_at)
 );
@@ -119,7 +119,7 @@ create table if not exists public.krypton_ai_evaluations (
   limitations text[] not null default '{}',
   evaluated_at timestamptz not null default now(),
   foreign key (workspace_id, owner_user_id) references public.krypton_ai_workspaces(id, owner_user_id) on delete cascade,
-  foreign key (experiment_id, workspace_id, owner_user_id) references public.krypton_ai_experiments(id, workspace_id, owner_user_id) on delete set null,
+  foreign key (experiment_id, workspace_id, owner_user_id) references public.krypton_ai_experiments(id, workspace_id, owner_user_id) on delete restrict,
   foreign key (research_run_id, workspace_id, owner_user_id) references public.krypton_ai_research_runs(id, workspace_id, owner_user_id) on delete set null
 );
 create index if not exists krypton_ai_evaluations_workspace_date_idx on public.krypton_ai_evaluations(workspace_id, evaluated_at desc);
@@ -137,14 +137,14 @@ create table if not exists public.krypton_ai_improvement_proposals (
   expected_benefit text not null default '',
   risk_assessment text not null default '',
   status text not null default 'pending_review' check (status in ('pending_review','approved','rejected','implemented','rolled_back')),
-  reviewed_by uuid references auth.users(id) on delete set null,
+  reviewed_by uuid references auth.users(id) on delete restrict,
   reviewed_at timestamptz,
   implementation_ref text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (workspace_id, owner_user_id) references public.krypton_ai_workspaces(id, owner_user_id) on delete cascade,
-  foreign key (experiment_id, workspace_id, owner_user_id) references public.krypton_ai_experiments(id, workspace_id, owner_user_id) on delete set null,
-  check ((status in ('pending_review','approved','rejected') and reviewed_at is null) or status in ('implemented','rolled_back') or reviewed_at is not null)
+  foreign key (experiment_id, workspace_id, owner_user_id) references public.krypton_ai_experiments(id, workspace_id, owner_user_id) on delete restrict,
+  check ((status = 'pending_review' and reviewed_at is null) or (status <> 'pending_review' and reviewed_at is not null))
 );
 create index if not exists krypton_ai_proposals_workspace_status_idx on public.krypton_ai_improvement_proposals(workspace_id, status, created_at desc);
 
@@ -152,7 +152,7 @@ create table if not exists public.krypton_ai_audit_events (
   id bigint generated always as identity primary key,
   workspace_id uuid not null,
   owner_user_id uuid not null references auth.users(id) on delete cascade,
-  actor_user_id uuid references auth.users(id) on delete set null,
+  actor_user_id uuid references auth.users(id) on delete restrict,
   event_type text not null check (length(trim(event_type)) between 1 and 100),
   entity_type text not null check (length(trim(entity_type)) between 1 and 80),
   entity_id text,
