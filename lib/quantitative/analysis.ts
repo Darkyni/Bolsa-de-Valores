@@ -30,6 +30,10 @@ export type QuantitativeAnalysis = {
   };
   trend: { direction: 'positive' | 'negative' | 'sideways' | 'insufficient'; slope: number | null; rSquared: number | null };
   scenarios: Array<{ horizon: string; days: number; p5: number; p25: number; median: number; p75: number; p95: number; probabilityOfLoss: number }>;
+  technicalScore: number | null;
+  technicalScoreCoverage: number;
+  technicalScoreLabel: 'Muito baixista' | 'Baixista' | 'Neutro' | 'Altista' | 'Muito altista' | 'Amostra insuficiente';
+  technicalScoreReason: string;
   dataScore: null;
   dataScoreReason: string;
   warnings: string[];
@@ -188,6 +192,30 @@ export function calculateQuantitativeAnalysis(input: {
   const lower = middle !== null && deviation !== null ? middle - 2 * deviation : null;
   const bollingerPosition = last !== null && upper !== null && lower !== null && upper !== lower ? (last - lower) / (upper - lower) : null;
 
+  // Transparent technical-only score. Missing indicators are excluded and the
+  // remaining weights are normalized; coverage is reported to avoid false precision.
+  const technicalFactors: Array<{ weight: number; signal: number | null }> = [
+    { weight: 15, signal: middle !== null && last !== null ? (last > middle ? 1 : last < middle ? -1 : 0) : null },
+    { weight: 15, signal: sma(prices, 20) !== null && sma(prices, 50) !== null ? (sma(prices, 20)! > sma(prices, 50)! ? 1 : sma(prices, 20)! < sma(prices, 50)! ? -1 : 0) : null },
+    { weight: 20, signal: sma(prices, 50) !== null && sma(prices, 200) !== null ? (sma(prices, 50)! > sma(prices, 200)! ? 1 : sma(prices, 50)! < sma(prices, 200)! ? -1 : 0) : null },
+    { weight: 20, signal: prices.length >= 127 ? Math.max(-1, Math.min(1, Math.log(prices.at(-1)! / prices[prices.length - 127]) / 0.20)) : null },
+    { weight: 15, signal: rsi14 === null ? null : Math.max(-1, Math.min(1, (rsi14 - 50) / 25)) },
+    { weight: 15, signal: macd === null || macdSignal === null ? null : (macd > macdSignal ? 1 : macd < macdSignal ? -1 : 0) },
+  ];
+  const availableFactors = technicalFactors.filter((factor): factor is { weight: number; signal: number } => factor.signal !== null && Number.isFinite(factor.signal));
+  const availableWeight = availableFactors.reduce((sum, factor) => sum + factor.weight, 0);
+  const technicalScoreCoverage = Math.round(availableWeight);
+  const technicalScore = prices.length >= 30 && availableWeight >= 30
+    ? Math.round(50 + 50 * availableFactors.reduce((sum, factor) => sum + factor.weight * factor.signal, 0) / availableWeight)
+    : null;
+  const technicalScoreLabel: QuantitativeAnalysis['technicalScoreLabel'] = technicalScore === null
+    ? 'Amostra insuficiente'
+    : technicalScore < 20 ? 'Muito baixista'
+    : technicalScore < 40 ? 'Baixista'
+    : technicalScore < 60 ? 'Neutro'
+    : technicalScore < 80 ? 'Altista'
+    : 'Muito altista';
+
   // Long horizons require a materially longer observed history; no 3y/5y labels from short samples.
   const horizons = [
     { days: 21, horizon: '1 mês', minimumObservations: 30 },
@@ -278,8 +306,14 @@ export function calculateQuantitativeAnalysis(input: {
     },
     trend,
     scenarios,
+    technicalScore,
+    technicalScoreCoverage,
+    technicalScoreLabel,
+    technicalScoreReason: technicalScore === null
+      ? 'São necessários pelo menos 30 preços válidos e 30% dos fatores técnicos disponíveis.'
+      : 'Pontuação técnica de 0 a 100, ponderando preço versus SMA 20 (15%), SMA 20 versus SMA 50 (15%), SMA 50 versus SMA 200 (20%), momentum de 6 meses (20%), RSI 14 (15%) e MACD versus sinal (15%). Fatores sem histórico suficiente são excluídos e os pesos restantes são normalizados. Não é nota fundamentalista nem recomendação.',
     dataScore: null,
-    dataScoreReason: 'Score geral indisponível: ainda faltam dados fundamentalistas, valuation e expectativas comparáveis para este instrumento. A plataforma não converte apenas indicadores técnicos em uma nota global.',
+    dataScoreReason: 'A avaliação fundamentalista global requer demonstrações financeiras, múltiplos e expectativas comparáveis. A pontuação técnica é apresentada separadamente e não substitui esses dados.',
     warnings,
   };
 }
