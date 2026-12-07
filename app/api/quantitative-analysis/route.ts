@@ -1,46 +1,184 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { calculateQuantitativeAnalysis } from '@/lib/quantitative/analysis';
+import { normalizeHistorySeries, type RawHistoryPoint } from '@/lib/market-data/normalize-history';
+import { normalizeProviderCurrency, scaleProviderPrice } from '@/lib/market-data/currency-units';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const B3_BDRS = new Set(['BIHA39','BBUG39','BAIQ39','BARY39','BIET39','BCIR39','BGNO39','BGRI39']);
+const finite = (value: unknown): number | null => typeof value === 'number' && Number.isFinite(value) ? value : null;
+type Series = { points: Array<{ date: string; close: number }>; currency: string; source: string; sourceUrl: string; methodology: string };
+
+function timestampOf(value: unknown): number | null {
+  if (typeof value === 'number' || (typeof value === 'string' && /^\d+(\.\d+)?$/.test(value))) {
+    const number = Number(value);
+    if (!Number.isFinite(number) || number <= 0) return null;
+    return Math.floor(number > 1e12 ? number / 1000 : number);
+  }
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? Math.floor(parsed / 1000) : null;
+  }
+  return null;
+}
+
+async function fetchYahooSeries(symbol: string, range: '1y' | '3mo'): Promise<{ points: ReturnType<typeof normalizeHistorySeries>; currency: string; timezone: string }> {
+  const providerSymbol = B3_BDRS.has(symbol) ? symbol + '.SA' : symbol.endsWith('.SA') ? symbol : symbol + '.SA';
+  const url = new URL('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(providerSymbol));
+  url.searchParams.set('range', range);
+  url.searchParams.set('interval', '1d');
+  url.searchParams.set('events', 'div,splits');
+  url.searchParams.set('includeAdjustedClose', 'true');
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 KryptonFinance/1.0' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!response.ok) throw new Error('Yahoo Finance respondeu HTTP ' + response.status);
+  const payload = await response.json() as {
+    chart?: { error?: { description?: string } | null; result?: Array<{
+      meta?: { currency?: string; exchangeTimezoneName?: string };
+      timestamp?: number[];
+      indicators?: { quote?: Array<{ open?: Array<number|null>; high?: Array<number|null>; low?: Array<number|null>; close?: Array<number|null>; volume?: Array<number|null> }>; adjclose?: Array<{ adjclose?: Array<number|null> }> };
+    }> | null };
+  };
+  if (payload.chart?.error) throw new Error(payload.chart.error.description ?? 'Yahoo Finance não retornou histórico.');
+  const result = payload.chart?.result?.[0];
+  if (!result?.timestamp?.length) throw new Error('Yahoo Finance não possui histórico suficiente para ' + symbol + '.');
+  const quote = result.indicators?.quote?.[0];
+  const adjusted = result.indicators?.adjclose?.[0]?.adjclose ?? [];
+  const unit = normalizeProviderCurrency(result.meta?.currency);
+  const raw: RawHistoryPoint[] = result.timestamp.map((timestamp, index) => ({
+    timestamp,
+    open: scaleProviderPrice(finite(quote?.open?.[index]), unit.priceScale),
+    high: scaleProviderPrice(finite(quote?.high?.[index]), unit.priceScale),
+    low: scaleProviderPrice(finite(quote?.low?.[index]), unit.priceScale),
+    close: scaleProviderPrice(finite(quote?.close?.[index]), unit.priceScale),
+    adjustedClose: scaleProviderPrice(finite(adjusted[index]), unit.priceScale),
+    volume: finite(quote?.volume?.[index]),
+  }));
+  const points = normalizeHistorySeries(raw);
+  if (points.length < 20) throw new Error('Histórico Yahoo insuficiente após validação para ' + symbol + '.');
+  return { points, currency: unit.currency ?? 'USD', timezone: result.meta?.exchangeTimezoneName ?? 'UTC' };
+}
+
+async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Promise<Series> {
+  const days = 100;
+  const startDate = new Date(Date.now() - days * 86400_000).toISOString().slice(0, 10);
+  const endDate = new Date().toISOString().slice(0, 10);
+  const url = new URL(assetClass === 'fii' ? 'https://brapi.dev/api/v2/fii/historical' : 'https://brapi.dev/api/v2/stocks/historical');
+  url.searchParams.set('symbols', symbol);
+  url.searchParams.set('sortOrder', 'asc');
+  if (assetClass === 'fii') {
+    url.searchParams.set('startDate', startDate);
+    url.searchParams.set('endDate', endDate);
+  } else {
+    url.searchParams.set('range', '3mo');
+    url.searchParams.set('interval', '1d');
+  }
+  const headers: Record<string,string> = { Accept: 'application/json' };
+  if (process.env.BRAPI_API_KEY) headers.Authorization = 'Bearer ' + process.env.BRAPI_API_KEY;
+  let brapiError = '';
+  try {
+    const response = await fetch(url, { headers, cache: 'no-store', signal: AbortSignal.timeout(4500) });
+    if (!response.ok) throw new Error('brapi.dev respondeu HTTP ' + response.status);
+    const payload = await response.json() as {
+      results?: Array<{ symbol?: string; data?: { historicalDataPrice?: Array<Record<string,unknown>> }; historicalDataPrice?: Array<Record<string,unknown>> }>;
+      fiis?: Array<{ symbol?: string; data?: { historicalDataPrice?: Array<Record<string,unknown>> }; historicalDataPrice?: Array<Record<string,unknown>> }>;
+    };
+    const item = (assetClass === 'fii' ? payload.fiis : payload.results)?.[0];
+    const rows = item?.data?.historicalDataPrice ?? item?.historicalDataPrice ?? [];
+    const raw: RawHistoryPoint[] = rows.flatMap(row => {
+      const timestamp = timestampOf(row.date ?? row.timestamp);
+      const close = finite(row.close);
+      if (!timestamp || close === null) return [];
+      return [{
+        timestamp, close, adjustedClose: finite(row.adjustedClose),
+        open: finite(row.open), high: finite(row.high), low: finite(row.low), volume: finite(row.volume),
+      }];
+    });
+    const points = normalizeHistorySeries(raw);
+    if (points.length >= 20) {
+      return {
+        points: points.map(point => ({ date: point.time.slice(0,10), close: point.adjustedClose ?? point.close })),
+        currency: 'BRL', source: 'brapi.dev',
+        sourceUrl: assetClass === 'fii' ? 'https://brapi.dev/docs/fiis/historico' : 'https://brapi.dev/docs/acoes/historico',
+        methodology: 'Série histórica diária da brapi.dev em BRL. Usa fechamento ajustado quando fornecido pela fonte; observações duplicadas ou inconsistentes são descartadas.',
+      };
+    }
+    brapiError = 'brapi.dev não retornou pelo menos 20 observações válidas.';
+  } catch (error) {
+    brapiError = error instanceof Error ? error.message : 'Falha na brapi.dev.';
+  }
+  const fallback = await fetchYahooSeries(symbol, '3mo');
+  return {
+    points: fallback.points.map(point => ({ date: point.time.slice(0,10), close: point.adjustedClose ?? point.close })),
+    currency: fallback.currency,
+    source: 'Yahoo Finance Chart · fonte alternativa',
+    sourceUrl: 'https://finance.yahoo.com/',
+    methodology: 'Histórico diário obtido pelo endpoint público não oficial do Yahoo Finance após indisponibilidade da brapi.dev (' + brapiError + '). Usa fechamento ajustado quando disponível; a cotação pode atrasar e não é feed oficial da B3.',
+  };
+}
+
+async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchYahooSeries>>): Promise<{ points: Array<{date:string;close:number}>; currency:string; fxNote:string }> {
+  const base = series.currency;
+  const native = series.points.map(point => ({ date: new Intl.DateTimeFormat('en-CA',{timeZone:series.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(point.timestamp * 1000)), close: point.adjustedClose ?? point.close }));
+  if (base === 'BRL') return { points: native, currency: 'BRL', fxNote: 'Ativo negociado em BRL; sem conversão cambial.' };
+  const first = new Date(native[0].date + 'T00:00:00Z');
+  first.setUTCDate(first.getUTCDate() - 7);
+  const fxUrl = new URL('https://api.frankfurter.dev/v2/rates');
+  fxUrl.searchParams.set('base', base);
+  fxUrl.searchParams.set('quotes', 'BRL');
+  fxUrl.searchParams.set('from', first.toISOString().slice(0,10));
+  fxUrl.searchParams.set('to', native.at(-1)!.date);
+  try {
+    const response = await fetch(fxUrl, { headers:{Accept:'application/json'}, cache:'no-store', signal:AbortSignal.timeout(3500) });
+    if (!response.ok) throw new Error('Frankfurter respondeu HTTP ' + response.status);
+    const rows = await response.json() as Array<{date:string;base:string;quote:string;rate:number}>;
+    const rates = rows.filter(row=>row.base===base&&row.quote==='BRL'&&Number.isFinite(row.rate)&&row.rate>0).sort((a,b)=>a.date.localeCompare(b.date));
+    let cursor=0; let latest: typeof rates[number] | null=null;
+    const converted = native.map(point=>{
+      while(cursor<rates.length&&rates[cursor].date<=point.date) latest=rates[cursor++];
+      return latest ? {date:point.date,close:point.close*latest.rate} : null;
+    });
+    if (converted.every((point):point is {date:string;close:number}=>point!==null)) {
+      return {points:converted,currency:'BRL',fxNote:'Fechamentos ajustados convertidos para BRL com taxa histórica diária do Frankfurter (último dia útil anterior quando necessário). Não representa câmbio executável.'};
+    }
+  } catch { /* Keep the complete series in its native currency; never substitute today's FX. */ }
+  return {points:native,currency:base,fxNote:'Conversão histórica para BRL indisponível; análise mantida na moeda original para evitar aplicar câmbio atual ao passado.'};
+}
+
 export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
   const assetClass = request.nextUrl.searchParams.get('class') ?? 'global';
-  if (!/^[A-Z0-9.^=-]{1,15}$/.test(symbol) || !['global', 'equity', 'fii'].includes(assetClass)) {
-    return NextResponse.json({ status: 'invalid_request', message: 'Ticker ou classe inválidos.' }, { status: 400 });
+  if (!/^[A-Z0-9.^=-]{1,15}$/.test(symbol) || !['global','equity','fii'].includes(assetClass)) {
+    return NextResponse.json({status:'invalid_request',message:'Ticker ou classe inválidos.'},{status:400});
   }
   try {
-    const endpoint = assetClass === 'global'
-      ? '/api/global-equities/history?symbol=' + encodeURIComponent(symbol) + '&period=1y&interval=1d'
-      : '/api/market-data/history?symbol=' + encodeURIComponent(symbol) + '&class=' + assetClass + '&range=3mo';
-    const response = await fetch(new URL(endpoint, request.url), { cache: 'no-store', signal: AbortSignal.timeout(18000) });
-    const payload = await response.json() as {
-      points?: Array<{ date?: string; time?: string; close?: number; adjustedClose?: number | null; closeBRL?: number | null; fxRate?: number | null }>;
-      currency?: string; displayCurrency?: string;
-      source?: string; sourceUrl?: string; note?: string; methodology?: string; message?: string;
-    };
-    if (!response.ok || !payload.points?.length) {
-      return NextResponse.json({ status: 'insufficient_data', symbol, message: payload.message ?? 'A fonte não forneceu histórico suficiente para esta análise.', analysis: null }, { status: 200, headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
+    let points: Array<{date:string;close:number}>;
+    let currency: string;
+    let source: string;
+    let sourceUrl: string;
+    let methodology: string;
+    if (assetClass === 'global') {
+      const series = await fetchYahooSeries(symbol,'1y');
+      const converted = await convertGlobalSeriesToBrl(series);
+      points = converted.points;
+      currency = converted.currency;
+      source = 'Yahoo Finance Chart';
+      sourceUrl = 'https://finance.yahoo.com/';
+      methodology = 'Série diária normalizada de uma única fonte. ' + converted.fxNote + ' Usa fechamento ajustado quando disponível; lacunas de negociação não são preenchidas.';
+    } else {
+      const series = await fetchBrazilSeries(symbol,assetClass as 'equity'|'fii');
+      points = series.points; currency=series.currency; source=series.source; sourceUrl=series.sourceUrl; methodology=series.methodology;
     }
-    const completeFx = assetClass === 'global' && payload.points.every(point => typeof point.fxRate === 'number' && point.fxRate > 0);
-    const analysisCurrency = completeFx ? 'BRL' : (payload.currency ?? 'BRL');
-    const points = payload.points.flatMap(point => {
-      const date = point.date ?? point.time;
-      const adjusted = typeof point.adjustedClose === 'number' && point.adjustedClose > 0 ? point.adjustedClose : null;
-      const close = completeFx && adjusted !== null ? adjusted * point.fxRate! : adjusted ?? point.closeBRL ?? point.close;
-      return date && typeof close === 'number' && Number.isFinite(close) && close > 0 ? [{ date, close }] : [];
-    });
     if (points.length < 20) {
-      return NextResponse.json({ status: 'insufficient_data', symbol, message: 'São necessárias pelo menos 20 observações válidas para calcular os indicadores básicos.', analysis: null }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
+      return NextResponse.json({status:'insufficient_data',symbol,message:'São necessárias pelo menos 20 observações válidas; a fonte retornou apenas '+points.length+'.',analysis:null},{headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=600'}});
     }
-    const analysis = calculateQuantitativeAnalysis({
-      symbol, points, source: payload.source ?? (assetClass === 'global' ? 'Yahoo Finance Chart' : 'brapi.dev / fonte alternativa'),
-      sourceUrl: payload.sourceUrl ?? 'https://finance.yahoo.com/',
-      methodology: payload.methodology ?? payload.note ?? 'Série diária de preços fornecida pela fonte identificada.',
-    });
-    return NextResponse.json({ status: 'ok', analysis: { ...analysis, analysisCurrency } }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
-  } catch (error) {
-    return NextResponse.json({ status: 'provider_unavailable', message: error instanceof Error ? error.message : 'Falha ao calcular análise quantitativa.', analysis: null }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+    const analysis=calculateQuantitativeAnalysis({symbol,points,source,sourceUrl,methodology});
+    return NextResponse.json({status:'ok',analysis:{...analysis,analysisCurrency:currency}},{headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=600'}});
+  } catch(error) {
+    return NextResponse.json({status:'provider_unavailable',message:error instanceof Error?error.message:'Falha ao consultar fontes históricas.',analysis:null},{status:502,headers:{'Cache-Control':'no-store'}});
   }
 }
