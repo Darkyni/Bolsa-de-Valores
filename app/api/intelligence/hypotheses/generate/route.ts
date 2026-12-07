@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     await db.from('krypton_ai_audit_events').insert({
       workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
       event_type: 'hypotheses.generated', entity_type: 'research_run', entity_id: researchId,
-      details: { count: inserted.length, model: generated.model, status: 'proposed_only' },
+      details: { count: inserted.length, model: generated.model, usage: generated.usage, status: 'proposed_only' },
     });
     return NextResponse.json({ status: 'proposed', hypotheses: inserted, model: generated.model }, {
       status: 201, headers: { 'Cache-Control': 'private, no-store' },
