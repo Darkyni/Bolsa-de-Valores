@@ -12,8 +12,10 @@ jobs:
           INGEST_URL: ${{ secrets.KRYPTON_INGEST_URL }}
           CRON_SECRET: ${{ secrets.KRYPTON_CRON_SECRET }}
         run: |
-          test -n "$INGEST_URL" || (echo "Missing KRYPTON_INGEST_URL secret" && exit 1)
-          test -n "$CRON_SECRET" || (echo "Missing KRYPTON_CRON_SECRET secret" && exit 1)
+          if [ -z "$INGEST_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::warning::Krypton news ingestion skipped: configure KRYPTON_INGEST_URL and KRYPTON_CRON_SECRET."
+            exit 0
+          fi
           curl --fail-with-body --silent --show-error --max-time 70 \
             -X POST "$INGEST_URL" \
             -H "Authorization: Bearer $CRON_SECRET" \
