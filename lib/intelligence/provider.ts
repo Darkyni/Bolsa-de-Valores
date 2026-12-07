@@ -35,7 +35,7 @@ function providerConfig(): ProviderConfig | null {
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   if (url.protocol !== 'https:' && !(process.env.NODE_ENV !== 'production' && local && url.protocol === 'http:')) return null;
   if (url.username || url.password) return null;
-  return { provider: 'openai-compatible', baseUrl: raw.replace(/\\/+$/, ''), model, apiKey: process.env.KRYPTON_LLM_API_KEY?.trim() || '', host: url.host };
+  return { provider: 'openai-compatible', baseUrl: raw.replace(/\/+$/, ''), model, apiKey: process.env.KRYPTON_LLM_API_KEY?.trim() || '', host: url.host };
 }
 
 export function getKryptonProviderStatus(): KryptonProviderStatus {
@@ -70,6 +70,7 @@ async function generateWithGemini(config: Extract<ProviderConfig, { provider: 'g
   });
   if (!response.ok) throw new Error(`MODEL_PROVIDER_HTTP_${response.status}`);
   const payload = await response.json() as {
+    status?: string;
     steps?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }>;
     output_text?: string;
     usage?: { total_input_tokens?: unknown; total_output_tokens?: unknown; total_tokens?: unknown };
