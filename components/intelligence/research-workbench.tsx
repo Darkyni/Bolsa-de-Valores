@@ -1,5 +1,6 @@
 'use client';
-import { FormEvent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 type Evidence = { id:string; type:string; title:string; url?:string; publisher?:string; verification:string; date?:string|null };
 type Result = { researchId:string; status:'succeeded'|'partial'; answer:string; evidence:Evidence[]; limitations:string[]; model:string|null };
 type Provider = { configured:boolean; provider:string; model:string|null; endpointHost:string|null; supportsGeneration:boolean };
