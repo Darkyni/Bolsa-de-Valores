@@ -19,7 +19,7 @@ function normalizeQuery(value: string) {
   return value.replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_QUERY);
 }
 
-function extractQueries(question: string): string[] {
+export function extractLiveSearchQueries(question: string): string[] {
   const full = normalizeQuery(question);
   const tokens = full.match(/[\p{L}\p{N}][\p{L}\p{N}.-]{1,}/gu) || [];
   const important = [...new Set(tokens.filter((token) => !STOP_WORDS.has(token.toLocaleLowerCase('pt-BR'))))].slice(0, 8);
@@ -42,7 +42,7 @@ function plainText(value: string): string {
     .replace(/\s+/g, ' ').trim().slice(0, 1200);
 }
 
-function parseDuckDuckGo(html: string): LiveWebResult[] {
+export function parseDuckDuckGoResults(html: string): LiveWebResult[] {
   if (html.length > 2_000_000 || /captcha|anomaly-modal/i.test(html.slice(0, 120_000))) return [];
   const blocks = html.match(/<div[^>]+class=["'][^"']*result[^"']*["'][^>]*>[\s\S]*?(?=<div[^>]+class=["'][^"']*result[^"']*["']|$)/gi) || [];
   return blocks.slice(0, 10).flatMap((block) => {
@@ -84,7 +84,7 @@ async function fetchDuckDuckGo(query: string): Promise<LiveWebResult[]> {
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw new Error('DuckDuckGo HTTP ' + response.status);
-  return parseDuckDuckGo(await response.text());
+  return parseDuckDuckGoResults(await response.text());
 }
 
 async function fetchGoogleNews(query: string): Promise<LiveWebResult[]> {
@@ -147,7 +147,7 @@ function canonicalUrl(raw: string): string {
 }
 
 export async function searchLiveWeb(question: string): Promise<{ results: LiveWebResult[]; providers: string[]; failures: string[]; checkedAt: string }> {
-  const queries = extractQueries(question);
+  const queries = extractLiveSearchQueries(question);
   const tasks = queries.flatMap((query) => [
     { name: 'DuckDuckGo', run: () => fetchDuckDuckGo(query) },
     { name: 'Google Notícias', run: () => fetchGoogleNews(query) },
