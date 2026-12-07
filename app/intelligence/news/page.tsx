@@ -23,7 +23,7 @@ export default async function KryptonNewsPage(){
     db.from('krypton_ai_news_ingest_runs').select('id',{count:'exact',head:true}).eq('workspace_id',workspace.id).eq('owner_user_id',user.id).eq('status','failed'),
     db.from('krypton_ai_news_ingest_runs').select('id,status,fetched_count,inserted_count,error_count,started_at,completed_at').eq('workspace_id',workspace.id).eq('owner_user_id',user.id).order('started_at',{ascending:false}).limit(8),
   ]);
-  const lastUpdated=sources?.map(s=>s.last_success_at).filter(Boolean).sort().at(-1)||null;
+  const lastUpdated=sources?.reduce<string|null>((latest,source)=>source.last_success_at&&(!latest||source.last_success_at>latest)?source.last_success_at:latest,null)||null;
   return <main className="content">
     <section className="page-heading"><div><span className="eyebrow">KRYPTON · WORLD INTELLIGENCE</span><h1>Inteligência mundial</h1><p>Monitoramento de publicações abertas, com procedência e histórico de coleta.</p></div><Newspaper size={28}/></section>
     <p><Link href="/intelligence" style={{color:'var(--muted)',textDecoration:'none'}}>← Voltar ao núcleo de inteligência</Link></p>
