@@ -1,6 +1,7 @@
 'use client';
 
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { ArrowUp, Bot, LoaderCircle, MessageSquare, ShieldCheck, Sparkles } from 'lucide-react';
 
 type Evidence = { id: string; type: string; title: string; url?: string; publisher?: string; verification?: string; date?: string | null };
