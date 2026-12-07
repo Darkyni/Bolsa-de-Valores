@@ -11,7 +11,7 @@ export const metadata = { title: 'Inteligência Adaptativa | Krypton' };
 const modules = [
   { label: 'Pesquisa e evidências', description: 'RAG textual com fontes e limitações registradas.', icon: SearchCheck, status: 'Implementado · Research Agent' },
   { label: 'Memória persistente', description: 'Conhecimento separado por tipo e verificação.', icon: Database, status: 'Banco preparado' },
-  { label: 'Hipóteses', description: 'Afirmações testáveis, pressupostos e confiança.', icon: Lightbulb, status: 'Banco preparado' },
+  { label: 'Hipóteses', description: 'Geração fundamentada a partir de pesquisas, previsões e confiança inicial.', icon: Lightbulb, status: 'Implementado · Hypothesis Agent' },
   { label: 'Experimentos', description: 'Protocolos reproduzíveis e datasets identificados.', icon: FlaskConical, status: 'Próxima etapa' },
 ];
 
