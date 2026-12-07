@@ -31,8 +31,10 @@ describe('Krypton model provider', () => {
   });
 });
 describe('Krypton agent registry', () => {
-  it('declares the eight planned specialist roles and only enables the research entrypoint', () => {
+  it('declares eight specialist roles with explicit execution states', () => {
     expect(KRYPTON_AGENTS).toHaveLength(8);
     expect(KRYPTON_AGENTS.map(agent=>agent.id)).toEqual(['research','news_intelligence','knowledge','analysis','hypothesis','evaluation','quality_assurance','improvement']);
+    expect(KRYPTON_AGENTS.filter(agent=>agent.execution==='active').map(agent=>agent.id)).toEqual(['research']);
+    expect(KRYPTON_AGENTS.filter(agent=>agent.execution==='provider_required').map(agent=>agent.id)).toEqual(['news_intelligence','hypothesis']);
   });
 });
