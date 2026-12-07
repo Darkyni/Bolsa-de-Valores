@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { Newspaper, RadioTower } from 'lucide-react';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { NewsSourceForm } from '@/components/intelligence/news-source-form';
+import { NewsSourceControls } from '@/components/intelligence/news-source-controls';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'World Intelligence | Krypton'};
@@ -48,7 +49,7 @@ export default async function KryptonNewsPage(){
     </section>
     <section className="panel" style={{padding:20,marginBottom:20}}>
       <h2>Fontes monitoradas</h2>
-      {sourceError?<p role="alert">{sourceError.message}</p>:!sources?.length?<p style={{color:'var(--muted)'}}>Nenhuma fonte cadastrada.</p>:<div style={{display:'grid',gap:12}}>{sources.map(source=><article key={source.id} style={{borderTop:'1px solid var(--border)',paddingTop:12}}><strong>{source.name}</strong><p style={{margin:'4px 0',color:'var(--muted)',fontSize:13,overflowWrap:'anywhere'}}>{source.feed_url}</p><small>{source.enabled?'Ativa':'Pausada'} · Intervalo: {source.poll_interval_minutes} min · Última coleta: {source.last_fetched_at?new Date(source.last_fetched_at).toLocaleString('pt-BR'):'Ainda não coletada'}</small>{source.last_error?<p style={{color:'var(--danger,#d66)',fontSize:13}}>Falha: {source.last_error}</p>:null}</article>)}</div>}
+      {sourceError?<p role="alert">{sourceError.message}</p>:!sources?.length?<p style={{color:'var(--muted)'}}>Nenhuma fonte cadastrada.</p>:<div style={{display:'grid',gap:12}}>{sources.map(source=><article key={source.id} style={{borderTop:'1px solid var(--border)',paddingTop:12}}><strong>{source.name}</strong><p style={{margin:'4px 0',color:'var(--muted)',fontSize:13,overflowWrap:'anywhere'}}>{source.feed_url}</p><small>{source.enabled?'Ativa':'Pausada'} · Intervalo: {source.poll_interval_minutes} min · Última coleta: {source.last_fetched_at?new Date(source.last_fetched_at).toLocaleString('pt-BR'):'Ainda não coletada'}</small>{source.last_error?<p style={{color:'var(--danger,#d66)',fontSize:13}}>Falha: {source.last_error}</p>:null}<NewsSourceControls sourceId={source.id} enabled={source.enabled} pollIntervalMinutes={source.poll_interval_minutes}/></article>)}</div>}
     </section>
     <section className="panel" style={{padding:20,marginBottom:20}}>
       <h2>Histórico de coletas</h2>
