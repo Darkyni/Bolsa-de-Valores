@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getKryptonProviderStatus } from '../lib/intelligence/provider';
+import { generateKryptonText, getKryptonProviderStatus } from '../lib/intelligence/provider';
 import { KRYPTON_AGENTS } from '../lib/intelligence/agents';
 afterEach(() => vi.unstubAllEnvs());
 describe('Krypton model provider', () => {
@@ -22,6 +22,25 @@ describe('Krypton model provider', () => {
     vi.stubEnv('KRYPTON_LLM_BASE_URL', 'https://api.example.test/v1');
     vi.stubEnv('KRYPTON_LLM_MODEL', 'open-model');
     expect(getKryptonProviderStatus().configured).toBe(false);
+  });
+
+  it('preserves assistant turns when sending conversation context to the provider', async () => {
+    vi.stubEnv('KRYPTON_LLM_ENABLED', 'true');
+    vi.stubEnv('KRYPTON_LLM_BASE_URL', 'https://api.example.test/v1');
+    vi.stubEnv('KRYPTON_LLM_MODEL', 'open-model');
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: 'Resposta de teste.' } }],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await generateKryptonText([
+      { role: 'system', content: 'Sistema' },
+      { role: 'user', content: 'Pergunta anterior' },
+      { role: 'assistant', content: 'Resposta anterior' },
+      { role: 'user', content: 'Nova pergunta' },
+    ]);
+    const request = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(request.messages[2]).toEqual({ role: 'assistant', content: 'Resposta anterior' });
+    expect(result.text).toBe('Resposta de teste.');
   });
   it('rejects insecure non-local endpoints', () => {
     vi.stubEnv('KRYPTON_LLM_ENABLED', 'true');
