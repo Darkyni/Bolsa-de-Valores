@@ -30,6 +30,7 @@ describe('Krypton model provider', () => {
     vi.stubEnv('KRYPTON_LLM_MODEL', 'open-model');
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: 'Resposta de teste.' } }],
+      usage: { prompt_tokens: 23, completion_tokens: 11, total_tokens: 34 },
     }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
     vi.stubGlobal('fetch', fetchMock);
     const result = await generateKryptonText([
@@ -41,6 +42,7 @@ describe('Krypton model provider', () => {
     const request = JSON.parse(fetchMock.mock.calls[0][1].body as string);
     expect(request.messages[2]).toEqual({ role: 'assistant', content: 'Resposta anterior' });
     expect(result.text).toBe('Resposta de teste.');
+    expect(result.usage).toEqual({ promptTokens: 23, completionTokens: 11, totalTokens: 34 });
   });
   it('rejects insecure non-local endpoints', () => {
     vi.stubEnv('KRYPTON_LLM_ENABLED', 'true');
