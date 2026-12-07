@@ -8,5 +8,5 @@ export async function GET() {
   if (!db) return NextResponse.json({ message: 'Banco não configurado.' }, { status: 503 });
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ message: 'Autenticação necessária.' }, { status: 401 });
-  return NextResponse.json({ provider: getKryptonProviderStatus(), agents: KRYPTON_AGENTS.map(agent => ({ ...agent, enabled: agent.id === 'research' })), execution: { autonomousTools: false, codeExecution: false, autoDeployment: false, humanApprovalRequired: true } }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return NextResponse.json({ provider: getKryptonProviderStatus(), agents: KRYPTON_AGENTS.map(agent => ({ ...agent, enabled: agent.id === 'research' || (agent.id === 'news_intelligence' && getKryptonProviderStatus().configured) })), execution: { autonomousTools: false, codeExecution: false, autoDeployment: false, humanApprovalRequired: true } }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
