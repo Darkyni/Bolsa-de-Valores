@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
     const findings = [{ kind: 'research_result', answer, model, evidence_count: sources.length, evidence: sources, citationAudit, generated_at: new Date().toISOString() }];
     const completedAt = new Date().toISOString();
     const { error: updateError } = await db.from('krypton_ai_research_runs').update({
-      status, source_manifest: sources.map(({ id, type, title, url, publisher, verification, date, refs }) => ({ id, type, title, url, publisher, verification, date, refs })),
+      status, source_manifest: sources.map((source) => ({ id: source.id, type: source.type, title: source.title, url: 'url' in source ? source.url : null, publisher: 'publisher' in source ? source.publisher : null, verification: source.verification, date: source.date, refs: 'refs' in source ? source.refs : null })),
       findings, limitations, completed_at: completedAt, updated_at: completedAt,
     }).eq('id', run.id).eq('owner_user_id', user.id);
     if (updateError) throw updateError;
