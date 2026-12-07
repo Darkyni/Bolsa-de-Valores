@@ -1,0 +1,35 @@
+-- Add covering indexes for user-facing Krypton and Investor foreign keys.
+-- Additive-only: no rows, constraints, or existing indexes are removed.
+create index if not exists idx_inv_goals_portfolio_user_fk on public.investor_goals (portfolio_id, user_id);
+create index if not exists idx_inv_income_asset_user_fk on public.investor_income_events (asset_id, user_id);
+create index if not exists idx_inv_tx_asset_user_fk on public.investor_transactions (asset_id, user_id);
+create index if not exists idx_inv_tx_reversal_user_fk on public.investor_transactions (reversal_of, user_id);
+create index if not exists idx_inv_tx_user_fk on public.investor_transactions (user_id);
+create index if not exists idx_kai_audit_actor_fk on public.krypton_ai_audit_events (actor_user_id);
+create index if not exists idx_kai_audit_owner_fk on public.krypton_ai_audit_events (owner_user_id);
+create index if not exists idx_kai_audit_workspace_owner_fk on public.krypton_ai_audit_events (workspace_id, owner_user_id);
+create index if not exists idx_kai_eval_experiment_ws_owner_fk on public.krypton_ai_evaluations (experiment_id, workspace_id, owner_user_id);
+create index if not exists idx_kai_eval_owner_fk on public.krypton_ai_evaluations (owner_user_id);
+create index if not exists idx_kai_eval_research_ws_owner_fk on public.krypton_ai_evaluations (research_run_id, workspace_id, owner_user_id);
+create index if not exists idx_kai_eval_workspace_owner_fk on public.krypton_ai_evaluations (workspace_id, owner_user_id);
+create index if not exists idx_kai_experiment_hypothesis_ws_owner_fk on public.krypton_ai_experiments (hypothesis_id, workspace_id, owner_user_id);
+create index if not exists idx_kai_experiment_owner_fk on public.krypton_ai_experiments (owner_user_id);
+create index if not exists idx_kai_experiment_workspace_owner_fk on public.krypton_ai_experiments (workspace_id, owner_user_id);
+create index if not exists idx_kai_hypothesis_owner_fk on public.krypton_ai_hypotheses (owner_user_id);
+create index if not exists idx_kai_hypothesis_research_ws_owner_fk on public.krypton_ai_hypotheses (research_run_id, workspace_id, owner_user_id);
+create index if not exists idx_kai_hypothesis_workspace_owner_fk on public.krypton_ai_hypotheses (workspace_id, owner_user_id);
+create index if not exists idx_kai_proposal_experiment_ws_owner_fk on public.krypton_ai_improvement_proposals (experiment_id, workspace_id, owner_user_id);
+create index if not exists idx_kai_proposal_workspace_owner_fk on public.krypton_ai_improvement_proposals (workspace_id, owner_user_id);
+create index if not exists idx_kai_proposal_owner_fk on public.krypton_ai_improvement_proposals (owner_user_id);
+create index if not exists idx_kai_proposal_reviewer_fk on public.krypton_ai_improvement_proposals (reviewed_by);
+create index if not exists idx_kai_memory_workspace_owner_fk on public.krypton_ai_memory_items (workspace_id, owner_user_id);
+create index if not exists idx_kai_memory_source_record_ws_owner_fk on public.krypton_ai_memory_items (source_record_id, workspace_id, owner_user_id);
+create index if not exists idx_kai_news_article_owner_fk on public.krypton_ai_news_articles (owner_user_id);
+create index if not exists idx_kai_news_article_source_ws_owner_fk on public.krypton_ai_news_articles (source_id, workspace_id, owner_user_id);
+create index if not exists idx_kai_news_article_workspace_owner_fk on public.krypton_ai_news_articles (workspace_id, owner_user_id);
+create index if not exists idx_kai_news_ingest_owner_fk on public.krypton_ai_news_ingest_runs (owner_user_id);
+create index if not exists idx_kai_news_ingest_source_ws_owner_fk on public.krypton_ai_news_ingest_runs (source_id, workspace_id, owner_user_id);
+create index if not exists idx_kai_news_ingest_workspace_owner_fk on public.krypton_ai_news_ingest_runs (workspace_id, owner_user_id);
+create index if not exists idx_kai_news_source_owner_fk on public.krypton_ai_news_sources (owner_user_id);
+create index if not exists idx_kai_news_source_workspace_owner_fk on public.krypton_ai_news_sources (workspace_id, owner_user_id);
+create index if not exists idx_kai_research_workspace_owner_fk on public.krypton_ai_research_runs (workspace_id, owner_user_id);
