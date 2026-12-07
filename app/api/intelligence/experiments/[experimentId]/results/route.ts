@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { evaluatePairedBenchmark } from '@/lib/intelligence/evaluation';
+import { hashBenchmarkObservations, hashDatasetManifest, normalizeBenchmarkObservations } from '@/lib/intelligence/benchmark-artifacts';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
     return NextResponse.json({ message: 'Informe workspace e até 500 observações pareadas.' }, { status: 400 });
   }
   const { data: experiment, error } = await db.from('krypton_ai_experiments')
-    .select('id,workspace_id,owner_user_id,hypothesis_id,name,experiment_type,protocol,status')
+    .select('id,workspace_id,owner_user_id,hypothesis_id,name,experiment_type,protocol,dataset_manifest,status')
     .eq('id', experimentId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id).maybeSingle();
   if (error) return NextResponse.json({ message: 'Falha ao consultar experimento.' }, { status: 500 });
   if (!experiment || experiment.status !== 'planned' || experiment.experiment_type !== 'benchmark') {
@@ -55,7 +56,11 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
     baseline_version: protocol.baseline?.version ?? null,
     candidate_version: protocol.candidate?.version ?? null,
     limitations: evaluation.limitations,
-    submitted_observations: observations.length,
+    submitted_observations: normalizedObservations.length,
+    dataset_manifest_sha256: currentManifestHash,
+    observations_sha256: hashBenchmarkObservations(normalizedObservations),
+    artifact_integrity: 'sha256_canonical_json_v1',
+    observations: normalizedObservations,
   };
   const { data: saved, error: saveError } = await db.from('krypton_ai_evaluations').insert({
     workspace_id: workspaceId, owner_user_id: user.id, experiment_id: experimentId,
