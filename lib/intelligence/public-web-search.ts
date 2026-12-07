@@ -1,0 +1,74 @@
+export type PublicWebResult = {
+  id: string;
+  title: string;
+  url: string;
+  publisher: string | null;
+  publishedAt: string | null;
+  excerpt: string;
+  verification: 'publisher_feed_unverified';
+};
+
+function decodeXml(value: string): string {
+  return value
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&#x([\da-f]+);/gi, (_, code: string) => {
+      const point = Number.parseInt(code, 16);
+      return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff) ? String.fromCodePoint(point) : '\uFFFD';
+    })
+    .replace(/&#(\d+);/g, (_, code: string) => {
+      const point = Number(code);
+      return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff) ? String.fromCodePoint(point) : '\uFFFD';
+    })
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function tag(block: string, name: string): string | null {
+  const match = block.match(new RegExp('<' + name + '\\b[^>]*>([\\s\\S]*?)<\\/' + name + '\\s*>', 'i'));
+  return match?.[1] ? decodeXml(match[1]) : null;
+}
+
+/** Free public Google News RSS search. Results are leads, not independently verified facts. */
+export async function searchPublicWeb(query: string, limit = 8): Promise<PublicWebResult[]> {
+  const url = new URL('https://news.google.com/rss/search');
+  url.searchParams.set('q', query.slice(0, 180));
+  url.searchParams.set('hl', 'pt-BR');
+  url.searchParams.set('gl', 'BR');
+  url.searchParams.set('ceid', 'BR:pt-419');
+  const response = await fetch(url, {
+    headers: { Accept: 'application/rss+xml, application/xml, text/xml', 'User-Agent': 'KryptonResearch/1.0 (+https://bolsa-de-valores-henna.vercel.app)' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (!response.ok) throw new Error('Pesquisa pública respondeu HTTP ' + response.status);
+  const xml = await response.text();
+  if (xml.length > 2_000_000) throw new Error('Resposta da pesquisa excedeu o limite permitido.');
+  const results: PublicWebResult[] = [];
+  const seen = new Set<string>();
+  for (const match of xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item\\s*>/gi)) {
+    const block = match[1];
+    const title = tag(block, 'title');
+    const rawLink = tag(block, 'link');
+    if (!title || !rawLink) continue;
+    let parsed: URL;
+    try { parsed = new URL(rawLink); } catch { continue; }
+    if (parsed.protocol !== 'https:' || !['news.google.com'].includes(parsed.hostname) && !parsed.hostname.includes('.')) continue;
+    const link = parsed.toString();
+    if (seen.has(link)) continue;
+    seen.add(link);
+    const published = tag(block, 'pubDate');
+    const timestamp = published ? Date.parse(published) : NaN;
+    results.push({
+      id: 'W' + (results.length + 1),
+      title: title.slice(0, 260),
+      url: link,
+      publisher: tag(block, 'source'),
+      publishedAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null,
+      excerpt: (tag(block, 'description') || title).slice(0, 1200),
+      verification: 'publisher_feed_unverified',
+    });
+    if (results.length >= Math.max(1, Math.min(limit, 12))) break;
+  }
+  return results;
+}
