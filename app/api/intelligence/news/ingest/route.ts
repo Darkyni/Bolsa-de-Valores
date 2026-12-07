@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isAuthorizedCronRequest } from '@/lib/intelligence/cron-auth';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { classifyNews, detectNewsLanguage, isTrustedFeedUrl, newsContentHash, parseFeed } from '@/lib/intelligence/news-feed';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 10;
@@ -27,17 +28,44 @@ async function readLimited(response: Response, maxBytes = 2_000_000) {
   return new TextDecoder().decode(merged);
 }
 export async function POST(req: NextRequest) {
-  if (!isAuthorizedCronRequest(req.headers.get('authorization'), process.env.KRYPTON_CRON_SECRET)) return NextResponse.json({ message: 'Não autorizado.' }, { status: 401 });
+  const isCron = isAuthorizedCronRequest(req.headers.get('authorization'), process.env.KRYPTON_CRON_SECRET);
+  let manualUserId: string | null = null;
+  let manualSourceId: string | null = null;
+  if (!isCron) {
+    const sessionDb = await createSupabaseServerClient();
+    if (!sessionDb) return NextResponse.json({ message: 'Banco não configurado.' }, { status: 503 });
+    const { data: { user } } = await sessionDb.auth.getUser();
+    if (!user) return NextResponse.json({ message: 'Autenticação necessária.' }, { status: 401 });
+    const body = await req.json().catch(() => null) as { sourceId?: unknown } | null;
+    const sourceId = typeof body?.sourceId === 'string' ? body.sourceId.trim() : '';
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sourceId)) return NextResponse.json({ message: 'Informe uma fonte válida.' }, { status: 400 });
+    manualUserId = user.id;
+    manualSourceId = sourceId;
+  }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return NextResponse.json({ message: 'Configure as credenciais server-side do Supabase.' }, { status: 503 });
   const db = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
-  const { data: sources, error } = await db.from('krypton_ai_news_sources')
+  let sourceQuery = db.from('krypton_ai_news_sources')
     .select('id,workspace_id,owner_user_id,name,feed_url,poll_interval_minutes,last_fetched_at')
-    .eq('enabled', true).order('last_fetched_at', { ascending: true, nullsFirst: true }).limit(20);
+    .eq('enabled', true);
+  if (manualUserId && manualSourceId) {
+    sourceQuery = sourceQuery.eq('owner_user_id', manualUserId).eq('id', manualSourceId);
+  }
+  const { data: sources, error } = await sourceQuery.order('last_fetched_at', { ascending: true, nullsFirst: true }).limit(manualUserId ? 1 : 20);
   if (error) return NextResponse.json({ message: 'Falha ao carregar fontes.' }, { status: 500 });
+  if (manualUserId && !sources?.length) return NextResponse.json({ message: 'Fonte ativa não encontrada na sua conta.' }, { status: 404 });
+  if (manualUserId) {
+    const cutoff = new Date(Date.now() - 10 * 60_000).toISOString();
+    const { count, error: limitError } = await db.from('krypton_ai_news_ingest_runs')
+      .select('id', { count: 'exact', head: true }).eq('owner_user_id', manualUserId).gte('started_at', cutoff);
+    if (limitError) return NextResponse.json({ message: 'Não foi possível validar o limite de coletas.' }, { status: 500 });
+    if ((count || 0) >= 5) return NextResponse.json({ message: 'Limite de 5 coletas manuais a cada 10 minutos.' }, { status: 429 });
+  }
   const nowMs = Date.now();
-  const selectedSource = (sources || []).find(item => !item.last_fetched_at || nowMs - new Date(item.last_fetched_at).getTime() >= item.poll_interval_minutes * 60_000);
+  const selectedSource = manualUserId
+    ? sources?.[0]
+    : (sources || []).find(item => !item.last_fetched_at || nowMs - new Date(item.last_fetched_at).getTime() >= item.poll_interval_minutes * 60_000);
   const results: Array<{ sourceId: string; fetched: number; inserted: number; memoryRecords: number; error?: string }> = [];
   for (const source of selectedSource ? [selectedSource] : []) {
     let fetched = 0;
@@ -105,7 +133,7 @@ export async function POST(req: NextRequest) {
       if (sourceUpdateError) throw new Error('Falha ao atualizar o estado da fonte.');
       if (run?.id) await db.from('krypton_ai_news_ingest_runs').update({
         status: 'succeeded', fetched_count: fetched, inserted_count: inserted, completed_at: now,
-        details: { parser: 'rss-atom-v1', memoryRecords, learningMode: 'source_note_unverified' },
+        details: { parser: 'rss-atom-v1', memoryRecords, mode: manualUserId ? 'manual' : 'scheduled', learningMode: 'source_note_unverified' },
       }).eq('id', run.id);
       results.push({ sourceId: source.id, fetched, inserted, memoryRecords });
     } catch (error) {
@@ -120,6 +148,7 @@ export async function POST(req: NextRequest) {
     }
   }
   return NextResponse.json({
+    mode: manualUserId ? 'manual' : 'scheduled',
     processedSources: results.length,
     fetchedArticles: results.reduce((sum, item) => sum + item.fetched, 0),
     insertedArticles: results.reduce((sum, item) => sum + item.inserted, 0),
