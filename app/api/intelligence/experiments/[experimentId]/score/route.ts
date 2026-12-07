@@ -24,7 +24,8 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
   if (!experiment || experiment.status !== 'planned' || experiment.experiment_type !== 'benchmark') {
     return NextResponse.json({ message: 'O experimento precisa estar planejado e ser do tipo benchmark.' }, { status: 409 });
   }
-  const protocol = experiment.protocol as { dataset_manifest_sha256?: string };
+  const protocol = experiment.protocol as { dataset_manifest_sha256?: string; metric?: { name?: string } };
+  if (protocol.metric?.name !== TASK_ID) return NextResponse.json({ message: 'A métrica pré-registrada não corresponde à tarefa tipada.' }, { status: 409 });
   const manifest = Array.isArray(experiment.dataset_manifest) ? experiment.dataset_manifest as Array<{ name: string; version: string; reference: string }> : [];
   const manifestHash = hashDatasetManifest(manifest);
   if (!protocol.dataset_manifest_sha256 || protocol.dataset_manifest_sha256 !== manifestHash) {
