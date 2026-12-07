@@ -14,7 +14,7 @@ export type ResearchComplianceCase = { caseId: string; allowedEvidenceIds: strin
 export type ScoredObservation = { caseId: string; baselineScore: number; candidateScore: number; baselineBreakdown: { citationPrecision: number; sectionCoverage: number; validCitations: number; invalidCitations: number }; candidateBreakdown: { citationPrecision: number; sectionCoverage: number; validCitations: number; invalidCitations: number } };
 
 function scoreOutput(output: string, allowedEvidenceIds: Set<string>) {
-  const citations = Array.from(output.matchAll(/\[([MN]\d+)\]/g), match => match[1]);
+  const citations = Array.from(output.matchAll(/\[([A-Z]\d+)\]/g), match => match[1]);
   const validCitations = citations.filter(id => allowedEvidenceIds.has(id)).length;
   const invalidCitations = citations.length - validCitations;
   const citationPrecision = citations.length ? validCitations / citations.length : 0;
