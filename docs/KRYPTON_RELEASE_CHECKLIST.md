@@ -3,6 +3,7 @@
 Last reviewed: 2026-12-07  
 Release branch: `feat/krypton-adaptive-intelligence-foundation`  
 Pull request: [#38](https://github.com/Darkyni/Bolsa-de-Valores/pull/38)  
+Preview: [latest branch deployment](https://bolsa-de-valores-r4r4uj03g-orbita-edde.vercel.app)  
 Production project: existing Vercel project `bolsa-de-valores`  
 Database: existing Supabase project `eckyuuwvwaeanrdmrupa`
 
@@ -21,21 +22,24 @@ This checklist distinguishes code readiness from live runtime verification. A gr
 - [x] Bound scheduled news ingestion to five due sources per run, with HTTPS allowlisting, blocked redirects, payload limits and timeouts.
 - [x] Replace the five-minute market-data GitHub Actions cache warmer with a daily native Vercel Cron; market-data APIs remain independently refreshable on demand within provider/cache limits.
 - [x] Add unit tests for free evidence responses and preserve existing provider, feed, cron and benchmark tests.
+- [x] Add regression coverage for malformed numeric XML entities; invalid entities no longer abort parsing of the entire feed.
 - [x] Apply additive database indexes to the existing Supabase project and verify zero uncovered public foreign keys.
 - [x] Verify RLS enabled on the 20 Investor/Krypton tables audited and no anonymous SELECT grants in that audit.
 - [x] Keep improvement proposals human-reviewed; no arbitrary code execution, automatic promotion, trade orders or custody.
 
 ## Validation evidence
 
-- [x] Latest GitHub Quality gates run #1510 passed against PR head `93439c513a45cd65f30e1870b268593a88e223f2`: TypeScript, unit tests, ESLint, dependency security threshold and production build.
-- [x] The production build step in run #1510 completed successfully; the earlier successful run #1507 also validated the implementation before the final documentation-only update.
-- [ ] Create a fresh Preview deployment for the PR head and run authenticated smoke tests. Vercel currently rejects new deployments because the Hobby daily deployment quota (100/day) has been exceeded; Preview is also protected by SSO.
+- [x] GitHub Quality gates #1510 passed: TypeScript, unit tests, ESLint, dependency security threshold and production build.
+- [x] GitHub Quality gates #1516 passed on PR head `24cb220060e49fb4a079db44061445f1a51763d1`, including the RSS/Atom parser regression test.
+- [x] Vercel Preview deployment `dpl_3S8UfPR2w8AbFcCpyVL5NyXiye91` reached READY for commit `24cb220060e49fb4a079db44061445f1a51763d1`.
+- [x] Preview build compiled all 30 static pages and the dynamic API routes, including Intelligence, Investor, market data and cron endpoints.
+- [ ] Run authenticated end-to-end smoke tests. Preview SSO protection remains enabled, and no authenticated test session was available to the automation.
 - [ ] Verify the daily Krypton Cron is registered after a Production deployment and run one authenticated collection cycle.
 - [ ] Verify login, logout, password reset, Investor CRUD, portfolio valuation, export/import and news collection in a real authenticated browser session.
 
 ## Required external release gates
 
-- [ ] Enable Supabase Auth leaked-password protection in Authentication → Settings → Password Security. The Supabase security advisor currently reports this setting disabled; the available integration cannot change this Auth dashboard setting.
+- [ ] Enable Supabase Auth leaked-password protection in Authentication → Settings → Password Security. The current Supabase issue report still identifies this as the only warning-level issue.
 - [ ] Complete authenticated end-to-end smoke tests with an authorized test account. Do not bypass RLS or deployment SSO and do not use the production service-role key in Preview.
 - [ ] Review the live financial market-data provider status and resolve any provider-specific authentication or quota failures before presenting those data feeds as operational.
 - [ ] Obtain explicit approval to merge PR #38 and deploy to the existing Production project.
@@ -56,4 +60,4 @@ This checklist distinguishes code readiness from live runtime verification. A gr
 
 ## Release decision
 
-The branch is code-ready according to the current automated checks, but it is not production-release-ready until the external gates above are completed. No production merge, migration with destructive effects, plan upgrade or paid service activation is authorized by this checklist.
+The branch is code-ready according to the current automated checks and has a successful Preview build, but it is not production-release-ready until the external gates above are completed. No production merge, migration with destructive effects, plan upgrade or paid service activation is authorized by this checklist.
