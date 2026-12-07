@@ -35,7 +35,7 @@ The workflow `.github/workflows/krypton-world-news.yml` requests a run every fiv
 
 ## Initial supported feeds
 
-- BBC World: `https://feeds.bbci.co.uk/news/world/rss.xml`
+- Agência Brasil (feed oficial): `https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml`\n- BBC World: `https://feeds.bbci.co.uk/news/world/rss.xml`
 - Deutsche Welle: `https://rss.dw.com/rdf/rss-en-all`
 - The Guardian World: `https://www.theguardian.com/world/rss`
 - NPR News: `https://feeds.npr.org/1001/rss.xml`
