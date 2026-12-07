@@ -1,89 +1,73 @@
 # Krypton World Intelligence — operational setup
 
-## What is implemented
+## Implemented capabilities
 
 - RSS/Atom source registry scoped to the authenticated user's Krypton workspace.
-- Initial allowlist: Agência Brasil, BBC, Deutsche Welle, The Guardian and NPR feed hosts.
+- Exact HTTPS host allowlist including Agência Brasil, BBC, Deutsche Welle, The Guardian and NPR, with additional reviewed hosts in code.
+- Custom source registration, pause/resume controls and per-source polling intervals from 5 minutes to 24 hours.
 - Scheduled ingestion endpoint at `POST /api/intelligence/news/ingest`.
-- Feed metadata extraction, basic topic classification, URL deduplication and source/run audit.
-- New publications are copied into the existing Krypton memory as unverified `source_note` records with source references.
-- PostgreSQL full-text retrieval endpoint at `GET /api/intelligence/news/search`.
-- News dashboard at `/intelligence/news`.
-- No paid AI provider is required for ingestion and indexing metadata.
-- Authenticated research workbench with PostgreSQL full-text RAG, source manifest, and research-run audit.
-- Optional OpenAI-compatible model adapter; it stays disabled until a server-side endpoint and model are configured.
-- Specialist agent registry for the eight planned roles; only the research entrypoint is currently enabled.
+- Bounded feed reader: 2 MB maximum payload, short timeout, redirects blocked, exact hostname validation, HTTPS-only and 40 items maximum per feed.
+- Metadata extraction, conservative language detection, basic topic classification, URL deduplication and source/run audit.
+- New publications are copied into the existing Krypton memory as unverified `source_note` records, with a unique link back to their news article.
+- PostgreSQL full-text retrieval endpoints for news and knowledge memory.
+- Authenticated Research Agent workbench with RAG, evidence identifiers, source manifests, citation audit and research-run history.
+- Optional News Intelligence Agent: summary, language, entities, topics and claim-type extraction (factual claim, opinion, forecast).
+- All articles remain `unverified`; extraction is not fact-checking.
+- Eight specialist roles are registered. Research is enabled; News Intelligence is enabled only when a model provider is explicitly configured. The other roles are not yet executable agents.
 
-The collector stores RSS/Atom metadata and feed descriptions only. It does not bypass paywalls or scrape full articles. When a model provider is configured, a separate bounded analyzer can summarize feed descriptions and extract claim types and entities; this does not verify factual truth or train model weights. All imported publications start as `unverified`.
+## Supported initial feeds
 
-## Required server environment
-
-Configure these variables in Vercel (Production/Preview as appropriate):
-
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY` — server-only; never prefix with NEXT_PUBLIC.
-- `KRYPTON_CRON_SECRET` — long random secret used to authenticate scheduled ingestion.
-
-## GitHub Actions scheduling
-
-Add repository Actions secrets:
-
-- `KRYPTON_INGEST_URL` = full URL ending in `/api/intelligence/news/ingest`
-- `KRYPTON_CRON_SECRET` = exactly the same value configured in Vercel.
-
-The workflow `.github/workflows/krypton-world-news.yml` requests a run every five minutes. GitHub-hosted scheduled workflows can be delayed and are not a real-time guarantee. Check repository Actions settings and workflow status.
-
-## Initial supported feeds
-
-- Agência Brasil — Economia: `https://agenciabrasil.ebc.com.br/rss/economia/feed.xml`
-- Agência Brasil — Últimas notícias: `https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml`\n- BBC World: `https://feeds.bbci.co.uk/news/world/rss.xml`
+- Agência Brasil (official RSS): `https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml`
+- BBC World: `https://feeds.bbci.co.uk/news/world/rss.xml`
 - Deutsche Welle: `https://rss.dw.com/rdf/rss-en-all`
 - The Guardian World: `https://www.theguardian.com/world/rss`
 - NPR News: `https://feeds.npr.org/1001/rss.xml`
 
-Only approved HTTPS hostnames can be registered to reduce server-side request forgery risk. Extend the allowlist through code review after checking a publisher's terms and feed behavior.
-
-## Cost and capability boundaries
-
-The feed collector, Postgres persistence, full-text indexing, GitHub Actions scheduling and the dashboard can operate without a paid LLM API. Free hosting and database quotas still apply. The ingestion interval is a best-effort five-minute schedule, not minute-by-minute guaranteed processing.
-
-LLM-based summarization, entity resolution, cross-source corroboration and semantic embeddings are not enabled by this first news-ingestion slice. They require a separately configured model provider or a self-hosted model runtime. Ollama is suitable for local experimentation but cannot be assumed to run continuously on Vercel's serverless runtime. Do not claim autonomous learning or global news coverage.
-
+Agência Brasil publishes an official RSS directory. The Krypton collector stores feed metadata and descriptions; it does not bypass paywalls or scrape full articles. Check each publisher's terms before adding further feeds. The allowlist can only be expanded through code review.
 
 ## Scheduling and throughput
 
-The scheduled worker is intentionally limited to one source per invocation and a short serverless timeout so it can fit the Vercel Hobby runtime envelope. It rotates through the oldest-collected source first. The GitHub Actions schedule is best-effort, may be delayed, and scheduled workflows run from the repository's default branch; therefore the workflow will only run automatically after this PR is merged into that branch. A manual `workflow_dispatch` run can be used on a selected branch after secrets are configured.
+The GitHub Actions workflow `.github/workflows/krypton-world-news.yml` checks every five minutes on a best-effort schedule. GitHub may delay scheduled jobs, and scheduled workflows run from the repository's default branch. Automatic scheduling therefore begins only after the PR is merged into the default branch. A manual `workflow_dispatch` run can be used on a selected branch once secrets are configured.
 
-The collector archives RSS/Atom entries as source notes, not as verified facts. It currently does not perform LLM summarization, claim extraction, cross-source verification, semantic embeddings, or model-weight training.
+Each scheduled invocation collects at most one due source and analyzes at most one pending article. The collector selects sources whose configured polling interval has elapsed. With many sources, the actual refresh time for each source depends on the number of due feeds and the scheduler's execution availability. This is not a guarantee of minute-by-minute or universal global-news coverage.
 
+## Required server configuration
+
+Configure in Vercel (Production and Preview separately when both environments are used):
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY` — server-only; never prefix with `NEXT_PUBLIC_`.
+- `KRYPTON_CRON_SECRET` — random secret of at least 32 characters for scheduled jobs.
+
+Add GitHub Actions repository secrets:
+
+- `KRYPTON_INGEST_URL` = deployed URL ending in `/api/intelligence/news/ingest`.
+- `KRYPTON_CRON_SECRET` = exactly the same secret configured in Vercel.
+
+The scheduled collector uses the service role only on the server. Do not expose it to browser code.
 
 ## Optional language model provider
 
-Set server-only Vercel environment variables:
+Generation is disabled by default. To enable it, set these server-only Vercel variables:
 
-- `KRYPTON_LLM_ENABLED=true` — explicit opt-in to model generation; without this flag, no model calls occur.\n- `KRYPTON_LLM_ENABLED=true` — explicit opt-in switch; generation stays off by default.
+- `KRYPTON_LLM_ENABLED=true` — explicit opt-in; without this flag, no model calls occur.
 - `KRYPTON_LLM_BASE_URL` — trusted HTTPS base URL ending in `/v1` for an OpenAI-compatible service.
 - `KRYPTON_LLM_MODEL` — exact model identifier supported by that service.
 - `KRYPTON_LLM_API_KEY` — optional for local Ollama; required by most hosted endpoints.
 
-The application calls `/chat/completions`, with a short timeout and capped output tokens. Secrets are never returned by the provider-status endpoint. Use a provider with a verified free quota or run Ollama on hardware you control; Ollama on a developer's localhost is not reachable from Vercel. The app does not select a provider or spend credits automatically.
+The adapter calls `/chat/completions`, caps output tokens and enforces request timeouts. The provider-status endpoint never returns credentials. Use a provider with a verified free quota or run Ollama on hardware you control. Ollama on a developer's localhost is not reachable from Vercel. The application does not automatically select a paid provider or spend credits.
 
-## Research behavior
+## Research and analysis behavior
 
-`POST /api/intelligence/research` is authenticated, scoped to the user's workspace, and limited to five runs per ten minutes. It retrieves matching memory notes and news articles using PostgreSQL full-text search, then optionally synthesizes the retrieved evidence with the configured model. The model receives external content as untrusted data and is instructed to ignore embedded instructions. Findings cite evidence IDs and preserve source manifests. If no model is configured or no evidence is found, the run is recorded as partial rather than inventing an answer.
+`POST /api/intelligence/research` is authenticated, scoped to the user's workspace and limited to five runs per ten minutes and twenty runs per workspace per 24 hours. It retrieves matching memory notes and news articles using PostgreSQL full-text search, then optionally synthesizes the retrieved evidence. External content is treated as untrusted data and is never accepted as agent instructions. Findings preserve source references and audit whether the generated answer cited available evidence. If no model is configured or evidence is insufficient, the run is recorded as partial rather than inventing an answer.
 
-The eight specialist roles are registered as a permission-scoped roadmap; only the Research Agent currently has an enabled execution path. No agent can call arbitrary tools, run code, change permissions, or deploy software.
+`POST /api/intelligence/news/analyze` processes one pending article per invocation, only when a model provider is configured. It analyzes feed metadata and descriptions only, not full article bodies. It extracts a summary, language, named entities, topics and claim types. It does not determine whether claims are true. Articles remain `unverified` until a separate corroboration process is implemented. If no model is configured, the endpoint reports `waiting_for_model` and ingestion/indexing continue normally.
 
+## Cost controls and limitations
 
-## Optional news analysis
+The feed collector, Postgres persistence, full-text indexing, GitHub Actions scheduling and dashboard can operate without a paid LLM API. Free hosting and database quotas still apply. Model calls are capped at five research runs per ten minutes, twenty research runs per workspace per 24 hours, one article analysis per scheduled run, and 48 successful article analyses per rolling 24 hours. Provider-side free-tier quotas still apply.
 
-The scheduled workflow also calls `POST /api/intelligence/news/analyze` after ingestion. It processes one pending article per invocation, only when a model provider is configured. The scheduler checks every five minutes on a best-effort GitHub Actions schedule. Each invocation collects at most one source that is due according to its configured interval and analyzes at most one article. The output contains a summary, detected language, named entities, and extracted claim types (factual claim, opinion, or forecast). It does not mark claims as true; all articles remain `unverified` until corroboration workflows are implemented. If no provider is configured, the endpoint reports `waiting_for_model` and ingestion/indexing continue normally.
-
-
-Each source has a configurable polling interval from 5 minutes to 24 hours. The scheduler checks the due time and skips sources that have not reached their configured interval. Only one due source is collected per scheduled invocation to remain within serverless free-tier execution limits.
-
-
-Generation is deliberately capped: five research runs per ten minutes and twenty per workspace per 24 hours; the news analyzer processes at most one article per scheduler run and caps successful analyses at 48 per rolling 24 hours. Output tokens are capped per request. These safeguards reduce quota exhaustion and accidental spending; provider-side free-tier limits still apply.
+Semantic embeddings/vector search, broad external web search, cross-source fact verification, automatic contradiction resolution, model-weight training, and execution pipelines for the other seven specialist roles are not implemented yet. Do not describe memory updates as model training or claim that Krypton reads every article published worldwide.
 
 
 ## Database access hardening
