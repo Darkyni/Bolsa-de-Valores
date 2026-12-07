@@ -6,6 +6,8 @@
 - Initial allowlist: BBC, Deutsche Welle, The Guardian and NPR feed hosts.
 - Scheduled ingestion endpoint at `POST /api/intelligence/news/ingest`.
 - Feed metadata extraction, basic topic classification, URL deduplication and source/run audit.
+- New publications are copied into the existing Krypton memory as unverified `source_note` records with source references.
+- PostgreSQL full-text retrieval endpoint at `GET /api/intelligence/news/search`.
 - News dashboard at `/intelligence/news`.
 - No paid AI provider is required for ingestion and indexing metadata.
 
@@ -42,3 +44,10 @@ Only approved HTTPS hostnames can be registered to reduce server-side request fo
 The feed collector, Postgres persistence, full-text indexing, GitHub Actions scheduling and the dashboard can operate without a paid LLM API. Free hosting and database quotas still apply. The ingestion interval is a best-effort 15-minute schedule, not minute-by-minute guaranteed processing.
 
 LLM-based summarization, entity resolution, cross-source corroboration and semantic embeddings are not enabled by this first news-ingestion slice. They require a separately configured model provider or a self-hosted model runtime. Ollama is suitable for local experimentation but cannot be assumed to run continuously on Vercel's serverless runtime. Do not claim autonomous learning or global news coverage.
+
+
+## Scheduling and throughput
+
+The scheduled worker is intentionally limited to one source per invocation and a short serverless timeout so it can fit the Vercel Hobby runtime envelope. It rotates through the oldest-collected source first. The GitHub Actions schedule is best-effort, may be delayed, and scheduled workflows run from the repository's default branch; therefore the workflow will only run automatically after this PR is merged into that branch. A manual `workflow_dispatch` run can be used on a selected branch after secrets are configured.
+
+The collector archives RSS/Atom entries as source notes, not as verified facts. It currently does not perform LLM summarization, claim extraction, cross-source verification, semantic embeddings, or model-weight training.
