@@ -87,7 +87,7 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
         {hypotheses.filter(item => item.status === 'proposed').map(item => <option key={item.id} value={item.id}>{item.statement}</option>)}
       </select>
       <label>Nome do experimento</label><input value={name} onChange={e => setName(e.target.value)} maxLength={180}/>
-      <label>Métrica (pontuação maior é melhor)</label><input value={metric} onChange={e => setMetric(e.target.value)} maxLength={120}/>
+      <label>Métrica automática da tarefa (pontuação maior é melhor)</label><input value={metric} readOnly aria-readonly="true"/>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 10 }}>
         <div><label>Versão baseline</label><input value={baseline} onChange={e => setBaseline(e.target.value)} maxLength={120}/></div>
         <div><label>Versão candidata</label><input value={candidate} onChange={e => setCandidate(e.target.value)} maxLength={120}/></div>
