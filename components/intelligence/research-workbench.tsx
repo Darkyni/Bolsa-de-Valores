@@ -1,17 +1,35 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { ExperimentGovernancePanel } from '@/components/intelligence/experiment-governance-panel';
 type Evidence = { id:string; type:string; title:string; url?:string; publisher?:string; verification:string; date?:string|null; refs?:Array<{url?:string;publisher?:string;type?:string}> };
 type Result = { researchId:string; status:'succeeded'|'partial'; answer:string; evidence:Evidence[]; limitations:string[]; model:string|null };
-type Provider = { configured:boolean; provider:string; model:string|null; endpointHost:string|null; supportsGeneration:boolean };\ntype Hypothesis = { id:string; statement:string; rationale:string; testable_prediction:Record<string,unknown>; assumptions:string[]; confidence_before:number|null; status:string };
+type Provider = { configured:boolean; provider:string; model:string|null; endpointHost:string|null; supportsGeneration:boolean };
+type Hypothesis = { id:string; statement:string; rationale:string; testable_prediction:Record<string,unknown>; assumptions:string[]; confidence_before:number|null; status:string };
 export function ResearchWorkbench({ workspaceId }: { workspaceId:string }) {
   const [objective,setObjective]=useState('');
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState('');
   const [result,setResult]=useState<Result|null>(null);
-  const [provider,setProvider]=useState<Provider|null>(null);\n  const [hypotheses,setHypotheses]=useState<Hypothesis[]>([]);\n  const [hypothesisLoading,setHypothesisLoading]=useState(false);\n  const [hypothesisError,setHypothesisError]=useState('');\n  const [hypothesisModel,setHypothesisModel]=useState<string|null>(null);
+  const [provider,setProvider]=useState<Provider|null>(null);
+  const [hypotheses,setHypotheses]=useState<Hypothesis[]>([]);
+  const [hypothesisLoading,setHypothesisLoading]=useState(false);
+  const [hypothesisError,setHypothesisError]=useState('');
+  const [hypothesisModel,setHypothesisModel]=useState<string|null>(null);
   useEffect(()=>{let active=true;fetch('/api/intelligence/providers',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(active&&data?.provider)setProvider(data.provider);}).catch(()=>{});return()=>{active=false;};},[]);
-  async function generateHypotheses(){\n    if(!result?.researchId)return;\n    setHypothesisLoading(true);setHypothesisError('');setHypotheses([]);\n    try{\n      const response=await fetch('/api/intelligence/hypotheses/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({researchId:result.researchId,workspaceId})});\n      const data=await response.json();\n      if(!response.ok)throw new Error(data.message||'Não foi possível gerar hipóteses.');\n      setHypotheses((data.hypotheses||[]) as Hypothesis[]);setHypothesisModel(data.model||null);\n      if(data.status==='no_hypotheses')setHypothesisError(data.message||'A pesquisa não sustentou hipóteses testáveis.');\n    }catch(e){setHypothesisError(e instanceof Error?e.message:'Falha inesperada.');}\n    finally{setHypothesisLoading(false);}\n  }\n  async function submit(event:FormEvent<HTMLFormElement>){
+  async function generateHypotheses(){
+    if(!result?.researchId)return;
+    setHypothesisLoading(true);setHypothesisError('');setHypotheses([]);
+    try{
+      const response=await fetch('/api/intelligence/hypotheses/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({researchId:result.researchId,workspaceId})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.message||'Não foi possível gerar hipóteses.');
+      setHypotheses((data.hypotheses||[]) as Hypothesis[]);setHypothesisModel(data.model||null);
+      if(data.status==='no_hypotheses')setHypothesisError(data.message||'A pesquisa não sustentou hipóteses testáveis.');
+    }catch(e){setHypothesisError(e instanceof Error?e.message:'Falha inesperada.');}
+    finally{setHypothesisLoading(false);}
+  }
+  async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setLoading(true);setError('');setResult(null);
     try{
       const response=await fetch('/api/intelligence/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({objective,workspaceId})});
@@ -56,6 +74,7 @@ export function ResearchWorkbench({ workspaceId }: { workspaceId:string }) {
             {item.assumptions.length?<p style={{margin:'5px 0'}}><small>Pressupostos: {item.assumptions.join(' · ')}</small></p>:null}
           </article>)}
         </div>:null}
+        {hypotheses.length ? <ExperimentGovernancePanel workspaceId={workspaceId} hypotheses={hypotheses}/> : null}
       </div>
       <small style={{display:'block',marginTop:12,color:'var(--muted)'}}>Registro: {result.researchId}</small>
     </div>:null}
