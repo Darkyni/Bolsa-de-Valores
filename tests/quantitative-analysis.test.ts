@@ -18,7 +18,7 @@ describe('quantitative analysis engine', () => {
     expect(result.indicators.sma['200']).not.toBeNull();
     expect(result.indicators.rsi14).toBe(100);
     expect(result.indicators.macd).not.toBeNull();
-    expect(result.scenarios).toHaveLength(6);
+    expect(result.scenarios).toHaveLength(4);
     expect(result.dataScore).toBeNull();
   });
 
