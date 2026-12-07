@@ -5,7 +5,7 @@ export type PublicWebResult = {
   publisher: string | null;
   publishedAt: string | null;
   excerpt: string;
-  verification: 'publisher_feed_unverified';
+  verification: 'publisher_feed_unverified' | 'encyclopedia_secondary_source';
 };
 
 function decodeXml(value: string): string {
@@ -29,10 +29,58 @@ function tag(block: string, name: string): string | null {
   return match?.[1] ? decodeXml(match[1]) : null;
 }
 
+async function searchWikipedia(query: string): Promise<PublicWebResult[]> {
+  const searchUrl = new URL('https://pt.wikipedia.org/w/api.php');
+  searchUrl.searchParams.set('action', 'query');
+  searchUrl.searchParams.set('list', 'search');
+  searchUrl.searchParams.set('srsearch', query.slice(0, 160));
+  searchUrl.searchParams.set('format', 'json');
+  searchUrl.searchParams.set('utf8', '1');
+  searchUrl.searchParams.set('srlimit', '4');
+  const response = await fetch(searchUrl, {
+    headers: { Accept: 'application/json', 'User-Agent': 'KryptonResearch/1.0 (educational research)' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!response.ok) throw new Error('Pesquisa enciclopédica respondeu HTTP ' + response.status);
+  const payload = await response.json() as { query?: { search?: Array<{ title: string; snippet?: string }> } };
+  const matches = payload.query?.search ?? [];
+  const pages = await Promise.all(matches.slice(0, 4).map(async (item, index) => {
+    const summaryUrl = 'https://pt.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(item.title.replace(/ /g, '_'));
+    try {
+      const summaryResponse = await fetch(summaryUrl, {
+        headers: { Accept: 'application/json', 'User-Agent': 'KryptonResearch/1.0 (educational research)' },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(6_000),
+      });
+      if (!summaryResponse.ok) throw new Error('Resumo indisponível');
+      const summary = await summaryResponse.json() as { extract?: string; content_urls?: { desktop?: { page?: string } }; title?: string };
+      return {
+        id: 'E' + (index + 1),
+        title: summary.title || item.title,
+        url: summary.content_urls?.desktop?.page || 'https://pt.wikipedia.org/wiki/' + encodeURIComponent(item.title.replace(/ /g, '_')),
+        publisher: 'Wikipédia · enciclopédia colaborativa',
+        publishedAt: null,
+        excerpt: (summary.extract || decodeXml(item.snippet || '')).slice(0, 1200),
+        verification: 'encyclopedia_secondary_source' as const,
+      };
+    } catch {
+      return null;
+    }
+  }));
+  return pages.filter((item): item is NonNullable<typeof item> => item !== null);
+}
+
 /** Free public web retrieval: Wikipedia for general background and Google News RSS for current coverage. */
 export async function searchPublicWeb(query: string, limit = 8): Promise<PublicWebResult[]> {
-  const [encyclopedia, news] = await Promise.all([searchWikipedia(query).catch(() => []), searchGoogleNews(query, limit).catch(() => [])]);
-  return [...encyclopedia, ...news].slice(0, Math.max(1, Math.min(limit, 12))).map((item, index) => ({ ...item, id: (item.id.startsWith('E') ? 'E' : 'W') + (index + 1) }));
+  const [encyclopedia, news] = await Promise.all([
+    searchWikipedia(query).catch(() => []),
+    searchGoogleNews(query, limit).catch(() => []),
+  ]);
+  return [...encyclopedia, ...news].slice(0, Math.max(1, Math.min(limit, 12))).map((item, index) => ({
+    ...item,
+    id: (item.id.startsWith('E') ? 'E' : 'W') + (index + 1),
+  }));
 }
 
 async function searchGoogleNews(query: string, limit: number): Promise<PublicWebResult[]> {
@@ -51,14 +99,14 @@ async function searchGoogleNews(query: string, limit: number): Promise<PublicWeb
   if (xml.length > 2_000_000) throw new Error('Resposta da pesquisa excedeu o limite permitido.');
   const results: PublicWebResult[] = [];
   const seen = new Set<string>();
-  for (const match of xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item\\s*>/gi)) {
+  for (const match of xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item\s*>/gi)) {
     const block = match[1];
     const title = tag(block, 'title');
     const rawLink = tag(block, 'link');
     if (!title || !rawLink) continue;
     let parsed: URL;
     try { parsed = new URL(rawLink); } catch { continue; }
-    if (parsed.protocol !== 'https:' || !['news.google.com'].includes(parsed.hostname) && !parsed.hostname.includes('.')) continue;
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'news.google.com') continue;
     const link = parsed.toString();
     if (seen.has(link)) continue;
     seen.add(link);
