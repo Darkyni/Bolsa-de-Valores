@@ -11,12 +11,12 @@ type Analysis = {
   scenarios: Array<{ horizon:string; days:number; p5:number; p25:number; median:number; p75:number; p95:number; probabilityOfLoss:number }>;
   dataScore:number|null; dataScoreReason:string; warnings:string[];
 };
-type Props = { symbol:string; assetClass?:'global'|'equity'|'fii'; currency?:string; currentPrice?:number|null };
+type Props = { symbol:string; assetClass?:'global'|'equity'|'fii'; currency?:string };
 const money=(value:number|null|undefined,currency:string)=>value==null||!Number.isFinite(value)?'—':new Intl.NumberFormat('pt-BR',{style:'currency',currency,maximumFractionDigits:2}).format(value);
 const number=(value:number|null|undefined,suffix='')=>value==null||!Number.isFinite(value)?'—':value.toLocaleString('pt-BR',{maximumFractionDigits:2})+suffix;
 const asDate=(value:string)=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'medium'}).format(new Date(value));
 
-export function QuantitativeAnalysisPanel({symbol,assetClass='global',currency='USD',currentPrice}:Props) {
+export function QuantitativeAnalysisPanel({symbol,assetClass='global',currency='USD'}:Props) {
   const [analysis,setAnalysis]=useState<Analysis|null>(null);
   const [message,setMessage]=useState('');
   const [loading,setLoading]=useState(false);
