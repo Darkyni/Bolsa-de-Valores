@@ -1,6 +1,6 @@
 # Krypton Adaptive Intelligence
 
-Status: foundation + first RAG/news intelligence slice implemented; end-to-end runtime activation and remaining agents pending
+Status: foundation, RAG/news intelligence, hypothesis proposals and governed paired-benchmark workflow implemented; runtime activation and broader execution infrastructure pending
 Product: Krypton — Fortaleza da Solidão
 Placement: inside the existing Krypton application (not a separate product or Supabase project)
 Initial specialization: general intelligence
@@ -37,7 +37,7 @@ Initial database search uses PostgreSQL full-text indexing. News entries are lin
 Convert uncertain claims into testable hypotheses with explicit predictions, assumptions, confidence before testing and a status. Distinguish observation, inference, hypothesis and recommendation.
 
 ### 5. Experiment runner
-Run bounded benchmarks, backtests, simulations and retrieval/model evaluations in isolated execution. Each experiment records a versioned protocol, immutable dataset manifest, code/model/prompt versions, random seed where applicable and execution status. Untrusted generated code must never execute in the Next.js request process or with production secrets.
+Implemented first slice: a human-approved, preregistered benchmark protocol records the hypothesis, metric, baseline/candidate versions and dataset reference. Results are submitted after an external controlled run and evaluated as paired observations. Minimum sample size is 30 distinct cases. This API does not execute code, launch jobs or claim dataset integrity. Remaining: isolated execution workers, signed/immutable dataset manifests, run artifacts, random seeds and richer experiment types. Untrusted generated code must never execute in the Next.js request process or with production secrets.
 
 ### 6. Evaluation and error analysis
 Use task-specific metrics and a held-out evaluation set. Track baseline versus candidate, sample size, confidence intervals where appropriate, regressions, data leakage checks and known limitations. The first paired benchmark evaluator computes mean score difference, win rate and an approximate 95% confidence interval, and returns insufficient/inconclusive states instead of manufacturing a winner. LLM self-critique is diagnostic input, not proof of correctness.
@@ -94,9 +94,16 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 - RSS/Atom source registry, source scheduling controls, bounded feed ingestion, provenance and deduplication.
 - Authenticated RAG over PostgreSQL full-text indexes for memory and news.
 - Evidence manifests and generated-citation audit.
-- Remaining: broad external search connectors, document ingestion and embeddings/vector retrieval.\n- Hypothesis generation uses only the stored research summary/evidence; confidence is subjective and uncalibrated, and does not constitute verification.
+- Remaining: broad external search connectors, document ingestion and embeddings/vector retrieval.
+- Hypothesis generation uses only the stored research summary/evidence; confidence is subjective and uncalibrated, and does not constitute verification.
 
-### Phase 3 — tool use and experiments
+### Phase 3 — hypothesis and experiment governance (first slice implemented)
+- Hypothesis Agent creates up to five proposed, evidence-linked hypotheses from a completed research run.
+- Human approval moves a proposed hypothesis to testing and creates a preregistered benchmark protocol with metric, baseline/candidate versions and dataset reference.
+- Paired results are submitted manually; evaluator requires at least 30 distinct cases, stores the confidence interval and win rate, and classifies candidate better / baseline better / inconclusive.
+- No arbitrary code execution, autonomous experiment launch or automatic promotion is enabled.
+
+### Phase 4 — isolated tool use and execution (pending)
 - Typed tools with least privilege and per-tool authorization.
 - Isolated execution workers, quotas, timeouts and dataset snapshots.
 - Benchmark and evaluation harness with versioned baselines.
