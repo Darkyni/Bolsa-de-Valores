@@ -33,11 +33,13 @@ export async function POST(req: NextRequest) {
   if (!url || !key) return NextResponse.json({ message: 'Configure as credenciais server-side do Supabase.' }, { status: 503 });
   const db = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: sources, error } = await db.from('krypton_ai_news_sources')
-    .select('id,workspace_id,owner_user_id,name,feed_url')
-    .eq('enabled', true).order('last_fetched_at', { ascending: true, nullsFirst: true }).limit(1);
+    .select('id,workspace_id,owner_user_id,name,feed_url,poll_interval_minutes,last_fetched_at')
+    .eq('enabled', true).order('last_fetched_at', { ascending: true, nullsFirst: true }).limit(20);
   if (error) return NextResponse.json({ message: 'Falha ao carregar fontes.' }, { status: 500 });
+  const nowMs = Date.now();
+  const selectedSource = (sources || []).find(item => !item.last_fetched_at || nowMs - new Date(item.last_fetched_at).getTime() >= item.poll_interval_minutes * 60_000);
   const results: Array<{ sourceId: string; fetched: number; inserted: number; memoryRecords: number; error?: string }> = [];
-  for (const source of sources || []) {
+  for (const source of selectedSource ? [selectedSource] : []) {
     let fetched = 0;
     let inserted = 0;
     let memoryRecords = 0;
