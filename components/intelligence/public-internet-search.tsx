@@ -77,7 +77,7 @@ export function PublicInternetSearch() {
               {result.title} <ExternalLink size={13} />
             </a>
             <div style={{ color: 'var(--muted)', fontSize: 12, marginTop: 4 }}>
-              {result.publisher || 'Fonte pública'}{result.publishedAt ? ' · ' + new Date(result.publishedAt).toLocaleDateString('pt-BR') : ''} · {result.verification === 'encyclopedia_secondary_source' ? 'Referência enciclopédica' : 'Feed de notícias não verificado independentemente'}
+              {result.publisher || 'Fonte pública'}{result.publishedAt ? ' · ' + new Date(result.publishedAt).toLocaleDateString('pt-BR') : ''} · {result.verification === 'encyclopedia_secondary_source' ? 'Referência enciclopédica' : result.verification === 'web_search_unverified' ? 'Resultado de busca web não verificado independentemente' : 'Feed de notícias não verificado independentemente'}
             </div>
             <p style={{ margin: '7px 0 0', lineHeight: 1.55 }}>{result.excerpt}</p>
           </article>)}
