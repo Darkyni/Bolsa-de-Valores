@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 const presets = [
   { name: 'Agência Brasil · Últimas notícias', url: 'https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml', category: 'brazil' },
+  { name: 'Agência Brasil · Economia', url: 'https://agenciabrasil.ebc.com.br/rss/economia/feed.xml', category: 'economy' },
   { name: 'BBC World News', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', category: 'world' },
   { name: 'Deutsche Welle', url: 'https://rss.dw.com/rdf/rss-en-all', category: 'world' },
   { name: 'The Guardian World', url: 'https://www.theguardian.com/world/rss', category: 'world' },
