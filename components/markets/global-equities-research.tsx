@@ -165,7 +165,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
       {fundamentals&&<><div className="global-research-data-grid">{Object.entries(fundamentals.metrics).map(([key,value])=><Data key={key} label={key.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase())} value={value===null?'—':value.toFixed(2)+(key==='debtToEquity'||key.startsWith('priceTo')?'x':'%')}/>)}</div><p className="global-equities-data-note">Fonte: <a href={fundamentals.sourceUrl} target="_blank" rel="noreferrer">{fundamentals.source}</a>. {fundamentals.coverage}</p></>}
     </div>}
 
-    {tab==='quantitative' && <div className="global-research-content"><QuantitativeAnalysisPanel symbol={symbol} assetClass="global" currency={currency} currentPrice={price}/></div>}
+    {tab==='quantitative' && <div className="global-research-content"><QuantitativeAnalysisPanel symbol={symbol} assetClass="global" currency={currency}/></div>}
 
     {tab==='financial' && <div className="global-research-content">
       <div className="global-research-subhead"><div><span className="global-equities-kicker">DEMONSTRAÇÕES</span><h4>Histórico financeiro anual</h4></div></div>
