@@ -73,3 +73,8 @@ Semantic embeddings/vector search, broad external web search, cross-source fact 
 ## Database access hardening
 
 Migrations 018, 020 and 021 link archived items to their memory notes, store source polling intervals, and restrict the news tables to their intended roles. RLS remains enabled and owner-scoped. Anonymous access is revoked; authenticated users can manage their own source registry but can only read archived articles and ingestion runs. The service role is used only by server-side workers.
+
+
+## Manual collection
+
+An authenticated workspace owner can use **Coletar agora** on an enabled source. The server verifies the session and source ownership before using the server-only service role to collect that single feed. Manual collection is limited to five runs per user per ten minutes and does not require the GitHub cron secret. Automatic background collection still requires `KRYPTON_CRON_SECRET` in Vercel and matching `KRYPTON_INGEST_URL` / `KRYPTON_CRON_SECRET` GitHub Actions secrets.
