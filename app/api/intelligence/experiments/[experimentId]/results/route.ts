@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { evaluatePairedBenchmark } from '@/lib/intelligence/evaluation';
-import { hashBenchmarkObservations, hashDatasetManifest, normalizeBenchmarkObservations } from '@/lib/intelligence/benchmark-artifacts';
+import { hashBenchmarkObservations, hashDatasetManifest, normalizeBenchmarkObservations, verifyBenchmarkScoreArtifact } from '@/lib/intelligence/benchmark-artifacts';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,9 +52,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
       .eq('entity_type', 'experiment').eq('entity_id', experimentId).eq('event_type', 'experiment.benchmark_scored').maybeSingle();
     if (scoreRunError) return NextResponse.json({ message: 'Falha ao verificar o artefato de pontuação.' }, { status: 500 });
     const details = scoreRun?.details as { task_id?: string; dataset_manifest_sha256?: string; observations_sha256?: string; observations?: Observation[] } | undefined;
-    if (!scoreRun || details?.task_id !== taskId || details.dataset_manifest_sha256 !== currentManifestHash ||
-        details.observations_sha256 !== hashBenchmarkObservations(normalizedObservations) ||
-        details.observations_sha256 !== hashBenchmarkObservations(details.observations || [])) {
+    if (!scoreRun || !details || !verifyBenchmarkScoreArtifact(details, { taskId, datasetManifestSha256: currentManifestHash, observations: normalizedObservations })) {
       return NextResponse.json({ message: 'As observações não correspondem ao artefato de pontuação registrado. Gere novamente e envie sem alterações.' }, { status: 409 });
     }
     verifiedScoreRunId = scoreRunId;
