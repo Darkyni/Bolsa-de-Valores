@@ -17,6 +17,7 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
   const [datasetReference, setDatasetReference] = useState('');
   const [experiment, setExperiment] = useState<Experiment | null>(null);
   const [observations, setObservations] = useState('[]');
+  const [benchmarkCases, setBenchmarkCases] = useState('[]');
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -39,6 +40,23 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
       setExperiment(data.experiment);
       setMessage('Protocolo aprovado e registrado. A execução do benchmark deve ocorrer fora do servidor do Krypton.');
     } catch (e) { setError(e instanceof Error ? e.message : 'Falha inesperada.'); }
+    finally { setBusy(false); }
+  }
+
+  async function scoreResponses() {
+    if (!experiment) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const parsed = JSON.parse(benchmarkCases);
+      const response = await fetch('/api/intelligence/experiments/' + experiment.id + '/score', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workspaceId, taskId: 'research_citation_compliance_v1', cases: parsed }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Não foi possível pontuar as respostas.');
+      setObservations(JSON.stringify(data.observations, null, 2));
+      setMessage('Pontuação determinística concluída para ' + data.sampleSize + ' casos. Revise as notas e envie quando tiver pelo menos 30 casos.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'JSON de casos inválido.'); }
     finally { setBusy(false); }
   }
 
@@ -84,6 +102,10 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
     {experiment ? <div style={{ borderTop: '1px solid var(--border)', marginTop: 14, paddingTop: 14 }}>
       <strong>Protocolo registrado · {experiment.name}</strong>
       <p><small>ID: {experiment.id} · Estado: {experiment.status} · mínimo estatístico: 30 casos</small></p>
+      <label>Respostas baseline/candidato para pontuação automática — research_citation_compliance_v1</label>
+      <textarea rows={9} value={benchmarkCases} onChange={e => setBenchmarkCases(e.target.value)} style={{ width: '100%', fontFamily: 'monospace' }} />
+      <small>Formato por caso: caseId, allowedEvidenceIds, baselineOutput e candidateOutput. A tarefa verifica apenas estrutura e identificadores de citações.</small>
+      <button className="secondary-button" type="button" disabled={busy} onClick={scoreResponses}>{busy ? 'Pontuando…' : 'Pontuar respostas com tarefa tipada'}</button>
       <label>Resultados pareados em JSON — mínimo de 30 casos distintos, mesmos casos no baseline e candidato; notas entre 0 e 1</label>
       <textarea rows={9} value={observations} onChange={e => setObservations(e.target.value)} style={{ width: '100%', fontFamily: 'monospace' }}/>
       <button className="secondary-button" type="button" disabled={busy} onClick={submitResults}>{busy ? 'Avaliando…' : 'Registrar resultados e avaliar'}</button>
