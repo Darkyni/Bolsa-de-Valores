@@ -1,6 +1,6 @@
 # Krypton Adaptive Intelligence
 
-Status: architecture baseline / foundation implementation in progress
+Status: foundation + first RAG/news intelligence slice implemented; end-to-end runtime activation and remaining agents pending
 Product: Krypton — Fortaleza da Solidão
 Placement: inside the existing Krypton application (not a separate product or Supabase project)
 Initial specialization: general intelligence
@@ -26,12 +26,12 @@ The system must not claim that it has retrained itself or improved unless an eva
 The orchestration boundary. Accepts a user objective, selects an approved workflow, tracks state and returns sourced outputs. It does not have unrestricted shell, database or deployment access.
 
 ### 2. Research layer
-Connectors for approved web search, public APIs and user-authorized files. Every evidence item records URL/source identity, publisher, retrieval timestamp, publication/reference date when known, extracted claim, and verification status. Conflicting evidence is preserved rather than silently overwritten.
+Current implementation: approved RSS/Atom feeds, exact HTTPS host allowlist, per-source intervals, bounded ingestion, URL deduplication, metadata/description extraction, source/run audit and authenticated PostgreSQL full-text retrieval. The Research Agent can retrieve private memory/news evidence and record source manifests with citation auditing. Broad web search, general public API connectors and user-authorized file retrieval remain future work. Every evidence item records source identity, retrieval timestamp, publication/reference date when known and verification status. Conflicting evidence is preserved rather than silently overwritten.
 
 ### 3. Knowledge and memory
 Separate durable facts, concepts, procedures, decisions, source notes and experiment outcomes. Memory entries have provenance, confidence, verification state, timestamps, expiry where relevant and owner/workspace scope. Retrieval must surface source and freshness, not merely a generated answer.
 
-Initial database search uses PostgreSQL full-text indexing. Semantic/vector retrieval is a later, separately validated addition because embedding model dimensions, cost, retention and extension availability must be decided explicitly.
+Initial database search uses PostgreSQL full-text indexing. News entries are linked idempotently to memory source notes and remain unverified. Semantic/vector retrieval is a later, separately validated addition because embedding model dimensions, cost, retention and extension availability must be decided explicitly.
 
 ### 4. Reasoning and hypothesis registry
 Convert uncertain claims into testable hypotheses with explicit predictions, assumptions, confidence before testing and a status. Distinguish observation, inference, hypothesis and recommendation.
@@ -75,7 +75,7 @@ Migrations 014_krypton_adaptive_intelligence.sql and 015_krypton_adaptive_intell
 - krypton_ai_improvement_proposals
 - krypton_ai_audit_events
 
-All tables are private to the authenticated owner through RLS. Evaluation and audit rows are append-only for authenticated clients. No anonymous access is granted. Both migrations have been applied to the existing Supabase project named Bolsa de Valores. All eight tables were verified with RLS enabled; anonymous SELECT privileges are absent, authenticated SELECT privileges are present, and the composite foreign-key delete actions were verified. Data API schema exposure and authenticated end-to-end access still require runtime verification.
+All tables are private to the authenticated owner through RLS. Evaluation and audit rows are append-only for authenticated clients. No anonymous access is granted. Migrations 014 and 015 were applied to the existing Supabase project named Bolsa de Valores. News and source-scheduling migrations 016–020 were subsequently applied and their columns, constraints and RLS state were verified. All eight tables were verified with RLS enabled; anonymous SELECT privileges are absent, authenticated SELECT privileges are present, and the composite foreign-key delete actions were verified. Data API schema exposure and authenticated end-to-end access still require runtime verification.
 
 ## Delivery phases
 
@@ -84,16 +84,17 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 - Confirm Supabase project identity and migration history before applying SQL.
 - Confirm model provider, budget limits, permitted research sources and data retention policy.
 
-### Phase 1 — foundation
+### Phase 1 — foundation (implemented in this branch)
 - Persist workspaces, memory, research runs, hypotheses, experiments, evaluations, proposals and audit events.
 - Add an authenticated intelligence workspace in the existing app.
-- Add server-only provider abstraction and explicit unavailable state until credentials are configured.
-- Add schema and authorization tests.
+- Add server-only OpenAI-compatible provider abstraction, explicit opt-in and unavailable state until credentials are configured.
+- Add paired benchmark evaluation, source authorization, cron authentication and provider/agent tests.
 
-### Phase 2 — research and retrieval
-- Source registry, search connectors, URL/document ingestion, provenance and deduplication.
-- Hybrid retrieval (Postgres full text first; embeddings after a separate design review).
-- Citation/evidence coverage checks.
+### Phase 2 — research and retrieval (partially implemented)
+- RSS/Atom source registry, source scheduling controls, bounded feed ingestion, provenance and deduplication.
+- Authenticated RAG over PostgreSQL full-text indexes for memory and news.
+- Evidence manifests and generated-citation audit.
+- Remaining: broad external search connectors, document ingestion and embeddings/vector retrieval.
 
 ### Phase 3 — tool use and experiments
 - Typed tools with least privilege and per-tool authorization.
@@ -126,6 +127,15 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 - No model provider secret or service-role key appears in browser bundles or logs.
 - Unit, integration, RLS and build checks pass.
 - No production deployment or migration is claimed until verified.
+
+
+## Current operational limits
+
+- The GitHub Actions workflow checks every five minutes on a best-effort schedule; each invocation handles at most one due feed and one pending article. A source's configured interval is a minimum polling target, not a guarantee of completion at that exact interval.
+- The optional model adapter is disabled unless `KRYPTON_LLM_ENABLED=true` and a server-side OpenAI-compatible endpoint/model are configured. Ollama is suitable for local development; a developer's localhost is not reachable from Vercel.
+- Research generation is capped at five runs per ten minutes and twenty per workspace per rolling 24 hours. News analysis is capped at 48 successful analyses per rolling 24 hours.
+- Only Research and optional News Intelligence have execution paths. The remaining specialist roles are registry entries, not autonomous agents.
+- News analysis uses feed metadata/descriptions, not full articles. It extracts claims but does not independently verify them. No model-weight training or autonomous self-modification exists.
 
 
 ## News data access hardening
