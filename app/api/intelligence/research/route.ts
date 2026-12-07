@@ -82,10 +82,17 @@ export async function POST(req: NextRequest) {
       limitations.push(provider.configured ? 'Não foram encontradas evidências para gerar uma síntese fundamentada.' : 'Nenhum modelo de linguagem foi configurado. A recuperação textual continua disponível; síntese generativa está desativada.');
       answer = 'A pesquisa foi registrada e a recuperação de memória foi executada. Não foi gerada uma resposta por IA nesta execução. Consulte as evidências recuperadas abaixo e configure um provedor compatível para habilitar síntese generativa.';
     }
-    const findings = [{ kind: 'research_result', answer, model, evidence_count: sources.length, evidence: sources, generated_at: new Date().toISOString() }];
+    const allowedIds = new Set(sources.map(source => source.id));
+    const citedIds = [...new Set(Array.from(answer.matchAll(/\\[([MN]\\d+)\\]/g), match => match[1]))];
+    const invalidCitations = citedIds.filter(id => !allowedIds.has(id));
+    if (invalidCitations.length) limitations.push('A resposta contém identificadores de evidência inexistentes; as citações precisam de revisão.');
+    if (provider.configured && sources.length && citedIds.length === 0) limitations.push('A resposta não apresentou citações explícitas às evidências recuperadas.');
+    if (invalidCitations.length || (provider.configured && sources.length && citedIds.length === 0)) status = 'partial';
+    const citationAudit = { citedIds, invalidCitations, availableIds: [...allowedIds] };
+    const findings = [{ kind: 'research_result', answer, model, evidence_count: sources.length, evidence: sources, citationAudit, generated_at: new Date().toISOString() }];
     const completedAt = new Date().toISOString();
     const { error: updateError } = await db.from('krypton_ai_research_runs').update({
-      status, source_manifest: sources.map(({ id, type, title, url, publisher, verification, date }) => ({ id, type, title, url, publisher, verification, date })),
+      status, source_manifest: sources.map(({ id, type, title, url, publisher, verification, date, refs }) => ({ id, type, title, url, publisher, verification, date, refs })),
       findings, limitations, completed_at: completedAt, updated_at: completedAt,
     }).eq('id', run.id).eq('owner_user_id', user.id);
     if (updateError) throw updateError;
