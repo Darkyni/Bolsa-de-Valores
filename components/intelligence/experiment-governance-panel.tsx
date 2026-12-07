@@ -64,6 +64,22 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
     finally { setBusy(false); }
   }
 
+  async function reviewProposal(decision: 'approve' | 'reject') {
+    if (!improvementProposal) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const response = await fetch('/api/intelligence/proposals/' + improvementProposal.id + '/review', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workspaceId, decision }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Não foi possível revisar a proposta.');
+      setImprovementProposal(data.proposal);
+      setMessage(data.message);
+    } catch (e) { setError(e instanceof Error ? e.message : 'Falha inesperada ao revisar proposta.'); }
+    finally { setBusy(false); }
+  }
+
   async function submitResults() {
     if (!experiment) return;
     setBusy(true); setError(''); setMessage('');
@@ -132,7 +148,11 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
       <p><small>Escopo: {improvementProposal.change_scope} · Estado: {improvementProposal.status}</small></p>
       <p>{improvementProposal.expected_benefit}</p>
       <small>Risco: {improvementProposal.risk_assessment}</small>
-      <p><small>ID: {improvementProposal.id}. Nenhuma alteração foi aplicada automaticamente.</small></p>
+      <p><small>ID: {improvementProposal.id}. A revisão registra uma decisão; não aplica alterações automaticamente.</small></p>
+      {improvementProposal.status === 'pending_review' ? <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button className="primary-button" type="button" disabled={busy} onClick={() => reviewProposal('approve')}>Aprovar proposta</button>
+        <button className="secondary-button" type="button" disabled={busy} onClick={() => reviewProposal('reject')}>Rejeitar proposta</button>
+      </div> : null}
     </article> : null}
   </section>;
 }
