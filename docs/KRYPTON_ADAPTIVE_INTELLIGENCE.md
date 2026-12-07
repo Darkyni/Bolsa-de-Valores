@@ -134,7 +134,7 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 - The GitHub Actions workflow checks every five minutes on a best-effort schedule; each invocation handles at most one due feed and one pending article. A source's configured interval is a minimum polling target, not a guarantee of completion at that exact interval.
 - The optional model adapter is disabled unless `KRYPTON_LLM_ENABLED=true` and a server-side OpenAI-compatible endpoint/model are configured. Ollama is suitable for local development; a developer's localhost is not reachable from Vercel.
 - Research generation is capped at five runs per ten minutes and twenty per workspace per rolling 24 hours. News analysis is capped at 48 successful analyses per rolling 24 hours.
-- Only Research and optional News Intelligence have execution paths. The remaining specialist roles are registry entries, not autonomous agents.
+- Research Agent has a retrieval-only path without a model and optional synthesis with a configured model. News Intelligence and Hypothesis Agent require the explicitly enabled model provider. The other five roles remain registry entries without execution paths.
 - News analysis uses feed metadata/descriptions, not full articles. It extracts claims but does not independently verify them. No model-weight training or autonomous self-modification exists.
 
 
