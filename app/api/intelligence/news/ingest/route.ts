@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
         workspace_id: source.workspace_id, owner_user_id: source.owner_user_id, source_id: source.id,
         title: item.title, url: item.url, publisher: new URL(source.feed_url).hostname,
         author: item.author, description: item.description, content_excerpt: item.description,
-        language: 'und', categories: classifyNews(item.title, item.description),
+        language: detectNewsLanguage(item.title, item.description), categories: classifyNews(item.title, item.description),
         published_at: item.publishedAt, content_hash: newsContentHash(item.url),
         processing_status: 'pending', verification_status: 'unverified',
       }));
