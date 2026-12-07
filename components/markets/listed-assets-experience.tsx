@@ -6,6 +6,7 @@ import { AssetKnowledgePanel } from '@/components/markets/asset-knowledge-panel'
 import { DividendPanel } from '@/components/markets/dividend-panel';
 import { AssetNewsPanel } from '@/components/markets/asset-news-panel';
 import { DetailDrawer } from '@/components/ui/detail-drawer';
+import { QuantitativeAnalysisPanel } from '@/components/markets/quantitative-analysis-panel';
 import { Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis } from 'recharts';
 
 type Asset={symbol:string;name:string;close:number|null;changePercent:number|null;volume:number|null;totalInvestors?:number|null;priceToNav?:number|null;dividendYield12m?:number|null;segmentType?:string|null;segment?:string|null;administrator?:string|null;manager?:string|null};
@@ -18,7 +19,7 @@ const compact=(v:number|null|undefined)=>v==null?'—':new Intl.NumberFormat('pt
 export function ListedAssetsExperience({assetClass}:Props){
 const [assets,setAssets]=useState<Asset[]>([]),[quotes,setQuotes]=useState<Record<string,Quote>>({});
 const [selected,setSelected]=useState(''),[search,setSearch]=useState(''),[sort,setSort]=useState('volume'),[detailOpen,setDetailOpen]=useState(false);
-const [detailTab,setDetailTab]=useState<'overview'|'dividends'|'fundamentals'|'intelligence'>('overview');
+const [detailTab,setDetailTab]=useState<'overview'|'dividends'|'fundamentals'|'intelligence'|'analysis'>('overview');
 const [loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false),[error,setError]=useState('');
 const [catalogInfo,setCatalogInfo]=useState<{source:string;requestedAt:string;methodology:string;totalCount:number;totalPages?:number;currentPage?:number}|null>(null);
 const [page,setPage]=useState(1),[history,setHistory]=useState<Point[]>([]),[historySource,setHistorySource]=useState(''),[historyError,setHistoryError]=useState('');
@@ -65,12 +66,14 @@ return <div className="listed-experience">
 <nav className="asset-detail-tabs" role="tablist" aria-label="Seções da análise do ativo">
 <button type="button" role="tab" aria-selected={detailTab==='overview'} className={detailTab==='overview'?'active':''} onClick={()=>setDetailTab('overview')}>Visão geral</button>
 {assetClass==='fii'&&<button type="button" role="tab" aria-selected={detailTab==='dividends'} className={detailTab==='dividends'?'active':''} onClick={()=>setDetailTab('dividends')}>Proventos</button>}
+{assetClass==='fii'&&<button type="button" role="tab" aria-selected={detailTab==='analysis'} className={detailTab==='analysis'?'active':''} onClick={()=>setDetailTab('analysis')}>Análise de Dados</button>}
 <button type="button" role="tab" aria-selected={detailTab==='fundamentals'} className={detailTab==='fundamentals'?'active':''} onClick={()=>setDetailTab('fundamentals')}>Fundamentos</button>
 <button type="button" role="tab" aria-selected={detailTab==='intelligence'} className={detailTab==='intelligence'?'active':''} onClick={()=>setDetailTab('intelligence')}>Inteligência</button>
 </nav>
 {detailTab==='dividends'&&assetClass==='fii'&&<DividendPanel symbol={selected} assetClass="fii" price={price}/>}
 {detailTab==='fundamentals'&&<AssetKnowledgePanel assetClass={assetClass} symbol={selected} name={asset.name} segment={asset.segment ?? asset.segmentType ?? null} administrator={asset.administrator} manager={asset.manager}/>}
 {detailTab==='intelligence'&&<AssetNewsPanel assetName={selected + " " + asset.name} assetSymbol={selected} assetType={assetClass === "fii" ? "FII" : "Criptoativo"} institutionName={assetClass === "fii" ? asset.manager || asset.administrator : null}/>}
+{detailTab==='analysis'&&assetClass==='fii'&&<QuantitativeAnalysisPanel symbol={selected} assetClass="fii" currency="BRL"/>}
 {detailTab==='overview'&&<>
 <div className="listed-chart-head"><div><span className="equities-kicker">HISTÓRICO DE PREÇOS</span><h4>Evolução do ativo</h4></div><select value={range} onChange={e=>setRange(e.target.value as '1mo'|'3mo')}><option value="1mo">1 mês</option><option value="3mo">3 meses</option></select></div>
 {detailLoading&&<div className="equities-list-state">Atualizando cotação e histórico…</div>}
