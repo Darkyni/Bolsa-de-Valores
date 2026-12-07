@@ -23,7 +23,7 @@ function timestampOf(value: unknown): number | null {
   return null;
 }
 
-async function fetchYahooSeries(symbol: string, range: '1y' | '3mo', b3Listing = false): Promise<{ points: ReturnType<typeof normalizeHistorySeries>; currency: string; timezone: string }> {
+async function fetchYahooSeries(symbol: string, range: '5y' | '1y' | '3mo', b3Listing = false): Promise<{ points: ReturnType<typeof normalizeHistorySeries>; currency: string; timezone: string }> {
   const providerSymbol = B3_BDRS.has(symbol) || b3Listing ? (symbol.endsWith('.SA') ? symbol : symbol + '.SA') : symbol;
   const url = new URL('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(providerSymbol));
   url.searchParams.set('range', range);
@@ -64,7 +64,7 @@ async function fetchYahooSeries(symbol: string, range: '1y' | '3mo', b3Listing =
 }
 
 async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Promise<Series> {
-  const days = 100;
+  const days = 1825;
   const startDate = new Date(Date.now() - days * 86400_000).toISOString().slice(0, 10);
   const endDate = new Date().toISOString().slice(0, 10);
   const url = new URL(assetClass === 'fii' ? 'https://brapi.dev/api/v2/fii/historical' : 'https://brapi.dev/api/v2/stocks/historical');
@@ -74,7 +74,7 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
     url.searchParams.set('startDate', startDate);
     url.searchParams.set('endDate', endDate);
   } else {
-    url.searchParams.set('range', '3mo');
+    url.searchParams.set('range', '5y');
     url.searchParams.set('interval', '1d');
   }
   const headers: Record<string,string> = { Accept: 'application/json' };
@@ -111,7 +111,7 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
   } catch (error) {
     brapiError = error instanceof Error ? error.message : 'Falha na brapi.dev.';
   }
-  const fallback = await fetchYahooSeries(symbol, '3mo', true);
+  const fallback = await fetchYahooSeries(symbol, '5y', true);
   return {
     points: fallback.points.map(point => ({ date: point.time.slice(0,10), close: point.adjustedClose ?? point.close })),
     currency: fallback.currency,
@@ -162,7 +162,7 @@ export async function GET(request: NextRequest) {
     let sourceUrl: string;
     let methodology: string;
     if (assetClass === 'global') {
-      const series = await fetchYahooSeries(symbol,'1y');
+      const series = await fetchYahooSeries(symbol,'5y');
       const converted = await convertGlobalSeriesToBrl(series);
       points = converted.points;
       currency = converted.currency;
