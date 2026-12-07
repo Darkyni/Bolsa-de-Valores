@@ -156,3 +156,27 @@ Benchmark finalization now runs through `public.krypton_finalize_benchmark_evalu
 The function is `SECURITY INVOKER`, uses an empty search path with schema-qualified relations, and is executable only by `authenticated`. Existing owner-scoped RLS policies remain in force. The API resets a claimed experiment to `planned` if the RPC fails, so a failed finalization can be retried without leaving an evaluation or audit fragment.
 
 The proposal remains `pending_review`; this transaction does not approve or execute proposed code. The RPC was installed and its execute privileges were checked in the intended Supabase project. A full authenticated end-to-end transaction test still depends on running the workflow against a real signed-in test workspace.
+
+
+## Conversational interface and persistent history (added 2026-12-07)
+
+- Added authenticated `GET/POST /api/intelligence/chat` and a responsive chat interface on the existing Intelligence hub.
+- Conversation turns reuse the existing owner-scoped `krypton_ai_research_runs` store. Each turn records the user message, assistant answer, model identifier, evidence manifest, citation audit, status and timestamp. No parallel chat database or new Supabase project is created.
+- Follow-up prompts include a bounded recent conversation context. Retrieval is scoped to the signed-in user's workspace and searches the existing private memory and archived news using PostgreSQL full-text search.
+- Chat generation is explicitly disabled when `KRYPTON_LLM_ENABLED`, `KRYPTON_LLM_BASE_URL` or `KRYPTON_LLM_MODEL` are missing. The API returns a configuration error rather than simulating an answer.
+- Usage caps: 15 messages per 10 minutes and 60 per 24 hours per workspace, counting research-run activity. Each request requires an authenticated user and an active workspace owned by that user.
+- The provider message type now supports assistant turns. A unit test verifies that prior assistant context is preserved in the OpenAI-compatible request.
+- Runtime smoke tests of authenticated chat remain pending because the preview deployment is protected by Vercel SSO and no authenticated browser session is available in this execution context. A real provider key is also not configured in the Vercel project.
+
+## Database performance hardening (added 2026-12-07)
+
+- Added migration `20261207130000_krypton_fk_covering_indexes.sql` with additive covering indexes for unindexed foreign-key relationships in the Investor and Krypton public tables.
+- Applied to Supabase project `eckyuuwvwaeanrdmrupa` as migration `krypton_fk_covering_indexes`.
+- Verification query against `pg_constraint` and `pg_index` returned zero remaining public foreign keys without a leading covering index.
+- Supabase performance advisor no longer reports `unindexed_foreign_keys`; it still reports unused indexes, which are informational and should be observed over representative production workload before considering removal.
+- Supabase security advisor still reports leaked-password protection disabled. No available connected action can change that Auth setting; enable it in Supabase Dashboard → Authentication → Settings → Password Security.
+
+## Current activation blockers
+
+- The Vercel project contains the Supabase URL/key for Production and Preview, but does not contain `KRYPTON_LLM_ENABLED`, `KRYPTON_LLM_BASE_URL`, `KRYPTON_LLM_MODEL` or `KRYPTON_LLM_API_KEY`. Generation, hypothesis creation and AI news analysis remain unavailable until a provider is selected and configured with server-only credentials.
+- Preview deployment protection currently blocks automated runtime inspection with a Vercel SSO redirect. Do not disable deployment protection to bypass this; use an authenticated session or approved Vercel trusted-source workflow.
