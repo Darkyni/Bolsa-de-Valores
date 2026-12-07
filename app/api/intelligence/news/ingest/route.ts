@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isAuthorizedCronRequest } from '@/lib/intelligence/cron-auth';
-import { classifyNews, isTrustedFeedUrl, newsContentHash, parseFeed } from '@/lib/intelligence/news-feed';
+import { classifyNews, detectNewsLanguage, isTrustedFeedUrl, newsContentHash, parseFeed } from '@/lib/intelligence/news-feed';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 10;
 
