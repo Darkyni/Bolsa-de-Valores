@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness, Moon, Sun, Sparkles,
+  Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness, Moon, Sun, Sparkles, BrainCircuit,
   CircleDollarSign, Database, Globe2, GraduationCap, CalendarDays,
   Landmark, LineChart, Newspaper, ShieldCheck, MoreHorizontal, BookOpen, X,
 } from 'lucide-react';
@@ -15,6 +15,9 @@ const groups = [
   { label: 'Painel', items: [{ label: 'Visão geral', href: '/', icon: BarChart3 }] },
   { label: 'Investimentos', items: [
     { label: 'Krypton Investor', href: '/investor', icon: BriefcaseBusiness },
+  ]},
+  { label: 'Inteligência', items: [
+    { label: 'Inteligência adaptativa', href: '/intelligence', icon: BrainCircuit },
   ]},
   { label: 'Mercados', items: [
     { label: 'Visão de mercado', href: '/markets', icon: Globe2 },
