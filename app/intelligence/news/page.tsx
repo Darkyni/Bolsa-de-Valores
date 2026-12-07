@@ -6,15 +6,15 @@ import { NewsSourceForm } from '@/components/intelligence/news-source-form';
 import { NewsSourceControls } from '@/components/intelligence/news-source-controls';
 
 export const dynamic='force-dynamic';
-export const metadata={title:'World Intelligence | Krypton'};
+export const metadata={title:'Monitor de notícias | Krypton'};
 export default async function KryptonNewsPage(){
   const db=await createSupabaseServerClient();
-  if(!db)return <main className="content"><h1>World Intelligence</h1><p>Configure a conexão com o Supabase.</p></main>;
+  if(!db)return <main className="content"><h1>Monitor de notícias</h1><p>Configure a conexão com o Supabase.</p></main>;
   const {data:{user}}=await db.auth.getUser();
   if(!user)redirect('/login?next=/intelligence/news');
   const {data:workspaces}=await db.from('krypton_ai_workspaces').select('id,name').eq('owner_user_id',user.id).order('created_at',{ascending:true}).limit(1);
   const workspace=workspaces?.[0];
-  if(!workspace)return <main className="content"><Link href="/intelligence">← Voltar à inteligência</Link><h1>World Intelligence</h1><p>Crie primeiro seu espaço de inteligência.</p></main>;
+  if(!workspace)return <main className="content"><Link href="/intelligence">← Voltar à pesquisa</Link><h1>World Intelligence</h1><p>Crie primeiro seu espaço de inteligência.</p></main>;
   const [{data:sources,error:sourceError},{data:articles,error:articleError},{count:total},{count:processed},{count:pending},{count:failed},{data:runs,error:runError}] = await Promise.all([
     db.from('krypton_ai_news_sources').select('id,name,feed_url,enabled,poll_interval_minutes,last_fetched_at,last_success_at,last_error').eq('workspace_id',workspace.id).eq('owner_user_id',user.id).order('created_at',{ascending:false}),
     db.from('krypton_ai_news_articles').select('id,title,url,publisher,description,categories,published_at,verification_status,processing_status,language').eq('workspace_id',workspace.id).eq('owner_user_id',user.id).order('published_at',{ascending:false,nullsFirst:false}).limit(40),
@@ -26,8 +26,8 @@ export default async function KryptonNewsPage(){
   ]);
   const lastUpdated=sources?.reduce<string|null>((latest,source)=>source.last_success_at&&(!latest||source.last_success_at>latest)?source.last_success_at:latest,null)||null;
   return <main className="content">
-    <section className="page-heading"><div><span className="eyebrow">KRYPTON · WORLD INTELLIGENCE</span><h1>Monitor de notícias</h1><p>Coleta e organização de publicações abertas, com procedência e histórico. Sem resumos ou análises generativas.</p></div><Newspaper size={28}/></section>
-    <p><Link href="/intelligence" style={{color:'var(--muted)',textDecoration:'none'}}>← Voltar ao núcleo de inteligência</Link></p>
+    <section className="page-heading"><div><span className="eyebrow">KRYPTON · MONITOR DE NOTÍCIAS</span><h1>Monitor de notícias</h1><p>Coleta e organização de publicações abertas, com procedência e histórico. Sem resumos ou análises generativas.</p></div><Newspaper size={28}/></section>
+    <p><Link href="/intelligence" style={{color:'var(--muted)',textDecoration:'none'}}>← Voltar à pesquisa</Link></p>
     <section className="intelligence-metrics-grid" style={{marginBottom:20}}>
       {[
         ['FONTES ATIVAS',sources?.filter(s=>s.enabled).length||0],
