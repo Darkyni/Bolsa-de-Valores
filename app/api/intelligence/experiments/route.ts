@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { hashDatasetManifest } from '@/lib/intelligence/benchmark-artifacts';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,6 +49,8 @@ export async function POST(req: NextRequest) {
     baseline: { version: baselineVersion },
     candidate: { version: candidateVersion },
     minimum_sample_size: 30,
+    dataset_manifest_sha256: hashDatasetManifest(datasetManifest),
+    artifact_integrity: 'sha256_canonical_json_v1',
     analysis: 'paired_mean_difference_95pct_normal_approximation',
     execution_mode: 'manual_result_submission',
     note: 'No code is executed by this API. Results must come from a controlled, reproducible external run.',
