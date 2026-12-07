@@ -9,7 +9,7 @@ export function isAuthorizedIngestionRequest(header: string | null, secret: stri
   return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
-const TRUSTED = ['feeds.bbci.co.uk','rss.dw.com','www.theguardian.com','feeds.npr.org','www.npr.org','www.aljazeera.com','rss.cnn.com'];
+const TRUSTED = ['feeds.bbci.co.uk','rss.dw.com','www.theguardian.com','feeds.npr.org','www.npr.org','www.aljazeera.com','rss.cnn.com','agenciabrasil.ebc.com.br'];
 export function isTrustedFeedUrl(raw: string): boolean {
   try { const u=new URL(raw); return u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')&&TRUSTED.includes(u.hostname); } catch { return false; }
 }
