@@ -10,6 +10,9 @@
 - PostgreSQL full-text retrieval endpoint at `GET /api/intelligence/news/search`.
 - News dashboard at `/intelligence/news`.
 - No paid AI provider is required for ingestion and indexing metadata.
+- Authenticated research workbench with PostgreSQL full-text RAG, source manifest, and research-run audit.
+- Optional OpenAI-compatible model adapter; it stays disabled until a server-side endpoint and model are configured.
+- Specialist agent registry for the eight planned roles; only the research entrypoint is currently enabled.
 
 The collector stores RSS/Atom metadata and feed descriptions only. It does not bypass paywalls, scrape full articles, verify factual truth, summarize with an LLM, or train model weights. All imported publications start as `unverified`.
 
@@ -51,3 +54,20 @@ LLM-based summarization, entity resolution, cross-source corroboration and seman
 The scheduled worker is intentionally limited to one source per invocation and a short serverless timeout so it can fit the Vercel Hobby runtime envelope. It rotates through the oldest-collected source first. The GitHub Actions schedule is best-effort, may be delayed, and scheduled workflows run from the repository's default branch; therefore the workflow will only run automatically after this PR is merged into that branch. A manual `workflow_dispatch` run can be used on a selected branch after secrets are configured.
 
 The collector archives RSS/Atom entries as source notes, not as verified facts. It currently does not perform LLM summarization, claim extraction, cross-source verification, semantic embeddings, or model-weight training.
+
+
+## Optional language model provider
+
+Set server-only Vercel environment variables:
+
+- `KRYPTON_LLM_BASE_URL` — trusted HTTPS base URL ending in `/v1` for an OpenAI-compatible service.
+- `KRYPTON_LLM_MODEL` — exact model identifier supported by that service.
+- `KRYPTON_LLM_API_KEY` — optional for local Ollama; required by most hosted endpoints.
+
+The application calls `/chat/completions`, with a short timeout and capped output tokens. Secrets are never returned by the provider-status endpoint. Use a provider with a verified free quota or run Ollama on hardware you control; Ollama on a developer's localhost is not reachable from Vercel. The app does not select a provider or spend credits automatically.
+
+## Research behavior
+
+`POST /api/intelligence/research` is authenticated, scoped to the user's workspace, and limited to five runs per ten minutes. It retrieves matching memory notes and news articles using PostgreSQL full-text search, then optionally synthesizes the retrieved evidence with the configured model. The model receives external content as untrusted data and is instructed to ignore embedded instructions. Findings cite evidence IDs and preserve source manifests. If no model is configured or no evidence is found, the run is recorded as partial rather than inventing an answer.
+
+The eight specialist roles are registered as a permission-scoped roadmap; only the Research Agent currently has an enabled execution path. No agent can call arbitrary tools, run code, change permissions, or deploy software.
