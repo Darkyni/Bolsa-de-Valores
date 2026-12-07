@@ -159,7 +159,7 @@ export async function POST(req: NextRequest) {
     };
 
     const allowedIds = new Set(evidence.map((item) => item.id));
-    const citedIds = [...new Set(Array.from(generated.text.matchAll(/\[([MN]\d+)\]/g), (match) => match[1]))];
+    const citedIds = [...new Set(Array.from(generated.text.matchAll(/\[([WMN]\d+)\]/g), (match) => match[1]))];
     const invalidCitations = citedIds.filter((id) => !allowedIds.has(id));
     const limitations: string[] = [];
     if (memoryResult.error) limitations.push('A recuperação da memória apresentou uma falha.');
