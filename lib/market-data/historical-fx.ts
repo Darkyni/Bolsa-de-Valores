@@ -1,7 +1,10 @@
 export type DatedPrice = { date: string; close: number };
 export type DatedFxRate = { date: string; rate: number };
 
-const isIsoDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && Number.isFinite(Date.parse(value + 'T00:00:00Z')) && new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value;
+const isIsoDate = (value: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  Number.isFinite(Date.parse(value + 'T00:00:00Z')) &&
+  new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value;
 
 /**
  * Converts historical prices using only the latest FX observation on or before
@@ -15,12 +18,7 @@ export function convertPricesWithHistoricalFx(
 ): DatedPrice[] | null {
   if (!prices.length || !rates.length || !Number.isFinite(maxAgeDays) || maxAgeDays < 0) return null;
   const validRates = rates
-    .filter(rate =>
-      /^\d{4}-\d{2}-\d{2}$/.test(rate.date) &&
-      Number.isFinite(Date.parse(rate.date + 'T00:00:00Z')) &&
-      new Date(rate.date + 'T00:00:00Z').toISOString().slice(0, 10) === rate.date &&
-      Number.isFinite(rate.rate) && rate.rate > 0
-    )
+    .filter(rate => isIsoDate(rate.date) && Number.isFinite(rate.rate) && rate.rate > 0)
     .sort((a, b) => a.date.localeCompare(b.date));
   if (!validRates.length) return null;
 
@@ -28,10 +26,7 @@ export function convertPricesWithHistoricalFx(
   let latest: DatedFxRate | null = null;
   const converted: DatedPrice[] = [];
   for (const price of prices) {
-    if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(price.date) ||
-      !Number.isFinite(price.close) || price.close <= 0
-    ) return null;
+    if (!isIsoDate(price.date) || !Number.isFinite(price.close) || price.close <= 0) return null;
     while (cursor < validRates.length && validRates[cursor].date <= price.date) {
       latest = validRates[cursor++];
     }
