@@ -35,12 +35,16 @@ The workflow `.github/workflows/krypton-world-news.yml` requests a run every 15 
 
 ## Initial supported feeds
 
+Brazil:
+- Agência Brasil — Economia: `https://agenciabrasil.ebc.com.br/rss/economia/feed.xml`
+- Agência Brasil — Últimas notícias: `https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml`
+
+International:
 - BBC World: `https://feeds.bbci.co.uk/news/world/rss.xml`
 - Deutsche Welle: `https://rss.dw.com/rdf/rss-en-all`
 - The Guardian World: `https://www.theguardian.com/world/rss`
 - NPR News: `https://feeds.npr.org/1001/rss.xml`
 
-Only approved HTTPS hostnames can be registered to reduce server-side request forgery risk. Extend the allowlist through code review after checking a publisher's terms and feed behavior.
 
 ## Cost and capability boundaries
 
