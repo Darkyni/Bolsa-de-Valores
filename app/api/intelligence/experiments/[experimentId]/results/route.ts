@@ -32,8 +32,16 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
     return typeof value.caseId === 'string' && typeof value.baselineScore === 'number' && typeof value.candidateScore === 'number';
   });
   if (observations.length !== body.observations.length) return NextResponse.json({ message: 'Formato inválido nas observações.' }, { status: 400 });
-  const protocol = experiment.protocol as { metric?: { name?: string }; minimum_sample_size?: number; baseline?: { version?: string }; candidate?: { version?: string } };
-  const evaluation = evaluatePairedBenchmark(observations, { minimumSampleSize: protocol.minimum_sample_size ?? 30 });
+  const protocol = experiment.protocol as { metric?: { name?: string }; minimum_sample_size?: number; baseline?: { version?: string }; candidate?: { version?: string }; dataset_manifest_sha256?: string };
+  const datasetManifest = Array.isArray(experiment.dataset_manifest)
+    ? experiment.dataset_manifest as Array<{ name: string; version: string; reference: string }>
+    : [];
+  const currentManifestHash = hashDatasetManifest(datasetManifest);
+  if (!protocol.dataset_manifest_sha256 || currentManifestHash !== protocol.dataset_manifest_sha256) {
+    return NextResponse.json({ message: 'O manifesto do dataset foi alterado após o pré-registro. A avaliação foi bloqueada.' }, { status: 409 });
+  }
+  const normalizedObservations = normalizeBenchmarkObservations(observations);
+  const evaluation = evaluatePairedBenchmark(normalizedObservations, { minimumSampleSize: protocol.minimum_sample_size ?? 30 });
   if (evaluation.sampleSize < (protocol.minimum_sample_size ?? 30)) return NextResponse.json({ message: `Amostra insuficiente: envie pelo menos ${protocol.minimum_sample_size ?? 30} observações válidas e distintas. Nenhum resultado foi gravado.` }, { status: 422 });
 
   const now = new Date().toISOString();
