@@ -8,6 +8,7 @@ import { AssetKnowledgePanel } from '@/components/markets/asset-knowledge-panel'
 import { DividendPanel } from '@/components/markets/dividend-panel';
 import { AssetNewsPanel } from '@/components/markets/asset-news-panel';
 import { DetailDrawer } from '@/components/ui/detail-drawer';
+import { QuantitativeAnalysisPanel } from '@/components/markets/quantitative-analysis-panel';
 
 type Equity = {
   symbol: string;
@@ -81,7 +82,7 @@ export function EquitiesExperience() {
   const [sort, setSort] = useState('volume');
   const [selectedSymbol, setSelectedSymbol] = useState('');
   const [detailOpen, setDetailOpen] = useState(false);
-  const [detailTab, setDetailTab] = useState<'overview' | 'dividends' | 'fundamentals' | 'intelligence'>('overview');
+  const [detailTab, setDetailTab] = useState<'overview' | 'dividends' | 'fundamentals' | 'intelligence' | 'analysis'>('overview');
   const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [historySource, setHistorySource] = useState('');
@@ -341,6 +342,7 @@ export function EquitiesExperience() {
             <button type="button" role="tab" aria-selected={detailTab === 'dividends'} className={detailTab === 'dividends' ? 'active' : ''} onClick={() => setDetailTab('dividends')}>Proventos</button>
             <button type="button" role="tab" aria-selected={detailTab === 'fundamentals'} className={detailTab === 'fundamentals' ? 'active' : ''} onClick={() => setDetailTab('fundamentals')}>Fundamentos</button>
             <button type="button" role="tab" aria-selected={detailTab === 'intelligence'} className={detailTab === 'intelligence' ? 'active' : ''} onClick={() => setDetailTab('intelligence')}>Inteligência</button>
+            <button type="button" role="tab" aria-selected={detailTab === 'analysis'} className={detailTab === 'analysis' ? 'active' : ''} onClick={() => setDetailTab('analysis')}>Análise de Dados</button>
           </nav>}
           {detailTab === 'overview' && <>
           <section className="equities-chart-card">
@@ -372,6 +374,7 @@ export function EquitiesExperience() {
           {selected && detailTab === 'dividends' && <DividendPanel symbol={selected.symbol} assetClass="equity" price={displayedPrice}/>}
           {selected && detailTab === 'fundamentals' && <AssetKnowledgePanel assetClass="equity" symbol={selected.symbol} name={selected.name} sector={selected.sector} classification={selected.subsector}/>}
           {selected && detailTab === 'intelligence' && <AssetNewsPanel assetName={selected.symbol + " " + selected.name} assetSymbol={selected.symbol} assetType="Ação" institutionName={selected.name}/>}
+          {selected && detailTab === 'analysis' && <QuantitativeAnalysisPanel symbol={selected.symbol} assetClass="equity" currency="BRL" currentPrice={displayedPrice}/>}
           <div className="equities-data-note"><Activity size={15}/><p>Dados para acompanhamento, não para execução de ordens. A lista mostra o último fechamento publicado; a consulta individual pode ter atraso do provedor. Confirme fonte e horário antes de tomar decisões.</p></div>
         </div></DetailDrawer>
       </section>
