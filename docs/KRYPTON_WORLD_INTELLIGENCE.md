@@ -61,7 +61,8 @@ The collector archives RSS/Atom entries as source notes, not as verified facts. 
 
 Set server-only Vercel environment variables:
 
-- `KRYPTON_LLM_ENABLED=true` — explicit opt-in to model generation; without this flag, no model calls occur.\n- `KRYPTON_LLM_BASE_URL` — trusted HTTPS base URL ending in `/v1` for an OpenAI-compatible service.
+- `KRYPTON_LLM_ENABLED=true` — explicit opt-in to model generation; without this flag, no model calls occur.\n- `KRYPTON_LLM_ENABLED=true` — explicit opt-in switch; generation stays off by default.
+- `KRYPTON_LLM_BASE_URL` — trusted HTTPS base URL ending in `/v1` for an OpenAI-compatible service.
 - `KRYPTON_LLM_MODEL` — exact model identifier supported by that service.
 - `KRYPTON_LLM_API_KEY` — optional for local Ollama; required by most hosted endpoints.
 
