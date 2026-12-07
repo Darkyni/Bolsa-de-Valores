@@ -60,7 +60,22 @@ describe('class-specific fundamental score', () => {
     expect(fixedIncome.score).toBeNull();
   });
 
-  it('ignores non-finite inputs instead of scoring them', () => {
+
+  it('rejects negative leverage and out-of-range FII ratios', () => {
+    const equity = calculateFundamentalScore({
+      assetClass: 'equity',
+      metrics: { revenueGrowthPct: 10, operatingMarginPct: 12, netMarginPct: 8, returnOnEquityPct: 12, debtToEquity: -1 },
+    });
+    expect(equity.score).toBeNull();
+    expect(equity.missingFactors).toContain('Alavancagem dívida/patrimônio');
+    const fii = calculateFundamentalScore({
+      assetClass: 'fii',
+      metrics: { priceToNav: 0, dividendYield12mPct: -2, equityToAssetsPct: 140, debtToAssetsPct: 20 },
+    });
+    expect(fii.score).toBeNull();
+    expect(fii.coveragePct).toBe(15);
+  });
+\n  it('ignores non-finite inputs instead of scoring them', () => {
     const result = calculateFundamentalScore({
       assetClass: 'equity',
       metrics: {
@@ -69,6 +84,6 @@ describe('class-specific fundamental score', () => {
       },
     });
     expect(result.score).toBeNull();
-    expect(result.coveragePct).toBe(70);
+    expect(result.coveragePct).toBe(40);
   });
 });
