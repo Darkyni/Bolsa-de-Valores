@@ -94,7 +94,7 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 - RSS/Atom source registry, source scheduling controls, bounded feed ingestion, provenance and deduplication.
 - Authenticated RAG over PostgreSQL full-text indexes for memory and news.
 - Evidence manifests and generated-citation audit.
-- Remaining: broad external search connectors, document ingestion and embeddings/vector retrieval.
+- Remaining: broad external search connectors, document ingestion and embeddings/vector retrieval.\n- Hypothesis generation uses only the stored research summary/evidence; confidence is subjective and uncalibrated, and does not constitute verification.
 
 ### Phase 3 — tool use and experiments
 - Typed tools with least privilege and per-tool authorization.
