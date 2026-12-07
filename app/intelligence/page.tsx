@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Inteligência Adaptativa | Krypton' };
 
 const modules = [
+  { label: 'Chat conversacional', description: 'Histórico persistente, contexto multi-turno e recuperação privada de evidências.', icon: BrainCircuit, status: 'Implementado · geração depende do provedor' },
   { label: 'Pesquisa e evidências', description: 'RAG textual com fontes e limitações registradas.', icon: SearchCheck, status: 'Implementado · Research Agent' },
   { label: 'Memória persistente', description: 'Conhecimento separado por tipo e verificação.', icon: Database, status: 'Banco preparado' },
   { label: 'Hipóteses', description: 'Geração fundamentada a partir de pesquisas, previsões e confiança inicial.', icon: Lightbulb, status: 'Implementado · Hypothesis Agent' },
