@@ -277,7 +277,8 @@ export async function GET(request: NextRequest) {
         sourceUrl = 'https://finance.yahoo.com/';
         methodology = 'Série diária normalizada de uma única fonte. ' + converted.fxNote + ' Usa fechamento ajustado quando disponível; lacunas de negociação não são preenchidas.';
       } else {
-        const stooq = await fetchStooqSeries(symbol, 'us');
+        const stooqSuffix = B3_BDRS.has(symbol) || /^[A-Z]{4}\\d{1,2}$/.test(symbol) ? 'br' : 'us';
+        const stooq = await fetchStooqSeries(symbol, stooqSuffix);
         points = stooq.points;
         currency = stooq.currency;
         source = stooq.source;
