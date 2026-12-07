@@ -76,3 +76,11 @@ Semantic embeddings/vector search, broad external web search, cross-source fact 
 - The server verifies that the requested enabled source belongs to the signed-in user before using the server-only service-role client to collect exactly one feed.
 - Manual collection is rate-limited to five runs per user per ten minutes. It does not require the cron secret; scheduled collection remains separately authenticated.
 - Migration `021_krypton_news_access_hardening.sql` explicitly revokes broad default privileges on news sources, articles and ingest runs. Authenticated users can manage their own source registry and read news/archive runs; service role is restricted to server-side worker usage. RLS remains enabled and owner-scoped.
+
+
+## Environment audit — 2026-12-07
+
+- Vercel Production has `SUPABASE_SERVICE_ROLE_KEY`; Preview does not. The production key was deliberately not copied into Preview, avoiding unnecessary exposure of a production service-role credential. Manual ingestion in Preview therefore remains unavailable until a separately approved non-production credential strategy exists.
+- `KRYPTON_CRON_SECRET` is not present in the Vercel project, and the corresponding GitHub Actions secrets could not be configured through the available integration. Scheduled ingestion is therefore blocked; authenticated manual ingestion is the supported path in Production for now.
+- `KRYPTON_LLM_ENABLED`, `KRYPTON_LLM_BASE_URL`, `KRYPTON_LLM_MODEL` and `KRYPTON_LLM_API_KEY` are not configured. Generative analysis and hypothesis generation remain disabled until a real provider and budget are selected.
+- The Vercel preview deployment API is currently over its free daily limit (more than 100 deployments); the provider reports a 24-hour retry window. No plan or deployment-protection settings were changed.
