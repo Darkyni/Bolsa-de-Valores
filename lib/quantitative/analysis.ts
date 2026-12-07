@@ -100,7 +100,6 @@ export function calculateQuantitativeAnalysis(input: {
   }
   const maxDrawdown = peakAndDrawdowns.length ? Math.min(...peakAndDrawdowns) * 100 : null;
   const arithmeticMean = mean(returns);
-  const downside = returns.filter(value => value < 0);
   const downsideDeviation = returns.length ? Math.sqrt(returns.reduce((sum, value) => sum + Math.min(value, 0) ** 2, 0) / returns.length) : null;
   const sharpe = arithmeticMean !== null && dailyVol && dailyVol > 0 ? (arithmeticMean / dailyVol) * Math.sqrt(252) : null;
   const sortino = arithmeticMean !== null && downsideDeviation && downsideDeviation > 0 ? (arithmeticMean / downsideDeviation) * Math.sqrt(252) : null;
@@ -108,7 +107,6 @@ export function calculateQuantitativeAnalysis(input: {
   const historicalVaR95 = percentile(losses, 0.95);
   const tailLosses = losses.filter(value => historicalVaR95 !== null && value >= historicalVaR95);
   const historicalCVaR95 = mean(tailLosses);
-  const changes = prices.slice(1).map((price, index) => price / prices[index] - 1);
   const trend = (() => {
     if (prices.length < 20) return { direction: 'insufficient' as const, slope: null, rSquared: null };
     const xMean = (prices.length - 1) / 2;
