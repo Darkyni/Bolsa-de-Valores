@@ -121,13 +121,43 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
   };
 }
 
-async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchYahooSeries>>): Promise<{ points: Array<{date:string;close:number}>; currency:string; fxNote:string }> {
+async function fetchYahooFxSeries(base: string): Promise<{base:string;rates:Array<{date:string;rate:number}>;timezone:string}|null> {
+  if (!/^[A-Z]{3}$/.test(base) || base === 'BRL') return null;
+  const symbol = base + 'BRL=X';
+  const url = new URL('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(symbol));
+  url.searchParams.set('range','5y');
+  url.searchParams.set('interval','1d');
+  const response = await fetch(url,{headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 KryptonFinance/1.0'},cache:'no-store',signal:AbortSignal.timeout(3500)});
+  if (!response.ok) throw new Error('Yahoo FX respondeu HTTP ' + response.status);
+  const payload = await response.json() as {chart?:{error?:{description?:string}|null;result?:Array<{meta?:{exchangeTimezoneName?:string};timestamp?:number[];indicators?:{quote?:Array<{close?:Array<number|null>}>}}> | null}};
+  if (payload.chart?.error) throw new Error(payload.chart.error.description ?? 'Yahoo FX indisponível.');
+  const result=payload.chart?.result?.[0];
+  if (!result?.timestamp?.length) throw new Error('Yahoo FX sem histórico para '+base+'/BRL.');
+  const timezone=result.meta?.exchangeTimezoneName??'UTC';
+  const rates=(result.timestamp).flatMap((timestamp,index)=>{
+    const rate=result.indicators?.quote?.[0]?.close?.[index];
+    if(!Number.isFinite(timestamp)||typeof rate!=='number'||!Number.isFinite(rate)||rate<=0)return [];
+    const date=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(timestamp*1000));
+    return [{date,rate}];
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+  return rates.length>=20?{base,rates,timezone}:null;
+}
+
+async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchYahooSeries>>, yahooFx: Awaited<ReturnType<typeof fetchYahooFxSeries>>): Promise<{ points: Array<{date:string;close:number}>; currency:string; fxNote:string }> {
   const base = series.currency;
   const native = series.points.map(point => ({
     date: new Intl.DateTimeFormat('en-CA',{timeZone:series.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(point.timestamp * 1000)),
     close: point.adjustedClose ?? point.close,
   }));
   if (base === 'BRL') return { points: native, currency: 'BRL', fxNote: 'Ativo negociado em BRL; sem conversão cambial.' };
+  if (yahooFx && yahooFx.base === base && yahooFx.rates.length) {
+    let fxCursor=0; let latestFx: typeof yahooFx.rates[number] | null=null;
+    const converted=native.map(point=>{
+      while(fxCursor<yahooFx.rates.length&&yahooFx.rates[fxCursor].date<=point.date)latestFx=yahooFx.rates[fxCursor++];
+      return latestFx?{date:point.date,close:point.close*latestFx.rate}:null;
+    });
+    if(converted.every((point):point is {date:string;close:number}=>point!==null)) return {points:converted,currency:'BRL',fxNote:'Fechamentos ajustados convertidos para BRL com série histórica diária '+base+'/BRL do Yahoo Finance. Câmbio indicativo, não executável.'};
+  }
   const first = new Date(native[0].date + 'T00:00:00Z');
   first.setUTCDate(first.getUTCDate() - 7);
   const lastDate = native.at(-1)!.date;
@@ -170,6 +200,7 @@ async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchY
 export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
   const assetClass = request.nextUrl.searchParams.get('class') ?? 'global';
+  const requestedCurrency = (request.nextUrl.searchParams.get('currency') ?? '').trim().toUpperCase();
   if (!/^[A-Z0-9.^=-]{1,15}$/.test(symbol) || !['global','equity','fii'].includes(assetClass)) {
     return NextResponse.json({status:'invalid_request',message:'Ticker ou classe inválidos.'},{status:400});
   }
@@ -180,8 +211,11 @@ export async function GET(request: NextRequest) {
     let sourceUrl: string;
     let methodology: string;
     if (assetClass === 'global') {
-      const series = await fetchYahooSeries(symbol,'5y');
-      const converted = await convertGlobalSeriesToBrl(series);
+      const [series, yahooFx] = await Promise.all([
+        fetchYahooSeries(symbol,'5y'),
+        requestedCurrency && requestedCurrency !== 'BRL' ? fetchYahooFxSeries(normalizeProviderCurrency(requestedCurrency).currency ?? requestedCurrency).catch(() => null) : Promise.resolve(null),
+      ]);
+      const converted = await convertGlobalSeriesToBrl(series,yahooFx);
       points = converted.points;
       currency = converted.currency;
       source = 'Yahoo Finance Chart';
