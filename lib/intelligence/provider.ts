@@ -8,6 +8,7 @@ export type KryptonProviderStatus = {
 export type ChatMessage = { role: 'system' | 'user'; content: string };
 
 function providerConfig() {
+  if (process.env.KRYPTON_LLM_ENABLED !== 'true') return null;
   const raw = process.env.KRYPTON_LLM_BASE_URL?.trim();
   const model = process.env.KRYPTON_LLM_MODEL?.trim();
   if (!raw || !model) return null;
