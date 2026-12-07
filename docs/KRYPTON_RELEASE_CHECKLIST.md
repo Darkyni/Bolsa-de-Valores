@@ -17,8 +17,9 @@ This checklist distinguishes code readiness from live runtime verification. A gr
 - [x] Preserve source identifiers, verification status and explicit limitations; do not invent live web research or factual verification.
 - [x] Persist chat and research runs in existing owner-scoped tables and audit events.
 - [x] Provide authenticated manual RSS/Atom collection per source, with owner validation and per-user rate limits.
-- [x] Add a native daily Vercel Cron entry for news collection, reusing the existing production `CRON_SECRET`; no extra paid scheduler or new secret is required.
-- [x] Bound scheduled ingestion to five due sources per run, with HTTPS allowlisting, blocked redirects, payload limits and timeouts.
+- [x] Add native daily Vercel Cron entries for market-data cache warming and news collection, reusing the existing production `CRON_SECRET`; no extra paid scheduler or new secret is required.
+- [x] Bound scheduled news ingestion to five due sources per run, with HTTPS allowlisting, blocked redirects, payload limits and timeouts.
+- [x] Replace the five-minute market-data GitHub Actions cache warmer with a daily native Vercel Cron; market-data APIs remain independently refreshable on demand within provider/cache limits.
 - [x] Add unit tests for free evidence responses and preserve existing provider, feed, cron and benchmark tests.
 - [x] Apply additive database indexes to the existing Supabase project and verify zero uncovered public foreign keys.
 - [x] Verify RLS enabled on the 20 Investor/Krypton tables audited and no anonymous SELECT grants in that audit.
@@ -42,7 +43,7 @@ This checklist distinguishes code readiness from live runtime verification. A gr
 ## Free-tier operating constraints
 
 - No hosted LLM is configured. Chat and research remain usable through deterministic retrieval and source excerpts; generative synthesis, model-created hypotheses and model-based news analysis remain disabled.
-- The Vercel Hobby cron is daily, not minute-by-minute. Manual collection is available per source. The scheduler is best-effort and should not be represented as real-time monitoring.
+- The Vercel Hobby cron is daily, not minute-by-minute. Manual news collection is available per source; market-data APIs also refresh on demand. The scheduler is best-effort and should not be represented as real-time monitoring.
 - Supabase and Vercel free quotas still apply. The application must not purchase credits, upgrade plans, or create paid resources automatically.
 - Vercel's Hobby plan is intended for personal, non-commercial use. Confirm plan eligibility against the actual use of the site before a public commercial launch.
 
