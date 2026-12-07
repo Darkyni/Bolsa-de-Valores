@@ -9,7 +9,7 @@ type Evaluation = { id: string; metric_name: string; sample_size: number; passed
 export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspaceId: string; hypotheses: Hypothesis[] }) {
   const [selected, setSelected] = useState(hypotheses[0]?.id || '');
   const [name, setName] = useState('Benchmark controlado da hipótese');
-  const [metric, setMetric] = useState('quality_score');
+  const [metric, setMetric] = useState('research_citation_compliance_v1');
   const [baseline, setBaseline] = useState('baseline-v1');
   const [candidate, setCandidate] = useState('candidate-v1');
   const [datasetName, setDatasetName] = useState('');
@@ -17,7 +17,7 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
   const [datasetReference, setDatasetReference] = useState('');
   const [experiment, setExperiment] = useState<Experiment | null>(null);
   const [observations, setObservations] = useState('[]');
-  const [benchmarkCases, setBenchmarkCases] = useState('[]');
+  const [benchmarkCases, setBenchmarkCases] = useState('[\n  {\n    "caseId": "case-001",\n    "allowedEvidenceIds": ["M1", "N1"],\n    "baselineOutput": "Fatos nas fontes [M1]. Inferências. Hipóteses. Lacunas e limitações.",\n    "candidateOutput": "Fatos nas fontes [M1] [N1]. Inferências. Hipóteses. Lacunas e limitações."\n  }\n]');
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
