@@ -112,7 +112,7 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 ### Phase 5 — controlled adaptation (first slice implemented)
 - Implemented: deterministic error taxonomy for citation precision and required-section coverage, with baseline/candidate regression detection.
 - Implemented: create pending-review improvement proposals from benchmark findings, linked to the score-run artifact and stored in the existing owner-scoped proposal table.
-- Implemented: proposal UI clearly shows rationale, scope, expected benefit, risk and review status, with authenticated approve/reject actions recorded in the audit log; approval records authorization for a future controlled implementation but does not itself change prompts, models or code.
+- Implemented: proposal UI clearly shows rationale, scope, expected benefit, risk and review status, with authenticated approve/reject actions recorded in the audit log; a persistent inbox on the Intelligence hub reloads the latest 12 proposals after navigation/relogin. Approval records authorization for a future controlled implementation but does not itself change prompts, models or code.
 - Remaining: broader error taxonomy, controlled implementation workflow after approval, staged rollout, monitoring and rollback.
 - Optional fine-tuning only if justified by evaluation.
 
