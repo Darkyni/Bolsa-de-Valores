@@ -31,7 +31,7 @@ Add repository Actions secrets:
 - `KRYPTON_INGEST_URL` = full URL ending in `/api/intelligence/news/ingest`
 - `KRYPTON_CRON_SECRET` = exactly the same value configured in Vercel.
 
-The workflow `.github/workflows/krypton-world-news.yml` requests a run every 15 minutes. GitHub-hosted scheduled workflows can be delayed and are not a real-time guarantee. Check repository Actions settings and workflow status.
+The workflow `.github/workflows/krypton-world-news.yml` requests a run every five minutes. GitHub-hosted scheduled workflows can be delayed and are not a real-time guarantee. Check repository Actions settings and workflow status.
 
 ## Initial supported feeds
 
@@ -44,7 +44,7 @@ Only approved HTTPS hostnames can be registered to reduce server-side request fo
 
 ## Cost and capability boundaries
 
-The feed collector, Postgres persistence, full-text indexing, GitHub Actions scheduling and the dashboard can operate without a paid LLM API. Free hosting and database quotas still apply. The ingestion interval is a best-effort 15-minute schedule, not minute-by-minute guaranteed processing.
+The feed collector, Postgres persistence, full-text indexing, GitHub Actions scheduling and the dashboard can operate without a paid LLM API. Free hosting and database quotas still apply. The ingestion interval is a best-effort five-minute schedule, not minute-by-minute guaranteed processing.
 
 LLM-based summarization, entity resolution, cross-source corroboration and semantic embeddings are not enabled by this first news-ingestion slice. They require a separately configured model provider or a self-hosted model runtime. Ollama is suitable for local experimentation but cannot be assumed to run continuously on Vercel's serverless runtime. Do not claim autonomous learning or global news coverage.
 
@@ -75,4 +75,4 @@ The eight specialist roles are registered as a permission-scoped roadmap; only t
 
 ## Optional news analysis
 
-The scheduled workflow also calls `POST /api/intelligence/news/analyze` after ingestion. It processes one pending article per invocation, only when a model provider is configured. The output contains a summary, detected language, named entities, and extracted claim types (factual claim, opinion, or forecast). It does not mark claims as true; all articles remain `unverified` until corroboration workflows are implemented. If no provider is configured, the endpoint reports `waiting_for_model` and ingestion/indexing continue normally.
+The scheduled workflow also calls `POST /api/intelligence/news/analyze` after ingestion. It processes one pending article per invocation, only when a model provider is configured. The polling cadence is every five minutes on a best-effort GitHub Actions schedule; each run collects one feed and analyzes at most one article. The output contains a summary, detected language, named entities, and extracted claim types (factual claim, opinion, or forecast). It does not mark claims as true; all articles remain `unverified` until corroboration workflows are implemented. If no provider is configured, the endpoint reports `waiting_for_model` and ingestion/indexing continue normally.
