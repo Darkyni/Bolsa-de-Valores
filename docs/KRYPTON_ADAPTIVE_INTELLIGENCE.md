@@ -141,3 +141,8 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 ## News data access hardening
 
 The private news tables retain RLS and owner-scoped policies. Migration 018 links archived articles to memory notes using a composite workspace/owner foreign key and unique source-record index. Migration 020 stores per-source polling intervals. Migration 021 removes inherited `PUBLIC`/`anon` privileges and narrows authenticated grants: users can manage their own source registry, while archived articles and ingestion runs are read-only. The service role remains server-side only.
+
+
+## Hypothesis Agent
+
+A completed Research Agent run can optionally produce up to five structured, testable hypothesis proposals. Each proposal stores a statement, rationale, observable prediction, assumptions and an initial subjective confidence score. The score is not a calibrated probability. Proposals remain in `proposed` status: the system does not automatically validate, execute experiments, promote or deploy them. Generation requires the explicitly enabled server-side model provider and is rate-limited.
