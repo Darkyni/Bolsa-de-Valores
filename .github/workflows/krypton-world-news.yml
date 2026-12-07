@@ -1,7 +1,7 @@
 name: Krypton World News Ingestion
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 jobs:
   ingest:
