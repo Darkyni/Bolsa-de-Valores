@@ -161,9 +161,10 @@ export function calculateQuantitativeAnalysis(input: {
     const checkpoints = new Set(horizons.map(item => item.days));
     const paths = new Map<number, number[]>();
     for (const item of horizons) if (prices.length >= item.minimumObservations) paths.set(item.days, []);
+    const maxHorizon = Math.max(...paths.keys());
     for (let path = 0; path < simulations; path++) {
       let value = last;
-      for (let day = 1; day <= 1260; day++) {
+      for (let day = 1; day <= maxHorizon; day++) {
         const u1 = Math.max(random(), 1e-12);
         const u2 = random();
         const normal = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
