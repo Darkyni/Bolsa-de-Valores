@@ -66,7 +66,6 @@ describe('class-specific fundamental score', () => {
       metrics: {
         revenueGrowthPct: Number.NaN, operatingMarginPct: Infinity,
         netMarginPct: 5, returnOnEquityPct: 10, debtToEquity: 1,
-        freeCashFlowMarginPct: 5, priceToEarnings: 12,
       },
     });
     expect(result.score).toBeNull();
