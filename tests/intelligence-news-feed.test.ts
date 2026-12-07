@@ -7,6 +7,8 @@ describe('Krypton news feed utilities',()=>{
     expect(isTrustedFeedUrl('http://feeds.bbci.co.uk/news/world/rss.xml')).toBe(false);
     expect(isTrustedFeedUrl('https://127.0.0.1/feed')).toBe(false);
     expect(isTrustedFeedUrl('https://example.com/feed')).toBe(false);
+    expect(isTrustedFeedUrl('https://evil.feeds.bbci.co.uk/feed')).toBe(false);
+    expect(isTrustedFeedUrl('https://feeds.bbci.co.uk.evil.example/feed')).toBe(false);
   });
   it('parses RSS items and normalizes dates',()=>{
     const xml='<rss><channel><item><title>Global technology update</title><link>https://www.bbc.co.uk/news/1</link><description>New AI research</description><pubDate>Mon, 01 Dec 2025 10:00:00 GMT</pubDate></item></channel></rss>';
