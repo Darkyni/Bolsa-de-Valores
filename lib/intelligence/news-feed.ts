@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 export type FeedItem = { title: string; url: string; description: string | null; author: string | null; publishedAt: string | null };
 const TRUSTED = ['feeds.bbci.co.uk','rss.dw.com','www.theguardian.com','feeds.npr.org','www.npr.org','www.aljazeera.com','rss.cnn.com'];
 export function isTrustedFeedUrl(raw: string): boolean {
-  try { const u=new URL(raw); return u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')&&TRUSTED.some(h=>u.hostname===h||u.hostname.endsWith('.'+h)); } catch { return false; }
+  try { const u=new URL(raw); return u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')&&TRUSTED.includes(u.hostname); } catch { return false; }
 }
 function clean(s:string):string {
   return s.replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/i,'$1').replace(/<[^>]*>/g,' ')
