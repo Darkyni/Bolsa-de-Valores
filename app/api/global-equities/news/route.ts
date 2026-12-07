@@ -55,10 +55,10 @@ async function searchBing(term: string): Promise<FeedItem[]> {
   if (!response.ok) throw new Error('Bing News RSS HTTP ' + response.status);
   return parseFeed(await response.text(), url.toString(), 'Bing News RSS').map((item) => ({
     title: item.title,
-    link: item.url,
+    link: item.link,
     description: item.description || '',
     publishedAt: item.publishedAt,
-    source: item.author || 'Bing News RSS',
+    source: item.source || 'Bing News RSS',
   }));
 }
 function relationFor(item:FeedItem,profile:AssetNewsProfile,symbol:string):{type:Relationship;score:number}|null{const text=item.title+' '+item.description;if(matches(text,symbol))return{type:'ticker',score:100};if(profile.aliases.some(term=>matches(text,term)))return{type:profile.isEtf?'fund':'company',score:95};if(profile.manager?.some(term=>matches(text,term)))return{type:'manager',score:72};if(profile.holdings?.some(term=>matches(text,term)))return{type:'holdings',score:62};if(profile.sector.some(term=>matches(text,term)))return{type:'sector',score:48};return null;}
