@@ -87,7 +87,7 @@ A pontuação técnica é independente de avaliação fundamentalista e varia de
 | RSI 14 | 15% | Normalizado em torno de 50, limitado ao intervalo [-1, 1] |
 | MACD vs. linha de sinal | 15% | Histograma positivo ou negativo |
 
-Cada fator direcional é normalizado entre -1 e +1; 0 corresponde a neutro. A pontuação é (50 + 50\times\) a média ponderada dos fatores disponíveis. Quando um fator não pode ser calculado por falta de histórico, seu peso é excluído e os demais são reescalados. A interface informa a cobertura percentual dos pesos originais.
+Cada fator direcional é normalizado entre -1 e +1; 0 corresponde a neutro. A pontuação é 50 + 50 vezes a média ponderada dos fatores disponíveis. Quando um fator não pode ser calculado por falta de histórico, seu peso é excluído e os demais são reescalados. A interface informa a cobertura percentual dos pesos originais.
 
 Faixas descritivas: 0–19 muito baixista; 20–39 baixista; 40–59 neutro; 60–79 altista; 80–100 muito altista. Essas faixas são rótulos heurísticos, não probabilidades de retorno nem recomendações.
 
