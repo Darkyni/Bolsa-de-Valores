@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { evaluatePairedBenchmark } from '@/lib/intelligence/evaluation';
 import { hashBenchmarkObservations, hashDatasetManifest, normalizeBenchmarkObservations, verifyBenchmarkScoreArtifact } from '@/lib/intelligence/benchmark-artifacts';
+import { buildBenchmarkImprovementDraft, type BenchmarkCaseScore } from '@/lib/intelligence/improvement-proposals';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,17 +46,21 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
   if (normalizedObservations.length !== observations.length) return NextResponse.json({ message: 'Há IDs duplicados ou notas fora do intervalo de 0 a 1.' }, { status: 400 });
   const taskId = 'research_citation_compliance_v1';
   let verifiedScoreRunId: string | null = null;
+  let verifiedScoreDetails: BenchmarkCaseScore[] = [];
+  let verifiedScoreArtifactSha256: string | null = null;
   if (protocol.metric?.name === taskId) {
     if (!scoreRunId || !/^\d+$/.test(scoreRunId)) return NextResponse.json({ message: 'Execute e informe o artefato de pontuação antes de avaliar o benchmark.' }, { status: 400 });
     const { data: scoreRun, error: scoreRunError } = await db.from('krypton_ai_audit_events')
       .select('id,details').eq('id', scoreRunId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id)
       .eq('entity_type', 'experiment').eq('entity_id', experimentId).eq('event_type', 'experiment.benchmark_scored').maybeSingle();
     if (scoreRunError) return NextResponse.json({ message: 'Falha ao verificar o artefato de pontuação.' }, { status: 500 });
-    const details = scoreRun?.details as { task_id?: string; dataset_manifest_sha256?: string; observations_sha256?: string; observations?: Observation[] } | undefined;
+    const details = scoreRun?.details as { task_id?: string; dataset_manifest_sha256?: string; observations_sha256?: string; observations?: Observation[]; score_details?: BenchmarkCaseScore[] } | undefined;
     if (!scoreRun || !details || !verifyBenchmarkScoreArtifact(details, { taskId, datasetManifestSha256: currentManifestHash, observations: normalizedObservations })) {
       return NextResponse.json({ message: 'As observações não correspondem ao artefato de pontuação registrado. Gere novamente e envie sem alterações.' }, { status: 409 });
     }
     verifiedScoreRunId = scoreRunId;
+    verifiedScoreDetails = Array.isArray(details.score_details) ? details.score_details as BenchmarkCaseScore[] : [];
+    verifiedScoreArtifactSha256 = details.observations_sha256 || null;
   }
   const evaluation = evaluatePairedBenchmark(normalizedObservations, { minimumSampleSize: protocol.minimum_sample_size ?? 30 });
   if (evaluation.sampleSize < (protocol.minimum_sample_size ?? 30)) return NextResponse.json({ message: `Amostra insuficiente: envie pelo menos ${protocol.minimum_sample_size ?? 30} observações válidas e distintas. Nenhum resultado foi gravado.` }, { status: 422 });
@@ -112,5 +117,31 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
     event_type: 'experiment.evaluated', entity_type: 'experiment', entity_id: experimentId,
     details: { evaluation_id: saved.id, decision: evaluation.decision, sample_size: evaluation.sampleSize, score_run_id: verifiedScoreRunId },
   });
-  return NextResponse.json({ evaluation: saved }, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });
+
+  let improvementProposal: Record<string, unknown> | null = null;
+  let proposalWarning: string | null = null;
+  if (verifiedScoreRunId && verifiedScoreArtifactSha256) {
+    const draft = buildBenchmarkImprovementDraft({
+      taskId, scoreRunId: verifiedScoreRunId, scoreArtifactSha256: verifiedScoreArtifactSha256, cases: verifiedScoreDetails,
+    });
+    if (draft) {
+      const { data: proposal, error: proposalError } = await db.from('krypton_ai_improvement_proposals').insert({
+        workspace_id: workspaceId, owner_user_id: user.id, experiment_id: experimentId,
+        title: draft.title, rationale: draft.rationale, change_scope: draft.changeScope,
+        proposed_change: draft.proposedChange, expected_benefit: draft.expectedBenefit,
+        risk_assessment: draft.riskAssessment, status: 'pending_review',
+      }).select('id,title,rationale,change_scope,expected_benefit,risk_assessment,status,created_at').single();
+      if (proposalError || !proposal) {
+        proposalWarning = 'A avaliação foi salva, mas a proposta automática de melhoria não pôde ser registrada.';
+      } else {
+        improvementProposal = proposal;
+        await db.from('krypton_ai_audit_events').insert({
+          workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
+          event_type: 'improvement.proposed', entity_type: 'improvement_proposal', entity_id: proposal.id,
+          details: { experiment_id: experimentId, evaluation_id: saved.id, score_run_id: verifiedScoreRunId, change_scope: draft.changeScope },
+        });
+      }
+    }
+  }
+  return NextResponse.json({ evaluation: saved, improvementProposal, proposalWarning }, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });
 }
