@@ -61,7 +61,7 @@ export function ResearchWorkbench({ workspaceId }: { workspaceId:string }) {
       <div style={{borderTop:'1px solid var(--border)',marginTop:16,paddingTop:14}}>
         <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
           <button type="button" className="secondary-button" onClick={generateHypotheses} disabled={hypothesisLoading||!provider?.configured}>{hypothesisLoading?'Formulando…':'Gerar hipóteses testáveis'}</button>
-          <small style={{color:'var(--muted)'}}>O Krypton registra até 5 propostas; nenhuma é tratada como fato ou testada automaticamente.</small>
+          <small style={{color:'var(--muted)'}}>{provider?.configured ? 'O Krypton registra até 5 propostas; nenhuma é tratada como fato ou testada automaticamente.' : 'No modo gratuito, a pesquisa apresenta evidências recuperadas. A geração de hipóteses por modelo fica desativada para evitar custos.'}</small>
         </div>
         {hypothesisError?<p role="alert" style={{color:'var(--muted)'}}>{hypothesisError}</p>:null}
         {hypotheses.length?<div style={{display:'grid',gap:12,marginTop:14}}>
