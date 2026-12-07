@@ -1,5 +1,7 @@
 'use client';
 
+// Displays only provider-reported token counts; monetary pricing is intentionally not inferred.
+
 import { useEffect, useState } from 'react';
 import { Activity, Coins, Gauge, MessageSquareText } from 'lucide-react';
 
