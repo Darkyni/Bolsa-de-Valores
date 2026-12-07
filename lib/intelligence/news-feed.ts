@@ -18,5 +18,15 @@ export function parseFeed(xml:string,feedUrl:string):FeedItem[]{
   return blocks.slice(0,40).flatMap(block=>{const title=getTag(block,['title']);let link=getTag(block,['link']);link=block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/i)?.[1]||link;if(!title||!link)return [];
     try{const resolved=new URL(link,base);if(resolved.protocol!=='https:'||resolved.username||resolved.password)return [];const raw=getTag(block,['pubDate','published','updated','date']);const d=raw?new Date(raw):null;return [{title,url:resolved.toString().slice(0,2048),description:getTag(block,['description','summary','content']),author:getTag(block,['author','creator']),publishedAt:d&&!Number.isNaN(d.getTime())?d.toISOString():null}];}catch{return [];}});
 }
+export function detectNewsLanguage(title: string, description: string | null): string {
+  const text = (' ' + (title + ' ' + (description || '')).toLocaleLowerCase('pt-BR') + ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const vocab: Record<string, string[]> = {
+    en: [' the ', ' and ', ' with ', ' says ', ' government ', ' world ', ' market ', ' research '],
+    pt: [' de ', ' para ', ' com ', ' governo ', ' mercado ', ' pesquisa ', ' brasileiro ', ' economia '],
+    es: [' el ', ' los ', ' para ', ' con ', ' gobierno ', ' mercado ', ' investigacion ', ' economia '],
+  };
+  const scores = Object.entries(vocab).map(([language, words]) => ({ language, score: words.filter(word => text.includes(word)).length })).sort((a,b)=>b.score-a.score);
+  return scores[0]?.score >= 2 && scores[0].score > scores[1].score ? scores[0].language : 'und';
+}
 export function classifyNews(title:string,description:string|null):string[]{const t=(title+' '+(description||'')).toLocaleLowerCase('pt-BR');const rules:Array<[string,string[]]>=[['economia',['economia','inflação','juros','banco central','mercado','bolsa','ações','dólar']],['tecnologia',['tecnologia','inteligência artificial','software','chip','semicondutor','cibersegurança']],['politica',['governo','presidente','congresso','eleição','ministro','parlamento']],['geopolitica',['guerra','sanção','diplomacia','otan','conflito','geopolítica']],['ciencia',['pesquisa','cientistas','estudo','universidade','descoberta','ciência']],['energia_meio_ambiente',['energia','petróleo','clima','ambiental','emissões','renovável']]];const matches=rules.filter(([,terms])=>terms.some(x=>t.includes(x))).map(([c])=>c);return matches.length?matches:['geral'];}
 export function newsContentHash(url:string):string{return createHash('sha256').update(url.trim().toLowerCase()).digest('hex');}
