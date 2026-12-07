@@ -374,7 +374,7 @@ export function EquitiesExperience() {
           {selected && detailTab === 'dividends' && <DividendPanel symbol={selected.symbol} assetClass="equity" price={displayedPrice}/>}
           {selected && detailTab === 'fundamentals' && <AssetKnowledgePanel assetClass="equity" symbol={selected.symbol} name={selected.name} sector={selected.sector} classification={selected.subsector}/>}
           {selected && detailTab === 'intelligence' && <AssetNewsPanel assetName={selected.symbol + " " + selected.name} assetSymbol={selected.symbol} assetType="Ação" institutionName={selected.name}/>}
-          {selected && detailTab === 'analysis' && <QuantitativeAnalysisPanel symbol={selected.symbol} assetClass="equity" currency="BRL" currentPrice={displayedPrice}/>}
+          {selected && detailTab === 'analysis' && <QuantitativeAnalysisPanel symbol={selected.symbol} assetClass="equity" currency="BRL"/>}
           <div className="equities-data-note"><Activity size={15}/><p>Dados para acompanhamento, não para execução de ordens. A lista mostra o último fechamento publicado; a consulta individual pode ter atraso do provedor. Confirme fonte e horário antes de tomar decisões.</p></div>
         </div></DetailDrawer>
       </section>
