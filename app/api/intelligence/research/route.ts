@@ -54,6 +54,7 @@ export async function POST(req: NextRequest) {
     let answer = '';
     let status: 'succeeded' | 'partial' = 'partial';
     let model: string | null = null;
+    let usage: { promptTokens: number | null; completionTokens: number | null; totalTokens: number | null } | null = null;
     const limitations: string[] = [];
     if (memoryResult.error) limitations.push('Falha na recuperação da memória.');
     if (newsResult.error) limitations.push('Falha na recuperação das notícias.');
@@ -66,6 +67,7 @@ export async function POST(req: NextRequest) {
       ], 1600);
       answer = generated.text;
       model = generated.model;
+      usage = generated.usage;
       status = 'succeeded';
     } else {
       limitations.push(provider.configured ? 'Não foram encontradas evidências para gerar uma síntese fundamentada.' : 'Nenhum modelo de linguagem foi configurado. A recuperação textual continua disponível; síntese generativa está desativada.');
@@ -78,7 +80,7 @@ export async function POST(req: NextRequest) {
     if (provider.configured && sources.length && citedIds.length === 0) limitations.push('A resposta não apresentou citações explícitas às evidências recuperadas.');
     if (invalidCitations.length || (provider.configured && sources.length && citedIds.length === 0)) status = 'partial';
     const citationAudit = { citedIds, invalidCitations, availableIds: [...allowedIds] };
-    const findings = [{ kind: 'research_result', answer, model, evidence_count: sources.length, evidence: sources, citationAudit, generated_at: new Date().toISOString() }];
+    const findings = [{ kind: 'research_result', answer, model, usage, evidence_count: sources.length, evidence: sources, citationAudit, generated_at: new Date().toISOString() }];
     const completedAt = new Date().toISOString();
     const { error: updateError } = await db.from('krypton_ai_research_runs').update({
       status, source_manifest: sources.map((source) => ({ id: source.id, type: source.type, title: source.title, url: 'url' in source ? source.url : null, publisher: 'publisher' in source ? source.publisher : null, verification: source.verification, date: source.date, refs: 'refs' in source ? source.refs : null })),
@@ -88,7 +90,7 @@ export async function POST(req: NextRequest) {
     await db.from('krypton_ai_audit_events').insert({
       workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
       event_type: 'research.completed', entity_type: 'research_run', entity_id: run.id,
-      details: { status, evidenceCount: sources.length, model, limitations },
+      details: { status, evidenceCount: sources.length, model, usage, limitations },
     });
     return NextResponse.json({ researchId: run.id, status, answer, evidence: sources, limitations, model }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
