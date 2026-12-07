@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
           workspace_id: source.workspace_id, owner_user_id: source.owner_user_id,
           source_record_id: article.id, memory_type: 'source_note',
           title: String(article.title).slice(0, 240),
-          content: [article.title, article.description || ''].filter(Boolean).join('\\n\\n').slice(0, 50000),
+          content: [article.title, article.description || ''].filter(Boolean).join('\n\n').slice(0, 50000),
           source_refs: [{ type: 'news_article', article_id: article.id, url: article.url, publisher: article.publisher, published_at: article.published_at }],
           tags: [...new Set([...(Array.isArray(article.categories) ? article.categories : []), 'news'])],
           verification_status: 'unverified',
