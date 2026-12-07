@@ -60,7 +60,9 @@ async function fetchYahooSeries(symbol: string, range: '5y' | '1y' | '3mo', b3Li
   }));
   const points = normalizeHistorySeries(raw);
   if (points.length < 20) throw new Error('Histórico Yahoo insuficiente após validação para ' + symbol + '.');
-  return { points, currency: unit.currency ?? 'USD', timezone: result.meta?.exchangeTimezoneName ?? 'UTC' };
+  const hasCompleteAdjustedClose = points.every(point => point.adjustedClose !== null);
+  const consistentPoints = points.map(point => ({ ...point, adjustedClose: hasCompleteAdjustedClose ? point.adjustedClose : point.close }));
+  return { points: consistentPoints, currency: unit.currency ?? 'USD', timezone: result.meta?.exchangeTimezoneName ?? 'UTC', priceBasis: hasCompleteAdjustedClose ? 'adjusted_close' : 'close' };
 }
 
 async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Promise<Series> {
@@ -100,11 +102,13 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
     });
     const points = normalizeHistorySeries(raw);
     if (points.length >= 20) {
+      const hasCompleteAdjustedClose = points.every(point => point.adjustedClose !== null);
       return {
-        points: points.map(point => ({ date: point.time.slice(0,10), close: point.adjustedClose ?? point.close })),
+        points: points.map(point => ({ date: point.time.slice(0,10), close: hasCompleteAdjustedClose ? point.adjustedClose! : point.close })),
         currency: 'BRL', source: 'brapi.dev',
         sourceUrl: assetClass === 'fii' ? 'https://brapi.dev/docs/fiis/historico' : 'https://brapi.dev/docs/acoes/historico',
-        methodology: 'Série histórica diária da brapi.dev em BRL. Usa fechamento ajustado quando fornecido pela fonte; observações duplicadas ou inconsistentes são descartadas.',
+        methodology: 'Série histórica diária da brapi.dev em BRL. ' + (hasCompleteAdjustedClose ? 'Usa fechamento ajustado em todas as observações.' : 'A fonte não forneceu fechamento ajustado completo; usa fechamento bruto em toda a série.') + ' Observações duplicadas ou inconsistentes são descartadas.',
+        priceBasis: hasCompleteAdjustedClose ? 'adjusted_close' : 'close',
       };
     }
     brapiError = 'brapi.dev não retornou pelo menos 20 observações válidas.';
@@ -117,7 +121,8 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
     currency: fallback.currency,
     source: 'Yahoo Finance Chart · fonte alternativa',
     sourceUrl: 'https://finance.yahoo.com/',
-    methodology: 'Histórico diário obtido pelo endpoint público não oficial do Yahoo Finance após indisponibilidade da brapi.dev (' + brapiError + '). Usa fechamento ajustado quando disponível; a cotação pode atrasar e não é feed oficial da B3.',
+    methodology: 'Histórico diário obtido pelo endpoint público não oficial do Yahoo Finance após indisponibilidade da brapi.dev (' + brapiError + '). ' + (fallback.priceBasis === 'adjusted_close' ? 'Usa fechamento ajustado em toda a série.' : 'Usa fechamento bruto em toda a série porque o ajuste completo não estava disponível.') + ' A cotação pode atrasar e não é feed oficial da B3.',
+    priceBasis: fallback.priceBasis,
   };
 }
 
@@ -154,7 +159,8 @@ async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchY
     let fxCursor=0; let latestFx: typeof yahooFx.rates[number] | null=null;
     const converted=native.map(point=>{
       while(fxCursor<yahooFx.rates.length&&yahooFx.rates[fxCursor].date<=point.date)latestFx=yahooFx.rates[fxCursor++];
-      const ageDays = latestFx ? (Date.parse(point.date + 'T00:00:00Z') - Date.parse(latestFx.date + 'T00:00:00Z')) / 86400000 : Infinity;\n      return latestFx && ageDays >= 0 && ageDays <= 7 ? {date:point.date,close:point.close*latestFx.rate}:null;
+      const ageDays = latestFx ? (Date.parse(point.date + 'T00:00:00Z') - Date.parse(latestFx.date + 'T00:00:00Z')) / 86400000 : Infinity;
+      return latestFx && ageDays >= 0 && ageDays <= 7 ? {date:point.date,close:point.close*latestFx.rate}:null;
     });
     if(converted.every((point):point is {date:string;close:number}=>point!==null)) return {points:converted,currency:'BRL',fxNote:'Fechamentos ajustados convertidos para BRL com série histórica diária '+base+'/BRL do Yahoo Finance. Câmbio indicativo, não executável.'};
   }
@@ -188,7 +194,8 @@ async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchY
     let latest: typeof rates[number] | null=null;
     const converted = native.map(point=>{
       while(rateCursor<rates.length&&rates[rateCursor].date<=point.date) latest=rates[rateCursor++];
-      const ageDays = latest ? (Date.parse(point.date + 'T00:00:00Z') - Date.parse(latest.date + 'T00:00:00Z')) / 86400000 : Infinity;\n      return latest && ageDays >= 0 && ageDays <= 7 ? {date:point.date,close:point.close*latest.rate} : null;
+      const ageDays = latest ? (Date.parse(point.date + 'T00:00:00Z') - Date.parse(latest.date + 'T00:00:00Z')) / 86400000 : Infinity;
+      return latest && ageDays >= 0 && ageDays <= 7 ? {date:point.date,close:point.close*latest.rate} : null;
     });
     if (converted.every((point):point is {date:string;close:number}=>point!==null)) {
       return {points:converted,currency:'BRL',fxNote:'Fechamentos ajustados convertidos para BRL com taxas históricas diárias do Frankfurter em blocos de até 330 dias (último dia útil anterior quando necessário). Não representa câmbio executável.'};
@@ -210,20 +217,20 @@ export async function GET(request: NextRequest) {
     let source: string;
     let sourceUrl: string;
     let methodology: string;
+    let priceBasis: 'adjusted_close' | 'close';
     if (assetClass === 'global') {
-      const [series, yahooFx] = await Promise.all([
-        fetchYahooSeries(symbol,'5y'),
-        requestedCurrency && requestedCurrency !== 'BRL' ? fetchYahooFxSeries(normalizeProviderCurrency(requestedCurrency).currency ?? requestedCurrency).catch(() => null) : Promise.resolve(null),
-      ]);
+      const series = await fetchYahooSeries(symbol,'5y');
+      const yahooFx = series.currency !== 'BRL' ? await fetchYahooFxSeries(series.currency).catch(() => null) : null;
       const converted = await convertGlobalSeriesToBrl(series,yahooFx);
       points = converted.points;
       currency = converted.currency;
+      priceBasis = series.priceBasis;
       source = 'Yahoo Finance Chart';
       sourceUrl = 'https://finance.yahoo.com/';
-      methodology = 'Série diária normalizada de uma única fonte. ' + converted.fxNote + ' Usa fechamento ajustado quando disponível; lacunas de negociação não são preenchidas.';
+      methodology = 'Série diária normalizada de uma única fonte. ' + converted.fxNote + ' ' + (priceBasis === 'adjusted_close' ? 'Usa fechamento ajustado em toda a série.' : 'Usa fechamento bruto em toda a série; eventos corporativos podem afetar os retornos.') + ' Lacunas de negociação não são preenchidas.';
     } else {
       const series = await fetchBrazilSeries(symbol,assetClass as 'equity'|'fii');
-      points = series.points; currency=series.currency; source=series.source; sourceUrl=series.sourceUrl; methodology=series.methodology;
+      points = series.points; currency=series.currency; source=series.source; sourceUrl=series.sourceUrl; methodology=series.methodology; priceBasis=series.priceBasis;
     }
     if (points.length < 20) {
       return NextResponse.json({status:'insufficient_data',symbol,message:'São necessárias pelo menos 20 observações válidas; a fonte retornou apenas '+points.length+'.',analysis:null},{headers:{'Cache-Control':'public, s-maxage=300, stale-while-revalidate=600'}});
