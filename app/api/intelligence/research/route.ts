@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
       answer = buildFreeEvidenceAnswer(objective, sources);
     }
     const allowedIds = new Set(sources.map(source => source.id));
-    const citedIds = [...new Set(Array.from(answer.matchAll(/\[([MN]\d+)\]/g), match => match[1]))];
+    const citedIds = [...new Set(Array.from(answer.matchAll(/\[([MNW]\d+)\]/g), match => match[1]))];
     const invalidCitations = citedIds.filter(id => !allowedIds.has(id));
     if (invalidCitations.length) limitations.push('A resposta contém identificadores de evidência inexistentes; as citações precisam de revisão.');
     if (provider.configured && sources.length && citedIds.length === 0) limitations.push('A resposta não apresentou citações explícitas às evidências recuperadas.');
