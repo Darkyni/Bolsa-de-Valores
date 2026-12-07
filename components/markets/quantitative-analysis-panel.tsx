@@ -28,7 +28,7 @@ export function QuantitativeAnalysisPanel({symbol,assetClass='global',currency='
       .catch(error=>{if(active)setMessage(error instanceof Error?error.message:'Não foi possível calcular a análise.');})
       .finally(()=>{if(active)setLoading(false);});
     return()=>{active=false;};
-  },[symbol,assetClass,refresh]);
+  },[symbol,assetClass,currency,refresh]);
   const card=(label:string,value:string,detail?:string)=><article className="quant-analysis-metric" key={label}><span>{label}</span><strong>{value}</strong>{detail&&<small>{detail}</small>}</article>;
   const a=analysis;
   const displayCurrency=a?.analysisCurrency??currency;
