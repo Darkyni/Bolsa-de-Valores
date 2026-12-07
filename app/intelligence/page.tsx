@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { BrainCircuit, Database, FlaskConical, Lightbulb, SearchCheck, ShieldCheck } from 'lucide-react';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { IntelligenceWorkspaceSetup } from '@/components/intelligence/intelligence-workspace-setup';
@@ -102,12 +103,18 @@ export default async function IntelligencePage() {
               <li>Dados privados por usuário, protegidos por Row Level Security.</li>
               <li>Avaliações e trilha de auditoria sem edição ou exclusão pelo cliente autenticado.</li>
               <li>Melhorias ficam pendentes de revisão humana; não há publicação autônoma.</li>
-              <li>Nenhum modelo ou provedor foi ativado nesta etapa; não há respostas geradas ou aprendizado automático em produção.</li>
+              <li>A ingestão de feeds RSS/Atom está implementada; análise generativa, verificação cruzada e aprendizado por experimentos ainda dependem das próximas etapas.</li>
             </ul>
           </section>
         </>
       )}
 
+      <section className="panel" style={{ padding: 20, marginTop: 24, marginBottom: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+          <div><span className="eyebrow">WORLD INTELLIGENCE</span><h2 style={{ margin: '6px 0' }}>Monitoramento de notícias</h2><p style={{ color: 'var(--muted)', margin: 0 }}>Cadastre fontes abertas, acompanhe coletas e consulte publicações arquivadas.</p></div>
+          <Link href="/intelligence/news" className="primary-button" style={{ textDecoration: 'none', padding: '10px 16px' }}>Abrir monitor de notícias</Link>
+        </div>
+      </section>
       <section style={{ marginTop: 24 }}>
         <div className="page-heading"><div><span className="eyebrow">ARQUITETURA MODULAR</span><h2>Componentes do núcleo</h2><p>Fundação de dados implementada; os motores serão conectados em etapas verificáveis.</p></div></div>
         <div className="intelligence-metrics-grid">
