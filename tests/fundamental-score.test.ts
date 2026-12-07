@@ -75,7 +75,8 @@ describe('class-specific fundamental score', () => {
     expect(fii.score).toBeNull();
     expect(fii.coveragePct).toBe(15);
   });
-\n  it('ignores non-finite inputs instead of scoring them', () => {
+
+  it('ignores non-finite inputs instead of scoring them', () => {
     const result = calculateFundamentalScore({
       assetClass: 'equity',
       metrics: {
