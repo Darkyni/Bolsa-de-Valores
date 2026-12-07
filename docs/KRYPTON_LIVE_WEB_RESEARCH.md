@@ -29,6 +29,19 @@ A tela de notícias de ativos continua consultando Yahoo Finance RSS e Google No
 
 A pesquisa não treina nem altera os pesos do modelo. Ela constrói uma memória documental pesquisável no Supabase existente: artigos com URL canônica, publisher, descrição, data, hash e categorias, ligados a notas de memória por source_record_id. Consultas futuras podem recuperar esses registros por busca textual Postgres.
 
+## Modelo generativo Gemini (opcional)
+
+A integração nativa usa a Gemini Interactions API via REST, sem adicionar dependência de SDK:
+- Defina `KRYPTON_LLM_PROVIDER=gemini`.
+- Defina `GEMINI_API_KEY` como variável **Sensitive/Encrypted** no servidor Vercel, nunca no navegador.
+- Opcionalmente defina `KRYPTON_LLM_MODEL=gemini-3.8-flash`; esse é o padrão do adaptador.
+- Não defina `KRYPTON_LLM_ENABLED` nem `KRYPTON_LLM_BASE_URL` para selecionar Gemini; essas variáveis pertencem ao adaptador OpenAI-compatible legado.
+- O adaptador envia a pergunta atual e as evidências recuperadas no turno atual. Não envia o histórico privado de mensagens anteriores para o Gemini.
+- Cada chamada define `store: false`; o Krypton não usa o armazenamento de interações do Google. A memória documental continua no Supabase do Krypton.
+- O uso gratuito tem limites e disponibilidade de modelos sujeitos à conta/região. O Google informa que conteúdo do nível gratuito pode ser usado para melhorar seus produtos. Verifique os termos e limites atuais antes de habilitar: https://ai.google.dev/gemini-api/docs/pricing.
+
+Para obter a chave: https://aistudio.google.com/app/apikey. Configure-a diretamente em Vercel > Project Settings > Environment Variables para Production e Preview. Não a envie por chat, commit, issue ou variável pública `NEXT_PUBLIC_*`.
+
 ## Operação gratuita
 
 - Nenhuma API paga de busca é usada.
