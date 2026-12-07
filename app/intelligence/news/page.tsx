@@ -45,7 +45,7 @@ export default async function KryptonNewsPage(){
     <section className="panel" style={{padding:20,marginBottom:20}}>
       <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:14}}><RadioTower size={20}/><h2 style={{margin:0}}>Adicionar fontes abertas</h2></div>
       <NewsSourceForm workspaceId={workspace.id}/>
-      <p style={{color:'var(--muted)',fontSize:13,marginBottom:0}}>Nesta versão, a lista de feeds permitidos é intencionalmente restrita para reduzir risco de SSRF. A coleta é agendada via GitHub Actions e depende da configuração dos secrets descritos na documentação.</p>
+      <p style={{color:'var(--muted)',fontSize:13,marginBottom:0}}>A coleta automática gratuita é diária e processa até cinco fontes elegíveis. Você também pode usar “Coletar agora” em cada fonte. A lista de feeds permitidos é restrita para reduzir risco de SSRF.</p>
     </section>
     <section className="panel" style={{padding:20,marginBottom:20}}>
       <h2>Fontes monitoradas</h2>
