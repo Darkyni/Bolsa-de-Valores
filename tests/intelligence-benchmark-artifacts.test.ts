@@ -3,6 +3,7 @@ import {
   hashBenchmarkObservations,
   hashDatasetManifest,
   normalizeBenchmarkObservations,
+  verifyBenchmarkScoreArtifact,
 } from '../lib/intelligence/benchmark-artifacts';
 
 describe('Krypton benchmark artifact integrity', () => {
@@ -34,6 +35,19 @@ describe('Krypton benchmark artifact integrity', () => {
       { caseId: 'case-1', baselineScore: 0.7, candidateScore: 0.8 },
     ];
     expect(hashBenchmarkObservations(rows)).toBe(hashBenchmarkObservations([...rows].reverse()));
+  });
+
+  it('verifies score runs against the preregistered dataset and exact observations', () => {
+    const observations = [{ caseId: 'case-1', baselineScore: 0.7, candidateScore: 0.8 }];
+    const artifact = {
+      task_id: 'research_citation_compliance_v1',
+      dataset_manifest_sha256: 'manifest-hash',
+      observations_sha256: hashBenchmarkObservations(observations),
+      observations,
+    };
+    expect(verifyBenchmarkScoreArtifact(artifact, { taskId: 'research_citation_compliance_v1', datasetManifestSha256: 'manifest-hash', observations })).toBe(true);
+    expect(verifyBenchmarkScoreArtifact(artifact, { taskId: 'research_citation_compliance_v1', datasetManifestSha256: 'other-manifest', observations })).toBe(false);
+    expect(verifyBenchmarkScoreArtifact(artifact, { taskId: 'research_citation_compliance_v1', datasetManifestSha256: 'manifest-hash', observations: [{ ...observations[0], candidateScore: 0.9 }] })).toBe(false);
   });
 
   it('changes the artifact hash when a score changes', () => {
