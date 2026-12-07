@@ -14,12 +14,14 @@ export default async function KryptonNewsPage(){
   const {data:workspaces}=await db.from('krypton_ai_workspaces').select('id,name').eq('owner_user_id',user.id).order('created_at',{ascending:true}).limit(1);
   const workspace=workspaces?.[0];
   if(!workspace)return <main className="content"><Link href="/intelligence">← Voltar à inteligência</Link><h1>World Intelligence</h1><p>Crie primeiro seu espaço de inteligência.</p></main>;
-  const [{data:sources,error:sourceError},{data:articles,error:articleError},{count:total},{count:processed},{count:pending},{count:failed},{data:runs,error:runError}] = await Promise.all([
+  const [{data:sources,error:sourceError},{data:articles,error:articleError},{count:total},{count:processed},{count:pending},{count:analyzed},{count:analysisPending},{count:failed},{data:runs,error:runError}] = await Promise.all([
     db.from('krypton_ai_news_sources').select('id,name,feed_url,enabled,last_fetched_at,last_success_at,last_error').eq('workspace_id',workspace.id).eq('owner_user_id',user.id).order('created_at',{ascending:false}),
-    db.from('krypton_ai_news_articles').select('id,title,url,publisher,description,categories,published_at,fetched_at,verification_status,processing_status').eq('workspace_id',workspace.id).eq('owner_user_id',user.id).order('published_at',{ascending:false,nullsFirst:false}).limit(40),
+    db.from('krypton_ai_news_articles').select('id,title,url,publisher,description,categories,published_at,fetched_at,verification_status,processing_status,analysis_status,ai_summary,claim_analysis,entities,language,model_name,analyzed_at').eq('workspace_id',workspace.id).eq('owner_user_id',user.id).order('published_at',{ascending:false,nullsFirst:false}).limit(40),
     db.from('krypton_ai_news_articles').select('id',{count:'exact',head:true}).eq('workspace_id',workspace.id).eq('owner_user_id',user.id),
     db.from('krypton_ai_news_articles').select('id',{count:'exact',head:true}).eq('workspace_id',workspace.id).eq('owner_user_id',user.id).eq('processing_status','indexed'),
     db.from('krypton_ai_news_articles').select('id',{count:'exact',head:true}).eq('workspace_id',workspace.id).eq('owner_user_id',user.id).eq('processing_status','pending'),
+    db.from('krypton_ai_news_articles').select('id',{count:'exact',head:true}).eq('workspace_id',workspace.id).eq('owner_user_id',user.id).eq('analysis_status','analyzed'),
+    db.from('krypton_ai_news_articles').select('id',{count:'exact',head:true}).eq('workspace_id',workspace.id).eq('owner_user_id',user.id).eq('analysis_status','pending'),
     db.from('krypton_ai_news_ingest_runs').select('id',{count:'exact',head:true}).eq('workspace_id',workspace.id).eq('owner_user_id',user.id).eq('status','failed'),
     db.from('krypton_ai_news_ingest_runs').select('id,status,fetched_count,inserted_count,error_count,started_at,completed_at').eq('workspace_id',workspace.id).eq('owner_user_id',user.id).order('started_at',{ascending:false}).limit(8),
   ]);
@@ -32,7 +34,9 @@ export default async function KryptonNewsPage(){
         ['FONTES ATIVAS',sources?.filter(s=>s.enabled).length||0],
         ['PUBLICAÇÕES ARQUIVADAS',total||0],
         ['INDEXADAS NA MEMÓRIA',processed||0],
-        ['PENDENTES',pending||0],
+        ['PENDENTES DE INDEXAÇÃO',pending||0],
+        ['ANALISADAS POR IA',analyzed||0],
+        ['PENDENTES DE ANÁLISE',analysisPending||0],
         ['FALHAS DE COLETA',failed||0],
       ].map(([label,value])=><article className="panel" key={String(label)} style={{padding:18}}><span className="eyebrow">{label}</span><strong style={{display:'block',fontSize:28,margin:'8px 0'}}>{value}</strong></article>)}
     </section>
@@ -52,7 +56,7 @@ export default async function KryptonNewsPage(){
     </section>
     <section className="panel" style={{padding:20}}>
       <h2>Publicações coletadas</h2>
-      {articleError?<p role="alert">{articleError.message}</p>:!articles?.length?<p style={{color:'var(--muted)'}}>Ainda não há publicações. Cadastre uma fonte e aguarde a próxima execução do coletor.</p>:<div style={{display:'grid',gap:16}}>{articles.map(article=><article key={article.id} style={{borderTop:'1px solid var(--border)',paddingTop:14}}><div style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}><small style={{color:'var(--muted)'}}>{article.publisher||'Fonte aberta'} · {article.published_at?new Date(article.published_at).toLocaleString('pt-BR'):'Data não informada'}</small><small>{article.verification_status==='unverified'?'Não verificada':article.verification_status} · {article.processing_status==='indexed'?'Na memória':article.processing_status==='failed'?'Falha ao indexar':'Pendente'}</small></div><h3 style={{margin:'8px 0'}}><a href={article.url} target="_blank" rel="noreferrer" style={{color:'inherit',textDecoration:'none'}}>{article.title}</a></h3>{article.description?<p style={{color:'var(--muted)',margin:'0 0 8px'}}>{article.description}</p>:null}<small>{article.categories?.join(' · ')||'geral'}</small></article>)}</div>}
+      {articleError?<p role="alert">{articleError.message}</p>:!articles?.length?<p style={{color:'var(--muted)'}}>Ainda não há publicações. Cadastre uma fonte e aguarde a próxima execução do coletor.</p>:<div style={{display:'grid',gap:16}}>{articles.map(article=><article key={article.id} style={{borderTop:'1px solid var(--border)',paddingTop:14}}><div style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}><small style={{color:'var(--muted)'}}>{article.publisher||'Fonte aberta'} · {article.published_at?new Date(article.published_at).toLocaleString('pt-BR'):'Data não informada'}</small><small>{article.verification_status==='unverified'?'Não verificada':article.verification_status} · {article.processing_status==='indexed'?'Na memória':article.processing_status==='failed'?'Falha ao indexar':'Pendente'} · {article.analysis_status==='analyzed'?'Análise IA concluída':article.analysis_status==='failed'?'Análise IA falhou':'Aguardando análise IA'}</small></div><h3 style={{margin:'8px 0'}}><a href={article.url} target="_blank" rel="noreferrer" style={{color:'inherit',textDecoration:'none'}}>{article.title}</a></h3>{article.description?<p style={{color:'var(--muted)',margin:'0 0 8px'}}>{article.description}</p>:null}{article.ai_summary?<p style={{margin:'8px 0',lineHeight:1.5}}><strong>Resumo IA:</strong> {article.ai_summary}</p>:null}{Array.isArray(article.entities)&&article.entities.length?<small>Entidades: {article.entities.map((entity:{name?:string})=>entity.name).filter(Boolean).join(' · ')}</small>:null}<small style={{display:'block',marginTop:6}}>{article.categories?.join(' · ')||'geral'} · Idioma: {article.language||'und'}</small></article>)}</div>}
     </section>
   </main>;
 }
