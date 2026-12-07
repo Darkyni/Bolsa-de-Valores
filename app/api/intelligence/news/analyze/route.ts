@@ -38,6 +38,10 @@ export async function POST(req: NextRequest) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return NextResponse.json({ message: 'Configure as credenciais server-side do Supabase.' }, { status: 503 });
   const db = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+  const dailyCutoff = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
+  const { count: dailyAnalyzed, error: dailyError } = await db.from('krypton_ai_news_articles').select('id', { count: 'exact', head: true }).eq('analysis_status', 'analyzed').gte('analyzed_at', dailyCutoff);
+  if (dailyError) return NextResponse.json({ message: 'Falha ao verificar o limite diário de análise.' }, { status: 500 });
+  if ((dailyAnalyzed || 0) >= 48) return NextResponse.json({ status: 'daily_limit_reached', processed: 0 });
   const { data: article, error } = await db.from('krypton_ai_news_articles')
     .select('id,workspace_id,owner_user_id,title,publisher,author,url,description,published_at,language')
     .eq('analysis_status', 'pending').order('fetched_at', { ascending: true }).limit(1).maybeSingle();
