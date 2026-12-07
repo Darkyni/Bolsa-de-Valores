@@ -33,7 +33,15 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
   if (observations.length !== body.observations.length) return NextResponse.json({ message: 'Formato inválido nas observações.' }, { status: 400 });
   const protocol = experiment.protocol as { metric?: { name?: string }; minimum_sample_size?: number; baseline?: { version?: string }; candidate?: { version?: string } };
   const evaluation = evaluatePairedBenchmark(observations, { minimumSampleSize: protocol.minimum_sample_size ?? 30 });
-  if (evaluation.sampleSize < 2) return NextResponse.json({ message: 'São necessárias pelo menos duas observações válidas e distintas.' }, { status: 422 });
+  if (evaluation.sampleSize < (protocol.minimum_sample_size ?? 30)) return NextResponse.json({ message: `Amostra insuficiente: envie pelo menos ${protocol.minimum_sample_size ?? 30} observações válidas e distintas. Nenhum resultado foi gravado.` }, { status: 422 });
+
+  const now = new Date().toISOString();
+  const { data: claimed, error: claimError } = await db.from('krypton_ai_experiments')
+    .update({ status: 'running', started_at: now, updated_at: now })
+    .eq('id', experimentId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id).eq('status', 'planned')
+    .select('id').maybeSingle();
+  if (claimError) return NextResponse.json({ message: 'Falha ao reservar o experimento para avaliação.' }, { status: 500 });
+  if (!claimed) return NextResponse.json({ message: 'Este experimento já foi enviado para avaliação.' }, { status: 409 });
 
   const passed = evaluation.decision === 'candidate_better';
   const findings = {
@@ -55,9 +63,12 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
     metric_value: evaluation.meanCandidate, baseline_value: evaluation.meanBaseline,
     sample_size: evaluation.sampleSize, passed, findings, limitations: evaluation.limitations,
   }).select('id,evaluator_version,metric_name,metric_value,baseline_value,sample_size,passed,findings,evaluated_at').single();
-  if (saveError || !saved) return NextResponse.json({ message: 'Não foi possível salvar a avaliação.' }, { status: 500 });
+  if (saveError || !saved) {
+    await db.from('krypton_ai_experiments').update({ status: 'planned', started_at: null, updated_at: new Date().toISOString() })
+      .eq('id', experimentId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id).eq('status', 'running');
+    return NextResponse.json({ message: 'Não foi possível salvar a avaliação.' }, { status: 500 });
+  }
 
-  const now = new Date().toISOString();
   await db.from('krypton_ai_experiments').update({ status: 'completed', started_at: now, completed_at: now, updated_at: now })
     .eq('id', experimentId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id);
   if (experiment.hypothesis_id) {
