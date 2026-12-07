@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { buildFreeEvidenceAnswer } from '../lib/intelligence/free-evidence';
 
 describe('Krypton free evidence response', () => {
-  it('does not invent an answer when the private archive has no match', () => {
+  it('does not invent an answer when web search and private memory have no match', () => {
     const answer = buildFreeEvidenceAnswer('Qual a notícia de hoje?', []);
-    expect(answer).toContain('Não encontrei notícias ou registros arquivados');
-    expect(answer).toContain('Não consultei a internet em tempo real');
+    expect(answer).toContain('Não encontrei resultados utilizáveis nas fontes abertas');
+    expect(answer).toContain('Pesquisa em tempo real realizada');
     expect(answer).not.toContain('[N1]');
   });
 
