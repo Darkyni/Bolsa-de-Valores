@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { generateKryptonText, getKryptonProviderStatus } from '@/lib/intelligence/provider';
 import { buildFreeEvidenceAnswer } from '@/lib/intelligence/free-evidence';
+import { searchPublicWeb } from '@/lib/intelligence/public-web-search';
 
 export const dynamic = 'force-dynamic';
 
@@ -100,18 +101,24 @@ export async function POST(req: NextRequest) {
     return [{ role: 'user' as const, content: userText }, ...(assistantText ? [{ role: 'assistant' as const, content: assistantText }] : [])];
   }).reverse().slice(-8);
 
-  const [memoryResult, newsResult] = await Promise.all([
+  // A internet pública é a fonte primária. O acervo privado é apenas contexto complementar.
+  const [webResult, memoryResult, newsResult] = await Promise.all([
+    searchPublicWeb(message, 8).then(results => ({ data: results, error: null })).catch(error => ({ data: [], error })),
     db.from('krypton_ai_memory_items').select('id,title,content,source_refs,verification_status,observed_at')
       .eq('workspace_id', workspaceId).eq('owner_user_id', user.id)
-      .textSearch('search_document', message, { config: 'simple', type: 'websearch' }).limit(6),
+      .textSearch('search_document', message, { config: 'simple', type: 'websearch' }).limit(4),
     db.from('krypton_ai_news_articles').select('id,title,url,publisher,description,verification_status,published_at')
       .eq('workspace_id', workspaceId).eq('owner_user_id', user.id)
       .textSearch('search_document', message, { config: 'simple', type: 'websearch' })
-      .order('published_at', { ascending: false, nullsFirst: false }).limit(6),
+      .order('published_at', { ascending: false, nullsFirst: false }).limit(4),
   ]);
   const memory = memoryResult.data || [];
   const news = newsResult.data || [];
   const evidence = [
+    ...webResult.data.map(item => ({
+      id: item.id, type: 'web', title: item.title, url: item.url, publisher: item.publisher,
+      verification: item.verification, date: item.publishedAt, excerpt: item.excerpt,
+    })),
     ...memory.map((item, index) => ({
       id: `M${index + 1}`, type: 'memory', title: item.title, verification: item.verification_status,
       date: item.observed_at, refs: item.source_refs, excerpt: item.content.slice(0, 1200),
@@ -125,7 +132,7 @@ export async function POST(req: NextRequest) {
   const { data: run, error: insertError } = await db.from('krypton_ai_research_runs').insert({
     workspace_id: workspaceId, owner_user_id: user.id, objective: message, status: 'running',
     started_at: runStarted,
-    query_plan: { strategy: 'krypton_conversation_rag_v1', retrieved_memory: memory.length, retrieved_news: news.length },
+    query_plan: { strategy: 'public_web_first_plus_private_context_v1', retrieved_web: webResult.data.length, retrieved_memory: memory.length, retrieved_news: news.length },
   }).select('id').single();
   if (insertError || !run) return NextResponse.json({ message: 'Não foi possível iniciar a conversa.' }, { status: 500 });
 
@@ -152,13 +159,15 @@ export async function POST(req: NextRequest) {
     };
 
     const allowedIds = new Set(evidence.map((item) => item.id));
-    const citedIds = [...new Set(Array.from(generated.text.matchAll(/\[([MN]\d+)\]/g), (match) => match[1]))];
+    const citedIds = [...new Set(Array.from(generated.text.matchAll(/\[([EWMN]\d+)\]/g), (match) => match[1]))];
     const invalidCitations = citedIds.filter((id) => !allowedIds.has(id));
     const limitations: string[] = [];
     if (memoryResult.error) limitations.push('A recuperação da memória apresentou uma falha.');
-    if (newsResult.error) limitations.push('A recuperação de notícias apresentou uma falha.');
-    if (!evidence.length) limitations.push('Nenhuma evidência correspondente foi encontrada no acervo privado.');
-    if (!provider.configured) limitations.push('Modo gratuito sem modelo generativo: resposta montada por recuperação textual das fontes arquivadas, sem inferência de IA nem consulta à internet em tempo real.');
+    if (newsResult.error) limitations.push('A recuperação de notícias arquivadas apresentou uma falha.');
+    if (webResult.error) limitations.push('A busca pública na internet falhou nesta tentativa.');
+    if (!webResult.data.length) limitations.push('A busca pública não retornou resultados; isso não prova que o assunto não exista.');
+    if (!evidence.length) limitations.push('Nenhuma evidência foi encontrada na internet ou no acervo privado.');
+    if (!provider.configured) limitations.push('Modo gratuito sem modelo generativo: resposta montada com resultados e trechos da busca pública na internet; a síntese é limitada e os links devem ser conferidos na fonte.');
     if (invalidCitations.length) limitations.push('A resposta contém referências que não correspondem às evidências recuperadas.');
     const status = invalidCitations.length ? 'partial' : 'succeeded';
     const completedAt = new Date().toISOString();
@@ -174,7 +183,7 @@ export async function POST(req: NextRequest) {
     const { error: auditError } = await db.from('krypton_ai_audit_events').insert({
       workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
       event_type: 'chat.message_completed', entity_type: 'research_run', entity_id: run.id,
-      details: { model: generated.model, usage: generated.usage, mode: provider.configured ? 'hosted_model' : 'free_evidence', evidence_count: evidence.length, status, limitations },
+      details: { model: generated.model, usage: generated.usage, mode: provider.configured ? 'hosted_model' : 'free_public_web_evidence', evidence_count: evidence.length, web_result_count: webResult.data.length, status, limitations },
     });
     if (auditError) limitations.push('A trilha de auditoria não pôde registrar esta mensagem.');
 

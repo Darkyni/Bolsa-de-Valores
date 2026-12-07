@@ -26,10 +26,10 @@ export function buildFreeEvidenceAnswer(message: string, evidence: readonly Free
   });
 
   return [
-    'Modo gratuito de evidências — esta resposta não foi gerada por um modelo de linguagem.',
+    'Pesquisa pública gratuita — resultados recuperados na internet e contexto privado, sem modelo generativo conectado.',
     `Pergunta recebida: “${message.slice(0, 500)}”`,
-    'Encontrei os seguintes registros no seu acervo. Abaixo estão os trechos recuperados; leia-os como evidências, não como uma conclusão automática:',
+    'Encontrei os seguintes resultados. Os resultados da web são pistas de pesquisa e não foram verificados independentemente; leia os trechos como evidências, não como uma conclusão automática:',
     ...sections,
-    'Limite: a busca consulta apenas notícias e memória já armazenadas no seu espaço privado. Não há pesquisa externa em tempo real, interpretação semântica ou validação independente nesta resposta.',
+    'Limite: o modo gratuito recupera resultados públicos (Google News RSS) e apresenta trechos disponíveis. Sem um modelo generativo, não consegue sintetizar integralmente artigos longos nem validar de forma independente todas as afirmações.',
   ].join('\n\n');
 }
