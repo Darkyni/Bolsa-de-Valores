@@ -15,7 +15,7 @@ export default async function KryptonNewsPage(){
   const workspace=workspaces?.[0];
   if(!workspace)return <main className="content"><Link href="/intelligence">← Voltar à inteligência</Link><h1>World Intelligence</h1><p>Crie primeiro seu espaço de inteligência.</p></main>;
   const [{data:sources,error:sourceError},{data:articles,error:articleError},{count:total},{count:processed},{count:pending},{count:analyzed},{count:analysisPending},{count:failed},{data:runs,error:runError}] = await Promise.all([
-    db.from('krypton_ai_news_sources').select('id,name,feed_url,enabled,last_fetched_at,last_success_at,last_error').eq('workspace_id',workspace.id).eq('owner_user_id',user.id).order('created_at',{ascending:false}),
+    db.from('krypton_ai_news_sources').select('id,name,feed_url,enabled,poll_interval_minutes,last_fetched_at,last_success_at,last_error').eq('workspace_id',workspace.id).eq('owner_user_id',user.id).order('created_at',{ascending:false}),
     db.from('krypton_ai_news_articles').select('id,title,url,publisher,description,categories,published_at,fetched_at,verification_status,processing_status,analysis_status,ai_summary,claim_analysis,entities,language,model_name,analyzed_at').eq('workspace_id',workspace.id).eq('owner_user_id',user.id).order('published_at',{ascending:false,nullsFirst:false}).limit(40),
     db.from('krypton_ai_news_articles').select('id',{count:'exact',head:true}).eq('workspace_id',workspace.id).eq('owner_user_id',user.id),
     db.from('krypton_ai_news_articles').select('id',{count:'exact',head:true}).eq('workspace_id',workspace.id).eq('owner_user_id',user.id).eq('processing_status','indexed'),
@@ -48,7 +48,7 @@ export default async function KryptonNewsPage(){
     </section>
     <section className="panel" style={{padding:20,marginBottom:20}}>
       <h2>Fontes monitoradas</h2>
-      {sourceError?<p role="alert">{sourceError.message}</p>:!sources?.length?<p style={{color:'var(--muted)'}}>Nenhuma fonte cadastrada.</p>:<div style={{display:'grid',gap:12}}>{sources.map(source=><article key={source.id} style={{borderTop:'1px solid var(--border)',paddingTop:12}}><strong>{source.name}</strong><p style={{margin:'4px 0',color:'var(--muted)',fontSize:13,overflowWrap:'anywhere'}}>{source.feed_url}</p><small>{source.enabled?'Ativa':'Pausada'} · Última coleta: {source.last_fetched_at?new Date(source.last_fetched_at).toLocaleString('pt-BR'):'Ainda não coletada'}</small>{source.last_error?<p style={{color:'var(--danger,#d66)',fontSize:13}}>Falha: {source.last_error}</p>:null}</article>)}</div>}
+      {sourceError?<p role="alert">{sourceError.message}</p>:!sources?.length?<p style={{color:'var(--muted)'}}>Nenhuma fonte cadastrada.</p>:<div style={{display:'grid',gap:12}}>{sources.map(source=><article key={source.id} style={{borderTop:'1px solid var(--border)',paddingTop:12}}><strong>{source.name}</strong><p style={{margin:'4px 0',color:'var(--muted)',fontSize:13,overflowWrap:'anywhere'}}>{source.feed_url}</p><small>{source.enabled?'Ativa':'Pausada'} · Intervalo: {source.poll_interval_minutes} min · Última coleta: {source.last_fetched_at?new Date(source.last_fetched_at).toLocaleString('pt-BR'):'Ainda não coletada'}</small>{source.last_error?<p style={{color:'var(--danger,#d66)',fontSize:13}}>Falha: {source.last_error}</p>:null}</article>)}</div>}
     </section>
     <section className="panel" style={{padding:20,marginBottom:20}}>
       <h2>Histórico de coletas</h2>
