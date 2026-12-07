@@ -153,14 +153,14 @@ export function calculateQuantitativeAnalysis(input: {
   const upper = middle !== null && deviation !== null ? middle + 2 * deviation : null;
   const lower = middle !== null && deviation !== null ? middle - 2 * deviation : null;
   const bollingerPosition = last !== null && upper !== null && lower !== null && upper !== lower ? (last - lower) / (upper - lower) : null;
-  const horizons = [{ days: 21, horizon: '1 mês' }, { days: 63, horizon: '3 meses' }, { days: 126, horizon: '6 meses' }, { days: 252, horizon: '1 ano' }, { days: 756, horizon: '3 anos' }, { days: 1260, horizon: '5 anos' }];
+  const horizons = [{ days: 21, horizon: '1 mês', minimumObservations: 30 }, { days: 63, horizon: '3 meses', minimumObservations: 63 }, { days: 126, horizon: '6 meses', minimumObservations: 126 }, { days: 252, horizon: '1 ano', minimumObservations: 252 }, { days: 756, horizon: '3 anos', minimumObservations: 504 }, { days: 1260, horizon: '5 anos', minimumObservations: 756 }];
   const scenarios: QuantitativeAnalysis['scenarios'] = [];
   const simulations = Math.max(1000, Math.min(10000, input.simulations ?? 5000));
   if (last !== null && returns.length >= 30 && dailyVol !== null && arithmeticMean !== null) {
     const random = seededRandom(hash(input.symbol + series.at(-1)?.[0] + prices.length));
     const checkpoints = new Set(horizons.map(item => item.days));
     const paths = new Map<number, number[]>();
-    for (const item of horizons) paths.set(item.days, []);
+    for (const item of horizons) if (prices.length >= item.minimumObservations) paths.set(item.days, []);
     for (let path = 0; path < simulations; path++) {
       let value = last;
       for (let day = 1; day <= 1260; day++) {
@@ -168,10 +168,11 @@ export function calculateQuantitativeAnalysis(input: {
         const u2 = random();
         const normal = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
         value *= Math.exp(arithmeticMean + dailyVol * normal);
-        if (checkpoints.has(day)) paths.get(day)!.push(value);
+        if (checkpoints.has(day) && paths.has(day)) paths.get(day)!.push(value);
       }
     }
     for (const item of horizons) {
+      if (!paths.has(item.days)) continue;
       const values = paths.get(item.days)!;
       scenarios.push({ horizon: item.horizon, days: item.days, p5: percentile(values, .05)!, p25: percentile(values, .25)!, median: percentile(values, .5)!, p75: percentile(values, .75)!, p95: percentile(values, .95)!, probabilityOfLoss: values.filter(value => value < last).length / values.length * 100 });
     }
@@ -180,7 +181,9 @@ export function calculateQuantitativeAnalysis(input: {
   if (prices.length < 200) warnings.push('Histórico inferior a 200 observações: SMA 200 indisponível.');
   if (returns.length < 30) warnings.push('Menos de 30 retornos válidos: simulação Monte Carlo indisponível.');
   if (input.source.toLowerCase().includes('yahoo')) warnings.push('Histórico obtido de endpoint público não oficial; cobertura, ajustes e disponibilidade podem variar.');
-  if (prices.length < 252) warnings.push('A série contém menos de um ano completo de pregões; cenários de 3 e 5 anos extrapolam uma amostra curta e têm incerteza elevada.');
+  if (prices.length < 252) warnings.push('A série contém menos de um ano completo de pregões; o cenário de 1 ano ainda não é exibido.');
+  if (prices.length < 504) warnings.push('Histórico inferior a 2 anos: cenário de 3 anos indisponível.');
+  if (prices.length < 756) warnings.push('Histórico inferior a 3 anos: cenário de 5 anos indisponível.');
   if (prices.length < 60) warnings.push('A amostra é curta para inferências de longo prazo; cenários extensos são altamente incertos.');
   return {
     symbol: input.symbol, source: input.source, sourceUrl: input.sourceUrl, methodology: input.methodology,
