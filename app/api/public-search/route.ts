@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
       query,
       results,
       searchedAt: new Date().toISOString(),
-      providers: ['Wikipédia em português', 'Google News RSS'],
+      providers: ['DuckDuckGo', 'Wikipédia em português', 'Google News RSS'],
       limitations: results.length
         ? ['Resultados recuperados de fontes públicas. Verifique o conteúdo na publicação original; não há síntese generativa nem validação independente automática.']
         : ['As fontes públicas consultadas não retornaram resultados para esta consulta. Isso não prova que a informação não exista.'],
