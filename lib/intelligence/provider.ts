@@ -22,7 +22,7 @@ export function getKryptonProviderStatus(): KryptonProviderStatus {
   const config = providerConfig();
   return { configured: Boolean(config), provider: config ? 'openai-compatible' : 'none', model: config?.model || null, endpointHost: config?.host || null, supportsGeneration: Boolean(config) };
 }
-export async function generateKryptonText(messages: ChatMessage[], maxTokens = 1400): Promise<{ text: string; model: string }> {
+export async function generateKryptonText(messages: ChatMessage[], maxTokens = 1400, timeoutMs = 45_000): Promise<{ text: string; model: string }> {
   const config = providerConfig();
   if (!config) throw new Error('MODEL_NOT_CONFIGURED');
   const headers: Record<string,string> = { 'Content-Type': 'application/json' };
@@ -30,7 +30,7 @@ export async function generateKryptonText(messages: ChatMessage[], maxTokens = 1
   const response = await fetch(`${config.baseUrl}/chat/completions`, {
     method: 'POST', headers,
     body: JSON.stringify({ model: config.model, messages, temperature: 0.2, max_tokens: Math.min(Math.max(maxTokens, 128), 1800), stream: false }),
-    signal: AbortSignal.timeout(45_000), cache: 'no-store',
+    signal: AbortSignal.timeout(Math.min(Math.max(timeoutMs, 1000), 45_000)), cache: 'no-store',
   });
   if (!response.ok) throw new Error(`MODEL_PROVIDER_HTTP_${response.status}`);
   const payload = await response.json() as { choices?: Array<{ message?: { content?: string | Array<{type?:string;text?:string}> } }> };
