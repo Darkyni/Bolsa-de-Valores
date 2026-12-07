@@ -4,11 +4,6 @@ import { isAuthorizedCronRequest } from '@/lib/intelligence/cron-auth';
 import { generateKryptonText, getKryptonProviderStatus } from '@/lib/intelligence/provider';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 10;
-function authorized(req: NextRequest) {
-  const secret = process.env.KRYPTON_CRON_SECRET;
-  const value = req.headers.get('authorization')?.replace(/^Bearer\\s+/i, '') || '';
-  return Boolean(secret && value && secret.length === value.length && secret === value);
-}
 function parseAnalysis(raw: string) {
   const normalized = raw.trim().replace(/^\`\`\`(?:json)?/i, '').replace(/\`\`\`$/, '').trim();
   const start = normalized.indexOf('{');
