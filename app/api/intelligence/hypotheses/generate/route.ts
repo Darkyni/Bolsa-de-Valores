@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { generateKryptonText, getKryptonProviderStatus } from '@/lib/intelligence/provider';
+import { parseHypothesisCandidates } from '@/lib/intelligence/hypotheses';
 
 export const dynamic = 'force-dynamic';
-
-import { parseHypothesisCandidates } from '@/lib/intelligence/hypotheses';
 
 export async function POST(req: NextRequest) {
   const db = await createSupabaseServerClient();
