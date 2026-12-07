@@ -21,7 +21,7 @@ describe('Krypton free evidence response', () => {
     expect(answer).toContain('Status: unverified.');
     expect(answer).toContain('Trecho documental.');
     expect(answer).toContain('Notícia de exemplo — Fonte pública\nStatus: unverified.');
-    expect(answer).toContain('não foi gerada por um modelo de linguagem');
+    expect(answer).toContain('sem modelo generativo conectado');
   });
 
   it('limits the number and length of displayed source excerpts', () => {
