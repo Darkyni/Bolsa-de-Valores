@@ -16,7 +16,7 @@ const groups = [
   { label: 'Investimentos', items: [
     { label: 'Krypton Investor', href: '/investor', icon: BriefcaseBusiness },
   ]},
-  { label: 'Inteligência', items: [
+  { label: 'Pesquisa', items: [
     { label: 'Pesquisa na Internet', href: '/intelligence', icon: Search },
   ]},
   { label: 'Mercados', items: [
