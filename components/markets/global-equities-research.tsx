@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Activity, BookOpen, CalendarDays, ExternalLink, Newspaper, RefreshCw, TrendingUp } from 'lucide-react';
+import { Activity, BookOpen, CalendarDays, ExternalLink, Newspaper, RefreshCw, TrendingUp, BrainCircuit } from 'lucide-react';
+import { QuantitativeAnalysisPanel } from '@/components/markets/quantitative-analysis-panel';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-type ResearchTab = 'intelligence'|'history'|'dividends'|'fundamentals'|'financial';
+type ResearchTab = 'intelligence'|'history'|'dividends'|'fundamentals'|'financial'|'quantitative';
 type Props = { symbol: string; currency: string; price: number; fxRate: number; instrumentType?: string };
 type HistoryPoint = { time: string; timestamp?: number; open: number|null; high: number|null; low: number|null; close: number; closeBRL?: number|null; fxDate?: string|null; fxRate?: number|null; volume: number|null };
 type NewsItem = { title: string; originalTitle: string; description: string; link: string; source: string; publishedAt: string|null; category: string; language: string; relationshipType?: 'ticker'|'company'|'fund'|'manager'|'holdings'|'sector'; relevance?: number };
@@ -94,6 +95,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
     {id:'intelligence',label:'Inteligência',icon:Newspaper},
     {id:'history',label:'Histórico',icon:Activity},
     {id:'dividends',label:'Dividendos',icon:CalendarDays},
+    {id:'quantitative',label:'Análise de Dados',icon:BrainCircuit},
     ...(!isFund ? [{id:'fundamentals',label:'Fundamentos',icon:TrendingUp},{id:'financial',label:'Financeiro',icon:BookOpen}] : []),
   ] as const;
 
@@ -162,6 +164,8 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
       {fundamentalsError&&<p className="global-equities-error" role="status">{fundamentalsError}</p>}
       {fundamentals&&<><div className="global-research-data-grid">{Object.entries(fundamentals.metrics).map(([key,value])=><Data key={key} label={key.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase())} value={value===null?'—':value.toFixed(2)+(key==='debtToEquity'||key.startsWith('priceTo')?'x':'%')}/>)}</div><p className="global-equities-data-note">Fonte: <a href={fundamentals.sourceUrl} target="_blank" rel="noreferrer">{fundamentals.source}</a>. {fundamentals.coverage}</p></>}
     </div>}
+
+    {tab==='quantitative' && <div className="global-research-content"><QuantitativeAnalysisPanel symbol={symbol} assetClass="global" currency={currency} currentPrice={price}/></div>}
 
     {tab==='financial' && <div className="global-research-content">
       <div className="global-research-subhead"><div><span className="global-equities-kicker">DEMONSTRAÇÕES</span><h4>Histórico financeiro anual</h4></div></div>
