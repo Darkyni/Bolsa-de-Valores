@@ -9,13 +9,21 @@ describe('Krypton model provider', () => {
     expect(getKryptonProviderStatus()).toMatchObject({ configured:false, provider:'none', supportsGeneration:false });
   });
   it('accepts an HTTPS OpenAI-compatible endpoint without exposing credentials', () => {
+    vi.stubEnv('KRYPTON_LLM_ENABLED', 'true');
     vi.stubEnv('KRYPTON_LLM_BASE_URL', 'https://api.example.test/v1');
     vi.stubEnv('KRYPTON_LLM_MODEL', 'open-model');
     vi.stubEnv('KRYPTON_LLM_API_KEY', 'do-not-return-this');
     expect(getKryptonProviderStatus()).toMatchObject({ configured:true, provider:'openai-compatible', model:'open-model', endpointHost:'api.example.test', supportsGeneration:true });
     expect(JSON.stringify(getKryptonProviderStatus())).not.toContain('do-not-return-this');
   });
+  it('does not activate generation without explicit opt-in', () => {
+    vi.stubEnv('KRYPTON_LLM_ENABLED', 'false');
+    vi.stubEnv('KRYPTON_LLM_BASE_URL', 'https://api.example.test/v1');
+    vi.stubEnv('KRYPTON_LLM_MODEL', 'open-model');
+    expect(getKryptonProviderStatus().configured).toBe(false);
+  });
   it('rejects insecure non-local endpoints', () => {
+    vi.stubEnv('KRYPTON_LLM_ENABLED', 'true');
     vi.stubEnv('KRYPTON_LLM_BASE_URL', 'http://remote.example.test/v1');
     vi.stubEnv('KRYPTON_LLM_MODEL', 'open-model');
     expect(getKryptonProviderStatus().configured).toBe(false);
