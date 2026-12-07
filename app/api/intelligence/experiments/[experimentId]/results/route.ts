@@ -81,6 +81,8 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
     mean_improvement: evaluation.meanImprovement,
     improvement_standard_error: evaluation.improvementStandardError,
     confidence_interval_95: evaluation.confidenceInterval95,
+    confidence_interval_method: evaluation.confidenceIntervalMethod,
+    confidence_critical_value_95: evaluation.confidenceCriticalValue95,
     candidate_win_rate: evaluation.candidateWinRate,
     baseline_version: protocol.baseline?.version ?? null,
     candidate_version: protocol.candidate?.version ?? null,
