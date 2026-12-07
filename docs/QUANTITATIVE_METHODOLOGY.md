@@ -72,3 +72,23 @@ Mesmo com histórico longo, o bootstrap pressupõe que retornos futuros podem se
 5. Informar fonte, moeda, janela, base de preço e limitações relevantes.
 6. Se a qualidade ou a cobertura forem insuficientes, retornar estado indisponível em vez de fabricar uma resposta.
 7. Revisar esta metodologia e os testes antes de alterar fórmulas ou limiares.
+
+
+## Krypton Technical Score
+
+A pontuação técnica é independente de avaliação fundamentalista e varia de 0 a 100. É calculada apenas quando existem pelo menos 30 preços válidos e fatores técnicos disponíveis com peso total de pelo menos 30%. Os fatores são:
+
+| Fator | Peso | Regra direcional |
+|---|---:|---|
+| Último fechamento vs. SMA 20 | 15% | Acima = positivo; abaixo = negativo |
+| SMA 20 vs. SMA 50 | 15% | Alinhamento de médias |
+| SMA 50 vs. SMA 200 | 20% | Tendência de prazo mais longo |
+| Momentum de aproximadamente 6 meses | 20% | Retorno logarítmico limitado a ±20% para normalização |
+| RSI 14 | 15% | Normalizado em torno de 50, limitado ao intervalo [-1, 1] |
+| MACD vs. linha de sinal | 15% | Histograma positivo ou negativo |
+
+Cada fator direcional é normalizado entre -1 e +1; 0 corresponde a neutro. A pontuação é (50 + 50\times\) a média ponderada dos fatores disponíveis. Quando um fator não pode ser calculado por falta de histórico, seu peso é excluído e os demais são reescalados. A interface informa a cobertura percentual dos pesos originais.
+
+Faixas descritivas: 0–19 muito baixista; 20–39 baixista; 40–59 neutro; 60–79 altista; 80–100 muito altista. Essas faixas são rótulos heurísticos, não probabilidades de retorno nem recomendações.
+
+O Technical Score não deve ser confundido com um Data Score fundamentalista. O Data Score global só poderá ser calculado após integração e validação de demonstrações financeiras, múltiplos e expectativas comparáveis adequadas à classe do instrumento. Não se deve fabricar fundamentos para ETFs, BDRs, FIIs ou outros ativos quando a fonte não os disponibilizar.
