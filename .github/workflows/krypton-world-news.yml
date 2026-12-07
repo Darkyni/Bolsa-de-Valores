@@ -18,3 +18,8 @@ jobs:
             -X POST "$INGEST_URL" \
             -H "Authorization: Bearer $CRON_SECRET" \
             -H "Content-Type: application/json"
+          ANALYZE_URL="${INGEST_URL%/ingest}/analyze"
+          curl --fail-with-body --silent --show-error --max-time 70 \
+            -X POST "$ANALYZE_URL" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json"
