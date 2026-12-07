@@ -3,15 +3,15 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 type Evidence = { id:string; type:string; title:string; url?:string; publisher?:string; verification:string; date?:string|null; refs?:Array<{url?:string;publisher?:string;type?:string}> };
 type Result = { researchId:string; status:'succeeded'|'partial'; answer:string; evidence:Evidence[]; limitations:string[]; model:string|null };
-type Provider = { configured:boolean; provider:string; model:string|null; endpointHost:string|null; supportsGeneration:boolean };
+type Provider = { configured:boolean; provider:string; model:string|null; endpointHost:string|null; supportsGeneration:boolean };\ntype Hypothesis = { id:string; statement:string; rationale:string; testable_prediction:Record<string,unknown>; assumptions:string[]; confidence_before:number|null; status:string };
 export function ResearchWorkbench({ workspaceId }: { workspaceId:string }) {
   const [objective,setObjective]=useState('');
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState('');
   const [result,setResult]=useState<Result|null>(null);
-  const [provider,setProvider]=useState<Provider|null>(null);
+  const [provider,setProvider]=useState<Provider|null>(null);\n  const [hypotheses,setHypotheses]=useState<Hypothesis[]>([]);\n  const [hypothesisLoading,setHypothesisLoading]=useState(false);\n  const [hypothesisError,setHypothesisError]=useState('');\n  const [hypothesisModel,setHypothesisModel]=useState<string|null>(null);
   useEffect(()=>{let active=true;fetch('/api/intelligence/providers',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(active&&data?.provider)setProvider(data.provider);}).catch(()=>{});return()=>{active=false;};},[]);
-  async function submit(event:FormEvent<HTMLFormElement>){
+  async function generateHypotheses(){\n    if(!result?.researchId)return;\n    setHypothesisLoading(true);setHypothesisError('');setHypotheses([]);\n    try{\n      const response=await fetch('/api/intelligence/hypotheses/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({researchId:result.researchId,workspaceId})});\n      const data=await response.json();\n      if(!response.ok)throw new Error(data.message||'Não foi possível gerar hipóteses.');\n      setHypotheses((data.hypotheses||[]) as Hypothesis[]);setHypothesisModel(data.model||null);\n      if(data.status==='no_hypotheses')setHypothesisError(data.message||'A pesquisa não sustentou hipóteses testáveis.');\n    }catch(e){setHypothesisError(e instanceof Error?e.message:'Falha inesperada.');}\n    finally{setHypothesisLoading(false);}\n  }\n  async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setLoading(true);setError('');setResult(null);
     try{
       const response=await fetch('/api/intelligence/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({objective,workspaceId})});
@@ -40,6 +40,23 @@ export function ResearchWorkbench({ workspaceId }: { workspaceId:string }) {
       <div style={{whiteSpace:'pre-wrap',lineHeight:1.65,marginTop:12}}>{result.answer}</div>
       {result.limitations.length?<div style={{marginTop:14}}><strong>Limitações</strong><ul>{result.limitations.map((item,i)=><li key={i}>{item}</li>)}</ul></div>:null}
       <div style={{marginTop:14}}><strong>Evidências recuperadas ({result.evidence.length})</strong>{result.evidence.length?<div style={{display:'grid',gap:10,marginTop:8}}>{result.evidence.map(item=><article key={item.id} style={{borderTop:'1px solid var(--border)',paddingTop:10}}><small style={{color:'var(--muted)'}}>{item.id} · {item.type} · {item.verification}</small><p style={{margin:'4px 0'}}>{item.url?<a href={item.url} target="_blank" rel="noreferrer">{item.title}</a>:item.title}</p>{item.refs?.filter(ref=>ref.url).map((ref,index)=><small key={index} style={{display:'block'}}><a href={ref.url} target="_blank" rel="noreferrer">{ref.publisher||'Abrir fonte'}</a></small>)}</article>)}</div>:<p style={{color:'var(--muted)'}}>Nenhuma evidência correspondente foi encontrada.</p>}</div>
+      <div style={{borderTop:'1px solid var(--border)',marginTop:16,paddingTop:14}}>
+        <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
+          <button type="button" className="secondary-button" onClick={generateHypotheses} disabled={hypothesisLoading||!provider?.configured}>{hypothesisLoading?'Formulando…':'Gerar hipóteses testáveis'}</button>
+          <small style={{color:'var(--muted)'}}>O Krypton registra até 5 propostas; nenhuma é tratada como fato ou testada automaticamente.</small>
+        </div>
+        {hypothesisError?<p role="alert" style={{color:'var(--muted)'}}>{hypothesisError}</p>:null}
+        {hypotheses.length?<div style={{display:'grid',gap:12,marginTop:14}}>
+          <strong>Hipóteses propostas · {hypothesisModel||'modelo não identificado'}</strong>
+          {hypotheses.map((item,index)=><article key={item.id} style={{borderTop:'1px solid var(--border)',paddingTop:10}}>
+            <small style={{color:'var(--muted)'}}>H{index+1} · Proposta · confiança inicial {(item.confidence_before??0).toLocaleString('pt-BR',{style:'percent',maximumFractionDigits:0})}</small>
+            <p style={{fontWeight:600,margin:'5px 0'}}>{item.statement}</p>
+            {item.rationale?<p style={{margin:'4px 0',color:'var(--muted)'}}>{item.rationale}</p>:null}
+            <small>Previsão testável: {JSON.stringify(item.testable_prediction)}</small>
+            {item.assumptions.length?<p style={{margin:'5px 0'}}><small>Pressupostos: {item.assumptions.join(' · ')}</small></p>:null}
+          </article>)}
+        </div>:null}
+      </div>
       <small style={{display:'block',marginTop:12,color:'var(--muted)'}}>Registro: {result.researchId}</small>
     </div>:null}
   </section>;
