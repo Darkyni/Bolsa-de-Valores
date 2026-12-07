@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { classifyNews, isTrustedFeedUrl, newsContentHash, parseFeed } from '../lib/intelligence/news-feed';
+import { classifyNews, isAuthorizedIngestionRequest, isTrustedFeedUrl, newsContentHash, parseFeed } from '../lib/intelligence/news-feed';
 
 describe('Krypton news feed utilities',()=>{
+  it('validates bearer authorization without accepting malformed or missing secrets',()=>{
+    expect(isAuthorizedIngestionRequest('Bearer secret-value','secret-value')).toBe(true);
+    expect(isAuthorizedIngestionRequest('bearer   secret-value','secret-value')).toBe(true);
+    expect(isAuthorizedIngestionRequest('secret-value','secret-value')).toBe(false);
+    expect(isAuthorizedIngestionRequest('Bearer wrong-value','secret-value')).toBe(false);
+    expect(isAuthorizedIngestionRequest('Bearer secret-value',undefined)).toBe(false);
+    expect(isAuthorizedIngestionRequest(null,'secret-value')).toBe(false);
+  });
   it('only accepts HTTPS feeds from approved publishers',()=>{
     expect(isTrustedFeedUrl('https://feeds.bbci.co.uk/news/world/rss.xml')).toBe(true);
     expect(isTrustedFeedUrl('http://feeds.bbci.co.uk/news/world/rss.xml')).toBe(false);
