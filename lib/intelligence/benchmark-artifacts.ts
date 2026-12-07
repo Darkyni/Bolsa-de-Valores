@@ -1,0 +1,38 @@
+import { createHash } from 'node:crypto';
+
+export type BenchmarkDatasetReference = { name: string; version: string; reference: string };
+export type BenchmarkObservation = { caseId: string; baselineScore: number; candidateScore: number };
+
+function sha256(value: string): string {
+  return createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+export function normalizeDatasetManifest(items: BenchmarkDatasetReference[]): BenchmarkDatasetReference[] {
+  return items.map((item) => ({
+    name: item.name.trim(),
+    version: item.version.trim(),
+    reference: item.reference.trim(),
+  })).sort((a, b) =>
+    a.name.localeCompare(b.name) || a.version.localeCompare(b.version) || a.reference.localeCompare(b.reference),
+  );
+}
+
+export function normalizeBenchmarkObservations(items: BenchmarkObservation[]): BenchmarkObservation[] {
+  const seen = new Set<string>();
+  return items.flatMap((item) => {
+    const caseId = item.caseId.trim();
+    if (!caseId || caseId.length > 160 || seen.has(caseId)) return [];
+    if (!Number.isFinite(item.baselineScore) || !Number.isFinite(item.candidateScore)) return [];
+    if (item.baselineScore < 0 || item.baselineScore > 1 || item.candidateScore < 0 || item.candidateScore > 1) return [];
+    seen.add(caseId);
+    return [{ caseId, baselineScore: item.baselineScore, candidateScore: item.candidateScore }];
+  }).sort((a, b) => a.caseId.localeCompare(b.caseId));
+}
+
+export function hashDatasetManifest(items: BenchmarkDatasetReference[]): string {
+  return sha256(JSON.stringify(normalizeDatasetManifest(items)));
+}
+
+export function hashBenchmarkObservations(items: BenchmarkObservation[]): string {
+  return sha256(JSON.stringify(normalizeBenchmarkObservations(items)));
+}
