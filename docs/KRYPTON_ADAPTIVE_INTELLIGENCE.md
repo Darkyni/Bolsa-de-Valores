@@ -1,0 +1,128 @@
+# Krypton Adaptive Intelligence
+
+Status: architecture baseline / foundation implementation in progress
+Product: Krypton — Fortaleza da Solidão
+Placement: inside the existing Krypton application (not a separate product or Supabase project)
+Initial specialization: general intelligence
+
+## Product intent
+
+Build an evidence-oriented, tool-using intelligence layer inside Krypton. It researches, organizes knowledge, formulates testable hypotheses, runs controlled experiments, evaluates outcomes, records errors and proposes bounded improvements.
+
+The system must not claim that it has retrained itself or improved unless an evaluation dataset, baseline, candidate, metric, sample size and reproducible result support that claim.
+
+## Existing repository constraints
+
+- Existing application: Next.js App Router, React 19, TypeScript, Supabase SSR and Vitest.
+- Existing financial intelligence modules and quantitative analysis endpoint must remain intact.
+- Existing product identity is Krypton / Fortaleza da Solidão.
+- Use the existing Bolsa de Valores Supabase project only after confirming its identity and migration state. Do not create another Supabase project.
+- Do not change the existing Investor schema or the open Investor redesign PR as part of this work.
+- Keep model-provider credentials server-side. Never expose service-role keys or model API keys through NEXT_PUBLIC_*.
+
+## Target architecture
+
+### 1. Krypton Intelligence Core
+The orchestration boundary. Accepts a user objective, selects an approved workflow, tracks state and returns sourced outputs. It does not have unrestricted shell, database or deployment access.
+
+### 2. Research layer
+Connectors for approved web search, public APIs and user-authorized files. Every evidence item records URL/source identity, publisher, retrieval timestamp, publication/reference date when known, extracted claim, and verification status. Conflicting evidence is preserved rather than silently overwritten.
+
+### 3. Knowledge and memory
+Separate durable facts, concepts, procedures, decisions, source notes and experiment outcomes. Memory entries have provenance, confidence, verification state, timestamps, expiry where relevant and owner/workspace scope. Retrieval must surface source and freshness, not merely a generated answer.
+
+Initial database search uses PostgreSQL full-text indexing. Semantic/vector retrieval is a later, separately validated addition because embedding model dimensions, cost, retention and extension availability must be decided explicitly.
+
+### 4. Reasoning and hypothesis registry
+Convert uncertain claims into testable hypotheses with explicit predictions, assumptions, confidence before testing and a status. Distinguish observation, inference, hypothesis and recommendation.
+
+### 5. Experiment runner
+Run bounded benchmarks, backtests, simulations and retrieval/model evaluations in isolated execution. Each experiment records a versioned protocol, immutable dataset manifest, code/model/prompt versions, random seed where applicable and execution status. Untrusted generated code must never execute in the Next.js request process or with production secrets.
+
+### 6. Evaluation and error analysis
+Use task-specific metrics and a held-out evaluation set. Track baseline versus candidate, sample size, confidence intervals where appropriate, regressions, data leakage checks and known limitations. LLM self-critique is diagnostic input, not proof of correctness.
+
+### 7. Improvement governance
+The system may generate proposals for prompt, retrieval, tool configuration, evaluation, model configuration or code changes. Proposals remain pending until human review. Production deployment, database migrations, security-policy changes, permission changes, purchases and external side effects require explicit approval. Every promotion is versioned, tested and reversible.
+
+### 8. Observability and audit
+Record runs, source manifests, model/provider/version, latency, token/cost metadata, errors, evaluation outcomes, approvals and rollback references. Do not log secrets or unnecessary sensitive user content.
+
+## Continuous improvement loop
+
+1. Define task and success metric.
+2. Retrieve current knowledge and sources.
+3. Produce an answer or candidate method with uncertainty.
+4. Register hypothesis when a claim is testable.
+5. Run a reproducible experiment against a baseline.
+6. Evaluate on held-out examples and inspect regressions.
+7. Record the error taxonomy and lessons.
+8. Create an improvement proposal.
+9. Obtain human approval for consequential changes.
+10. Deploy a versioned change and monitor it; roll back if quality degrades.
+
+The loop may improve prompts, retrieval, tool selection, routing and evaluation configuration without model-weight training. Fine-tuning is a later optional capability, only after data rights, privacy, dataset quality, compute cost and measurable benefit are established.
+
+## Initial persistence model
+
+Migration 014_krypton_adaptive_intelligence.sql introduces:
+- krypton_ai_workspaces
+- krypton_ai_memory_items
+- krypton_ai_research_runs
+- krypton_ai_hypotheses
+- krypton_ai_experiments
+- krypton_ai_evaluations
+- krypton_ai_improvement_proposals
+- krypton_ai_audit_events
+
+All tables are private to the authenticated owner through RLS. Evaluation and audit rows are append-only for authenticated clients. No anonymous access is granted. The migration is a proposal until reviewed and applied to the intended Supabase project.
+
+## Delivery phases
+
+### Phase 0 — repository and environment audit
+- Confirm active base branch, app stack, existing routes, open PRs and current migrations.
+- Confirm Supabase project identity and migration history before applying SQL.
+- Confirm model provider, budget limits, permitted research sources and data retention policy.
+
+### Phase 1 — foundation
+- Persist workspaces, memory, research runs, hypotheses, experiments, evaluations, proposals and audit events.
+- Add an authenticated intelligence workspace in the existing app.
+- Add server-only provider abstraction and explicit unavailable state until credentials are configured.
+- Add schema and authorization tests.
+
+### Phase 2 — research and retrieval
+- Source registry, search connectors, URL/document ingestion, provenance and deduplication.
+- Hybrid retrieval (Postgres full text first; embeddings after a separate design review).
+- Citation/evidence coverage checks.
+
+### Phase 3 — tool use and experiments
+- Typed tools with least privilege and per-tool authorization.
+- Isolated execution workers, quotas, timeouts and dataset snapshots.
+- Benchmark and evaluation harness with versioned baselines.
+
+### Phase 4 — controlled adaptation
+- Error taxonomy, regression analysis and improvement proposals.
+- Human approval, staged rollout, monitoring and rollback.
+- Optional fine-tuning only if justified by evaluation.
+
+## Non-negotiable safeguards
+
+- No autonomous production code deployment.
+- No unrestricted shell, filesystem, SQL or network access for the model.
+- No access to private investor records unless the user explicitly invokes a feature that needs them and authorization is verified.
+- No model-generated market facts presented as live data.
+- No fabricated sources, citations, prices, test results or evaluation metrics.
+- No training on user content without an explicit, documented opt-in and applicable data rights.
+- No self-reported accuracy; report measured metrics and evaluation scope.
+- Fail closed when auth, source verification, budgets or permission checks fail.
+
+## First release acceptance criteria
+
+- Authenticated user can create and access only their own workspace records.
+- Research run can store objective, source manifest, findings, limitations and terminal status.
+- Hypothesis can be linked to research and experiment.
+- Evaluation records are append-only and include evaluator version and sample size.
+- Improvement proposal requires explicit review before implementation.
+- No model provider secret or service-role key appears in browser bundles or logs.
+- Unit, integration, RLS and build checks pass.
+- No production deployment or migration is claimed until verified.
