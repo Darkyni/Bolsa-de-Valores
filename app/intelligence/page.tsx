@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { IntelligenceWorkspaceSetup } from '@/components/intelligence/intelligence-workspace-setup';
 import { ResearchWorkbench } from '@/components/intelligence/research-workbench';
 import { ChatInterface } from '@/components/intelligence/chat-interface';
+import { UsageMonitor } from '@/components/intelligence/usage-monitor';
 import { ImprovementProposalInbox } from '@/components/intelligence/improvement-proposal-inbox';
 
 export const dynamic = 'force-dynamic';
@@ -103,6 +104,7 @@ export default async function IntelligencePage() {
               </article>
             ))}
           </section>
+          <UsageMonitor workspaceId={workspace.id}/>
           <ChatInterface workspaceId={workspace.id}/>
           <ResearchWorkbench workspaceId={workspace.id}/>
           <ImprovementProposalInbox workspaceId={workspace.id} initialProposals={proposals ?? []}/>
