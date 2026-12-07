@@ -17,6 +17,7 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
   const [datasetReference, setDatasetReference] = useState('');
   const [experiment, setExperiment] = useState<Experiment | null>(null);
   const [observations, setObservations] = useState('[]');
+  const [scoreRunId, setScoreRunId] = useState<string | null>(null);
   const [benchmarkCases, setBenchmarkCases] = useState('[\n  {\n    "caseId": "case-001",\n    "allowedEvidenceIds": ["M1", "N1"],\n    "baselineOutput": "Fatos nas fontes [M1]. Inferências. Hipóteses. Lacunas e limitações.",\n    "candidateOutput": "Fatos nas fontes [M1] [N1]. Inferências. Hipóteses. Lacunas e limitações."\n  }\n]');
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,7 +46,7 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
 
   async function scoreResponses() {
     if (!experiment) return;
-    setBusy(true); setError(''); setMessage('');
+    setBusy(true); setError(''); setMessage(''); setScoreRunId(null);
     try {
       const parsed = JSON.parse(benchmarkCases);
       const response = await fetch('/api/intelligence/experiments/' + experiment.id + '/score', {
@@ -55,7 +56,8 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Não foi possível pontuar as respostas.');
       setObservations(JSON.stringify(data.observations, null, 2));
-      setMessage('Pontuação determinística concluída para ' + data.sampleSize + ' casos. Revise as notas e envie quando tiver pelo menos 30 casos.');
+      setScoreRunId(String(data.scoreRunId));
+      setMessage('Pontuação registrada no histórico de auditoria (execução ' + data.scoreRunId + ') para ' + data.sampleSize + ' casos. As notas serão verificadas antes da avaliação.');
     } catch (e) { setError(e instanceof Error ? e.message : 'JSON de casos inválido.'); }
     finally { setBusy(false); }
   }
@@ -67,7 +69,7 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
       const parsed = JSON.parse(observations);
       const response = await fetch('/api/intelligence/experiments/' + experiment.id + '/results', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, evaluatorVersion: 'paired-evaluator-v1', observations: parsed }),
+        body: JSON.stringify({ workspaceId, evaluatorVersion: 'paired-evaluator-v1', observations: parsed, scoreRunId }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Não foi possível avaliar os resultados.');
@@ -107,8 +109,9 @@ export function ExperimentGovernancePanel({ workspaceId, hypotheses }: { workspa
       <small>Formato por caso: caseId, allowedEvidenceIds, baselineOutput e candidateOutput. A tarefa verifica apenas estrutura e identificadores de citações.</small>
       <button className="secondary-button" type="button" disabled={busy} onClick={scoreResponses}>{busy ? 'Pontuando…' : 'Pontuar respostas com tarefa tipada'}</button>
       <label>Resultados pareados em JSON — mínimo de 30 casos distintos, mesmos casos no baseline e candidato; notas entre 0 e 1</label>
+      {scoreRunId ? <small>Artefato de pontuação vinculado: {scoreRunId}. Alterar as notas manualmente invalida a conferência.</small> : null}
       <textarea rows={9} value={observations} onChange={e => setObservations(e.target.value)} style={{ width: '100%', fontFamily: 'monospace' }}/>
-      <button className="secondary-button" type="button" disabled={busy} onClick={submitResults}>{busy ? 'Avaliando…' : 'Registrar resultados e avaliar'}</button>
+      <button className="secondary-button" type="button" disabled={busy || (metric === 'research_citation_compliance_v1' && !scoreRunId)} onClick={submitResults}>{busy ? 'Avaliando…' : 'Registrar resultados e avaliar'}</button>
     </div> : null}
     {error ? <p role="alert" style={{ color: 'var(--danger,#d66)' }}>{error}</p> : null}
     {message ? <p role="status">{message}</p> : null}
