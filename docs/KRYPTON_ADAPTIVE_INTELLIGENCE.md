@@ -103,10 +103,10 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 - Paired results are submitted manually; evaluator requires at least 30 distinct cases, stores the normalized observations, canonical SHA-256 digests for the preregistered dataset manifest and result artifact, confidence interval and win rate, and classifies candidate better / baseline better / inconclusive. Hashes detect later artifact changes but do not authenticate external dataset provenance.
 - No arbitrary code execution, autonomous experiment launch or automatic promotion is enabled.
 
-### Phase 4 — isolated tool use and execution (pending)
-- Typed tools with least privilege and per-tool authorization.
-- Isolated execution workers, quotas, timeouts and dataset snapshots.
-- Benchmark and evaluation harness with versioned baselines.
+### Phase 4 — isolated tool use and execution (partially implemented)
+- Implemented: canonical SHA-256 dataset-manifest digest at preregistration and normalized result-artifact digest at evaluation; stored paired observations support later reproduction of the calculation.
+- Implemented: block evaluation if the persisted dataset manifest no longer matches its preregistered digest.
+- Pending: typed tools with least privilege and per-tool authorization; isolated execution workers, quotas, timeouts and immutable dataset snapshots with verified provenance; benchmark jobs and versioned baseline execution.
 
 ### Phase 5 — controlled adaptation
 - Error taxonomy, regression analysis and improvement proposals.
