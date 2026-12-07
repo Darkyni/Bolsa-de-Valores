@@ -147,3 +147,12 @@ All tables are private to the authenticated owner through RLS. Evaluation and au
 - Research generation is capped at five runs per ten minutes and twenty per workspace per rolling 24 hours. News analysis is capped at 48 successful analyses per rolling 24 hours.
 - Only Research and optional News Intelligence have execution paths. The remaining specialist roles are registry entries, not autonomous agents.
 - News analysis uses feed metadata/descriptions, not full articles. It extracts claims but does not independently verify them. No model-weight training or autonomous self-modification exists.
+
+
+## Atomic benchmark finalization
+
+Benchmark finalization now runs through `public.krypton_finalize_benchmark_evaluation` in a single PostgreSQL transaction. The function verifies `auth.uid()` against the supplied owner, locks the claimed benchmark row, and atomically inserts the evaluation, completes the experiment, updates the linked hypothesis, optionally creates a pending-review improvement proposal, and writes the audit events. Any database error rolls back the entire finalization transaction.
+
+The function is `SECURITY INVOKER`, uses an empty search path with schema-qualified relations, and is executable only by `authenticated`. Existing owner-scoped RLS policies remain in force. The API resets a claimed experiment to `planned` if the RPC fails, so a failed finalization can be retried without leaving an evaluation or audit fragment.
+
+The proposal remains `pending_review`; this transaction does not approve or execute proposed code. The RPC was installed and its execute privileges were checked in the intended Supabase project. A full authenticated end-to-end transaction test still depends on running the workflow against a real signed-in test workspace.
