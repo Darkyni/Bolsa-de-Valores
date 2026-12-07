@@ -1,0 +1,75 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { evaluatePairedBenchmark } from '@/lib/intelligence/evaluation';
+
+export const dynamic = 'force-dynamic';
+
+type Observation = { caseId: string; baselineScore: number; candidateScore: number };
+
+export async function POST(req: NextRequest, context: { params: Promise<{ experimentId: string }> }) {
+  const db = await createSupabaseServerClient();
+  if (!db) return NextResponse.json({ message: 'Banco não configurado.' }, { status: 503 });
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) return NextResponse.json({ message: 'Autenticação necessária.' }, { status: 401 });
+  const { experimentId } = await context.params;
+  const body = await req.json().catch(() => null) as { observations?: unknown; workspaceId?: unknown; evaluatorVersion?: unknown } | null;
+  const workspaceId = typeof body?.workspaceId === 'string' ? body.workspaceId : '';
+  const evaluatorVersion = typeof body?.evaluatorVersion === 'string' ? body.evaluatorVersion.trim().slice(0, 80) : 'paired-evaluator-v1';
+  if (!workspaceId || !Array.isArray(body?.observations) || body.observations.length > 500) {
+    return NextResponse.json({ message: 'Informe workspace e até 500 observações pareadas.' }, { status: 400 });
+  }
+  const { data: experiment, error } = await db.from('krypton_ai_experiments')
+    .select('id,workspace_id,owner_user_id,hypothesis_id,name,experiment_type,protocol,status')
+    .eq('id', experimentId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id).maybeSingle();
+  if (error) return NextResponse.json({ message: 'Falha ao consultar experimento.' }, { status: 500 });
+  if (!experiment || experiment.status !== 'planned' || experiment.experiment_type !== 'benchmark') {
+    return NextResponse.json({ message: 'Este experimento não está planejado ou não é um benchmark pareado.' }, { status: 409 });
+  }
+  const observations = body.observations.filter((item): item is Observation => {
+    if (!item || typeof item !== 'object') return false;
+    const value = item as Record<string, unknown>;
+    return typeof value.caseId === 'string' && typeof value.baselineScore === 'number' && typeof value.candidateScore === 'number';
+  });
+  if (observations.length !== body.observations.length) return NextResponse.json({ message: 'Formato inválido nas observações.' }, { status: 400 });
+  const protocol = experiment.protocol as { metric?: { name?: string }; minimum_sample_size?: number; baseline?: { version?: string }; candidate?: { version?: string } };
+  const evaluation = evaluatePairedBenchmark(observations, { minimumSampleSize: protocol.minimum_sample_size ?? 30 });
+  if (evaluation.sampleSize < 2) return NextResponse.json({ message: 'São necessárias pelo menos duas observações válidas e distintas.' }, { status: 422 });
+
+  const passed = evaluation.decision === 'candidate_better';
+  const findings = {
+    decision: evaluation.decision,
+    mean_baseline: evaluation.meanBaseline,
+    mean_candidate: evaluation.meanCandidate,
+    mean_improvement: evaluation.meanImprovement,
+    improvement_standard_error: evaluation.improvementStandardError,
+    confidence_interval_95: evaluation.confidenceInterval95,
+    candidate_win_rate: evaluation.candidateWinRate,
+    baseline_version: protocol.baseline?.version ?? null,
+    candidate_version: protocol.candidate?.version ?? null,
+    limitations: evaluation.limitations,
+    submitted_observations: observations.length,
+  };
+  const { data: saved, error: saveError } = await db.from('krypton_ai_evaluations').insert({
+    workspace_id: workspaceId, owner_user_id: user.id, experiment_id: experimentId,
+    evaluator_version: evaluatorVersion, metric_name: protocol.metric?.name || 'unspecified',
+    metric_value: evaluation.meanCandidate, baseline_value: evaluation.meanBaseline,
+    sample_size: evaluation.sampleSize, passed, findings, limitations: evaluation.limitations,
+  }).select('id,evaluator_version,metric_name,metric_value,baseline_value,sample_size,passed,findings,evaluated_at').single();
+  if (saveError || !saved) return NextResponse.json({ message: 'Não foi possível salvar a avaliação.' }, { status: 500 });
+
+  const now = new Date().toISOString();
+  await db.from('krypton_ai_experiments').update({ status: 'completed', started_at: now, completed_at: now, updated_at: now })
+    .eq('id', experimentId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id);
+  if (experiment.hypothesis_id) {
+    const hypothesisStatus = evaluation.decision === 'candidate_better' ? 'supported'
+      : evaluation.decision === 'baseline_better' ? 'rejected' : 'inconclusive';
+    await db.from('krypton_ai_hypotheses').update({ status: hypothesisStatus, updated_at: now })
+      .eq('id', experiment.hypothesis_id).eq('workspace_id', workspaceId).eq('owner_user_id', user.id);
+  }
+  await db.from('krypton_ai_audit_events').insert({
+    workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
+    event_type: 'experiment.evaluated', entity_type: 'experiment', entity_id: experimentId,
+    details: { evaluation_id: saved.id, decision: evaluation.decision, sample_size: evaluation.sampleSize },
+  });
+  return NextResponse.json({ evaluation: saved }, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });
+}
