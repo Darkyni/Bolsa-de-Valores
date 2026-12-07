@@ -13,9 +13,10 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ message: 'Autenticação necessária.' }, { status: 401 });
   const { experimentId } = await context.params;
-  const body = await req.json().catch(() => null) as { observations?: unknown; workspaceId?: unknown; evaluatorVersion?: unknown } | null;
+  const body = await req.json().catch(() => null) as { observations?: unknown; workspaceId?: unknown; evaluatorVersion?: unknown; scoreRunId?: unknown } | null;
   const workspaceId = typeof body?.workspaceId === 'string' ? body.workspaceId : '';
   const evaluatorVersion = typeof body?.evaluatorVersion === 'string' ? body.evaluatorVersion.trim().slice(0, 80) : 'paired-evaluator-v1';
+  const scoreRunId = typeof body?.scoreRunId === 'number' || typeof body?.scoreRunId === 'string' ? String(body.scoreRunId) : '';
   if (!workspaceId || !Array.isArray(body?.observations) || body.observations.length > 500) {
     return NextResponse.json({ message: 'Informe workspace e até 500 observações pareadas.' }, { status: 400 });
   }
@@ -41,6 +42,23 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
     return NextResponse.json({ message: 'O manifesto do dataset foi alterado após o pré-registro. A avaliação foi bloqueada.' }, { status: 409 });
   }
   const normalizedObservations = normalizeBenchmarkObservations(observations);
+  if (normalizedObservations.length !== observations.length) return NextResponse.json({ message: 'Há IDs duplicados ou notas fora do intervalo de 0 a 1.' }, { status: 400 });
+  const taskId = 'research_citation_compliance_v1';
+  let verifiedScoreRunId: string | null = null;
+  if (protocol.metric?.name === taskId) {
+    if (!scoreRunId || !/^\d+$/.test(scoreRunId)) return NextResponse.json({ message: 'Execute e informe o artefato de pontuação antes de avaliar o benchmark.' }, { status: 400 });
+    const { data: scoreRun, error: scoreRunError } = await db.from('krypton_ai_audit_events')
+      .select('id,details').eq('id', scoreRunId).eq('workspace_id', workspaceId).eq('owner_user_id', user.id)
+      .eq('entity_type', 'experiment').eq('entity_id', experimentId).eq('event_type', 'experiment.benchmark_scored').maybeSingle();
+    if (scoreRunError) return NextResponse.json({ message: 'Falha ao verificar o artefato de pontuação.' }, { status: 500 });
+    const details = scoreRun?.details as { task_id?: string; dataset_manifest_sha256?: string; observations_sha256?: string; observations?: Observation[] } | undefined;
+    if (!scoreRun || details?.task_id !== taskId || details.dataset_manifest_sha256 !== currentManifestHash ||
+        details.observations_sha256 !== hashBenchmarkObservations(normalizedObservations) ||
+        details.observations_sha256 !== hashBenchmarkObservations(details.observations || [])) {
+      return NextResponse.json({ message: 'As observações não correspondem ao artefato de pontuação registrado. Gere novamente e envie sem alterações.' }, { status: 409 });
+    }
+    verifiedScoreRunId = scoreRunId;
+  }
   const evaluation = evaluatePairedBenchmark(normalizedObservations, { minimumSampleSize: protocol.minimum_sample_size ?? 30 });
   if (evaluation.sampleSize < (protocol.minimum_sample_size ?? 30)) return NextResponse.json({ message: `Amostra insuficiente: envie pelo menos ${protocol.minimum_sample_size ?? 30} observações válidas e distintas. Nenhum resultado foi gravado.` }, { status: 422 });
 
@@ -67,6 +85,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
     submitted_observations: normalizedObservations.length,
     dataset_manifest_sha256: currentManifestHash,
     observations_sha256: hashBenchmarkObservations(normalizedObservations),
+    score_run_id: verifiedScoreRunId,
     artifact_integrity: 'sha256_canonical_json_v1',
     observations: normalizedObservations,
   };
@@ -93,7 +112,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ experi
   await db.from('krypton_ai_audit_events').insert({
     workspace_id: workspaceId, owner_user_id: user.id, actor_user_id: user.id,
     event_type: 'experiment.evaluated', entity_type: 'experiment', entity_id: experimentId,
-    details: { evaluation_id: saved.id, decision: evaluation.decision, sample_size: evaluation.sampleSize },
+    details: { evaluation_id: saved.id, decision: evaluation.decision, sample_size: evaluation.sampleSize, score_run_id: verifiedScoreRunId },
   });
   return NextResponse.json({ evaluation: saved }, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });
 }
