@@ -1,5 +1,14 @@
-import { createHash } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 export type FeedItem = { title: string; url: string; description: string | null; author: string | null; publishedAt: string | null };
+export function isAuthorizedIngestionRequest(header: string | null, secret: string | undefined): boolean {
+  if (!secret || !header) return false;
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  if (!match) return false;
+  const supplied = Buffer.from(match[1]);
+  const expected = Buffer.from(secret);
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
+
 const TRUSTED = ['feeds.bbci.co.uk','rss.dw.com','www.theguardian.com','feeds.npr.org','www.npr.org','www.aljazeera.com','rss.cnn.com'];
 export function isTrustedFeedUrl(raw: string): boolean {
   try { const u=new URL(raw); return u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')&&TRUSTED.includes(u.hostname); } catch { return false; }
