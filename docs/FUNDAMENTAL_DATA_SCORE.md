@@ -45,3 +45,16 @@ Exigem modelos separados. Cripto requer métricas de protocolo, uso, segurança,
 ## Política de publicação
 
 A versão 1.0 é uma heurística técnica inicial e não deve ser promovida como recomendação, previsão ou ranking universal. Antes de ativar na interface de produção, completar a ingestão CVM DFP/ITR, mapeamento ticker-CNPJ, reconciliação de contas, atualização e reapresentações, e testes com emissores e períodos reais. Se cobertura, identidade ou período forem ambíguos, retornar score nulo com explicação.
+
+
+## Expansão multiativo em desenvolvimento
+
+A camada de ações globais reutiliza a metodologia de ações apenas quando há demonstrações SEC XBRL disponíveis e o emissor está no mapeamento explícito do endpoint. O universo inicial é limitado aos tickers mapeados no código; não representa cobertura integral de bolsas internacionais. Bancos, seguradoras, REITs e setores regulados exigem calibração própria antes de comparar pontuações.
+
+O endpoint de FIIs anexa o score somente quando a fonte retorna indicadores suficientes. P/VP, DY e patrimônio são convertidos para unidades percentuais esperadas pelo motor; vacância, dívida e cobertura de distribuição permanecem ausentes quando a fonte não os fornece.
+
+Criptoativos têm modelo separado em `crypto-score.ts` e consulta de mercado em `/api/crypto/fundamentals`. A fonte CoinGecko fornece dados de mercado e histórico para liquidez relativa, FDV, oferta circulante, volatilidade e drawdown. Métricas de rede (endereços ativos, transações), segurança, concentração de holders e atividade de desenvolvimento ainda não estão integradas; a cobertura é exibida e o score permanece indisponível se não atingir os limites mínimos.
+
+A análise técnica histórica também pode ser consultada na aba Análise de Dados de criptoativos para um universo inicial de símbolos Yahoo Finance mapeados.
+
+O motor de equilíbrio otimista/negativo em `market-outlook.ts` já possui regra auditável para evidências recentes e linkadas, mas ainda não está conectado ao fluxo de notícias, nem exibido na interface. Até essa integração, não declarar que a plataforma gera consenso ou previsão de mercado automaticamente.
