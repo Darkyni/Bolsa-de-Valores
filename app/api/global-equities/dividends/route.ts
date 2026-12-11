@@ -26,11 +26,11 @@ async function fetchB3BdrCashEvents(symbol: string) {
       const events = rows.flatMap(row => {
         const rawValue = row.valueCash ?? row.valor ?? row.amount;
         const amount = typeof rawValue === 'number' ? rawValue : typeof rawValue === 'string' ? Number(rawValue.replace(',', '.')) : NaN;
-        const rawDate = row.lastDatePriorEx ?? row.data_com ?? row.dateApproval ?? row.paymentDate;
+        const rawDate = row.lastDatePriorEx ?? row.data_com;
         const date = typeof rawDate === 'string' ? rawDate.slice(0,10) : null;
         const rowSymbol = String(row.symbol ?? row.ticker ?? row.tradingCode ?? '').toUpperCase();
         const isin = String(row.isin ?? row.isinCode ?? '').toUpperCase();
-        if (!Number.isFinite(amount) || amount <= 0 || !date || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return [];
+        if (!Number.isFinite(amount) || amount <= 0 || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
         if (rowSymbol && rowSymbol !== symbol) return [];
         if (isin && isin !== 'BRBBUGBDR000') return [];
         return [{
