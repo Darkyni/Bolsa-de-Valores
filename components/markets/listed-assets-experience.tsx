@@ -73,7 +73,7 @@ return <div className="listed-experience">
 {detailTab==='dividends'&&assetClass==='fii'&&<DividendPanel symbol={selected} assetClass="fii" price={price}/>}
 {detailTab==='fundamentals'&&<AssetKnowledgePanel assetClass={assetClass} symbol={selected} name={asset.name} segment={asset.segment ?? asset.segmentType ?? null} administrator={asset.administrator} manager={asset.manager}/>}
 {detailTab==='intelligence'&&<AssetNewsPanel assetName={selected + " " + asset.name} assetSymbol={selected} assetType={assetClass === "fii" ? "FII" : "Criptoativo"} institutionName={assetClass === "fii" ? asset.manager || asset.administrator : null}/>}
-{detailTab==='analysis'&&assetClass==='fii'&&<QuantitativeAnalysisPanel symbol={selected} assetClass="fii" currency="BRL"/>}
+{detailTab==='analysis'&&(assetClass==='fii'||assetClass==='crypto')&&<QuantitativeAnalysisPanel symbol={selected} assetClass={assetClass==='fii'?'fii':'crypto'} currency={assetClass==='fii'?'BRL':'USD'}/>}
 {detailTab==='overview'&&<>
 <div className="listed-chart-head"><div><span className="equities-kicker">HISTÓRICO DE PREÇOS</span><h4>Evolução do ativo</h4></div><select value={range} onChange={e=>setRange(e.target.value as '1mo'|'3mo')}><option value="1mo">1 mês</option><option value="3mo">3 meses</option></select></div>
 {detailLoading&&<div className="equities-list-state">Atualizando cotação e histórico…</div>}
