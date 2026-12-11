@@ -17,6 +17,7 @@ type FiiIndicator = {
   segmentType: string | null;
   segment: string | null;
   asOfDate: string | null;
+  fundamentalScore?: { score: number | null; label: string; coveragePct: number; reason: string };
 };
 type Payload = {
   status: string;
@@ -99,16 +100,17 @@ export function FiiIndicatorsPanel({ symbols }: { symbols: string }) {
           <button type="submit" disabled={loading || !symbolsInput.trim()}>{loading ? 'Consultando…' : 'Consultar indicadores'}</button>
         </div>
       </form>
-      <p>Valuation, rendimento e dimensão patrimonial com a data de referência do informe. Não confunda yield passado com rendimento futuro garantido.</p>
+      <p>Valuation, rendimento, dimensão patrimonial e Data Score fundamentalista com cobertura explícita. Não confunda yield passado com rendimento futuro garantido.</p>
       {loading && <p className="market-quote-message">Consultando indicadores dos FIIs…</p>}
       {error && <p className="market-quote-error" role="alert">{error}</p>}
       {items.length > 0 && (
         <div className="market-quote-table-wrap">
           <table className="market-quote-table">
-            <thead><tr><th>FII</th><th>Preço</th><th>VP/cota</th><th>P/VP</th><th>DY 12m</th><th>DY 1m</th><th>Cotistas</th><th>Patrimônio</th><th>Segmento</th><th>Data do informe</th></tr></thead>
+            <thead><tr><th>FII</th><th>Data Score</th><th>Preço</th><th>VP/cota</th><th>P/VP</th><th>DY 12m</th><th>DY 1m</th><th>Cotistas</th><th>Patrimônio</th><th>Segmento</th><th>Data do informe</th></tr></thead>
             <tbody>{items.map((item) => (
               <tr key={item.symbol}>
                 <td><strong>{item.symbol}</strong><small>{item.name}</small></td>
+                <td>{item.fundamentalScore?.score === null || item.fundamentalScore?.score === undefined ? '—' : item.fundamentalScore.score + '/100'}<small>{item.fundamentalScore?.label ?? 'Não calculado'} · {item.fundamentalScore?.coveragePct ?? 0}%</small></td>
                 <td>{brl(item.price)}</td>
                 <td>{brl(item.navPerShare)}</td>
                 <td>{item.priceToNav === null ? '—' : item.priceToNav.toFixed(2) + 'x'}</td>
