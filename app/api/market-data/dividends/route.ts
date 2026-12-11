@@ -61,17 +61,73 @@ function normalize(row: Raw, assetClass: string): DividendEvent | null {
   return { type, value, currency: text(row.moeda, row.currency) ?? 'BRL', approvalDate, exDate, paymentDate, recordDate, status, source: text(row.fonte, row.source) ?? 'Dados B3 · B3/CVM' };
 }
 
+async function fetchYahooBdrEvents(symbol: string) {
+  const providerSymbol = symbol + '.SA';
+  const url = new URL('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(providerSymbol));
+  url.searchParams.set('range', 'max');
+  url.searchParams.set('interval', '1d');
+  url.searchParams.set('events', 'div');
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 KryptonFinance/1.0' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error('Yahoo Finance respondeu HTTP ' + response.status + ' para ' + providerSymbol + '.');
+  const payload = await response.json() as {
+    chart?: { error?: { description?: string } | null; result?: Array<{
+      meta?: { currency?: string };
+      events?: { dividends?: Record<string, { amount?: number; date?: number; type?: string }> };
+    }> | null };
+  };
+  if (payload.chart?.error) throw new Error(payload.chart.error.description ?? 'Yahoo Finance não retornou eventos.');
+  const result = payload.chart?.result?.[0];
+  const events = Object.values(result?.events?.dividends ?? {})
+    .filter(event => typeof event.amount === 'number' && Number.isFinite(event.amount) && event.amount > 0 && typeof event.date === 'number')
+    .map(event => ({
+      type: 'Dividendo',
+      value: event.amount as number,
+      currency: result?.meta?.currency ?? 'BRL',
+      approvalDate: null,
+      exDate: new Date((event.date as number) * 1000).toISOString().slice(0,10),
+      paymentDate: null,
+      recordDate: null,
+      status: 'unknown' as const,
+      source: 'Yahoo Finance Chart',
+    }))
+    .sort((a,b)=>(b.exDate ?? '').localeCompare(a.exDate ?? ''));
+  const annualTotals: Record<string,number> = {};
+  for (const event of events) {
+    const year = (event.exDate ?? '').slice(0,4);
+    if (year) annualTotals[year] = (annualTotals[year] ?? 0) + event.value;
+  }
+  return {
+    status: events.length ? 'ok' : 'no_data',
+    symbol, assetClass: 'bdr', events, annualTotals,
+    dividendYield12m: null, total12mPerUnit: null, lastPayment: events[0] ?? null,
+    checkedAt: new Date().toISOString(), source: 'Yahoo Finance Chart',
+    sourceUrl: 'https://finance.yahoo.com/quote/' + encodeURIComponent(providerSymbol),
+    methodology: 'Eventos históricos associados ao ticker do BDR na B3 (.SA). A fonte não garante cobertura completa nem fornece necessariamente data de pagamento; moeda conforme metadados do provedor.',
+    message: events.length ? undefined : 'O provedor não disponibilizou eventos de proventos para este BDR. Nenhum valor foi estimado.',
+  };
+}
+
 export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
   const assetClass = request.nextUrl.searchParams.get('class') ?? 'equity';
   if (!/^[A-Z0-9]{4,12}$/.test(symbol) || !['equity', 'fii', 'bdr'].includes(assetClass)) {
     return NextResponse.json({ status: 'invalid_request', message: 'Informe um ticker válido de ação, FII ou BDR.', events: [] }, { status: 400 });
   }
+  if (assetClass === 'bdr') {
+    try {
+      const data = await fetchYahooBdrEvents(symbol);
+      return NextResponse.json(data, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
+    } catch (error) {
+      return NextResponse.json({ status: 'provider_unavailable', symbol, assetClass, events: [], message: error instanceof Error ? error.message : 'Não foi possível consultar proventos do BDR.', source: 'Yahoo Finance Chart', checkedAt: new Date().toISOString() }, { status: 503 });
+    }
+  }
   const endpoint = assetClass === 'fii'
     ? 'https://dadosb3.com/fiis/' + encodeURIComponent(symbol)
-    : assetClass === 'bdr'
-      ? 'https://dadosb3.com/bdrs/' + encodeURIComponent(symbol)
-      : 'https://dadosb3.com/empresas/' + encodeURIComponent(symbol) + '/dividendos';
+    : 'https://dadosb3.com/empresas/' + encodeURIComponent(symbol) + '/dividendos';
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (process.env.DADOS_B3_API_KEY) headers['X-API-Key'] = process.env.DADOS_B3_API_KEY;
   try {
