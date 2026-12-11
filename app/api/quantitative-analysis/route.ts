@@ -174,6 +174,45 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
   }
 }
 
+async function fetchBdrSeries(symbol: string): Promise<Series> {
+  const endpoint = 'https://dadosb3.com/bdrs/' + encodeURIComponent(symbol) + '/precos';
+  const headers: Record<string,string> = { Accept: 'application/json' };
+  if (process.env.DADOS_B3_API_KEY) headers['X-API-Key'] = process.env.DADOS_B3_API_KEY;
+  const response = await fetch(endpoint, { headers, cache: 'no-store', signal: AbortSignal.timeout(9000) });
+  if (!response.ok) {
+    const detail = response.status === 401 || response.status === 403
+      ? 'Dados B3 exige DADOS_B3_API_KEY para a série completa; sem chave a fonte deve liberar ao menos os últimos 30 pregões.'
+      : 'Dados B3 respondeu HTTP ' + response.status + '.';
+    throw new Error('Histórico BDR indisponível para ' + symbol + '. ' + detail);
+  }
+  const payload = await response.json() as Record<string, unknown>;
+  const rows = Array.isArray(payload.serie) ? payload.serie
+    : Array.isArray(payload.series) ? payload.series
+      : Array.isArray(payload.precos) ? payload.precos : [];
+  const points = rows.flatMap((item) => {
+    if (!item || typeof item !== 'object') return [];
+    const row = item as Record<string, unknown>;
+    const rawDate = row.data ?? row.date ?? row.dt_pregao ?? row.data_pregao ?? row.pregao;
+    const parsedDate = typeof rawDate === 'string' && /^\\d{4}-\\d{2}-\\d{2}/.test(rawDate)
+      ? rawDate.slice(0,10)
+      : typeof rawDate === 'number' ? new Date(rawDate > 1e12 ? rawDate : rawDate * 1000).toISOString().slice(0,10)
+        : typeof rawDate === 'string' && /^\\d+$/.test(rawDate) ? new Date(Number(rawDate) > 1e12 ? Number(rawDate) : Number(rawDate) * 1000).toISOString().slice(0,10) : null;
+    const rawClose = row.fechamento ?? row.close ?? row.preco_fechamento ?? row.preco ?? row.pu_fechamento;
+    const close = typeof rawClose === 'number' ? rawClose
+      : typeof rawClose === 'string' ? Number(rawClose.replace(/\\./g,'').replace(',','.')) : NaN;
+    if (!parsedDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(parsedDate) || !Number.isFinite(close) || close <= 0) return [];
+    return [{ date: parsedDate, close }];
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+  if (points.length < 20) throw new Error('Dados B3 retornou apenas ' + points.length + ' pregões válidos para ' + symbol + '; são necessárias pelo menos 20 observações.');
+  return {
+    points,
+    currency: 'BRL',
+    source: 'Dados B3 · COTAHIST/B3',
+    sourceUrl: 'https://dadosb3.com/bdrs/' + encodeURIComponent(symbol),
+    methodology: 'Série diária do BDR negociado na B3, em reais, baseada no COTAHIST. Sem chave, a fonte limita a série aos últimos 30 pregões; com DADOS_B3_API_KEY gratuita, disponibiliza o histórico completo. Fechamentos não são ajustados por proventos.',
+  };
+}
+
 async function fetchYahooFxSeries(base: string): Promise<{base:string;rates:Array<{date:string;rate:number}>;timezone:string}|null> {
   if (!/^[A-Z]{3}$/.test(base) || base === 'BRL') return null;
   const symbol = base + 'BRL=X';
@@ -264,6 +303,14 @@ export async function GET(request: NextRequest) {
     let sourceUrl: string;
     let methodology: string;
     if (assetClass === 'global') {
+      if (B3_BDRS.has(symbol)) {
+        const bdr = await fetchBdrSeries(symbol);
+        points = bdr.points;
+        currency = bdr.currency;
+        source = bdr.source;
+        sourceUrl = bdr.sourceUrl;
+        methodology = bdr.methodology;
+      } else {
       let series: Awaited<ReturnType<typeof fetchYahooSeries>> | null = null;
       let yahooError: unknown = null;
       try { series = await fetchYahooSeries(symbol,'5y'); } catch (error) { yahooError = error; }
@@ -285,6 +332,7 @@ export async function GET(request: NextRequest) {
         source = stooq.source;
         sourceUrl = stooq.sourceUrl;
         methodology = stooq.methodology + ' Yahoo Finance: ' + (yahooError instanceof Error ? yahooError.message : 'indisponível') + '.';
+      }
       }
     } else {
       const series = await fetchBrazilSeries(symbol,assetClass as 'equity'|'fii');
