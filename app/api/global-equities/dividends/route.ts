@@ -9,7 +9,7 @@ const validSymbol = (value: string) => /^[A-Z0-9.^=-]{1,12}$/.test(value);
 
 const B3_BDRS = new Set(['BIHA39','BBUG39','BAIQ39','BARY39','BIET39','BCIR39','BGNO39','BGRI39']);
 async function fetchB3BdrCashEvents(symbol: string) {
-  const tradingNames = [symbol, 'GX CYBERSECT', 'GLOBAL X CYBERSECURITY ETF', 'GLOBALXCYBERSECURITYETF'];
+  const tradingNames = symbol === 'BBUG39' ? ['GX CYBERSECT', symbol] : [symbol];
   for (const tradingName of tradingNames) {
     const params = Buffer.from(JSON.stringify({
       language: 'pt-br', pageNumber: 1, pageSize: 100, tradingName,
@@ -19,7 +19,7 @@ async function fetchB3BdrCashEvents(symbol: string) {
       const response = await fetch(endpoint, {
         headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 KryptonFinance/1.0' },
         cache: 'no-store',
-        signal: AbortSignal.timeout(7000),
+        signal: AbortSignal.timeout(4500),
       });
       if (!response.ok) continue;
       const payload = await response.json() as { results?: Array<Record<string, unknown>> };
@@ -67,8 +67,10 @@ export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
   if (!validSymbol(symbol)) return NextResponse.json({ message: 'Ticker inválido.' }, { status: 400 });
   try {
-    const b3Events = B3_BDRS.has(symbol) ? await fetchB3BdrCashEvents(symbol) : null;
-    const calendarEvents = await fetchPublicBdrCalendarEvents(symbol);
+    const [b3Events, calendarEvents] = await Promise.all([
+      B3_BDRS.has(symbol) ? fetchB3BdrCashEvents(symbol) : Promise.resolve(null),
+      fetchPublicBdrCalendarEvents(symbol),
+    ]);
     if (b3Events || calendarEvents.length) {
       const merged = new Map<string, { amount: number; date: string; timestamp: number; type?: string; paymentDate?: string | null }>();
       for (const event of b3Events?.events ?? []) {
