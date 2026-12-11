@@ -83,6 +83,15 @@ export async function GET(request: NextRequest) {
     const growth = previousYear > 0 ? ((total12m - previousYear) / previousYear) * 100 : null;
     return NextResponse.json({ symbol, currency: result?.meta?.currency ?? 'USD', events, latest, total12m, payments12m: last12m.length, annualizedPerShare: total12m, dividendGrowth: growth, source: 'Yahoo Finance Chart · eventos históricos', sourceUrl: 'https://finance.yahoo.com/quote/' + encodeURIComponent(providerSymbol), checkedAt: new Date().toISOString(), note: B3_BDRS.has(symbol) ? 'Eventos do BDR negociado na B3 consultados pelo ticker .SA. Valores na moeda informada pelo Yahoo Finance; cobertura pode estar incompleta. Não confundir com distribuições do ETF no exterior.' : 'Histórico de eventos disponibilizado pelo provedor; pode estar incompleto. Não representa garantia de pagamentos futuros. Valores extraordinários podem estar incluídos.' }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
   } catch (error) {
+    if (B3_BDRS.has(symbol)) {
+      return NextResponse.json({
+        symbol, currency: 'BRL', events: [], latest: null, total12m: 0, payments12m: 0,
+        annualizedPerShare: 0, dividendGrowth: null, source: 'B3 · consulta pública',
+        sourceUrl: symbol === 'BBUG39' ? 'https://borainvestir.b3.com.br/cotacoes/etfs/BBUG39/' : 'https://www.b3.com.br/',
+        checkedAt: new Date().toISOString(),
+        note: 'As fontes automáticas não disponibilizaram eventos para este BDR nesta consulta. Isso não significa que o ativo nunca tenha pago proventos. Consulte a página oficial da B3; nenhum valor foi estimado.',
+      }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
+    }
     return NextResponse.json({ message: error instanceof Error ? error.message : 'Não foi possível consultar dividendos.' }, { status: 502 });
   }
 }
