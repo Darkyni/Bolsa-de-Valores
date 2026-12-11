@@ -44,7 +44,7 @@ function findRows(payload: Raw): Raw[] {
   return [];
 }
 function normalize(row: Raw, assetClass: string): DividendEvent | null {
-  const value = numeric(row.valor, row.value, row.valueCash, row.valor_por_acao, row.valor_por_cota, row.amount, row.cashValue, row.rawRate, row.rate);
+  const value = numeric(row.valor, row.value, row.valueCash, row.valor_por_acao, row.valor_por_cota, row.valor_por_bdr, row.valor_unitario, row.amount, row.cashValue, row.rawRate, row.rate);
   if (value === null || value <= 0) return null;
   const type = text(row.tipo, row.type, row.corporateAction, row.acao_corporativa, row.eventType) ?? (assetClass === 'fii' ? 'Rendimento' : 'Provento');
   const paymentDate = date(row.data_pagamento, row.paymentDate, row.datePayment, row.payment_date, row.dataPagamento);
