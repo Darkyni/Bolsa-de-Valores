@@ -33,3 +33,46 @@ export function parseB3EventDate(value: unknown): string | null {
   const br = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   return br ? `${br[3]}-${br[2]}-${br[1]}` : null;
 }
+
+export type BdrCalendarDividend = {
+  amount: number;
+  date: string;
+  timestamp: number;
+  type: string;
+  paymentDate: string | null;
+};
+
+/**
+ * Reads the public BDR calendar as a secondary source for declared upcoming
+ * events. The primary historical source remains B3; the calendar is explicitly
+ * attributed in the API response and is never mixed into trailing 12m yield
+ * before its record date.
+ */
+export function parsePublicBdrDividendCalendar(html: string, symbol: string): BdrCalendarDividend[] {
+  const rows = html.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) ?? [];
+  const events = rows.flatMap((row) => {
+    const cells = [...row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((match) =>
+      (match[1] ?? '')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;|&#160;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&#0*39;|&apos;/gi, "'")
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
+    if (cells[0]?.toUpperCase() !== symbol) return [];
+    const date = parseB3EventDate(cells[3]);
+    const paymentDate = parseB3EventDate(cells[4]);
+    const amount = parseB3CashAmount(cells[5]);
+    if (!date || !Number.isFinite(amount) || amount <= 0) return [];
+    return [{
+      amount,
+      date,
+      timestamp: Math.floor(new Date(date + 'T12:00:00Z').getTime() / 1000),
+      type: cells[2] || 'DIVIDENDO',
+      paymentDate,
+    }];
+  });
+  return [...new Map(events.map((event) => [`${event.date}:${event.amount.toFixed(8)}`, event])).values()]
+    .sort((a, b) => a.timestamp - b.timestamp);
+}

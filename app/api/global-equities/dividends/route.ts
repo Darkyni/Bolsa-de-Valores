@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { parseB3CashAmount, parseB3EventDate } from '@/lib/market-data/bdr-proxy';
+import { parseB3CashAmount, parseB3EventDate, parsePublicBdrDividendCalendar } from '@/lib/market-data/bdr-proxy';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -48,13 +48,42 @@ async function fetchB3BdrCashEvents(symbol: string) {
   return null;
 }
 
+async function fetchPublicBdrCalendarEvents(symbol: string) {
+  if (symbol !== 'BBUG39') return [];
+  try {
+    const response = await fetch('https://analisediaria.com.br/dividendos/', {
+      headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 KryptonFinance/1.0' },
+      next: { revalidate: 1800 },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!response.ok) return [];
+    return parsePublicBdrDividendCalendar(await response.text(), symbol);
+  } catch {
+    return [];
+  }
+}
+
 export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
   if (!validSymbol(symbol)) return NextResponse.json({ message: 'Ticker inválido.' }, { status: 400 });
   try {
     const b3Events = B3_BDRS.has(symbol) ? await fetchB3BdrCashEvents(symbol) : null;
-    if (b3Events) {
-      const events = b3Events.events.map(event => ({ amount: event.amount, date: new Date(event.timestamp * 1000).toISOString(), timestamp: event.timestamp, type: event.type, paymentDate: event.paymentDate }));
+    const calendarEvents = await fetchPublicBdrCalendarEvents(symbol);
+    if (b3Events || calendarEvents.length) {
+      const merged = new Map<string, { amount: number; date: string; timestamp: number; type?: string; paymentDate?: string | null }>();
+      for (const event of b3Events?.events ?? []) {
+        merged.set(`${event.date}:${event.amount.toFixed(8)}`, {
+          amount: event.amount, date: event.date, timestamp: event.timestamp, type: event.type, paymentDate: event.paymentDate,
+        });
+      }
+      for (const event of calendarEvents) {
+        const key = `${event.date}:${event.amount.toFixed(8)}`;
+        const previous = merged.get(key);
+        merged.set(key, { ...previous, ...event });
+      }
+      const events = [...merged.values()].sort((a,b)=>a.timestamp-b.timestamp).map(event => ({
+        amount: event.amount, date: new Date(event.timestamp * 1000).toISOString(), timestamp: event.timestamp, type: event.type, paymentDate: event.paymentDate,
+      }));
       const now = Date.now()/1000;
       const last12m = events.filter(event=>event.timestamp>=now-365*86400 && event.timestamp<=now);
       const total12m = last12m.reduce((sum,event)=>sum+event.amount,0);
@@ -62,9 +91,11 @@ export async function GET(request: NextRequest) {
       const upcomingEvents = events.filter(event=>event.timestamp>now);
       return NextResponse.json({
         symbol, currency: 'BRL', events, upcomingEvents, latest, total12m, payments12m: last12m.length,
-        annualizedPerShare: total12m, dividendGrowth: null, source: 'B3 · eventos corporativos',
-        sourceUrl: b3Events.endpoint, checkedAt: new Date().toISOString(),
-        note: 'Proventos por BDR consultados na fonte pública da B3. Valores em formato brasileiro são normalizados antes do cálculo. Eventos com data-com futura são exibidos como agendados, mas não entram no total de 12 meses nem no yield até a data do evento.'
+        annualizedPerShare: total12m, dividendGrowth: null,
+        source: b3Events && calendarEvents.length ? 'B3 + Análise Diária · agenda de BDRs' : b3Events ? 'B3 · eventos corporativos' : 'Análise Diária · agenda de BDRs',
+        sourceUrl: calendarEvents.length ? 'https://analisediaria.com.br/dividendos/' : b3Events?.endpoint ?? 'https://www.b3.com.br/',
+        checkedAt: new Date().toISOString(),
+        note: 'Histórico confirmado prioriza os eventos da B3. A agenda pública complementar é usada para distribuições futuras declaradas do BBUG39 e identificada como fonte secundária. Eventos com data-com futura aparecem como agendados, mas não entram no total de 12 meses nem no yield antes da data-com. Valores em formato brasileiro são normalizados.'
       }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
     }
     const providerSymbol = B3_BDRS.has(symbol) ? symbol + '.SA' : symbol;
