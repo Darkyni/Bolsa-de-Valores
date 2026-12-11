@@ -85,7 +85,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
     }
     return {received,shares,invested:qty*buyPrice,finalValue:shares*priceBRL+(reinvest?0:received)};
   },[qty,buyPrice,priceBRL,monthlyYield,horizon,reinvest]);
-  const yieldPct = price>0 && dividends ? dividends.total12m/price*100 : null;
+  const yieldPct = price>0 && dividends && dividends.events.length>0 ? dividends.total12m/price*100 : null;
   const selectedPeriod = periods.find(p=>p.id===period);
   const historyUsesBrl = history.length>0 && history.every(point=>point.closeBRL!=null);
   const historyDisplayCurrency = historyUsesBrl ? 'BRL' : historyCurrency;
@@ -141,8 +141,8 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
       {dividendLoading&&<p className="global-equities-state">Consultando eventos históricos…</p>}
       {dividendError&&<p className="global-equities-error" role="status">{dividendError}</p>}
       {dividends&&<>
-        <div className="global-research-dividend-summary"><Data label="Dividendos por ação · 12M" value={moneyBRL(dividends.total12m,dividends.currency)}/><Data label="Yield histórico indicativo" value={yieldPct===null?'—':yieldPct.toFixed(2)+'%'}/><Data label="Crescimento vs. ano anterior" value={dividends.dividendGrowth===null?'—':(dividends.dividendGrowth>0?'+':'')+dividends.dividendGrowth.toFixed(2)+'%'}/><Data label="Último pagamento registrado" value={dividends.events.length?fmtDate(dividends.events.at(-1)?.date??null):'—'}/></div>
-        <div className="global-research-subhead"><div><span className="global-equities-kicker">SIMULADOR</span><h4>Quanto poderia receber?</h4></div></div>
+        <div className="global-research-dividend-summary"><Data label="Dividendos por ação · 12M" value={dividends.events.length?moneyBRL(dividends.total12m,dividends.currency):'—'}/><Data label="Yield histórico indicativo" value={yieldPct===null?'—':yieldPct.toFixed(2)+'%'}/><Data label="Crescimento vs. ano anterior" value={dividends.dividendGrowth===null?'—':(dividends.dividendGrowth>0?'+':'')+dividends.dividendGrowth.toFixed(2)+'%'}/><Data label="Último pagamento registrado" value={dividends.events.length?fmtDate(dividends.events.at(-1)?.date??null):'—'}/></div>
+        {dividends.events.length>0&&<><div className="global-research-subhead"><div><span className="global-equities-kicker">SIMULADOR</span><h4>Quanto poderia receber?</h4></div></div>
         <div className="global-research-simulator">
           <label>Quantidade de ações<input type="number" min="0" step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
           <label>Preço de compra considerado<input type="number" min="0.00000001" step="any" value={purchasePrice} onChange={e=>setPurchasePrice(e.target.value)}/></label>
@@ -150,7 +150,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
           <label className="global-research-check"><input type="checkbox" checked={reinvest} onChange={e=>setReinvest(e.target.checked)}/> Reinvestir os dividendos</label>
         </div>
         <div className="global-research-simulation-result"><div><span>Capital investido estimado</span><strong>{money(simulation.invested,'BRL')}</strong></div><div><span>Recebimento estimado no período</span><strong>{money(simulation.received,'BRL')}</strong></div><div><span>Quantidade final simulada</span><strong>{simulation.shares.toFixed(4)}</strong></div><div><span>Patrimônio estimado ao preço atual</span><strong>{money(simulation.finalValue,'BRL')}</strong></div></div>
-        <p className="global-equities-data-note">Simulação simplificada por taxa mensal equivalente ao total histórico dos últimos 12 meses, convertida pela taxa de referência atual, sem calendário futuro, crescimento, variação de preço, custos ou impostos. Com reinvestimento, assume preço constante e frações de ações. Não é previsão nem promessa de pagamento.</p>
+        <p className="global-equities-data-note">Simulação simplificada por taxa mensal equivalente ao total histórico dos últimos 12 meses, convertida pela taxa de referência atual, sem calendário futuro, crescimento, variação de preço, custos ou impostos. Com reinvestimento, assume preço constante e frações de ações. Não é previsão nem promessa de pagamento.</p></>
         <div className="global-research-subhead"><div><span className="global-equities-kicker">PAGAMENTOS REGISTRADOS</span><h4>Histórico disponível ({dividends.events.length})</h4></div></div>
         {dividends.events.length? <div className="global-research-table-wrap"><table><thead><tr><th>Data do evento</th><th>Valor convertido (R$)</th><th>Moeda original</th></tr></thead><tbody>{[...dividends.events].reverse().slice(0,100).map((event,i)=><tr key={event.timestamp+i}><td>{new Intl.DateTimeFormat('pt-BR',{dateStyle:'medium'}).format(new Date(event.date))}</td><td>{moneyBRL(event.amount,dividends.currency)}</td><td>{dividends.currency}</td></tr>)}</tbody></table></div>:<div className="global-research-empty"><CalendarDays/><strong>Sem pagamentos no histórico fornecido</strong><span>Isso não confirma que a empresa nunca pagou dividendos.</span></div>}
         <p className="global-equities-data-note">{dividends.note} Valores convertidos para R$ pela taxa de referência atual, não pela taxa histórica da data do pagamento. Fonte: <a href={dividends.sourceUrl} target="_blank" rel="noreferrer">{dividends.source}</a>.</p>
