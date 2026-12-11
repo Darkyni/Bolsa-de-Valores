@@ -21,12 +21,13 @@ const text = (...values: unknown[]) => {
   return typeof value === 'string' ? value : null;
 };
 const numeric = (...values: unknown[]) => {
-  const value = values.find((item) => typeof item === 'number' || (typeof item === 'string' && item.trim() !== '' && Number.isFinite(Number(item))));
-  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-  if (typeof value === 'string') {
-    const normalized = value.trim().replace(/[R$\\s]/g, '');
-    const parsed = Number(normalized.includes(',') ? normalized.replace(/\\./g, '').replace(',', '.') : normalized);
-    return Number.isFinite(parsed) ? parsed : null;
+  for (const value of values) {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value === 'string' && value.trim()) {
+      const normalized = value.trim().replace(/[R$\\s]/g, '');
+      const parsed = Number(normalized.includes(',') ? normalized.replace(/\\./g, '').replace(',', '.') : normalized);
+      if (Number.isFinite(parsed)) return parsed;
+    }
   }
   return null;
 };
