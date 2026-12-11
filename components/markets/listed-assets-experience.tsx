@@ -66,7 +66,7 @@ return <div className="listed-experience">
 <nav className="asset-detail-tabs" role="tablist" aria-label="Seções da análise do ativo">
 <button type="button" role="tab" aria-selected={detailTab==='overview'} className={detailTab==='overview'?'active':''} onClick={()=>setDetailTab('overview')}>Visão geral</button>
 {assetClass==='fii'&&<button type="button" role="tab" aria-selected={detailTab==='dividends'} className={detailTab==='dividends'?'active':''} onClick={()=>setDetailTab('dividends')}>Proventos</button>}
-{assetClass==='fii'&&<button type="button" role="tab" aria-selected={detailTab==='analysis'} className={detailTab==='analysis'?'active':''} onClick={()=>setDetailTab('analysis')}>Análise de Dados</button>}
+{(assetClass==='fii'||assetClass==='crypto')&&<button type="button" role="tab" aria-selected={detailTab==='analysis'} className={detailTab==='analysis'?'active':''} onClick={()=>setDetailTab('analysis')}>Análise de Dados</button>}
 <button type="button" role="tab" aria-selected={detailTab==='fundamentals'} className={detailTab==='fundamentals'?'active':''} onClick={()=>setDetailTab('fundamentals')}>Fundamentos</button>
 <button type="button" role="tab" aria-selected={detailTab==='intelligence'} className={detailTab==='intelligence'?'active':''} onClick={()=>setDetailTab('intelligence')}>Inteligência</button>
 </nav>
