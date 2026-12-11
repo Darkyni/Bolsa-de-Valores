@@ -73,7 +73,7 @@ return <div className="listed-experience">
 </nav>
 {detailTab==='dividends'&&assetClass==='fii'&&<DividendPanel symbol={selected} assetClass="fii" price={price}/>}
 {detailTab==='fundamentals'&&assetClass==='crypto'&&<CryptoFundamentalsPanel symbol={selected}/>}
-{detailTab==='fundamentals'&&assetClass==='fii'&&<AssetKnowledgePanel assetClass={assetClass} symbol={selected} name={asset.name} segment={asset.segment ?? asset.segmentType ?? null} administrator={asset.administrator} manager={asset.manager}/ >}
+{detailTab==='fundamentals'&&assetClass==='fii'&&<AssetKnowledgePanel assetClass={assetClass} symbol={selected} name={asset.name} segment={asset.segment ?? asset.segmentType ?? null} administrator={asset.administrator} manager={asset.manager}/>}
 {detailTab==='intelligence'&&<AssetNewsPanel assetName={selected + " " + asset.name} assetSymbol={selected} assetType={assetClass === "fii" ? "FII" : "Criptoativo"} institutionName={assetClass === "fii" ? asset.manager || asset.administrator : null}/>}
 {detailTab==='analysis'&&(assetClass==='fii'||assetClass==='crypto')&&<QuantitativeAnalysisPanel symbol={selected} assetClass={assetClass==='fii'?'fii':'crypto'} currency={assetClass==='fii'?'BRL':'USD'}/>}
 {detailTab==='overview'&&<>
