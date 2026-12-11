@@ -197,7 +197,7 @@ async function convertGlobalSeriesToBrl(series: Awaited<ReturnType<typeof fetchY
 export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
   const assetClass = request.nextUrl.searchParams.get('class') ?? 'global';
-  if (!/^[A-Z0-9.^=-]{1,15}$/.test(symbol) || !['global','equity','fii'].includes(assetClass)) {
+  if (!/^[A-Z0-9.^=-]{1,15}$/.test(symbol) || !['global','equity','fii','crypto'].includes(assetClass)) {
     return NextResponse.json({status:'invalid_request',message:'Ticker ou classe inválidos.'},{status:400});
   }
   try {
@@ -217,6 +217,26 @@ export async function GET(request: NextRequest) {
       source = 'Yahoo Finance Chart';
       sourceUrl = 'https://finance.yahoo.com/';
       methodology = 'Série diária normalizada de uma única fonte. ' + converted.fxNote + ' ' + (priceBasis === 'adjusted_close' ? 'Usa fechamento ajustado em toda a série.' : 'Usa fechamento bruto em toda a série; eventos corporativos podem afetar os retornos.') + ' Lacunas de negociação não são preenchidas.';
+    } else if (assetClass === 'crypto') {
+      const cryptoSymbols: Record<string,string> = {
+        BTC:'BTC-USD','BTC-USD':'BTC-USD', ETH:'ETH-USD','ETH-USD':'ETH-USD',
+        SOL:'SOL-USD','SOL-USD':'SOL-USD', BNB:'BNB-USD','BNB-USD':'BNB-USD',
+        XRP:'XRP-USD','XRP-USD':'XRP-USD', ADA:'ADA-USD','ADA-USD':'ADA-USD',
+        DOGE:'DOGE-USD','DOGE-USD':'DOGE-USD', AVAX:'AVAX-USD','AVAX-USD':'AVAX-USD',
+        LINK:'LINK-USD','LINK-USD':'LINK-USD', DOT:'DOT-USD','DOT-USD':'DOT-USD',
+        LTC:'LTC-USD','LTC-USD':'LTC-USD', BCH:'BCH-USD','BCH-USD':'BCH-USD',
+        TRX:'TRX-USD','TRX-USD':'TRX-USD', TON:'TON-USD','TON-USD':'TON-USD',
+        SHIB:'SHIB-USD','SHIB-USD':'SHIB-USD',
+      };
+      const providerSymbol = cryptoSymbols[symbol];
+      if (!providerSymbol) return NextResponse.json({status:'unsupported_crypto',message:'Ativo cripto ainda não está no universo de símbolos validados para a análise histórica.'},{status:400});
+      const series = await fetchYahooSeries(providerSymbol,'5y');
+      const yahooFx = series.currency !== 'BRL' ? await fetchYahooFxSeries(series.currency).catch(() => null) : null;
+      const converted = await convertGlobalSeriesToBrl(series,yahooFx);
+      points = converted.points; currency = converted.currency; priceBasis = series.priceBasis;
+      source = 'Yahoo Finance Chart · mercado cripto';
+      sourceUrl = 'https://finance.yahoo.com/cryptocurrencies/';
+      methodology = 'Série histórica diária de criptoativo negociado 24/7, consultada pelo símbolo validado ' + providerSymbol + '. ' + converted.fxNote + ' ' + (priceBasis === 'adjusted_close' ? 'Usa fechamento ajustado em toda a série.' : 'Usa fechamento bruto; eventos específicos do ativo podem não estar ajustados.') + ' Fonte indicativa, não é feed de exchange nem preço executável.';
     } else {
       const series = await fetchBrazilSeries(symbol,assetClass as 'equity'|'fii');
       points = series.points; currency=series.currency; source=series.source; sourceUrl=series.sourceUrl; methodology=series.methodology; priceBasis=series.priceBasis;
