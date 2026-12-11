@@ -24,8 +24,8 @@ const numeric = (...values: unknown[]) => {
   for (const value of values) {
     if (typeof value === 'number' && Number.isFinite(value)) return value;
     if (typeof value === 'string' && value.trim()) {
-      const normalized = value.trim().replace(/[R$\\s]/g, '');
-      const parsed = Number(normalized.includes(',') ? normalized.replace(/\\./g, '').replace(',', '.') : normalized);
+      const normalized = value.trim().replace(/[R$\s]/g, '');
+      const parsed = Number(normalized.includes(',') ? normalized.replace(/\./g, '').replace(',', '.') : normalized);
       if (Number.isFinite(parsed)) return parsed;
     }
   }
