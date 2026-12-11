@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { calculateQuantitativeAnalysis } from '@/lib/quantitative/analysis';
 import { normalizeHistorySeries, type RawHistoryPoint } from '@/lib/market-data/normalize-history';
 import { normalizeProviderCurrency, scaleProviderPrice } from '@/lib/market-data/currency-units';
+import { toIndicativeBdrSeries } from '@/lib/market-data/bdr-proxy';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -125,7 +126,11 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii', ran
   if (process.env.BRAPI_API_KEY) headers.Authorization = 'Bearer ' + process.env.BRAPI_API_KEY;
   let brapiError = '';
   try {
-    const response = await fetch(url, { headers, cache: 'no-store', signal: AbortSignal.timeout(4500) });
+    let response = await fetch(url, { headers, cache: 'no-store', signal: AbortSignal.timeout(4500) });
+    // Uma chave antiga/inválida não pode bloquear o endpoint público sem autenticação.
+    if ((response.status === 401 || response.status === 403) && headers.Authorization) {
+      response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(4500) });
+    }
     if (!response.ok) throw new Error('brapi.dev respondeu HTTP ' + response.status);
     const payload = await response.json() as {
       results?: Array<{ symbol?: string; data?: { historicalDataPrice?: Array<Record<string,unknown>> }; historicalDataPrice?: Array<Record<string,unknown>> }>;
@@ -265,7 +270,22 @@ export async function GET(request: NextRequest) {
     let sourceUrl: string;
     let methodology: string;
     if (assetClass === 'global') {
-      if (B3_BDRS.has(symbol)) {
+      if (symbol === 'BBUG39') {
+        // O ticker BBUG39 não possui cobertura estável nos provedores genéricos.
+        // Usa o ETF lastro BUG e a paridade oficial 1 ETF : 3 BDRs para uma
+        // série teórica indicativa, nunca apresentada como preço negociado do BDR.
+        const underlying = await fetchYahooSeries('BUG', '5y');
+        const yahooFx = await fetchYahooFxSeries('USD').catch(() => null);
+        const converted = await convertGlobalSeriesToBrl(underlying, yahooFx);
+        if (converted.currency !== 'BRL') {
+          throw new Error('A série do ETF BUG foi obtida, mas a conversão histórica USD/BRL não está disponível. A análise do BBUG39 foi interrompida para não misturar moedas.');
+        }
+        points = toIndicativeBdrSeries(converted.points, 3);
+        currency = 'BRL';
+        source = 'Yahoo Finance (BUG) + Frankfurter/Yahoo FX · proxy indicativa';
+        sourceUrl = 'https://finservices.b3.com.br/documents/823983/1006460/Programa_BRBBUGBDR000.pdf';
+        methodology = 'Proxy teórica do BDR calculada a partir do histórico do ETF lastro BUG, convertido por taxas históricas USD/BRL e dividido pela paridade oficial de 1 ETF para 3 BDRs, conforme documento do programa B3. Não é o preço histórico efetivamente negociado de BBUG39: não captura prêmio/desconto, spread, liquidez nem diferenças de horário. Indicadores e risco representam o ativo lastro em BRL por BDR equivalente, não a execução no mercado secundário brasileiro.';
+      } else if (B3_BDRS.has(symbol)) {
         const bdrSeries = await fetchBrazilSeries(symbol, 'equity', '3mo');
         points = bdrSeries.points;
         currency = bdrSeries.currency;
