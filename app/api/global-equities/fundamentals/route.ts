@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { calculateFundamentalScore } from '@/lib/quantitative/fundamental-score';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -92,6 +93,8 @@ export async function GET(request: NextRequest) {
     const priorRevenue = revenue.length > 1 ? revenue.at(-2)?.value ?? null : null;
     const lastOperatingIncome = valueAt(operatingIncome, metricsYear);
     const lastIncome = valueAt(netIncome, metricsYear);
+    const lastOperatingCashFlow = valueAt(operatingCashFlow, metricsYear);
+    const lastCapex = valueAt(capex, metricsYear);
     const lastEquity = valueAt(equity, metricsYear);
     const lastLiabilities = valueAt(liabilities, metricsYear);
     const lastEps = metricsYear === null ? null : eps.filter((row) => row.year <= metricsYear).at(-1)?.value ?? null;
@@ -106,8 +109,22 @@ export async function GET(request: NextRequest) {
       priceToEarnings: price!==null && lastEps!==null && lastEps>0 ? price/lastEps : null,
       priceToSales: marketCap!==null && lastRevenue!==null && lastRevenue>0 ? marketCap/lastRevenue : null,
       priceToBook: marketCap!==null && lastEquity!==null && lastEquity>0 ? marketCap/lastEquity : null,
+      freeCashFlowMargin: lastRevenue !== null && lastRevenue !== 0 && lastOperatingCashFlow !== null && lastCapex !== null ? ((lastOperatingCashFlow - Math.abs(lastCapex)) / lastRevenue) * 100 : null,
     };
+    const fundamentalScore = calculateFundamentalScore({
+      assetClass: 'equity', source: 'SEC EDGAR Company Facts (XBRL)',
+      asOf: revenue.at(-1)?.end ?? null,
+      metrics: {
+        revenueGrowthPct: metrics.revenueGrowth,
+        operatingMarginPct: metrics.operatingMargin,
+        netMarginPct: metrics.netMargin,
+        returnOnEquityPct: metrics.returnOnEquity,
+        freeCashFlowMarginPct: metrics.freeCashFlowMargin,
+        priceToEarnings: metrics.priceToEarnings,
+      },
+    });
     return NextResponse.json({
+      fundamentalScore,
       symbol, companyName: company.entityName ?? symbol, source: 'SEC EDGAR Company Facts (XBRL)',
       sourceUrl: `https://www.sec.gov/edgar/browse/?CIK=${CIK[symbol]}`,
       currency: 'USD', checkedAt: new Date().toISOString(), metricsYear, marketPrice: price,
