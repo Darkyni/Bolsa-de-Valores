@@ -8,7 +8,7 @@ const validSymbol = (value: string) => /^[A-Z0-9.^=-]{1,12}$/.test(value);
 
 const B3_BDRS = new Set(['BIHA39','BBUG39','BAIQ39','BARY39','BIET39','BCIR39','BGNO39','BGRI39']);
 async function fetchB3BdrCashEvents(symbol: string) {
-  const tradingNames = [symbol, 'GLOBALXCYBERSECURITYETF'];
+  const tradingNames = [symbol, 'GX CYBERSECT', 'GLOBAL X CYBERSECURITY ETF', 'GLOBALXCYBERSECURITYETF'];
   for (const tradingName of tradingNames) {
     const params = Buffer.from(JSON.stringify({
       language: 'pt-br', pageNumber: 1, pageSize: 100, tradingName,
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
   try {
     const b3Events = B3_BDRS.has(symbol) ? await fetchB3BdrCashEvents(symbol) : null;
     if (b3Events) {
-      const events = b3Events.events.map(event => ({ amount: event.amount, date: new Date(event.timestamp * 1000).toISOString(), timestamp: event.timestamp, type: event.type, paymentDate: event.paymentDate }));
+      const events = b3Events.events.map(event => ({ amount: event.amount, date: new Date(event.timestamp * 1000).toISOString(), timestamp: event.timestamp }));
       const now = Date.now()/1000;
       const last12m = events.filter(event=>event.timestamp>=now-365*86400);
       const total12m = last12m.reduce((sum,event)=>sum+event.amount,0);
