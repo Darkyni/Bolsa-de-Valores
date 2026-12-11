@@ -35,7 +35,7 @@ async function fetchB3BdrCashEvents(symbol: string) {
         return [{
           amount, date, timestamp: Math.floor(new Date(date + 'T12:00:00Z').getTime()/1000),
           type: String(row.corporateAction ?? row.tipo ?? 'Provento'),
-          paymentDate: typeof row.paymentDate === 'string' ? row.paymentDate.slice(0,10) : null,
+          paymentDate: parseB3Date(row.paymentDate ?? row.datePayment ?? row.payment_date),
         }];
       }).sort((a,b)=>a.timestamp-b.timestamp);
       if (events.length) return { events, endpoint };
@@ -54,11 +54,12 @@ export async function GET(request: NextRequest) {
     if (b3Events) {
       const events = b3Events.events.map(event => ({ amount: event.amount, date: new Date(event.timestamp * 1000).toISOString(), timestamp: event.timestamp }));
       const now = Date.now()/1000;
-      const last12m = events.filter(event=>event.timestamp>=now-365*86400);
+      const last12m = events.filter(event=>event.timestamp>=now-365*86400 && event.timestamp<=now);
       const total12m = last12m.reduce((sum,event)=>sum+event.amount,0);
-      const latest = events.at(-1) ?? null;
+      const latest = events.filter(event=>event.timestamp<=now).at(-1) ?? null;
+      const upcomingEvents = events.filter(event=>event.timestamp>now);
       return NextResponse.json({
-        symbol, currency: 'BRL', events, latest, total12m, payments12m: last12m.length,
+        symbol, currency: 'BRL', events, upcomingEvents, latest, total12m, payments12m: last12m.length,
         annualizedPerShare: total12m, dividendGrowth: null, source: 'B3 · eventos corporativos',
         sourceUrl: b3Events.endpoint, checkedAt: new Date().toISOString(),
         note: 'Proventos consultados na fonte pública da B3. A data apresentada é a data-com quando fornecida; pagamento só é exibido quando a B3 o informa.',
@@ -76,12 +77,13 @@ export async function GET(request: NextRequest) {
     const result = payload.chart?.result?.[0];
     const events = Object.values(result?.events?.dividends ?? {}).filter((event) => Number.isFinite(event.amount) && Number.isFinite(event.date)).map((event) => ({ amount: event.amount as number, date: new Date((event.date as number) * 1000).toISOString(), timestamp: event.date as number })).sort((a,b) => a.timestamp - b.timestamp);
     const now = Date.now() / 1000;
-    const last12m = events.filter((event) => event.timestamp >= now - 365 * 86400);
+    const last12m = events.filter((event) => event.timestamp >= now - 365 * 86400 && event.timestamp <= now);
     const total12m = last12m.reduce((sum, event) => sum + event.amount, 0);
-    const latest = events.at(-1) ?? null;
+    const latest = events.filter((event) => event.timestamp <= now).at(-1) ?? null;
+    const upcomingEvents = events.filter((event) => event.timestamp > now);
     const previousYear = events.filter((event) => event.timestamp >= now - 730 * 86400 && event.timestamp < now - 365 * 86400).reduce((sum, event) => sum + event.amount, 0);
     const growth = previousYear > 0 ? ((total12m - previousYear) / previousYear) * 100 : null;
-    return NextResponse.json({ symbol, currency: result?.meta?.currency ?? 'USD', events, latest, total12m, payments12m: last12m.length, annualizedPerShare: total12m, dividendGrowth: growth, source: 'Yahoo Finance Chart · eventos históricos', sourceUrl: 'https://finance.yahoo.com/quote/' + encodeURIComponent(providerSymbol), checkedAt: new Date().toISOString(), note: B3_BDRS.has(symbol) ? 'Eventos do BDR negociado na B3 consultados pelo ticker .SA. Valores na moeda informada pelo Yahoo Finance; cobertura pode estar incompleta. Não confundir com distribuições do ETF no exterior.' : 'Histórico de eventos disponibilizado pelo provedor; pode estar incompleto. Não representa garantia de pagamentos futuros. Valores extraordinários podem estar incluídos.' }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
+    return NextResponse.json({ symbol, currency: result?.meta?.currency ?? 'USD', events, upcomingEvents, latest, total12m, payments12m: last12m.length, annualizedPerShare: total12m, dividendGrowth: growth, source: 'Yahoo Finance Chart · eventos históricos', sourceUrl: 'https://finance.yahoo.com/quote/' + encodeURIComponent(providerSymbol), checkedAt: new Date().toISOString(), note: B3_BDRS.has(symbol) ? 'Eventos do BDR negociado na B3 consultados pelo ticker .SA. Valores na moeda informada pelo Yahoo Finance; cobertura pode estar incompleta. Não confundir com distribuições do ETF no exterior.' : 'Histórico de eventos disponibilizado pelo provedor; pode estar incompleto. Não representa garantia de pagamentos futuros. Valores extraordinários podem estar incluídos.' }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
   } catch (error) {
     if (B3_BDRS.has(symbol)) {
       return NextResponse.json({
