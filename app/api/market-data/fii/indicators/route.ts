@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchYahooMarketData } from '@/lib/market-data/yahoo-chart';
 import { fetchBrapiPublicQuote } from '@/lib/market-data/brapi-public';
+import { calculateFundamentalScore } from '@/lib/quantitative/fundamental-score';
 
 export const runtime = 'nodejs';
 export const revalidate = 300;
@@ -37,12 +38,26 @@ export async function GET(request: NextRequest) {
         segment: typeof item.segmentoAtuacao === 'string' ? item.segmentoAtuacao : null,
         asOfDate: typeof item.asOfDate === 'string' ? item.asOfDate : null,
       }));
-      if (results.length) return NextResponse.json({
+      if (results.length) {
+        const scoredResults = results.map((item) => ({
+          ...item,
+          fundamentalScore: calculateFundamentalScore({
+            assetClass: 'fii', source: 'brapi.dev · indicadores de FIIs', asOf: item.asOfDate,
+            metrics: {
+              priceToNav: item.priceToNav,
+              dividendYield12mPct: item.dividendYield12m === null ? null : item.dividendYield12m * 100,
+              dividendYield1mPct: item.dividendYield1m === null ? null : item.dividendYield1m * 100,
+              equityToAssetsPct: item.totalAssets !== null && item.totalAssets > 0 && item.equity !== null ? item.equity / item.totalAssets * 100 : null,
+            },
+          }),
+        }));
+        return NextResponse.json({
         status: 'ok', source: 'brapi.dev · indicadores de FIIs', sourceUrl: 'https://brapi.dev/docs/fiis/indicadores',
-        requestedAt: payload.requestedAt ?? new Date().toISOString(), results,
+        requestedAt: payload.requestedAt ?? new Date().toISOString(), results: scoredResults,
         missingSymbols: symbols.filter((symbol) => !results.some((item) => item.symbol === symbol)),
         methodology: 'P/VP compara preço com valor patrimonial por cota. DY é fração: 0,10 equivale a 10% em 12 meses. A data do informe patrimonial é exibida separadamente.',
       }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } });
+      }
     }
   } catch { /* Fallback público abaixo. */ }
 
