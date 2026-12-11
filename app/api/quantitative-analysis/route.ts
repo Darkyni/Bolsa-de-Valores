@@ -198,8 +198,9 @@ async function fetchBdrSeries(symbol: string): Promise<Series> {
       : typeof rawDate === 'number' ? new Date(rawDate > 1e12 ? rawDate : rawDate * 1000).toISOString().slice(0,10)
         : typeof rawDate === 'string' && /^\\d+$/.test(rawDate) ? new Date(Number(rawDate) > 1e12 ? Number(rawDate) : Number(rawDate) * 1000).toISOString().slice(0,10) : null;
     const rawClose = row.fechamento ?? row.close ?? row.preco_fechamento ?? row.preco ?? row.pu_fechamento;
+    const closeText = typeof rawClose === 'string' ? rawClose.trim().replace(/[R$\\s]/g,'') : '';
     const close = typeof rawClose === 'number' ? rawClose
-      : typeof rawClose === 'string' ? Number(rawClose.replace(/\\./g,'').replace(',','.')) : NaN;
+      : closeText ? Number(closeText.includes(',') ? closeText.replace(/\\./g,'').replace(',','.') : closeText) : NaN;
     if (!parsedDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(parsedDate) || !Number.isFinite(close) || close <= 0) return [];
     return [{ date: parsedDate, close }];
   }).sort((a,b)=>a.date.localeCompare(b.date));
