@@ -7,6 +7,7 @@ import { DividendPanel } from '@/components/markets/dividend-panel';
 import { AssetNewsPanel } from '@/components/markets/asset-news-panel';
 import { DetailDrawer } from '@/components/ui/detail-drawer';
 import { QuantitativeAnalysisPanel } from '@/components/markets/quantitative-analysis-panel';
+import { CryptoFundamentalsPanel } from '@/components/markets/crypto-fundamentals-panel';
 import { Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis } from 'recharts';
 
 type Asset={symbol:string;name:string;close:number|null;changePercent:number|null;volume:number|null;totalInvestors?:number|null;priceToNav?:number|null;dividendYield12m?:number|null;segmentType?:string|null;segment?:string|null;administrator?:string|null;manager?:string|null};
@@ -71,7 +72,8 @@ return <div className="listed-experience">
 <button type="button" role="tab" aria-selected={detailTab==='intelligence'} className={detailTab==='intelligence'?'active':''} onClick={()=>setDetailTab('intelligence')}>Inteligência</button>
 </nav>
 {detailTab==='dividends'&&assetClass==='fii'&&<DividendPanel symbol={selected} assetClass="fii" price={price}/>}
-{detailTab==='fundamentals'&&<AssetKnowledgePanel assetClass={assetClass} symbol={selected} name={asset.name} segment={asset.segment ?? asset.segmentType ?? null} administrator={asset.administrator} manager={asset.manager}/>}
+{detailTab==='fundamentals'&&assetClass==='crypto'&&<CryptoFundamentalsPanel symbol={selected}/>}
+{detailTab==='fundamentals'&&assetClass==='fii'&&<AssetKnowledgePanel assetClass={assetClass} symbol={selected} name={asset.name} segment={asset.segment ?? asset.segmentType ?? null} administrator={asset.administrator} manager={asset.manager}/ >}
 {detailTab==='intelligence'&&<AssetNewsPanel assetName={selected + " " + asset.name} assetSymbol={selected} assetType={assetClass === "fii" ? "FII" : "Criptoativo"} institutionName={assetClass === "fii" ? asset.manager || asset.administrator : null}/>}
 {detailTab==='analysis'&&(assetClass==='fii'||assetClass==='crypto')&&<QuantitativeAnalysisPanel symbol={selected} assetClass={assetClass==='fii'?'fii':'crypto'} currency={assetClass==='fii'?'BRL':'USD'}/>}
 {detailTab==='overview'&&<>
