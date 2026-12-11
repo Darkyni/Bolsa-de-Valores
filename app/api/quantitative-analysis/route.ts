@@ -107,8 +107,8 @@ async function fetchStooqSeries(symbol: string, suffix: 'br'|'us'): Promise<Seri
   };
 }
 
-async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Promise<Series> {
-  const days = 1825;
+async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii', range: '5y'|'3mo' = '5y'): Promise<Series> {
+  const days = range === '3mo' ? 92 : 1825;
   const startDate = new Date(Date.now() - days * 86400_000).toISOString().slice(0, 10);
   const endDate = new Date().toISOString().slice(0, 10);
   const url = new URL(assetClass === 'fii' ? 'https://brapi.dev/api/v2/fii/historical' : 'https://brapi.dev/api/v2/stocks/historical');
@@ -118,7 +118,7 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
     url.searchParams.set('startDate', startDate);
     url.searchParams.set('endDate', endDate);
   } else {
-    url.searchParams.set('range', '5y');
+    url.searchParams.set('range', range);
     url.searchParams.set('interval', '1d');
   }
   const headers: Record<string,string> = { Accept: 'application/json' };
@@ -148,7 +148,7 @@ async function fetchBrazilSeries(symbol: string, assetClass: 'equity'|'fii'): Pr
         points: points.map(point => ({ date: point.time.slice(0,10), close: point.adjustedClose ?? point.close })),
         currency: 'BRL', source: 'brapi.dev',
         sourceUrl: assetClass === 'fii' ? 'https://brapi.dev/docs/fiis/historico' : 'https://brapi.dev/docs/acoes/historico',
-        methodology: 'Série histórica diária da brapi.dev em BRL. Usa fechamento ajustado quando fornecido pela fonte; observações duplicadas ou inconsistentes são descartadas.',
+        methodology: 'Série histórica diária da brapi.dev em BRL. Janela solicitada: ' + range + '. Usa fechamento ajustado quando fornecido pela fonte; observações duplicadas ou inconsistentes são descartadas.',
       };
     }
     brapiError = 'brapi.dev não retornou pelo menos 20 observações válidas.';
@@ -265,6 +265,14 @@ export async function GET(request: NextRequest) {
     let sourceUrl: string;
     let methodology: string;
     if (assetClass === 'global') {
+      if (B3_BDRS.has(symbol)) {
+        const bdrSeries = await fetchBrazilSeries(symbol, 'equity', '3mo');
+        points = bdrSeries.points;
+        currency = bdrSeries.currency;
+        source = bdrSeries.source;
+        sourceUrl = bdrSeries.sourceUrl;
+        methodology = bdrSeries.methodology;
+      } else {
       let series: Awaited<ReturnType<typeof fetchYahooSeries>> | null = null;
       let yahooError: unknown = null;
       try { series = await fetchYahooSeries(symbol,'5y'); } catch (error) { yahooError = error; }
@@ -286,6 +294,7 @@ export async function GET(request: NextRequest) {
         source = stooq.source;
         sourceUrl = stooq.sourceUrl;
         methodology = stooq.methodology + ' Yahoo Finance: ' + (yahooError instanceof Error ? yahooError.message : 'indisponível') + '.';
+      }
       }
     } else {
       const series = await fetchBrazilSeries(symbol,assetClass as 'equity'|'fii');
