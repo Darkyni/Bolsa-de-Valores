@@ -23,7 +23,12 @@ const text = (...values: unknown[]) => {
 const numeric = (...values: unknown[]) => {
   const value = values.find((item) => typeof item === 'number' || (typeof item === 'string' && item.trim() !== '' && Number.isFinite(Number(item))));
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-  return typeof value === 'string' && Number.isFinite(Number(value)) ? Number(value) : null;
+  if (typeof value === 'string') {
+    const normalized = value.trim().replace(/[R$\\s]/g, '');
+    const parsed = Number(normalized.includes(',') ? normalized.replace(/\\./g, '').replace(',', '.') : normalized);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
 };
 const date = (...values: unknown[]) => {
   const value = text(...values);
