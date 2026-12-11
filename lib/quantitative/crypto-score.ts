@@ -32,7 +32,7 @@ const inverse = (n: number, best: number, worst: number) => clamp((worst - n) / 
 const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
 
 const FACTORS: Factor[] = [
-  { key: 'volume24hUsd', label: 'Liquidez relativa ao valor de mercado', weight: 15, valid: n => n >= 0, score: (n, ) => linear(n, 0, 0.15) },
+  { key: 'volume24hUsd', label: 'Liquidez relativa ao valor de mercado', weight: 15, valid: n => n >= 0, score: n => linear(n, 0, 0.15) },
   { key: 'circulatingSupplyPct', label: 'Oferta em circulação', weight: 15, valid: n => n >= 0 && n <= 100, score: n => linear(n, 20, 90) },
   { key: 'fullyDilutedValuationUsd', label: 'Diluição potencial (FDV/valor de mercado)', weight: 15, valid: n => n > 0, score: n => inverse(n, 1, 5) },
   { key: 'activeAddressGrowth30dPct', label: 'Crescimento de endereços ativos', weight: 15, score: n => linear(n, -30, 30) },
