@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { parseB3CashAmount, parseB3EventDate } from '@/lib/market-data/bdr-proxy';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -8,7 +9,7 @@ const validSymbol = (value: string) => /^[A-Z0-9.^=-]{1,12}$/.test(value);
 
 const B3_BDRS = new Set(['BIHA39','BBUG39','BAIQ39','BARY39','BIET39','BCIR39','BGNO39','BGRI39']);
 async function fetchB3BdrCashEvents(symbol: string) {
-  const tradingNames = [symbol, 'GLOBALXCYBERSECURITYETF'];
+  const tradingNames = [symbol, 'GX CYBERSECT', 'GLOBAL X CYBERSECURITY ETF', 'GLOBALXCYBERSECURITYETF'];
   for (const tradingName of tradingNames) {
     const params = Buffer.from(JSON.stringify({
       language: 'pt-br', pageNumber: 1, pageSize: 100, tradingName,
@@ -24,18 +25,19 @@ async function fetchB3BdrCashEvents(symbol: string) {
       const payload = await response.json() as { results?: Array<Record<string, unknown>> };
       const rows = Array.isArray(payload.results) ? payload.results : [];
       const events = rows.flatMap(row => {
-        const rawValue = row.valueCash ?? row.valor ?? row.amount;
-        const amount = typeof rawValue === 'number' ? rawValue : typeof rawValue === 'string' ? Number(rawValue.replace(',', '.')) : NaN;
-        const rawDate = row.lastDatePriorEx ?? row.data_com;
-        const date = typeof rawDate === 'string' ? rawDate.slice(0,10) : null;
-        const rowSymbol = String(row.symbol ?? row.ticker ?? row.tradingCode ?? row.code ?? row.tickerCode ?? '').toUpperCase();
-        const isin = String(row.isin ?? row.isinCode ?? '').toUpperCase();
-        if (!Number.isFinite(amount) || amount <= 0 || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
-        if (rowSymbol !== symbol && isin !== 'BRBBUGBDR000') return [];
+        const rawValue = row.valueCash ?? row.valor ?? row.amount ?? row.cashValue ?? row.value;
+        const amount = parseB3CashAmount(rawValue);
+        const rawDate = row.lastDatePriorEx ?? row.data_com ?? row.exDate ?? row.ex_date;
+        const date = parseB3EventDate(rawDate);
+        const identityValues = Object.values(row).map(value => String(value ?? '').trim().toUpperCase());
+        const hasExactTicker = identityValues.includes(symbol);
+        const hasExactIsin = identityValues.includes('BRBBUGBDR000');
+        if (!Number.isFinite(amount) || amount <= 0 || !date) return [];
+        if (!hasExactTicker && !hasExactIsin) return [];
         return [{
           amount, date, timestamp: Math.floor(new Date(date + 'T12:00:00Z').getTime()/1000),
           type: String(row.corporateAction ?? row.tipo ?? 'Provento'),
-          paymentDate: typeof row.paymentDate === 'string' ? row.paymentDate.slice(0,10) : null,
+          paymentDate: parseB3EventDate(row.paymentDate ?? row.datePayment ?? row.payment_date),
         }];
       }).sort((a,b)=>a.timestamp-b.timestamp);
       if (events.length) return { events, endpoint };
@@ -52,16 +54,17 @@ export async function GET(request: NextRequest) {
   try {
     const b3Events = B3_BDRS.has(symbol) ? await fetchB3BdrCashEvents(symbol) : null;
     if (b3Events) {
-      const events = b3Events.events.map(event => ({ amount: event.amount, date: new Date(event.timestamp * 1000).toISOString(), timestamp: event.timestamp }));
+      const events = b3Events.events.map(event => ({ amount: event.amount, date: new Date(event.timestamp * 1000).toISOString(), timestamp: event.timestamp, type: event.type, paymentDate: event.paymentDate }));
       const now = Date.now()/1000;
-      const last12m = events.filter(event=>event.timestamp>=now-365*86400);
+      const last12m = events.filter(event=>event.timestamp>=now-365*86400 && event.timestamp<=now);
       const total12m = last12m.reduce((sum,event)=>sum+event.amount,0);
-      const latest = events.at(-1) ?? null;
+      const latest = events.filter(event=>event.timestamp<=now).at(-1) ?? null;
+      const upcomingEvents = events.filter(event=>event.timestamp>now);
       return NextResponse.json({
-        symbol, currency: 'BRL', events, latest, total12m, payments12m: last12m.length,
+        symbol, currency: 'BRL', events, upcomingEvents, latest, total12m, payments12m: last12m.length,
         annualizedPerShare: total12m, dividendGrowth: null, source: 'B3 · eventos corporativos',
         sourceUrl: b3Events.endpoint, checkedAt: new Date().toISOString(),
-        note: 'Proventos consultados na fonte pública da B3. A data apresentada é a data-com quando fornecida; pagamento só é exibido quando a B3 o informa.',
+        note: 'Proventos por BDR consultados na fonte pública da B3. Valores em formato brasileiro são normalizados antes do cálculo. Eventos com data-com futura são exibidos como agendados, mas não entram no total de 12 meses nem no yield até a data do evento.'
       }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
     }
     const providerSymbol = B3_BDRS.has(symbol) ? symbol + '.SA' : symbol;
@@ -76,12 +79,13 @@ export async function GET(request: NextRequest) {
     const result = payload.chart?.result?.[0];
     const events = Object.values(result?.events?.dividends ?? {}).filter((event) => Number.isFinite(event.amount) && Number.isFinite(event.date)).map((event) => ({ amount: event.amount as number, date: new Date((event.date as number) * 1000).toISOString(), timestamp: event.date as number })).sort((a,b) => a.timestamp - b.timestamp);
     const now = Date.now() / 1000;
-    const last12m = events.filter((event) => event.timestamp >= now - 365 * 86400);
+    const last12m = events.filter((event) => event.timestamp >= now - 365 * 86400 && event.timestamp <= now);
     const total12m = last12m.reduce((sum, event) => sum + event.amount, 0);
-    const latest = events.at(-1) ?? null;
+    const latest = events.filter((event) => event.timestamp <= now).at(-1) ?? null;
+    const upcomingEvents = events.filter((event) => event.timestamp > now);
     const previousYear = events.filter((event) => event.timestamp >= now - 730 * 86400 && event.timestamp < now - 365 * 86400).reduce((sum, event) => sum + event.amount, 0);
     const growth = previousYear > 0 ? ((total12m - previousYear) / previousYear) * 100 : null;
-    return NextResponse.json({ symbol, currency: result?.meta?.currency ?? 'USD', events, latest, total12m, payments12m: last12m.length, annualizedPerShare: total12m, dividendGrowth: growth, source: 'Yahoo Finance Chart · eventos históricos', sourceUrl: 'https://finance.yahoo.com/quote/' + encodeURIComponent(providerSymbol), checkedAt: new Date().toISOString(), note: B3_BDRS.has(symbol) ? 'Eventos do BDR negociado na B3 consultados pelo ticker .SA. Valores na moeda informada pelo Yahoo Finance; cobertura pode estar incompleta. Não confundir com distribuições do ETF no exterior.' : 'Histórico de eventos disponibilizado pelo provedor; pode estar incompleto. Não representa garantia de pagamentos futuros. Valores extraordinários podem estar incluídos.' }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
+    return NextResponse.json({ symbol, currency: result?.meta?.currency ?? 'USD', events, upcomingEvents, latest, total12m, payments12m: last12m.length, annualizedPerShare: total12m, dividendGrowth: growth, source: 'Yahoo Finance Chart · eventos históricos', sourceUrl: 'https://finance.yahoo.com/quote/' + encodeURIComponent(providerSymbol), checkedAt: new Date().toISOString(), note: B3_BDRS.has(symbol) ? 'Eventos do BDR negociado na B3 consultados pelo ticker .SA. Valores na moeda informada pelo Yahoo Finance; cobertura pode estar incompleta. Não confundir com distribuições do ETF no exterior.' : 'Histórico de eventos disponibilizado pelo provedor; pode estar incompleto. Não representa garantia de pagamentos futuros. Valores extraordinários podem estar incluídos.' }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
   } catch (error) {
     if (B3_BDRS.has(symbol)) {
       return NextResponse.json({

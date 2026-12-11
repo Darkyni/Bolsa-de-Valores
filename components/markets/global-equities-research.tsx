@@ -9,7 +9,7 @@ type ResearchTab = 'intelligence'|'history'|'dividends'|'fundamentals'|'financia
 type Props = { symbol: string; currency: string; price: number; fxRate: number; instrumentType?: string };
 type HistoryPoint = { time: string; timestamp?: number; open: number|null; high: number|null; low: number|null; close: number; closeBRL?: number|null; fxDate?: string|null; fxRate?: number|null; volume: number|null };
 type NewsItem = { title: string; originalTitle: string; description: string; link: string; source: string; publishedAt: string|null; category: string; language: string; relationshipType?: 'ticker'|'company'|'fund'|'manager'|'holdings'|'sector'; relevance?: number };
-type Dividend = { amount: number; date: string; timestamp: number };
+type Dividend = { amount: number; date: string; timestamp: number; type?: string; paymentDate?: string|null };
 type DividendPayload = { currency: string; events: Dividend[]; total12m: number; payments12m: number; dividendGrowth: number|null; source: string; sourceUrl: string; note: string };
 type Fundamentals = { metrics: Record<string, number|null>; annual: { revenue: Array<{year:number;value:number}>; operatingIncome: Array<{year:number;value:number}>; netIncome: Array<{year:number;value:number}>; assets: Array<{year:number;value:number}>; liabilities: Array<{year:number;value:number}>; equity: Array<{year:number;value:number}>; operatingCashFlow: Array<{year:number;value:number}>; capex: Array<{year:number;value:number}>; dilutedEps: Array<{year:number;value:number}> }; source: string; sourceUrl: string; coverage: string };
 const money = (value:number|null|undefined,currency:string) => value == null ? '—' : new Intl.NumberFormat('pt-BR',{style:'currency',currency,maximumFractionDigits:2}).format(value);
@@ -85,7 +85,10 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
     }
     return {received,shares,invested:qty*buyPrice,finalValue:shares*priceBRL+(reinvest?0:received)};
   },[qty,buyPrice,priceBRL,monthlyYield,horizon,reinvest]);
-  const yieldPct = price>0 && dividends && dividends.events.length>0 ? dividends.total12m/price*100 : null;
+  const yieldPct = price>0 && dividends && dividends.payments12m>0 ? dividends.total12m/price*100 : null;
+  const lastPaidEvent = dividends?.events.filter(event => event.paymentDate
+    ? new Date(event.paymentDate + 'T23:59:59').getTime() <= Date.now()
+    : new Date(event.date).getTime() <= Date.now()).at(-1) ?? null;
   const selectedPeriod = periods.find(p=>p.id===period);
   const historyUsesBrl = history.length>0 && history.every(point=>point.closeBRL!=null);
   const historyDisplayCurrency = historyUsesBrl ? 'BRL' : historyCurrency;
@@ -141,7 +144,7 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
       {dividendLoading&&<p className="global-equities-state">Consultando eventos históricos…</p>}
       {dividendError&&<p className="global-equities-error" role="status">{dividendError}</p>}
       {dividends&&<>
-        <div className="global-research-dividend-summary"><Data label="Dividendos por ação · 12M" value={dividends.events.length?moneyBRL(dividends.total12m,dividends.currency):'—'}/><Data label="Yield histórico indicativo" value={yieldPct===null?'—':yieldPct.toFixed(2)+'%'}/><Data label="Crescimento vs. ano anterior" value={dividends.dividendGrowth===null?'—':(dividends.dividendGrowth>0?'+':'')+dividends.dividendGrowth.toFixed(2)+'%'}/><Data label="Último pagamento registrado" value={dividends.events.length?fmtDate(dividends.events.at(-1)?.date??null):'—'}/></div>
+        <div className="global-research-dividend-summary"><Data label="Dividendos por ação · 12M" value={dividends.payments12m>0?moneyBRL(dividends.total12m,dividends.currency):'—'}/><Data label="Yield histórico indicativo" value={yieldPct===null?'—':yieldPct.toFixed(2)+'%'}/><Data label="Crescimento vs. ano anterior" value={dividends.dividendGrowth===null?'—':(dividends.dividendGrowth>0?'+':'')+dividends.dividendGrowth.toFixed(2)+'%'}/><Data label="Último pagamento registrado" value={lastPaidEvent?fmtDate(lastPaidEvent.paymentDate??lastPaidEvent.date):'—'}/></div>
         {dividends.events.length>0&&<><div className="global-research-subhead"><div><span className="global-equities-kicker">SIMULADOR</span><h4>Quanto poderia receber?</h4></div></div>
         <div className="global-research-simulator">
           <label>Quantidade de ações<input type="number" min="0" step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
@@ -152,8 +155,8 @@ export function GlobalEquitiesResearch({symbol,currency,price,fxRate,instrumentT
         <div className="global-research-simulation-result"><div><span>Capital investido estimado</span><strong>{money(simulation.invested,'BRL')}</strong></div><div><span>Recebimento estimado no período</span><strong>{money(simulation.received,'BRL')}</strong></div><div><span>Quantidade final simulada</span><strong>{simulation.shares.toFixed(4)}</strong></div><div><span>Patrimônio estimado ao preço atual</span><strong>{money(simulation.finalValue,'BRL')}</strong></div></div>
         <p className="global-equities-data-note">Simulação simplificada por taxa mensal equivalente ao total histórico dos últimos 12 meses, convertida pela taxa de referência atual, sem calendário futuro, crescimento, variação de preço, custos ou impostos. Com reinvestimento, assume preço constante e frações de ações. Não é previsão nem promessa de pagamento.</p></>}
         <div className="global-research-subhead"><div><span className="global-equities-kicker">PAGAMENTOS REGISTRADOS</span><h4>Histórico disponível ({dividends.events.length})</h4></div></div>
-        {dividends.events.length? <div className="global-research-table-wrap"><table><thead><tr><th>Data do evento</th><th>Valor convertido (R$)</th><th>Moeda original</th></tr></thead><tbody>{[...dividends.events].reverse().slice(0,100).map((event,i)=><tr key={event.timestamp+i}><td>{new Intl.DateTimeFormat('pt-BR',{dateStyle:'medium'}).format(new Date(event.date))}</td><td>{moneyBRL(event.amount,dividends.currency)}</td><td>{dividends.currency}</td></tr>)}</tbody></table></div>:<div className="global-research-empty"><CalendarDays/><strong>Sem pagamentos no histórico fornecido</strong><span>Isso não confirma que a empresa nunca pagou dividendos.</span></div>}
-        <p className="global-equities-data-note">{dividends.note} Valores convertidos para R$ pela taxa de referência atual, não pela taxa histórica da data do pagamento. Fonte: <a href={dividends.sourceUrl} target="_blank" rel="noreferrer">{dividends.source}</a>.</p>
+        {dividends.events.length? <div className="global-research-table-wrap"><table><thead><tr><th>Tipo</th><th>Data-com</th><th>Pagamento</th><th>Valor por BDR</th><th>Moeda</th></tr></thead><tbody>{[...dividends.events].reverse().slice(0,100).map((event,i)=><tr key={event.timestamp+i}><td>{event.type??'Provento'}</td><td>{new Intl.DateTimeFormat('pt-BR',{dateStyle:'medium'}).format(new Date(event.date))}</td><td>{event.paymentDate?new Intl.DateTimeFormat('pt-BR',{dateStyle:'medium'}).format(new Date(event.paymentDate+'T12:00:00')):'—'}</td><td>{moneyBRL(event.amount,dividends.currency)}</td><td>{dividends.currency}</td></tr>)}</tbody></table></div>:<div className="global-research-empty"><CalendarDays/><strong>Sem pagamentos no histórico fornecido</strong><span>Isso não confirma que a empresa nunca pagou dividendos.</span></div>}
+        <p className="global-equities-data-note">{dividends.note} Eventos com data-com futura aparecem no histórico, mas não entram no total dos últimos 12 meses nem no yield até a data do evento. Valores convertidos para R$ pela taxa de referência atual, não pela taxa histórica da data do pagamento. Fonte: <a href={dividends.sourceUrl} target="_blank" rel="noreferrer">{dividends.source}</a>.</p>
       </>}
     </div>}
 
