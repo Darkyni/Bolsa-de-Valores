@@ -59,12 +59,14 @@ function normalize(row: Raw, assetClass: string): DividendEvent | null {
 export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
   const assetClass = request.nextUrl.searchParams.get('class') ?? 'equity';
-  if (!/^[A-Z0-9]{4,12}$/.test(symbol) || !['equity', 'fii'].includes(assetClass)) {
-    return NextResponse.json({ status: 'invalid_request', message: 'Informe um ticker válido de ação ou FII.', events: [] }, { status: 400 });
+  if (!/^[A-Z0-9]{4,12}$/.test(symbol) || !['equity', 'fii', 'bdr'].includes(assetClass)) {
+    return NextResponse.json({ status: 'invalid_request', message: 'Informe um ticker válido de ação, FII ou BDR.', events: [] }, { status: 400 });
   }
   const endpoint = assetClass === 'fii'
     ? 'https://dadosb3.com/fiis/' + encodeURIComponent(symbol)
-    : 'https://dadosb3.com/empresas/' + encodeURIComponent(symbol) + '/dividendos';
+    : assetClass === 'bdr'
+      ? 'https://dadosb3.com/bdrs/' + encodeURIComponent(symbol)
+      : 'https://dadosb3.com/empresas/' + encodeURIComponent(symbol) + '/dividendos';
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (process.env.DADOS_B3_API_KEY) headers['X-API-Key'] = process.env.DADOS_B3_API_KEY;
   try {
@@ -78,7 +80,7 @@ export async function GET(request: NextRequest) {
     const payload = await response.json() as Raw;
     const rows = findRows(payload);
     const suffix = symbol.slice(-1);
-    const expectedShareClass = symbol.endsWith('11') ? 'UNT' : suffix === '3' ? 'ON' : ['4','5','6','7','8'].includes(suffix) ? 'PN' : null;
+    const expectedShareClass = assetClass === 'bdr' || assetClass === 'fii' ? null : symbol.endsWith('11') ? 'UNT' : suffix === '3' ? 'ON' : ['4','5','6','7','8'].includes(suffix) ? 'PN' : null;
     const events = rows.filter((row) => { const shareClass = text(row.tipo_acao, row.typeStock); return !expectedShareClass || !shareClass || (expectedShareClass === 'PN' ? shareClass.toUpperCase().startsWith('PN') : shareClass.toUpperCase().startsWith(expectedShareClass)); }).map((row) => normalize(row, assetClass)).filter((event): event is DividendEvent => event !== null)
       .sort((a, b) => (b.paymentDate ?? b.exDate ?? '').localeCompare(a.paymentDate ?? a.exDate ?? ''));
     const annualTotals: Record<string, number> = {};
@@ -94,7 +96,11 @@ export async function GET(request: NextRequest) {
       total12mPerUnit: numeric(summary.proventos_12m, summary.rendimento_12m, payload.total12mPerUnit),
       lastPayment: events[0] ?? null, checkedAt: new Date().toISOString(),
       source: 'Dados B3 · B3/CVM', sourceUrl: endpoint,
-      methodology: assetClass === 'fii' ? 'Histórico de rendimentos em dinheiro da B3. A cobertura pública dos FIIs costuma abranger aproximadamente os últimos 12 meses; portanto, 2025 pode aparecer parcialmente. Amortizações não entram na simulação.' : 'Histórico de dividendos e JCP por classe de ação, com eventos B3 e avisos divulgados. Valores de JCP são apresentados brutos quando assim informados pela fonte.',
+      methodology: assetClass === 'fii'
+        ? 'Histórico de rendimentos em dinheiro da B3. A cobertura pública dos FIIs costuma abranger aproximadamente os últimos 12 meses; portanto, 2025 pode aparecer parcialmente. Amortizações não entram na simulação.'
+        : assetClass === 'bdr'
+          ? 'Proventos pagos ao BDR em reais, conforme ficha do emissor e dados da B3. Não confundir com distribuições do ETF no exterior: este histórico é por BDR negociado na B3.'
+          : 'Histórico de dividendos e JCP por classe de ação, com eventos B3 e avisos divulgados. Valores de JCP são apresentados brutos quando assim informados pela fonte.',
       message: events.length ? undefined : 'A fonte respondeu, mas não retornou eventos reconhecíveis para este ativo. Não há estimativas preenchidas como fatos.',
     }, { headers: { 'Cache-Control': assetClass === 'fii' ? 'public, s-maxage=300, stale-while-revalidate=600' : 'public, s-maxage=300, stale-while-revalidate=600' } });
   } catch (error) {
