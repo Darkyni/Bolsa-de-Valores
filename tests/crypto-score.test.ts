@@ -13,7 +13,7 @@ describe('crypto fundamental score', () => {
       },
     });
     expect(result.score).not.toBeNull();
-    expect(result.coveragePct).toBe(80);
+    expect(result.coveragePct).toBe(90);
     expect(result.sourceUrl).toBe('https://example.com/data');
   });
 
