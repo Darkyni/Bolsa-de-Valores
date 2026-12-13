@@ -83,6 +83,7 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onNavigat
               pointerStart.current = event.clientX;
               pointerId.current = event.pointerId;
               dragging.current = false;
+              (event.target as HTMLElement).setPointerCapture(event.pointerId);
             }}
             onPointerMove={(event) => {
               if (pointerStart.current == null || pointerId.current !== event.pointerId) return;
