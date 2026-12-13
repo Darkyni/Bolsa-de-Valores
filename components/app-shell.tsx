@@ -173,7 +173,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="app-frame">
         <aside className="app-sidebar">
           <Link href="/" className="app-brand" aria-label="Krypton — Fortaleza da Solidão — início">
-            <span className="app-brand-mark"><Image src="/brand-mark.webp" alt="Símbolo de Krypton" width={180} height={120} priority unoptimized /></span>
+            <span className="app-brand-mark"><Image src="/brand-mark.svg" alt="Símbolo de Krypton" width={180} height={120} priority unoptimized /></span>
             <span className="app-brand-copy"><strong>KRYPTON</strong><small>FORTALEZA DA SOLIDÃO</small></span>
           </Link>
           <div className="app-workspace-label">CENTRAL DE COMANDO</div>

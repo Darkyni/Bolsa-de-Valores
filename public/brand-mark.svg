@@ -1,15 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
-<defs>
- <linearGradient id="orb" x1="52" y1="30" x2="204" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#46D8FF"/><stop offset=".48" stop-color="#1479D5"/><stop offset="1" stop-color="#09264C"/></linearGradient>
- <linearGradient id="gold" x1="50" y1="190" x2="212" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#D98B35"/><stop offset=".5" stop-color="#FFE4A5"/><stop offset="1" stop-color="#E9A13E"/></linearGradient>
- <linearGradient id="bar" x1="85" y1="118" x2="165" y2="202" gradientUnits="userSpaceOnUse"><stop stop-color="#A4F0FF"/><stop offset="1" stop-color="#1686E8"/></linearGradient>
-</defs>
-<circle cx="128" cy="116" r="83" stroke="url(#orb)" stroke-width="2.5" opacity=".8"/>
-<path d="M48 115c13-39 45-66 82-69 29-2 56 9 75 31" stroke="url(#orb)" stroke-width="5" stroke-linecap="round"/>
-<path d="M54 151c19 36 57 57 96 52 20-3 38-12 52-26" stroke="#2AAFEF" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-<path d="M72 173v-34h24v34M108 173v-58h24v58M144 173V91h24v82" fill="url(#bar)" opacity=".95"/>
-<path d="M56 151 91 137l31-22 28-25 35-30" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="m166 60 20-4-4 20" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M77 190c15 10 32 15 51 15s36-5 51-15" stroke="url(#gold)" stroke-width="3" stroke-linecap="round" opacity=".9"/>
-<circle cx="91" cy="137" r="4" fill="#FFE2A0"/><circle cx="122" cy="115" r="4" fill="#FFE2A0"/><circle cx="150" cy="90" r="4" fill="#FFE2A0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="krypton-field" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B69AD5"/>
+      <stop offset="1" stop-color="#76549D"/>
+    </linearGradient>
+    <linearGradient id="krypton-mark" x1="37" y1="27" x2="94" y2="101" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F0E7F8"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#krypton-field)"/>
+  <path d="M39 28V100" stroke="url(#krypton-mark)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M88 31L43 64L91 98" stroke="url(#krypton-mark)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M59 53L77 40" stroke="#DCC9EE" stroke-width="4" stroke-linecap="round" opacity=".9"/>
 </svg>
