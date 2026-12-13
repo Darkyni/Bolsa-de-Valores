@@ -233,7 +233,7 @@ export function EquitiesExperience() {
         </div>
       </section>
 
-      <EquityRotor assets={filtered} selectedSymbol={selectedSymbol} loading={loadingCatalog} onSelect={(symbol) => { setDetailTab('overview'); setSelectedSymbol(symbol); setDetailOpen(true); }} />
+      <EquityRotor assets={filtered} selectedSymbol={selectedSymbol} loading={loadingCatalog} onNavigate={(symbol) => setSelectedSymbol(symbol)} onOpenDetails={(symbol) => { setDetailTab('overview'); setSelectedSymbol(symbol); setDetailOpen(true); }} />
 
       <section className="equities-workspace">
         <div className="equities-list-column">
