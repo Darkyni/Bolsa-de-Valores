@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import './design-system.css';
+import './krypton-refresh.css';
 import { AppShell } from '@/components/app-shell';
 
 export const metadata: Metadata = {

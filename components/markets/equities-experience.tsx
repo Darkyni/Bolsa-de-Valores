@@ -9,6 +9,7 @@ import { DividendPanel } from '@/components/markets/dividend-panel';
 import { AssetNewsPanel } from '@/components/markets/asset-news-panel';
 import { DetailDrawer } from '@/components/ui/detail-drawer';
 import { QuantitativeAnalysisPanel } from '@/components/markets/quantitative-analysis-panel';
+import { EquityRotor } from '@/components/markets/equity-rotor';
 
 type Equity = {
   symbol: string;
@@ -231,6 +232,8 @@ export function EquitiesExperience() {
           <span>ativos no catálogo</span>
         </div>
       </section>
+
+      <EquityRotor assets={filtered} selectedSymbol={selectedSymbol} loading={loadingCatalog} onSelect={(symbol) => { setDetailTab('overview'); setSelectedSymbol(symbol); setDetailOpen(true); }} />
 
       <section className="equities-workspace">
         <div className="equities-list-column">
