@@ -25,7 +25,7 @@ const pct = (value: number | null) => value == null || !Number.isFinite(value)
 
 export function EquityRotor({ assets, selectedSymbol, loading = false, onNavigate, onOpenDetails }: Props) {
   const pointerStart = useRef<number | null>(null);
-  const pointerId = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const dragging = useRef(false);
   const suppressClick = useRef(false);
   const activeIndex = Math.max(0, assets.findIndex((asset) => asset.symbol === selectedSymbol));
@@ -41,27 +41,21 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onNavigat
     });
   }, [assets, activeIndex]);
 
-  const finishGesture = (clientX: number) => {
-    if (pointerStart.current == null) return;
-    const delta = clientX - pointerStart.current;
-    pointerStart.current = null;
-    pointerId.current = null;
-    if (dragging.current && Math.abs(delta) >= 42) {
-      suppressClick.current = true;
-      window.setTimeout(() => { suppressClick.current = false; }, 500);
-      const direction = delta < 0 ? 1 : -1;
-      onNavigate(assets[(activeIndex + direction + assets.length) % assets.length].symbol);
-    }
-    dragging.current = false;
+  const navigateBySwipe = (deltaX: number) => {
+    if (Math.abs(deltaX) < 32 || assets.length < 2) return;
+    suppressClick.current = true;
+    window.setTimeout(() => { suppressClick.current = false; }, 450);
+    const direction = deltaX < 0 ? 1 : -1;
+    onNavigate(assets[(activeIndex + direction + assets.length) % assets.length].symbol);
   };
 
   return (
-    <section className="equity-rotor panel" aria-label="Navegação por deslize das ações">
+    <section className="equity-rotor panel" aria-label="Navegação por gesto das ações">
       <div className="equity-rotor-heading">
         <div>
           <span className="equities-kicker">NAVEGAÇÃO INTERATIVA · B3</span>
           <h3>Explore as ações</h3>
-          <p>Deslize para a esquerda ou direita para percorrer as ações. O cartão central mostra a seleção atual.</p>
+          <p>Arraste para os lados para trocar de ação. Toque no cartão central para abrir a análise.</p>
         </div>
         <div className="equity-rotor-count"><strong>{assets.length.toLocaleString('pt-BR')}</strong><span>ativos nesta seleção</span></div>
       </div>
@@ -74,7 +68,7 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onNavigat
           <div
             className="equity-rotor-stage"
             role="group"
-            aria-label="Carrossel de ações. Deslize horizontalmente ou use as setas do teclado."
+            aria-label="Carrossel de ações. Arraste horizontalmente ou use as setas do teclado."
             tabIndex={0}
             onKeyDown={(event) => {
               if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -84,29 +78,44 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onNavigat
               }
             }}
             onPointerDown={(event) => {
-              if (event.pointerType === 'mouse' && event.button !== 0) return;
+              if (event.pointerType === 'touch' || (event.pointerType === 'mouse' && event.button !== 0)) return;
               pointerStart.current = event.clientX;
-              pointerId.current = event.pointerId;
               dragging.current = false;
             }}
             onPointerMove={(event) => {
-              if (pointerStart.current == null || pointerId.current !== event.pointerId) return;
+              if (pointerStart.current == null) return;
               if (Math.abs(event.clientX - pointerStart.current) > 8 && !dragging.current) {
                 dragging.current = true;
                 event.currentTarget.setPointerCapture(event.pointerId);
               }
             }}
-            onPointerUp={(event) => finishGesture(event.clientX)}
-            onPointerCancel={() => {
+            onPointerUp={(event) => {
+              if (pointerStart.current == null) return;
+              const delta = event.clientX - pointerStart.current;
               pointerStart.current = null;
-              pointerId.current = null;
+              if (dragging.current) navigateBySwipe(delta);
               dragging.current = false;
             }}
-            onLostPointerCapture={() => {
-              pointerStart.current = null;
-              pointerId.current = null;
-              dragging.current = false;
+            onPointerCancel={() => { pointerStart.current = null; dragging.current = false; }}
+            onTouchStart={(event) => {
+              const touch = event.touches[0];
+              if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY };
             }}
+            onTouchMove={(event) => {
+              const touch = event.touches[0];
+              const start = touchStart.current;
+              if (!touch || !start) return;
+              const dx = touch.clientX - start.x;
+              const dy = touch.clientY - start.y;
+              if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) event.preventDefault();
+            }}
+            onTouchEnd={(event) => {
+              const touch = event.changedTouches[0];
+              const start = touchStart.current;
+              touchStart.current = null;
+              if (touch && start) navigateBySwipe(touch.clientX - start.x);
+            }}
+            onTouchCancel={() => { touchStart.current = null; }}
             onClickCapture={(event) => {
               if (suppressClick.current) {
                 event.preventDefault();
@@ -160,9 +169,9 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onNavigat
           </div>
           <div className="equity-rotor-controls" aria-live="polite">
             <span><b>{(activeIndex + 1).toLocaleString('pt-BR')}</b> de {assets.length.toLocaleString('pt-BR')} ações</span>
-            <span className="equity-rotor-swipe-hint">← Deslize para navegar →</span>
+            <span className="equity-rotor-swipe-hint">← Arraste para navegar →</span>
           </div>
-          <p className="equity-rotor-footnote">Os cartões laterais são apenas prévias. Para abrir a análise, toque no cartão central. Valores provenientes do catálogo consultado pela plataforma.</p>
+          <p className="equity-rotor-footnote">Os cartões laterais são prévias. Toque no cartão central para abrir a análise. Valores provenientes do catálogo consultado pela plataforma.</p>
         </>
       )}
     </section>
