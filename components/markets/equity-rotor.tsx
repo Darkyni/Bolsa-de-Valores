@@ -43,7 +43,7 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onSelect 
   const visible = useMemo(() => {
     if (!assets.length) return [];
     const seen = new Set<number>();
-    return [-2, -1, 0, 1, 2].flatMap((offset) => {
+    return [0, -1, 1, -2, 2].flatMap((offset) => {
       const index = (activeIndex + offset + assets.length) % assets.length;
       if (seen.has(index)) return [];
       seen.add(index);
@@ -99,12 +99,8 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onSelect 
                   <button
                     type="button"
                     key={asset.symbol}
-                    className={'equity-rotor-card' + (selected ? ' is-active' : ' is-side')}
-                    style={{
-                      transform: `translateX(calc(-50% + ${offset} * var(--rotor-spread))) rotateY(${offset * -17}deg) scale(${selected ? 1 : 0.84})`,
-                      zIndex: 10 - Math.abs(offset),
-                      opacity: selected ? 1 : Math.max(0.34, 0.78 - Math.abs(offset) * 0.16),
-                    }}
+                    className={'equity-rotor-card offset-' + (offset < 0 ? 'minus' + Math.abs(offset) : 'plus' + offset) + (selected ? ' is-active' : ' is-side')}
+                    style={{ zIndex: 10 - Math.abs(offset), opacity: selected ? 1 : Math.max(0.34, 0.78 - Math.abs(offset) * 0.16) }}
                     onClick={() => onSelect(asset.symbol)}
                     aria-pressed={selected}
                     aria-label={`${asset.symbol}, ${asset.name}, ${brl(asset.close)}, ${pct(asset.changePercent)}`}
