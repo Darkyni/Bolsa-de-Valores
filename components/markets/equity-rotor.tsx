@@ -41,27 +41,22 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onNavigat
     });
   }, [assets, activeIndex]);
 
-  const finishGesture = (clientX: number) => {
-    if (pointerStart.current == null) return;
-    const delta = clientX - pointerStart.current;
-    pointerStart.current = null;
-    pointerId.current = null;
-    if (dragging.current && Math.abs(delta) >= 42) {
-      suppressClick.current = true;
-      window.setTimeout(() => { suppressClick.current = false; }, 500);
-      const direction = delta < 0 ? 1 : -1;
-      onNavigate(assets[(activeIndex + direction + assets.length) % assets.length].symbol);
-    }
-    dragging.current = false;
+  const navigateBySwipe = (deltaX: number) => {
+    if (Math.abs(deltaX) < 36 || assets.length < 2) return false;
+    suppressClick.current = true;
+    window.setTimeout(() => { suppressClick.current = false; }, 500);
+    const direction = deltaX < 0 ? 1 : -1;
+    onNavigate(assets[(activeIndex + direction + assets.length) % assets.length].symbol);
+    return true;
   };
 
   return (
-    <section className="equity-rotor panel" aria-label="Navegação por deslize das ações">
+    <section className="equity-rotor panel" aria-label="Navegação por gesto das ações">
       <div className="equity-rotor-heading">
         <div>
           <span className="equities-kicker">NAVEGAÇÃO INTERATIVA · B3</span>
           <h3>Explore as ações</h3>
-          <p>Deslize para a esquerda ou direita para percorrer as ações. O cartão central mostra a seleção atual.</p>
+          <p>Deslize para a esquerda ou direita para trocar de ação. Toque no cartão central para abrir a análise.</p>
         </div>
         <div className="equity-rotor-count"><strong>{assets.length.toLocaleString('pt-BR')}</strong><span>ativos nesta seleção</span></div>
       </div>
@@ -74,7 +69,7 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onNavigat
           <div
             className="equity-rotor-stage"
             role="group"
-            aria-label="Carrossel de ações. Deslize horizontalmente ou use as setas do teclado."
+            aria-label="Carrossel de ações. Arraste horizontalmente ou use as setas do teclado."
             tabIndex={0}
             onKeyDown={(event) => {
               if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -91,18 +86,17 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onNavigat
             }}
             onPointerMove={(event) => {
               if (pointerStart.current == null || pointerId.current !== event.pointerId) return;
-              if (Math.abs(event.clientX - pointerStart.current) > 8 && !dragging.current) {
-                dragging.current = true;
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }
+              if (Math.abs(event.clientX - pointerStart.current) > 8) dragging.current = true;
             }}
-            onPointerUp={(event) => finishGesture(event.clientX)}
-            onPointerCancel={() => {
+            onPointerUp={(event) => {
+              if (pointerStart.current == null || pointerId.current !== event.pointerId) return;
+              const delta = event.clientX - pointerStart.current;
               pointerStart.current = null;
               pointerId.current = null;
+              if (dragging.current) navigateBySwipe(delta);
               dragging.current = false;
             }}
-            onLostPointerCapture={() => {
+            onPointerCancel={() => {
               pointerStart.current = null;
               pointerId.current = null;
               dragging.current = false;
