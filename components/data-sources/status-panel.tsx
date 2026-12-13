@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Database, RefreshCw, ShieldCheck, AlertCircle } from 'lucide-react';
+import { RefreshCw, ShieldCheck, AlertCircle } from 'lucide-react';
+import { KryptonDataIcon } from '@/components/icons/krypton-data-icon';
 
 type Provider = {
   id: string; label: string; configured: boolean; status: string; coverage: string[]; note: string;
@@ -46,13 +47,13 @@ export function DataSourceStatus() {
       <div><span className="eyebrow">TRANSPARÊNCIA E PROCEDÊNCIA</span><h2>Conectividade das fontes</h2></div>
       <button className="outline-button" onClick={() => void refresh(true)} disabled={loading}><RefreshCw size={14}/> {loading ? 'Verificando' : 'Testar conexões'}</button>
     </div>
-    {loading && <div className="tool-intro"><Database size={17}/> Consultando configuração das fontes…</div>}
+    {loading && <div className="tool-intro"><KryptonDataIcon size={19}/> Consultando configuração das fontes…</div>}
     {error && <div className="tool-intro"><AlertCircle size={17}/>{error}</div>}
     {data && <>
       <div className="tool-intro"><ShieldCheck size={18}/><p>{data.policy}</p></div>
       <div className="indicator-grid">
         {data.providers.map((provider) => <article className="indicator-card" key={provider.id}>
-          <div className="indicator-top"><span className="ticker-icon"><Database size={16}/></span><span className="instrument-type">{statusLabel(provider)}</span></div>
+          <div className="indicator-top"><span className="ticker-icon"><KryptonDataIcon size={18}/></span><span className="instrument-type">{statusLabel(provider)}</span></div>
           <div className="instrument-name">{provider.label}</div>
           <div className="instrument-foot"><span className="data-unavailable compact">{provider.health ? provider.health.availability === 'reachable' ? `HTTP ${provider.health.httpStatus} · ${provider.health.latencyMs} ms` : `Sem resposta · ${provider.health.httpStatus ?? 'timeout'}` : provider.configured ? 'Teste ainda não executado' : 'Requer integração/configuração'}</span></div>
           <p>{provider.note}</p>
