@@ -1,16 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="krypton-field" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#B69AD5"/>
-      <stop offset="1" stop-color="#76549D"/>
+    <linearGradient id="tile" x1="12" y1="7" x2="116" y2="121" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C8B2E8"/>
+      <stop offset=".48" stop-color="#9672C8"/>
+      <stop offset="1" stop-color="#60408F"/>
     </linearGradient>
-    <linearGradient id="krypton-mark" x1="37" y1="27" x2="94" y2="101" gradientUnits="userSpaceOnUse">
+    <linearGradient id="shield" x1="27" y1="18" x2="101" y2="111" gradientUnits="userSpaceOnUse">
       <stop stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F0E7F8"/>
+      <stop offset=".48" stop-color="#E9DDF9"/>
+      <stop offset="1" stop-color="#BCA0E8"/>
     </linearGradient>
+    <linearGradient id="crystal" x1="63" y1="34" x2="64" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".48" stop-color="#E6D8FF"/>
+      <stop offset="1" stop-color="#B89AE8"/>
+    </linearGradient>
+    <linearGradient id="facet" x1="34" y1="48" x2="94" y2="91" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F9F5FF"/>
+      <stop offset="1" stop-color="#C6A9F0"/>
+    </linearGradient>
+    <filter id="glow" x="10" y="8" width="108" height="112" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
   </defs>
-  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#krypton-field)"/>
-  <path d="M39 28V100" stroke="url(#krypton-mark)" stroke-width="12" stroke-linecap="round"/>
-  <path d="M88 31L43 64L91 98" stroke="url(#krypton-mark)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M59 53L77 40" stroke="#DCC9EE" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#tile)"/>
+  <path d="M64 15 105 36V68C105 91 88 106 64 115 40 106 23 91 23 68V36L64 15Z" fill="#3D246B" opacity=".28" filter="url(#glow)"/>
+  <path d="M64 17 102 37V68C102 89 86 103 64 112 42 103 26 89 26 68V37L64 17Z" stroke="url(#shield)" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M64 29 88 42V67C88 82 78 92 64 99 50 92 40 82 40 67V42L64 29Z" fill="#68459B" fill-opacity=".34" stroke="#EDE4FA" stroke-opacity=".72" stroke-width="1.5"/>
+  <path d="M64 34 81 52 64 92 47 52 64 34Z" fill="url(#crystal)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M64 34V92L47 52 64 34Z" fill="#FFFFFF" fill-opacity=".35"/>
+  <path d="M64 34 81 52 64 61 47 52 64 34Z" fill="#FFFFFF" fill-opacity=".68"/>
+  <path d="M47 52 64 61 81 52M64 61V92" stroke="#FFFFFF" stroke-opacity=".82" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29 43 40 49M99 43 88 49" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
 </svg>
