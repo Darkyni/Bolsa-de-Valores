@@ -293,3 +293,93 @@ button.equity-rotor-card.is-active { pointer-events:auto; cursor:pointer; filter
   .equity-rotor-stage { --rotor-spread:158px; height:286px; }
   .equity-rotor-card { width:min(78vw, 250px); }
 }
+
+
+/* Final mobile rotor repair: active card must paint above every preview. */
+.equity-rotor { overflow:hidden; min-width:0; }
+.equity-rotor-stage {
+  height:390px;
+  min-height:390px;
+  overflow:hidden;
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.equity-rotor-track { pointer-events:auto; }
+.equity-rotor-card {
+  box-sizing:border-box;
+  height:350px;
+  min-height:350px;
+  max-height:350px;
+  overflow:hidden;
+  z-index:1;
+  pointer-events:none;
+}
+.equity-rotor-card.is-active {
+  z-index:20!important;
+  pointer-events:auto!important;
+  background:var(--surface)!important;
+  isolation:isolate;
+}
+.equity-rotor-card.is-side {
+  z-index:1!important;
+  opacity:.24;
+  filter:blur(2px) saturate(.65);
+}
+.equity-rotor-card-top { flex:0 0 auto; }
+.equity-rotor-company {
+  white-space:normal!important;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  line-height:1.35;
+  min-height:2.7em;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.equity-rotor-price { white-space:nowrap; max-width:100%; font-size:clamp(20px,5vw,25px); }
+.equity-rotor-change { min-height:18px; }
+.equity-rotor-metrics { flex:0 0 auto; }
+.equity-rotor-sector { width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.equity-rotor-open { flex:0 0 auto; }
+.equity-rotor-controls {
+  position:relative;
+  z-index:2;
+  margin-top:10px;
+  flex-wrap:wrap;
+  row-gap:6px;
+  text-align:center;
+}
+.equity-rotor-footnote { overflow-wrap:anywhere; }
+@media(max-width:760px) {
+  .equity-rotor { padding:16px!important; }
+  .equity-rotor-heading { display:block; }
+  .equity-rotor-heading h3 { font-size:20px; line-height:1.25; }
+  .equity-rotor-heading p { max-width:none; font-size:14px; line-height:1.5; }
+  .equity-rotor-stage {
+    height:390px;
+    min-height:390px;
+    margin:12px -8px 0;
+    --rotor-spread:clamp(190px, 50vw, 230px);
+  }
+  .equity-rotor-card {
+    width:min(76vw, 292px);
+    height:350px;
+    min-height:350px;
+    max-height:350px;
+    top:12px;
+    padding:17px;
+  }
+  .equity-rotor-card.is-side {
+    opacity:.12;
+    filter:blur(2.5px) saturate(.55);
+  }
+  .equity-rotor-controls { gap:10px; margin-top:8px; }
+  .equity-rotor-controls span { font-size:11px; }
+  .equity-rotor-swipe-hint { width:100%; }
+}
+@media(max-width:390px) {
+  .equity-rotor-stage { height:390px; min-height:390px; --rotor-spread:200px; }
+  .equity-rotor-card { width: min(78vw, 280px); }
+}
