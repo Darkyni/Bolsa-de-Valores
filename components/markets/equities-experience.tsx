@@ -211,8 +211,8 @@ export function EquitiesExperience() {
   }, []);
 
   useEffect(() => {
-    if (selectedSymbol) void loadSelectedData(selectedSymbol, historyRange);
-  }, [selectedSymbol, historyRange, loadSelectedData]);
+    if (selectedSymbol && detailOpen) void loadSelectedData(selectedSymbol, historyRange);
+  }, [selectedSymbol, historyRange, loadSelectedData, detailOpen]);
 
   const displayedPrice = selectedQuote?.price ?? selected?.close ?? null;
   const displayedChange = selectedQuote?.changePercent ?? selected?.changePercent ?? null;
