@@ -263,3 +263,33 @@ button.equity-rotor-card.is-active { pointer-events:auto; cursor:pointer; filter
   .equity-rotor-card.is-side { opacity:.38!important; filter:blur(1.5px) saturate(.68); }
   .equity-rotor-controls { gap:10px; flex-wrap:wrap; }
 }
+
+
+/* Touch/layout correction: prevent preview cards from stacking text over the active card. */
+.equity-rotor { min-width:0; }
+.equity-rotor-heading > div:first-child { min-width:0; flex:1 1 auto; }
+.equity-rotor-heading p { overflow-wrap:anywhere; }
+.equity-rotor-stage { --rotor-spread:clamp(190px, 25vw, 300px); min-width:0; touch-action:pan-y pinch-zoom; }
+.equity-rotor-track { pointer-events:none; }
+.equity-rotor-card { box-sizing:border-box; width:clamp(238px, 27vw, 300px); overflow:hidden; }
+.equity-rotor-card.is-side { pointer-events:none!important; }
+.equity-rotor-company, .equity-rotor-price, .equity-rotor-sector,
+.equity-rotor-metrics b { max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.equity-rotor-price { white-space:nowrap; font-size:clamp(20px, 2vw, 24px); }
+.equity-rotor-metrics { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.equity-rotor-metrics > span { min-width:0; }
+@media(max-width:760px) {
+  .equity-rotor-heading { align-items:flex-start; }
+  .equity-rotor-heading > div:first-child { width:100%; }
+  .equity-rotor-heading p { max-width:100%; }
+  .equity-rotor-stage { --rotor-spread:clamp(154px, 43vw, 178px); height:292px; margin-inline:-4px; }
+  .equity-rotor-card { width:min(76vw, 258px); min-height:252px; padding:15px; }
+  .equity-rotor-card.is-side { opacity:.2!important; filter:blur(1.8px) saturate(.6); }
+  .equity-rotor-company { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.3; min-height:2.6em; }
+  .equity-rotor-price { font-size:22px; }
+  .equity-rotor-controls { flex-wrap:wrap; text-align:center; }
+}
+@media(max-width:390px) {
+  .equity-rotor-stage { --rotor-spread:158px; height:286px; }
+  .equity-rotor-card { width:min(78vw, 250px); }
+}
