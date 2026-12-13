@@ -38,6 +38,7 @@ const pct = (value: number | null) => value == null || !Number.isFinite(value)
 
 export function EquityRotor({ assets, selectedSymbol, loading = false, onSelect }: Props) {
   const pointerStart = useRef<number | null>(null);
+  const suppressClick = useRef(false);
   const activeIndex = Math.max(0, assets.findIndex((asset) => asset.symbol === selectedSymbol));
   const active = assets[activeIndex] ?? null;
   const visible = useMemo(() => {
@@ -82,12 +83,12 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onSelect 
               if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
               if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
             }}
-            onPointerDown={(event) => { pointerStart.current = event.clientX; }}
+            onPointerDown={(event) => { suppressClick.current = false; pointerStart.current = event.clientX; event.currentTarget.setPointerCapture(event.pointerId); }}
             onPointerUp={(event) => {
               if (pointerStart.current == null) return;
               const delta = event.clientX - pointerStart.current;
               pointerStart.current = null;
-              if (Math.abs(delta) > 38) move(delta > 0 ? -1 : 1);
+              if (Math.abs(delta) > 38) { suppressClick.current = true; move(delta > 0 ? -1 : 1); }
             }}
             onPointerCancel={() => { pointerStart.current = null; }}
           >
@@ -101,7 +102,7 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onSelect 
                     key={asset.symbol}
                     className={'equity-rotor-card offset-' + (offset < 0 ? 'minus' + Math.abs(offset) : 'plus' + offset) + (selected ? ' is-active' : ' is-side')}
                     style={{ zIndex: 10 - Math.abs(offset), opacity: selected ? 1 : Math.max(0.34, 0.78 - Math.abs(offset) * 0.16) }}
-                    onClick={() => onSelect(asset.symbol)}
+                    onClick={(event) => { if (suppressClick.current && event.detail > 0) { event.preventDefault(); suppressClick.current = false; return; } onSelect(asset.symbol); }}
                     aria-pressed={selected}
                     aria-label={`${asset.symbol}, ${asset.name}, ${brl(asset.close)}, ${pct(asset.changePercent)}`}
                   >
