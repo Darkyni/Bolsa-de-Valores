@@ -215,3 +215,36 @@ body { color:var(--ink); }
   .equity-rotor-card { transition:none; }
   .equity-rotor-spin { animation:none; }
 }
+
+/* Additional legacy-module sweep: retire fixed dark-purple accents outside the shared shell. */
+.academy-panel, .equities-overview, .listed-overview {
+  background:linear-gradient(120deg,var(--surface) 0%,var(--brand-soft) 100%)!important;
+  color:var(--ink)!important;
+  border:1px solid var(--line)!important;
+  box-shadow:var(--shadow-card);
+}
+.academy-panel h2, .equities-overview h2, .listed-overview h2 { color:var(--ink)!important; }
+.academy-panel p, .equities-overview p, .listed-overview p { color:var(--muted)!important; }
+.academy-panel .eyebrow, .equities-overview .equities-kicker, .listed-overview .equities-kicker { color:var(--brand)!important; }
+.academy-panel .academy-link, .listed-overview .listed-count span { color:var(--brand-ink)!important; }
+.academy-panel:after { border-color:color-mix(in srgb,var(--brand) 14%,transparent)!important; box-shadow:0 0 0 22px color-mix(in srgb,var(--brand) 5%,transparent),0 0 0 45px color-mix(in srgb,var(--brand) 3%,transparent)!important; }
+.market-module-card > span { background:var(--brand-soft)!important; color:var(--brand-ink)!important; }
+.equities-refresh, .fund-market-filters>button { background:var(--brand)!important; border-color:var(--brand)!important; color:#fff!important; }
+.equities-refresh:hover, .fund-market-filters>button:hover { background:var(--brand-strong)!important; }
+.equities-search:focus-within { border-color:var(--brand)!important; box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 13%,transparent)!important; }
+.equities-stock-row.active, .listed-row.active { background:var(--brand-soft)!important; box-shadow:inset 3px 0 var(--brand)!important; }
+.equities-symbol, .listed-symbol, .listed-detail-icon, .equities-selected-icon { background:var(--brand-soft)!important; color:var(--brand-ink)!important; }
+.equities-periods button.active, .listed-heading button, .listed-more { color:var(--brand-ink)!important; border-color:var(--brand)!important; background:var(--brand-soft)!important; }
+.listed-error button, .equities-source-line a, .economy-footer a, .back-link { color:var(--brand-ink)!important; }
+.listed-watch-button { color:var(--brand-ink)!important; border-color:var(--line)!important; background:var(--surface)!important; }
+.listed-watch-button:hover { background:var(--brand-soft)!important; border-color:var(--brand)!important; }
+:where(svg [stroke="#9270e8"],svg [fill="#9270e8"],svg [stroke="#7040a0"],svg [fill="#7040a0"]) { stroke:var(--brand)!important; fill:var(--brand)!important; }
+:root[data-theme="night"] .academy-panel,
+:root[data-theme="night"] .equities-overview,
+:root[data-theme="night"] .listed-overview { background:linear-gradient(120deg,var(--surface),var(--brand-soft))!important; color:var(--ink)!important; }
+:root[data-theme="night"] .academy-panel h2,
+:root[data-theme="night"] .equities-overview h2,
+:root[data-theme="night"] .listed-overview h2 { color:var(--ink)!important; }
+:root[data-theme="night"] .academy-panel p,
+:root[data-theme="night"] .equities-overview p,
+:root[data-theme="night"] .listed-overview p { color:var(--muted)!important; }
