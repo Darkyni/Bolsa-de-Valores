@@ -7,9 +7,10 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Activity, BarChart3, Bitcoin, Bookmark, BriefcaseBusiness, Moon, Sun, Sparkles,
-  CircleDollarSign, Database, Globe2, GraduationCap, CalendarDays,
+  CircleDollarSign, Globe2, GraduationCap, CalendarDays,
   Landmark, LineChart, Newspaper, ShieldCheck, MoreHorizontal, BookOpen, X, Search,
 } from 'lucide-react';
+import { KryptonDataIcon } from '@/components/icons/krypton-data-icon';
 
 const groups = [
   { label: 'Painel', items: [{ label: 'Visão geral', href: '/', icon: BarChart3 }] },
@@ -34,7 +35,7 @@ const groups = [
   { label: 'Explorar', items: [
     { label: 'Lista de observação', href: '/watchlist', icon: Bookmark },
     { label: 'Notícias', href: '/news', icon: Newspaper },
-    { label: 'Fontes de dados', href: '/data-sources', icon: Database },
+    { label: 'Fontes de dados', href: '/data-sources', icon: KryptonDataIcon },
     { label: 'Calendário', href: '/calendar', icon: CalendarDays },
   ]},
   { label: 'Aprender', items: [
