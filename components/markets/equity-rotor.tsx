@@ -48,6 +48,7 @@ export function EquityRotor({ assets, selectedSymbol, loading = false, onNavigat
     pointerId.current = null;
     if (dragging.current && Math.abs(delta) >= 42) {
       suppressClick.current = true;
+      window.setTimeout(() => { suppressClick.current = false; }, 500);
       const direction = delta < 0 ? 1 : -1;
       onNavigate(assets[(activeIndex + direction + assets.length) % assets.length].symbol);
     }
