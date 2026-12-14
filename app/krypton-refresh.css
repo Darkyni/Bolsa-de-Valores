@@ -1354,3 +1354,63 @@ html body .mobile-more-panel a:hover {
     background-image: none !important;
   }
 }
+
+
+/* SIDEBAR READABILITY PASS — larger type, stronger icon strokes and clearer hierarchy. */
+html body .app-frame aside.app-sidebar .app-brand-copy strong {
+  font-size: 17px !important; font-weight: 900 !important; letter-spacing: .085em !important;
+  line-height: 1.2 !important; color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(35,0,58,.28) !important;
+}
+html body .app-frame aside.app-sidebar .app-brand-copy small {
+  font-size: 10px !important; font-weight: 800 !important; letter-spacing: .09em !important;
+  line-height: 1.4 !important; color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(35,0,58,.24) !important;
+}
+html body .app-frame aside.app-sidebar .app-workspace-label {
+  font-size: 11px !important; font-weight: 850 !important; letter-spacing: .09em !important;
+  line-height: 1.5 !important; color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(35,0,58,.28) !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-group { margin-bottom: 14px !important; }
+html body .app-frame aside.app-sidebar .app-nav-group h2 {
+  font-size: 12px !important; font-weight: 900 !important; letter-spacing: .095em !important;
+  line-height: 1.4 !important; margin-bottom: 7px !important; color: #FFFFFF !important;
+  opacity: 1 !important; text-shadow: 0 1px 2px rgba(35,0,58,.32) !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link,
+html body .app-frame aside.app-sidebar .app-nav-link span {
+  color: #FFFFFF !important; opacity: 1 !important; font-size: 14px !important;
+  font-weight: 700 !important; line-height: 1.4 !important; letter-spacing: .005em !important;
+  text-shadow: 0 1px 2px rgba(35,0,58,.30) !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link {
+  min-height: 42px !important; padding: 9px 11px !important; gap: 11px !important;
+  border-radius: 9px !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link svg {
+  width: 20px !important; height: 20px !important; min-width: 20px !important;
+  stroke-width: 2.25px !important; color: #FFFFFF !important; opacity: 1 !important;
+  filter: drop-shadow(0 1px 1px rgba(35,0,58,.3)) !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link.active,
+html body .app-frame aside.app-sidebar .app-nav-link.active span {
+  font-weight: 850 !important; color: #FFFFFF !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link.active svg { stroke-width: 2.5px !important; }
+html body .app-frame aside.app-sidebar .app-sidebar-foot { padding: 12px !important; gap: 10px !important; }
+html body .app-frame aside.app-sidebar .app-sidebar-foot svg {
+  width: 19px !important; height: 19px !important; min-width: 19px !important;
+  stroke-width: 2.2px !important; color: #FFFFFF !important;
+}
+html body .app-frame aside.app-sidebar .app-sidebar-foot strong {
+  display: block !important; color: #FFFFFF !important; font-size: 12px !important;
+  font-weight: 850 !important; line-height: 1.4 !important;
+}
+html body .app-frame aside.app-sidebar .app-sidebar-foot small {
+  display: block !important; color: #FFFFFF !important; font-size: 11px !important;
+  font-weight: 650 !important; line-height: 1.45 !important; opacity: 1 !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link:focus-visible {
+  outline: 3px solid #FFFFFF !important; outline-offset: 2px !important; background: #6500A8 !important;
+}
