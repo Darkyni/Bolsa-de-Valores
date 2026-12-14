@@ -1227,3 +1227,130 @@ html body .app-frame aside.app-sidebar .app-sidebar-foot {
     background-image: none !important;
   }
 }
+
+
+/* KRYPTON SIDEBAR — Nubank-inspired purple with high-contrast navigation. */
+html body .app-frame aside.app-sidebar,
+html[data-theme="light"] body .app-frame aside.app-sidebar,
+html[data-theme="night"] body .app-frame aside.app-sidebar {
+  background: #820AD1 !important;
+  background-color: #820AD1 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+  filter: none !important;
+  border-right: 1px solid #6900AD !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  isolation: isolate !important;
+}
+html body .app-frame aside.app-sidebar::before,
+html body .app-frame aside.app-sidebar::after {
+  content: none !important;
+  display: none !important;
+}
+html body .app-frame aside.app-sidebar .app-brand-copy strong {
+  color: #FFFFFF !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  letter-spacing: .09em !important;
+}
+html body .app-frame aside.app-sidebar .app-brand-copy small,
+html body .app-frame aside.app-sidebar .app-workspace-label {
+  color: #FFFFFF !important;
+  opacity: .96 !important;
+  font-weight: 700 !important;
+  letter-spacing: .075em !important;
+}
+html body .app-frame aside.app-sidebar .app-workspace-label {
+  font-size: 10px !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-group h2 {
+  color: #FFFFFF !important;
+  opacity: .94 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: .085em !important;
+  text-transform: uppercase !important;
+  text-shadow: 0 1px 1px rgba(45, 0, 75, .22) !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link,
+html body .app-frame aside.app-sidebar .app-nav-link span {
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  line-height: 1.35 !important;
+  text-shadow: 0 1px 1px rgba(45, 0, 75, .20) !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link {
+  min-height: 38px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link svg {
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+  flex: 0 0 auto !important;
+  filter: drop-shadow(0 1px 1px rgba(45, 0, 75, .18)) !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link:hover {
+  background: #7000B8 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255,255,255,.22) !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link.active {
+  background: #6500A8 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255,255,255,.38) !important;
+  box-shadow: inset 3px 0 #FFFFFF, 0 2px 8px rgba(48,0,75,.18) !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link.active span,
+html body .app-frame aside.app-sidebar .app-nav-link.active svg {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+html body .app-frame aside.app-sidebar .app-sidebar-foot {
+  background: #6900AD !important;
+  border: 1px solid rgba(255,255,255,.28) !important;
+  border-radius: 12px !important;
+  color: #FFFFFF !important;
+}
+html body .app-frame aside.app-sidebar .app-sidebar-foot strong,
+html body .app-frame aside.app-sidebar .app-sidebar-foot small,
+html body .app-frame aside.app-sidebar .app-sidebar-foot svg {
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+}
+html body .app-frame aside.app-sidebar .app-sidebar-foot strong {
+  font-weight: 800 !important;
+}
+html body .app-frame aside.app-sidebar .app-sidebar-foot small {
+  font-weight: 550 !important;
+  line-height: 1.4 !important;
+}
+html body .mobile-more-panel {
+  background: #820AD1 !important;
+  color: #FFFFFF !important;
+}
+html body .mobile-more-panel,
+html body .mobile-more-panel h2,
+html body .mobile-more-panel strong,
+html body .mobile-more-panel span,
+html body .mobile-more-panel a,
+html body .mobile-more-panel svg {
+  color: #FFFFFF !important;
+}
+html body .mobile-more-panel a.active,
+html body .mobile-more-panel a:hover {
+  background: #6500A8 !important;
+  color: #FFFFFF !important;
+}
+@media (max-width: 760px) {
+  html body .app-frame aside.app-sidebar {
+    background: #820AD1 !important;
+    background-color: #820AD1 !important;
+    background-image: none !important;
+  }
+}
