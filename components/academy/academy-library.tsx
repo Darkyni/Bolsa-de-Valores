@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, GraduationCap, Search, X, ChevronRight, Sparkles, Clock3, Target } from 'lucide-react';
+import { BookOpen, CheckCircle2, GraduationCap, Search, X, ChevronRight, Sparkles, Target } from 'lucide-react';
 import { lessons, tracks } from '@/lib/academy/curriculum';
 import { createReviewState, isReviewDue, reviewCard, type ReviewState } from '@/lib/learning/spaced-repetition';
 
@@ -15,7 +15,7 @@ export function AcademyLibrary() {
   const [query, setQuery] = useState('');
   const [activeLesson, setActiveLesson] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const [showAll, setShowAll] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setCompleted(JSON.parse(raw) as string[]); } catch {}
@@ -29,7 +29,21 @@ export function AcademyLibrary() {
   const progress = lessons.length ? Math.round((completed.filter((id) => lessons.some((lesson) => lesson.id === id)).length / lessons.length) * 100) : 0;
   const dueReviews = Object.values(reviews).filter((review) => isReviewDue(review)).length;
   const selectedLesson = lessons.find((lesson) => lesson.id === activeLesson);
-  const visibleLessons = showAll || query.trim() || activeTrack !== 'all' ? filtered : filtered.slice(0, 6);
+  const activeCarouselLesson = filtered.length ? filtered[Math.min(activeIndex, filtered.length - 1)] : null;
+  const previousLesson = filtered.length > 1 ? filtered[(activeIndex - 1 + filtered.length) % filtered.length] : null;
+  const nextLesson = filtered.length > 1 ? filtered[(activeIndex + 1) % filtered.length] : null;
+
+  useEffect(() => { setActiveIndex(0); }, [activeTrack, query]);
+
+  function moveCarousel(direction: -1 | 1) {
+    if (!filtered.length) return;
+    setActiveIndex((current) => (current + direction + filtered.length) % filtered.length);
+  }
+
+  function selectCarouselLesson(lessonId: string) {
+    const index = filtered.findIndex((lesson) => lesson.id === lessonId);
+    if (index >= 0) setActiveIndex(index);
+  }
 
   function gradeLesson(lessonId: string, grade: number) {
     setReviews((current) => ({ ...current, [lessonId]: reviewCard(current[lessonId] ?? createReviewState(), grade) }));
@@ -68,16 +82,30 @@ export function AcademyLibrary() {
       .search-box:focus-within{border-color:#8eb5a3;box-shadow:0 0 0 3px #76a88d1a}
       .search-box input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text-primary,#243440);font:12px var(--sans,Arial)}
       .search-box input::placeholder{color:#9aa6a8}
-      .lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
-      .lesson-card{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-width:0;padding:14px;border:1px solid var(--border-subtle,#e4e9ec);border-radius:13px;background:var(--surface-primary,#fff);color:inherit;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}
-      .lesson-card:hover{transform:translateY(-1px);border-color:#b5d0c2;box-shadow:0 7px 18px #294d3a0c}
-      .lesson-icon{width:37px;height:37px;display:grid;place-items:center;flex:none;border-radius:11px;background:#f0f5f3;color:#52816e}
-      .lesson-copy{min-width:0;flex:1}
-      .lesson-copy strong{display:block;font-size:12px;line-height:1.4;font-weight:700;color:var(--text-primary,#263746);overflow-wrap:anywhere}
-      .lesson-copy small{display:block;margin-top:5px;color:var(--text-secondary,#82909a);font-size:10px;line-height:1.3}
-      .lesson-arrow{color:#a0ada8;flex:none}
-      .empty-results{grid-column:1/-1;padding:26px;text-align:center;border:1px dashed #d9e2df;border-radius:13px;color:#82918e;font-size:12px}
-      .show-more{justify-self:center;border:1px solid #dce7e1;border-radius:99px;background:transparent;color:#477662;padding:9px 16px;font:650 11px var(--sans,Arial);cursor:pointer}
+      .lesson-wheel{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr) minmax(0,1fr);align-items:center;gap:12px;min-width:0;padding:10px 0 14px;touch-action:pan-y;user-select:none}
+      .wheel-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-width:0;min-height:210px;padding:19px;border:1px solid #dfe8e3;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#f7faf8 100%);color:var(--text-primary,#243440);text-align:left;cursor:pointer;box-shadow:0 10px 30px #263d3210;transition:transform .32s ease,filter .32s ease,opacity .32s ease,box-shadow .32s ease,border-color .32s ease}
+      .wheel-card.side{min-height:168px;opacity:.48;filter:blur(2px) saturate(.65);transform:scale(.88);box-shadow:none;background:#f3f6f4}
+      .wheel-card.side:hover{opacity:.72;filter:blur(1px);transform:scale(.92)}
+      .wheel-card.active{min-height:290px;padding:24px;border-color:#b9d4c6;box-shadow:0 18px 48px #25493618;transform:scale(1);background:linear-gradient(145deg,#ffffff 0%,#f3f8f5 100%)}
+      .wheel-card:focus-visible{outline:3px solid #7cae95;outline-offset:3px}
+      .wheel-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+      .wheel-index{font:700 10px var(--mono,monospace);color:#739082;letter-spacing:.08em}
+      .wheel-icon{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:12px;background:#eaf3ee;color:#477d65}
+      .wheel-card.side .wheel-icon{width:32px;height:32px}
+      .wheel-copy{min-width:0;width:100%}
+      .wheel-copy strong{display:block;font-size:14px;line-height:1.4;font-weight:750;color:#263b35;overflow-wrap:anywhere}
+      .wheel-card.side .wheel-copy strong{font-size:11px}
+      .wheel-copy small{display:block;margin-top:6px;color:#81918a;font-size:10px;line-height:1.45}
+      .wheel-expanded{display:grid;gap:9px;width:100%;padding-top:12px;border-top:1px solid #e1ebe5}
+      .wheel-summary{margin:0;color:#667a70;font-size:11px;line-height:1.55}
+      .wheel-topics{display:flex;flex-wrap:wrap;gap:6px}
+      .wheel-topic{border:1px solid #dce9e1;border-radius:99px;padding:5px 8px;background:#f7faf8;color:#547763;font-size:9px;line-height:1.3}
+      .wheel-open{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0;border-radius:10px;padding:10px 12px;background:#397b63;color:#fff;font-size:11px;font-weight:750;cursor:pointer}
+      .wheel-nav{display:flex;align-items:center;justify-content:center;gap:14px}
+      .wheel-nav button{width:36px;height:36px;display:grid;place-items:center;border:1px solid #dce7e1;border-radius:50%;background:#fff;color:#477662;cursor:pointer;transition:background .15s,transform .15s}
+      .wheel-nav button:hover{background:#edf5f0;transform:scale(1.05)}
+      .wheel-position{min-width:56px;text-align:center;color:#82918a;font:600 10px var(--mono,monospace)}
+      .empty-results{padding:30px;text-align:center;border:1px dashed #d9e2df;border-radius:13px;color:#82918e;font-size:12px}
       .academy-disclaimer{margin:0;padding-top:4px;color:var(--text-secondary,#8b969d);font-size:10px;line-height:1.6}
       .academy-dialog-backdrop{position:fixed;inset:0;background:rgba(12,22,28,.62);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
       .academy-dialog{width:min(760px,100%);max-height:min(88dvh,900px);overflow:auto;background:var(--surface-primary,#fff);color:var(--text-primary,#182433);border:1px solid var(--border-subtle,#e4e8ec);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.28)}
@@ -105,11 +133,21 @@ export function AcademyLibrary() {
         .library-controls{grid-template-columns:minmax(0,1fr);gap:11px}
         .track-list{flex-wrap:nowrap;overflow-x:auto;padding:1px 1px 7px;scrollbar-width:thin;overscroll-behavior-x:contain}
         .track-chip{flex:none}
-        .lesson-grid{grid-template-columns:minmax(0,1fr);gap:8px}
-        .lesson-card{padding:12px}
+        .lesson-wheel{grid-template-columns:minmax(0,.48fr) minmax(0,2.5fr) minmax(0,.48fr);gap:5px;padding:5px 0 12px}
+        .wheel-card{min-height:190px;padding:12px;border-radius:14px;gap:10px}
+        .wheel-card.side{min-height:145px;padding:8px;opacity:.38;filter:blur(2.2px) saturate(.6);transform:scale(.88)}
+        .wheel-card.active{min-height:300px;padding:17px;transform:scale(1)}
+        .wheel-card.side .wheel-copy strong{font-size:9px;line-height:1.35}
+        .wheel-card.side .wheel-copy small{font-size:8px}
+        .wheel-copy strong{font-size:13px}
+        .wheel-expanded{gap:8px;padding-top:10px}
+        .wheel-summary{font-size:10px}
+        .wheel-topic{font-size:8px;padding:4px 7px}
+        .wheel-nav{gap:10px}
+        .wheel-nav button{width:33px;height:33px}
         .library-heading h3{font-size:17px}
       }
-      @media(max-width:390px){.academy-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.academy-stat{display:block}.stat-icon{margin-bottom:7px}.academy-stat small{line-height:1.25}}
+      @media(max-width:390px){.academy-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.academy-stat{display:block}.stat-icon{margin-bottom:7px}.academy-stat small{line-height:1.25}.lesson-wheel{grid-template-columns:minmax(0,.38fr) minmax(0,2.7fr) minmax(0,.38fr);gap:3px}.wheel-card.side{padding:5px}.wheel-card.active{padding:14px}.wheel-copy strong{font-size:12px}}
       @media(prefers-reduced-motion:reduce){.academy-redesign *{transition:none!important}}
     `}</style>
 
@@ -139,23 +177,37 @@ export function AcademyLibrary() {
       </div>
       <div className="library-controls">
         <div className="track-list" aria-label="Filtrar por assunto">
-          <button className={`track-chip ${activeTrack === 'all' ? 'active' : ''}`} onClick={() => { setActiveTrack('all'); setShowAll(false); }}>Todos os temas</button>
-          {tracks.map((track) => <button key={track.id} className={`track-chip ${activeTrack === track.id ? 'active' : ''}`} onClick={() => { setActiveTrack(activeTrack === track.id ? 'all' : track.id); setShowAll(false); }}>{track.title}</button>)}
+          <button className={`track-chip ${activeTrack === 'all' ? 'active' : ''}`} onClick={() => setActiveTrack('all')}>Todos os temas</button>
+          {tracks.map((track) => <button key={track.id} className={`track-chip ${activeTrack === track.id ? 'active' : ''}`} onClick={() => setActiveTrack(activeTrack === track.id ? 'all' : track.id)}>{track.title}</button>)}
         </div>
-        <label className="search-box"><Search size={15}/><input value={query} onChange={(e) => { setQuery(e.target.value); setShowAll(false); }} placeholder="Buscar aula ou conceito" aria-label="Buscar aula ou conceito"/></label>
+        <label className="search-box"><Search size={15}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar aula ou conceito" aria-label="Buscar aula ou conceito"/></label>
       </div>
-      <div className="lesson-grid">
-        {visibleLessons.map((lesson) => {
-          const done = completed.includes(lesson.id);
-          return <button className="lesson-card" key={lesson.id} onClick={() => setActiveLesson(lesson.id)}>
-            <span className="lesson-icon">{done ? <CheckCircle2 size={17}/> : <BookOpen size={17}/>}</span>
-            <span className="lesson-copy"><strong>{lesson.title}</strong><small>{tracks.find((t) => t.id === lesson.track)?.title} <span aria-hidden="true">·</span> <Clock3 size={10} style={{display:'inline',verticalAlign:'-1px'}}/> {lesson.duration} min {done ? '· Concluída' : ''}</small></span>
-            <ChevronRight className="lesson-arrow" size={16}/>
-          </button>;
-        })}
-        {filtered.length === 0 && <div className="empty-results">Nenhuma aula encontrada. Tente outro termo ou assunto.</div>}
-      </div>
-      {!query.trim() && activeTrack === 'all' && filtered.length > 6 && <button className="show-more" onClick={() => setShowAll((value) => !value)}>{showAll ? 'Mostrar menos' : `Ver todas as ${filtered.length} aulas`}</button>}
+      {activeCarouselLesson ? <div>
+        <div className="lesson-wheel" aria-label="Seletor de materiais. Use as setas para navegar." onTouchStart={(event) => { (event.currentTarget as HTMLDivElement).dataset.touchX = String(event.touches[0]?.clientX ?? 0); }} onTouchEnd={(event) => { const start = Number((event.currentTarget as HTMLDivElement).dataset.touchX ?? 0); const delta = (event.changedTouches[0]?.clientX ?? start) - start; if (Math.abs(delta) > 35) moveCarousel(delta < 0 ? 1 : -1); }}>
+          {previousLesson ? <button type="button" className="wheel-card side" aria-label={`Material anterior: ${previousLesson.title}`} onClick={() => selectCarouselLesson(previousLesson.id)}>
+            <span className="wheel-card-top"><span className="wheel-index">{String((activeIndex - 1 + filtered.length) % filtered.length + 1).padStart(2, '0')}</span><span className="wheel-icon"><BookOpen size={15}/></span></span>
+            <span className="wheel-copy"><strong>{previousLesson.title}</strong><small>{previousLesson.duration} min</small></span>
+          </button> : <div aria-hidden="true"/>}
+          <article className="wheel-card active" aria-live="polite">
+            <div className="wheel-card-top"><span className="wheel-index">MATERIAL {String(activeIndex + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}</span><span className="wheel-icon">{completed.includes(activeCarouselLesson.id) ? <CheckCircle2 size={19}/> : <BookOpen size={19}/>}</span></div>
+            <div className="wheel-copy"><strong>{activeCarouselLesson.title}</strong><small>{tracks.find((t) => t.id === activeCarouselLesson.track)?.title} · {activeCarouselLesson.level} · {activeCarouselLesson.duration} min {completed.includes(activeCarouselLesson.id) ? '· Concluída' : ''}</small></div>
+            <div className="wheel-expanded">
+              <p className="wheel-summary">{activeCarouselLesson.simpleExplanation ?? activeCarouselLesson.objectives[0]}</p>
+              <div className="wheel-topics">{activeCarouselLesson.objectives.slice(0, 3).map((objective) => <span className="wheel-topic" key={objective}>{objective}</span>)}</div>
+              <button type="button" className="wheel-open" onClick={() => setActiveLesson(activeCarouselLesson.id)}>Explorar material completo <ChevronRight size={14}/></button>
+            </div>
+          </article>
+          {nextLesson ? <button type="button" className="wheel-card side" aria-label={`Próximo material: ${nextLesson.title}`} onClick={() => selectCarouselLesson(nextLesson.id)}>
+            <span className="wheel-card-top"><span className="wheel-index">{String((activeIndex + 1) % filtered.length + 1).padStart(2, '0')}</span><span className="wheel-icon"><BookOpen size={15}/></span></span>
+            <span className="wheel-copy"><strong>{nextLesson.title}</strong><small>{nextLesson.duration} min</small></span>
+          </button> : <div aria-hidden="true"/>}
+        </div>
+        <div className="wheel-nav">
+          <button type="button" aria-label="Material anterior" onClick={() => moveCarousel(-1)}><ChevronRight size={17} style={{transform:'rotate(180deg)'}}/></button>
+          <span className="wheel-position">{activeIndex + 1} de {filtered.length}</span>
+          <button type="button" aria-label="Próximo material" onClick={() => moveCarousel(1)}><ChevronRight size={17}/></button>
+        </div>
+      </div> : <div className="empty-results">Nenhuma aula encontrada. Tente outro termo ou assunto.</div>}
     </section>
 
     <p className="academy-disclaimer">Conteúdo educacional geral. Confirme sempre a versão vigente de regulamentos, tributação e documentos dos produtos. Exemplos hipotéticos não representam resultados reais.</p>
