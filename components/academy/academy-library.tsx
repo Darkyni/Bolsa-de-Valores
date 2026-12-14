@@ -149,6 +149,73 @@ export function AcademyLibrary() {
       }
       @media(max-width:390px){.academy-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.academy-stat{display:block}.stat-icon{margin-bottom:7px}.academy-stat small{line-height:1.25}.lesson-wheel{grid-template-columns:minmax(0,.38fr) minmax(0,2.7fr) minmax(0,.38fr);gap:3px}.wheel-card.side{padding:5px}.wheel-card.active{padding:14px}.wheel-copy strong{font-size:12px}}
       @media(prefers-reduced-motion:reduce){.academy-redesign *{transition:none!important}}
+
+      /* Krypton Academy — paleta roxa consistente com a identidade global */
+      .academy-redesign{color:var(--ink)!important}
+      .academy-hero{border-color:var(--line);background:linear-gradient(115deg,var(--brand-soft) 0%,var(--surface) 62%,var(--surface-soft) 100%)}
+      .academy-hero:after{border-color:color-mix(in srgb,var(--brand) 30%,transparent);box-shadow:0 0 0 25px color-mix(in srgb,var(--brand) 7%,transparent),0 0 0 55px color-mix(in srgb,var(--brand) 4%,transparent)}
+      .hero-kicker,.section-kicker{color:var(--brand-ink)}
+      .academy-hero h2,.library-heading h3,.wheel-copy strong{color:var(--ink)}
+      .academy-hero p,.library-heading p,.wheel-copy small,.wheel-summary{color:var(--muted)}
+      .hero-progress{border-color:var(--line);background:var(--surface)}
+      .hero-progress-top{color:var(--muted)}
+      .hero-progress-top strong{color:var(--brand-ink)}
+      .progress-track{background:var(--surface-soft)}
+      .progress-track span{background:linear-gradient(90deg,var(--brand),var(--brand-strong))}
+      .hero-progress small{color:var(--muted)}
+      .academy-stat{border-color:var(--line);background:var(--surface)}
+      .stat-icon,.wheel-icon{background:var(--brand-soft);color:var(--brand-ink)}
+      .academy-stat strong{color:var(--ink)}
+      .academy-stat small{color:var(--muted)}
+      .result-count{background:var(--brand-soft);color:var(--brand-ink)}
+      .track-chip{border-color:var(--line);background:var(--surface);color:var(--muted)}
+      .track-chip:hover{border-color:var(--brand);color:var(--brand-ink)}
+      .track-chip.active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+      .search-box{border-color:var(--line);background:var(--surface);color:var(--muted)}
+      .search-box:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 16%,transparent)}
+      .search-box input{background:transparent!important;color:var(--ink)!important}
+      .search-box input::placeholder{color:var(--muted)}
+      .wheel-card{border-color:var(--line);background:linear-gradient(145deg,var(--surface),var(--surface-soft));color:var(--ink);box-shadow:var(--shadow-card)}
+      .wheel-card.side{background:var(--surface-soft)}
+      .wheel-card.active{border-color:color-mix(in srgb,var(--brand) 48%,var(--line));background:linear-gradient(145deg,var(--surface),var(--brand-soft));box-shadow:var(--shadow-pop)}
+      .wheel-card:focus-visible{outline-color:var(--focus-ring)}
+      .wheel-index{color:var(--brand-ink)}
+      .wheel-expanded{border-color:var(--line)}
+      .wheel-topic{border-color:var(--line);background:var(--surface-soft);color:var(--brand-ink)}
+      .wheel-open,.dialog-action{background:var(--brand);color:#fff}
+      .wheel-open:hover,.dialog-action:hover{background:var(--brand-strong)}
+      .wheel-nav button{border-color:var(--line);background:var(--surface);color:var(--brand-ink)}
+      .wheel-nav button:hover{background:var(--brand-soft)}
+      .wheel-position,.empty-results,.academy-disclaimer{color:var(--muted)}
+      .academy-dialog{border-color:var(--line);background:var(--surface);color:var(--ink)}
+      .dialog-head{background:var(--surface);border-color:var(--line)}
+      .dialog-close{background:var(--surface-soft);color:var(--ink)}
+      .dialog-callout{background:var(--brand-soft);color:var(--ink)}
+      .dialog-action.done{background:var(--brand-soft);color:var(--brand-ink);border-color:var(--line)}
+      .review-grade-actions button{border-color:var(--line);background:var(--surface);color:var(--ink)}
+      :global(html[data-theme="night"]) .academy-redesign .academy-hero{background:linear-gradient(115deg,var(--surface-soft),var(--surface) 65%,var(--brand-soft));border-color:var(--line)}
+      :global(html[data-theme="night"]) .academy-redesign .academy-hero h2,
+      :global(html[data-theme="night"]) .academy-redesign .library-heading h3,
+      :global(html[data-theme="night"]) .academy-redesign .wheel-copy strong{color:var(--ink)}
+      :global(html[data-theme="night"]) .academy-redesign .academy-hero p,
+      :global(html[data-theme="night"]) .academy-redesign .library-heading p,
+      :global(html[data-theme="night"]) .academy-redesign .wheel-summary,
+      :global(html[data-theme="night"]) .academy-redesign .wheel-copy small{color:var(--muted)}
+      :global(html[data-theme="night"]) .academy-redesign .academy-stat,
+      :global(html[data-theme="night"]) .academy-redesign .hero-progress,
+      :global(html[data-theme="night"]) .academy-redesign .search-box,
+      :global(html[data-theme="night"]) .academy-redesign .wheel-card,
+      :global(html[data-theme="night"]) .academy-redesign .wheel-nav button,
+      :global(html[data-theme="night"]) .academy-redesign .academy-dialog,
+      :global(html[data-theme="night"]) .academy-redesign .dialog-head,
+      :global(html[data-theme="night"]) .academy-redesign .review-grade-actions button{background:var(--surface);color:var(--ink);border-color:var(--line)}
+      :global(html[data-theme="night"]) .academy-redesign .wheel-card.active{background:linear-gradient(145deg,var(--surface),var(--brand-soft))}
+      :global(html[data-theme="night"]) .academy-redesign .wheel-card.side{background:var(--surface-soft)}
+      :global(html[data-theme="night"]) .academy-redesign .track-chip{background:var(--surface);color:var(--muted);border-color:var(--line)}
+      :global(html[data-theme="night"]) .academy-redesign .track-chip.active{background:var(--brand-soft);color:var(--brand-ink);border-color:var(--brand)}
+      :global(html[data-theme="night"]) .academy-redesign .search-box input{background:transparent!important;color:var(--ink)!important}
+      :global(html[data-theme="night"]) .academy-redesign .dialog-callout{background:var(--surface-soft);color:var(--ink)}
+      :global(html[data-theme="night"]) .academy-redesign .dialog-close{background:var(--surface-soft);color:var(--ink)}
     `}</style>
 
     <section className="academy-hero">
