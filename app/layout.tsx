@@ -7,7 +7,7 @@ import { AppShell } from '@/components/app-shell';
 export const metadata: Metadata = {
   title: 'Fortaleza da Solidão | Krypton',
   description: 'Krypton — Fortaleza da Solidão. Central de inteligência financeira, análise de mercados e educação.',
-  icons: { icon: '/brand-mark.svg', shortcut: '/brand-mark.svg', apple: '/brand-mark.svg' },
+  icons: { icon: '/krypton-crystal.webp', shortcut: '/krypton-crystal.webp', apple: '/krypton-crystal.webp' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
