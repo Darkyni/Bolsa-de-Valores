@@ -1414,3 +1414,21 @@ html body .app-frame aside.app-sidebar .app-sidebar-foot small {
 html body .app-frame aside.app-sidebar .app-nav-link:focus-visible {
   outline: 3px solid #FFFFFF !important; outline-offset: 2px !important; background: #6500A8 !important;
 }
+
+/* CONTRASTE DOS TÍTULOS PRINCIPAIS DA BARRA LATERAL */
+html body .app-frame aside.app-sidebar .app-brand-copy strong,
+html body .app-frame aside.app-sidebar .app-workspace-label,
+html body .app-frame aside.app-sidebar .app-nav-group > h2 {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  opacity: 1 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 2px rgba(35,0,58,.38) !important;
+}
+html body .app-frame aside.app-sidebar .app-brand-copy small {
+  color: #F7EDFF !important;
+  -webkit-text-fill-color: #F7EDFF !important;
+  opacity: 1 !important;
+  font-weight: 850 !important;
+  text-shadow: 0 1px 2px rgba(35,0,58,.34) !important;
+}
