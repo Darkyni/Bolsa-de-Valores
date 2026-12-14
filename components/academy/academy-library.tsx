@@ -25,7 +25,7 @@ export function AcademyLibrary() {
 
   const filtered = useMemo(() => lessons.filter((lesson) => (activeTrack === 'all' || lesson.track === activeTrack) && `${lesson.title} ${lesson.content.join(' ')}`.toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR'))), [activeTrack, query]);
   const progress = lessons.length ? Math.round((completed.filter((id) => lessons.some((lesson) => lesson.id === id)).length / lessons.length) * 100) : 0;
-  const dueReviews = Object.values(reviews).filter(isReviewDue).length;
+  const dueReviews = Object.values(reviews).filter((review) => isReviewDue(review)).length;
   const selectedLesson = lessons.find((lesson) => lesson.id === activeLesson);
   function gradeLesson(lessonId: string, grade: number) {
     setReviews((current) => ({ ...current, [lessonId]: reviewCard(current[lessonId] ?? createReviewState(), grade) }));
