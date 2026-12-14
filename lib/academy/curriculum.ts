@@ -8,6 +8,11 @@ export const tracks = [
   { id: 'funds', title: 'Fundos e FIIs', description: 'Estrutura, cotas, patrimônio, rendimentos, taxas e documentos.', level: 'Intermediário', lessons: 2 },
   { id: 'risk', title: 'Risco e construção de carteira', description: 'Diversificação, volatilidade, correlação, drawdown e horizonte.', level: 'Intermediário → Avançado', lessons: 2 },
   { id: 'global', title: 'Mercados globais e criptoativos', description: 'Câmbio, índices internacionais, ETFs, blockchain e riscos específicos.', level: 'Intermediário', lessons: 2 },
+  { id: 'portfolio', title: 'Construção e gestão de carteira', description: 'Objetivos, alocação, concentração, correlação e rebalanceamento.', level: 'Intermediário', lessons: 2 },
+  { id: 'fundamental', title: 'Análise fundamentalista', description: 'Balanços, rentabilidade, geração de caixa e qualidade empresarial.', level: 'Intermediário → Avançado', lessons: 2 },
+  { id: 'redflags', title: 'Riscos e sinais de alerta', description: 'Como identificar fragilidades financeiras e armadilhas de valuation.', level: 'Avançado', lessons: 1 },
+  { id: 'technical', title: 'Análise técnica', description: 'Tendências, indicadores, volume e limites dos sinais gráficos.', level: 'Intermediário', lessons: 1 },
+  { id: 'macro', title: 'Macroeconomia e mercados', description: 'Política monetária, fiscal, câmbio e ciclos econômicos.', level: 'Intermediário', lessons: 1 },
 ];
 
 export const lessons: Lesson[] = [
