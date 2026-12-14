@@ -1166,3 +1166,64 @@ html body .app-frame aside.app-sidebar .app-sidebar-foot {
     background-image:none!important;
   }
 }
+
+
+/* FINAL SIDEBAR FINISH — soft purple, fully opaque (desktop + mobile). */
+html body .app-frame > aside.app-sidebar,
+html body .app-frame aside.app-sidebar,
+html[data-theme="light"] body .app-frame > aside.app-sidebar,
+html[data-theme="night"] body .app-frame > aside.app-sidebar {
+  background: #8977A5 !important;
+  background-color: #8977A5 !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  isolation: isolate !important;
+}
+html body .app-frame > aside.app-sidebar::before,
+html body .app-frame > aside.app-sidebar::after,
+html body .app-frame aside.app-sidebar::before,
+html body .app-frame aside.app-sidebar::after {
+  background: #8977A5 !important;
+  background-color: #8977A5 !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link {
+  color: #FFFFFF !important;
+  background-color: transparent !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link:hover {
+  background: #79658F !important;
+  color: #FFFFFF !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link.active {
+  background: #715D89 !important;
+  color: #FFFFFF !important;
+  border-color: #A99ABD !important;
+  box-shadow: inset 3px 0 #EDE6F4 !important;
+}
+html body .app-frame aside.app-sidebar .app-brand-copy strong,
+html body .app-frame aside.app-sidebar .app-brand-copy small,
+html body .app-frame aside.app-sidebar .app-workspace-label,
+html body .app-frame aside.app-sidebar .app-nav-group h2,
+html body .app-frame aside.app-sidebar .app-sidebar-foot,
+html body .app-frame aside.app-sidebar .app-sidebar-foot strong,
+html body .app-frame aside.app-sidebar .app-sidebar-foot small {
+  color: #FFFFFF !important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link svg { color: #F0EAF6 !important; }
+html body .app-frame aside.app-sidebar .app-sidebar-foot {
+  background: #7D6A97 !important;
+  border-color: #A091B3 !important;
+}
+@media (max-width: 760px) {
+  html body .app-frame > aside.app-sidebar {
+    background: #8977A5 !important;
+    background-color: #8977A5 !important;
+    background-image: none !important;
+  }
+}
