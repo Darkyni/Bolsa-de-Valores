@@ -1173,8 +1173,8 @@ html body .app-frame > aside.app-sidebar,
 html body .app-frame aside.app-sidebar,
 html[data-theme="light"] body .app-frame > aside.app-sidebar,
 html[data-theme="night"] body .app-frame > aside.app-sidebar {
-  background: #8977A5 !important;
-  background-color: #8977A5 !important;
+  background: #9583AF !important;
+  background-color: #9583AF !important;
   background-image: none !important;
   opacity: 1 !important;
   filter: none !important;
@@ -1186,8 +1186,8 @@ html body .app-frame > aside.app-sidebar::before,
 html body .app-frame > aside.app-sidebar::after,
 html body .app-frame aside.app-sidebar::before,
 html body .app-frame aside.app-sidebar::after {
-  background: #8977A5 !important;
-  background-color: #8977A5 !important;
+  background: #9583AF !important;
+  background-color: #9583AF !important;
   background-image: none !important;
   opacity: 1 !important;
   backdrop-filter: none !important;
@@ -1222,8 +1222,8 @@ html body .app-frame aside.app-sidebar .app-sidebar-foot {
 }
 @media (max-width: 760px) {
   html body .app-frame > aside.app-sidebar {
-    background: #8977A5 !important;
-    background-color: #8977A5 !important;
+    background: #9583AF !important;
+    background-color: #9583AF !important;
     background-image: none !important;
   }
 }
