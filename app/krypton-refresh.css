@@ -810,3 +810,254 @@ button.equity-rotor-card.is-active { pointer-events:auto; cursor:pointer; filter
 }
 :root[data-theme="night"] .app-frame > .app-sidebar .app-brand-copy strong { color:#fbf7ff!important; }
 :root[data-theme="night"] .app-frame > .app-sidebar .app-brand-copy small { color:#c8a9e4!important; }
+
+
+/* KRYPTON 2026 · Unified lavender surfaces and module-wide color audit.
+   This layer is intentionally last: it normalizes legacy pages without changing data or behavior. */
+:root,
+:root[data-theme="light"] {
+  --bg:#f8f7fa;
+  --surface:#ffffff;
+  --surface-raised:#ffffff;
+  --surface-soft:#f2eef6;
+  --ink:#2d2834;
+  --muted:#716b79;
+  --line:#e7e1eb;
+  --brand:#806b9d;
+  --brand-strong:#6d578b;
+  --brand-soft:#eae2f1;
+  --brand-ink:#57436f;
+  --accent:#a995bd;
+  --gold:#9a86b0;
+  --blue:#806b9d;
+  --nav:#eee9f3;
+  --nav2:#e7e0ed;
+  --focus-ring:#a18ab9;
+  --shadow-card:0 2px 8px rgba(45,34,58,.035),0 10px 26px rgba(45,34,58,.045);
+  --shadow-pop:0 18px 48px rgba(45,34,58,.14);
+}
+:root[data-theme="night"] {
+  --bg:#24212a;
+  --surface:#302b37;
+  --surface-raised:#393341;
+  --surface-soft:#403849;
+  --ink:#f7f3fa;
+  --muted:#c9c1d1;
+  --line:#51485b;
+  --brand:#c1a9d9;
+  --brand-strong:#d4bee7;
+  --brand-soft:#463b51;
+  --brand-ink:#ecdef7;
+  --accent:#c1a9d9;
+  --gold:#c1a9d9;
+  --blue:#c1a9d9;
+  --nav:#302b37;
+  --nav2:#3a3343;
+  --focus-ring:#d7bce9;
+  --shadow-card:0 3px 12px rgba(0,0,0,.15),0 12px 30px rgba(0,0,0,.12);
+  --shadow-pop:0 20px 54px rgba(0,0,0,.3);
+}
+
+/* One solid, eye-comfortable sidebar color on desktop and compact/mobile header. */
+.app-sidebar,
+.app-frame > .app-sidebar {
+  background:var(--nav)!important;
+  background-image:none!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+  box-shadow:none!important;
+}
+.app-brand-copy strong,
+.app-workspace-label,
+.app-nav-group h2 { color:var(--ink)!important; }
+.app-brand-copy small { color:var(--brand-ink)!important; }
+.app-nav-link {
+  color:var(--muted)!important;
+  border-radius:10px!important;
+  background:transparent!important;
+  transition:background-color .16s ease,color .16s ease!important;
+}
+.app-nav-link:hover {
+  background:rgba(255,255,255,.72)!important;
+  color:var(--brand-ink)!important;
+}
+.app-nav-link.active {
+  background:var(--brand-soft)!important;
+  color:var(--brand-ink)!important;
+  box-shadow:inset 3px 0 var(--brand)!important;
+}
+.app-nav-link.active svg { color:var(--brand)!important; }
+.app-sidebar-foot {
+  background:rgba(255,255,255,.68)!important;
+  border-color:var(--line)!important;
+  color:var(--muted)!important;
+}
+.app-sidebar-foot strong { color:var(--ink)!important; }
+.app-sidebar-foot svg { color:var(--brand)!important; }
+
+/* Keep the same palette in mobile navigation, drawers, menus and top-level chrome. */
+.mobile-bottom-nav,
+.mobile-more-panel {
+  background:var(--surface)!important;
+  background-image:none!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+  box-shadow:0 -8px 28px rgba(45,34,58,.07)!important;
+}
+.mobile-more-heading,
+.mobile-more-group h2 { color:var(--muted)!important; }
+.mobile-more-panel a { color:var(--ink)!important; }
+.mobile-more-panel a.active,
+.mobile-bottom-link.active,
+.mobile-more-trigger.active {
+  color:var(--brand-ink)!important;
+  background:var(--brand-soft)!important;
+}
+.mobile-bottom-link.active svg,
+.mobile-more-trigger.active svg,
+.mobile-more-panel a.active svg { color:var(--brand)!important; }
+.mobile-more-backdrop { background:rgba(35,28,44,.34)!important; }
+.app-topbar { background:var(--surface)!important; border-color:var(--line)!important; }
+:root[data-theme="light"] .app-frame > .app-sidebar .app-brand-copy strong { color:#30283a!important; }
+:root[data-theme="light"] .app-frame > .app-sidebar .app-brand-copy small { color:var(--brand-ink)!important; }
+
+/* All module canvases share one neutral background; cards remain distinct surfaces. */
+html, body, .app-frame, .app-frame-main, .app-frame-content {
+  background:var(--bg)!important;
+  color:var(--ink);
+}
+.tool-page,
+.economy-page,
+.academy-page,
+.analysis-lab,
+.investment-analysis-lab,
+.market-module-page,
+.global-equities-page,
+.equities-page,
+.listed-assets-page,
+.funds-page,
+.crypto-page,
+.fixed-income-page,
+.opportunities-page,
+.news-page,
+.watchlist-page,
+.glossary-page,
+.data-sources-page {
+  background:transparent!important;
+  color:var(--ink)!important;
+}
+:where(.panel,.indicator-card,.finance-tool-panel,.market-module-status,.market-overview,
+  .observed-equities-panel,.economic-section,.economic-card,.history-panel,
+  .analysis-input-panel,.analysis-result-panel,.auth-panel,.ki-modal,.ki-tools,
+  .opportunity-card,.official-calendar-item,.fund-search-panel,.fund-empty-state,
+  .glossary-search-panel,.glossary-term,.watchlist-panel,.dividend-redesign,
+  .global-equities-hero,.global-equities-fundamental-grid>div,.market-module-card,
+  .data-source-card,.news-panel,.calendar-panel,.listed-detail-panel) {
+  background:var(--surface)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+  box-shadow:var(--shadow-card);
+}
+:where(.academy-panel,.equities-overview,.listed-overview,.investor-home-entry) {
+  background:var(--surface)!important;
+  background-image:none!important;
+  color:var(--ink)!important;
+  border:1px solid var(--line)!important;
+}
+:where(.academy-panel h2,.equities-overview h2,.listed-overview h2,
+  .academy-panel p,.equities-overview p,.listed-overview p) { color:var(--ink)!important; }
+:where(.academy-panel .eyebrow,.equities-overview .equities-kicker,
+  .listed-overview .equities-kicker) { color:var(--brand)!important; }
+
+/* Consistent tabs, chips, filters, selectors and selected states across every module. */
+:where(.ki-tabs,.market-overview-tabs,.asset-detail-tabs,.equities-periods,
+  .fund-market-filters,.glossary-categories,.market-module-tabs,.module-tabs,
+  .tab-list,.filter-tabs) {
+  border-color:var(--line)!important;
+}
+:where(.ki-tabs button,.market-overview-tabs button,.asset-detail-tabs button,
+  .equities-periods button,.fund-market-filters>button,.glossary-categories button,
+  .market-module-tabs button,.module-tabs button,.tab-list button,.filter-tabs button) {
+  border-color:var(--line)!important;
+  background:var(--surface)!important;
+  color:var(--muted)!important;
+}
+:where(.ki-tabs button.active,.market-overview-tabs button.active,
+  .asset-detail-tabs button.active,.equities-periods button.active,
+  .fund-market-filters>button.active,.glossary-categories button.selected,
+  .market-module-tabs button.active,.module-tabs button.active,
+  .tab-list button[aria-selected="true"],.filter-tabs button.active) {
+  border-color:var(--brand)!important;
+  background:var(--brand-soft)!important;
+  color:var(--brand-ink)!important;
+  box-shadow:inset 0 -2px var(--brand)!important;
+}
+:where(.quick-start-grid>a,.home-shortcut,.home-learning-link,.market-module-card,
+  .equities-row,.equities-stock-row,.listed-row,.watchlist-item,.global-equity-favorite) {
+  border-color:var(--line)!important;
+}
+:where(.quick-start-grid>a:hover,.home-shortcut:hover,.home-learning-link:hover,
+  .market-module-card:hover,.equities-row.active,.equities-stock-row.active,
+  .listed-row.active,.watchlist-item:hover) {
+  background:var(--brand-soft)!important;
+  border-color:color-mix(in srgb,var(--brand) 36%,var(--line))!important;
+}
+:where(.notice-icon,.academy-symbol,.methodology-icon,.equities-symbol,
+  .global-equities-avatar,.listed-symbol,.listed-detail-icon,.equities-selected-icon,
+  .market-module-card>span,.home-shortcut-icon,.home-learning-icon) {
+  background:var(--brand-soft)!important;
+  color:var(--brand-ink)!important;
+  border-color:var(--line)!important;
+}
+:where(.primary-tool-button,.investor-home-primary,.investor-entry-link) {
+  background:var(--brand)!important;
+  border-color:var(--brand)!important;
+  color:#fff!important;
+}
+:where(.primary-tool-button,.investor-home-primary,.investor-entry-link):hover {
+  background:var(--brand-strong)!important;
+  border-color:var(--brand-strong)!important;
+}
+:where(.secondary-tool-button,.outline-button,.investor-home-secondary,
+  .investor-login-link,.eye-comfort-toggle,.equities-refresh,.market-overview-refresh,
+  .refresh-button,.listed-watch-button) {
+  background:var(--surface)!important;
+  border-color:var(--line)!important;
+  color:var(--brand-ink)!important;
+}
+:where(.secondary-tool-button,.outline-button,.investor-home-secondary,
+  .investor-login-link,.eye-comfort-toggle,.equities-refresh,.market-overview-refresh,
+  .refresh-button,.listed-watch-button):hover {
+  background:var(--brand-soft)!important;
+  border-color:var(--accent)!important;
+}
+:where(input,select,textarea) {
+  background:var(--surface)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+:where(input,select,textarea):focus {
+  border-color:var(--brand)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 16%,transparent)!important;
+}
+:where(th) { background:var(--surface-soft)!important;color:var(--muted)!important; }
+:where(td) { color:var(--ink)!important;border-color:var(--line)!important; }
+:where(tbody tr:hover) { background:var(--brand-soft)!important; }
+
+/* Eliminate legacy fixed-color panels that rendered as isolated purple rectangles. */
+.market-module-card,
+.market-module-status,
+.academy-panel,
+.equities-overview,
+.listed-overview {
+  background-color:var(--surface)!important;
+  background-image:none!important;
+}
+:root[data-theme="night"] .app-sidebar,
+:root[data-theme="night"] .mobile-bottom-nav,
+:root[data-theme="night"] .mobile-more-panel { background:var(--nav)!important; }
+:root[data-theme="night"] .app-nav-link:hover { background:var(--surface-raised)!important; }
+:root[data-theme="night"] .app-sidebar-foot { background:var(--surface-raised)!important; }
+@media(prefers-reduced-motion:reduce) {
+  .app-nav-link { transition:none!important; }
+}
