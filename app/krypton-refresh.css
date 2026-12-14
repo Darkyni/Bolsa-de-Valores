@@ -1113,3 +1113,56 @@ html body .app-frame aside.app-sidebar .app-sidebar-foot small { color:#715d83!i
     border-bottom:1px solid #ddd4e6!important;
   }
 }
+
+
+/* SIDEBAR PURPLE — solid, opaque, consistent in light/night and mobile. */
+html body .app-frame aside.app-sidebar,
+html[data-theme="light"] body .app-frame aside.app-sidebar,
+html[data-theme="night"] body .app-frame aside.app-sidebar {
+  background:#6B4A91!important;
+  background-color:#6B4A91!important;
+  background-image:none!important;
+  opacity:1!important;
+  color:#FFFFFF!important;
+  border-right:1px solid #583B79!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html body .app-frame aside.app-sidebar .app-brand-copy strong,
+html body .app-frame aside.app-sidebar .app-brand-copy small,
+html body .app-frame aside.app-sidebar .app-workspace-label,
+html body .app-frame aside.app-sidebar .app-nav-group h2,
+html body .app-frame aside.app-sidebar .app-sidebar-foot,
+html body .app-frame aside.app-sidebar .app-sidebar-foot strong,
+html body .app-frame aside.app-sidebar .app-sidebar-foot small {
+  color:#FFFFFF!important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link {
+  color:#F5F0FA!important;
+  background:transparent!important;
+  border:1px solid transparent!important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link svg { color:#E4D5F4!important; }
+html body .app-frame aside.app-sidebar .app-nav-link:hover {
+  background:#795AA0!important;
+  color:#FFFFFF!important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link.active {
+  background:#8A6BAF!important;
+  color:#FFFFFF!important;
+  border-color:#A88BC8!important;
+  box-shadow:inset 3px 0 #E5D5F6!important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link.active svg { color:#FFFFFF!important; }
+html body .app-frame aside.app-sidebar .app-sidebar-foot {
+  background:#5E407F!important;
+  border:1px solid #8061A1!important;
+}
+@media(max-width:760px) {
+  html body .app-frame aside.app-sidebar {
+    background:#6B4A91!important;
+    background-color:#6B4A91!important;
+    background-image:none!important;
+  }
+}
