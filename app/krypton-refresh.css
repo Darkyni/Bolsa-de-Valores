@@ -1061,3 +1061,55 @@ html, body, .app-frame, .app-frame-main, .app-frame-content {
 @media(prefers-reduced-motion:reduce) {
   .app-nav-link { transition:none!important; }
 }
+
+
+/* FINAL OVERRIDE — sidebar must remain visibly light lavender in BOTH themes.
+   Earlier night-mode rules forced the old dark purple back onto the navigation. */
+html body .app-frame aside.app-sidebar,
+html[data-theme="night"] body .app-frame aside.app-sidebar,
+html[data-theme="light"] body .app-frame aside.app-sidebar {
+  background:#eee9f3!important;
+  background-color:#eee9f3!important;
+  background-image:none!important;
+  color:#342b3d!important;
+  border-right:1px solid #ddd4e6!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html body .app-frame aside.app-sidebar .app-brand-copy strong,
+html body .app-frame aside.app-sidebar .app-workspace-label,
+html body .app-frame aside.app-sidebar .app-nav-group h2 { color:#342b3d!important; }
+html body .app-frame aside.app-sidebar .app-brand-copy small { color:#715d83!important; }
+html body .app-frame aside.app-sidebar .app-nav-link {
+  color:#62576d!important;
+  background:transparent!important;
+  border:1px solid transparent!important;
+  box-shadow:none!important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link svg { color:#806b9d!important; }
+html body .app-frame aside.app-sidebar .app-nav-link:hover {
+  background:#e4dceb!important;
+  color:#453653!important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link.active {
+  background:#dcd0e8!important;
+  color:#453653!important;
+  border-color:#d2c3df!important;
+  box-shadow:inset 3px 0 #806b9d!important;
+}
+html body .app-frame aside.app-sidebar .app-nav-link.active svg { color:#6d578b!important; }
+html body .app-frame aside.app-sidebar .app-sidebar-foot {
+  background:#e5deeb!important;
+  color:#62576d!important;
+  border:1px solid #d8cde2!important;
+}
+html body .app-frame aside.app-sidebar .app-sidebar-foot strong { color:#342b3d!important; }
+html body .app-frame aside.app-sidebar .app-sidebar-foot small { color:#715d83!important; }
+@media(max-width:760px) {
+  html body .app-frame aside.app-sidebar {
+    background:#eee9f3!important;
+    background-color:#eee9f3!important;
+    border-bottom:1px solid #ddd4e6!important;
+  }
+}
